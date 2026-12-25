@@ -25,6 +25,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Gate 3 `apexbt` backtesting and statistical validation harness, with a CI job that runs its checks.
 - Gate 3 specialist backtest reports: A (trend and BTC Donchian breakout), B (FX and oil carry), C (mean reversion and round-number levels) and D (regime filters).
 - Re-check of the Specialist A headline development results on the fixed harness.
+- ADR-0004 on Engine 02 live shadow architecture (Proposed).
+- Engine 02 live shadow package (`research/live`, `apexlive`): Binance public closed-bar feed adapter, SQLite/Parquet bar store, strategy registry, causal shadow decision loop with exact `apexbt` parity, SHA-256 hash-chained decision ledger, pre-registered T09 BTC Cent 30/60/90-day forecast bands, monitor/alarms, supervisor runbook and CI checks.
 
 ### Fixed
 
