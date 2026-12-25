@@ -1,19 +1,29 @@
 [project]
 name = "apex"
-version = "0.0.0"
-description = "Project APEX: evidence-driven, multi-asset systematic quantitative trading research platform."
+version = "0.1.0"
+description = "Project APEX: enterprise-grade, evidence-driven, multi-asset systematic quantitative trading platform."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "manuelhorvey" }]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+apex = "apex.cli:main"
 
 [dependency-groups]
 dev = [
     "mypy>=1.13",
+    "pip-audit>=2.7",
     "pytest>=8.3",
+    "pytest-cov>=6.0",
     "ruff>=0.8",
+    "types-pyyaml>=6.0",
 ]
 
 [build-system]
@@ -99,3 +109,22 @@ pretty = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
+markers = [
+    "unit: fast, isolated, deterministic unit tests with no external I/O",
+    "integration: multi-component wiring tests using local fixtures",
+    "failure: explicit failure-mode, veto, interlock, and degradation tests",
+]
+
+[tool.coverage.run]
+source = ["src/apex"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "@overload",
+    '^\s*\.\.\.\s*$',
+]

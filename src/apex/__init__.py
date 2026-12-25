@@ -1,6 +1,7 @@
-"""Project APEX package.
+"""Project APEX production package."""
 
-Only a version marker exists at this stage. No trading logic is implemented.
-"""
+from __future__ import annotations
 
-__version__ = "0.0.0"
+__all__ = ["__version__"]
+
+__version__ = "0.1.0"
