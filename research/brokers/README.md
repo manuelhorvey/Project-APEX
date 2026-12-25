@@ -45,3 +45,29 @@ The downloaded broker specification pages and PDFs used to build the profiles ar
 ## Sources and working notes
 
 The downloaded sources and working notes referenced in the broker reports (including downloaded broker specification pages and PDFs) were intentionally not committed, because of copyright and size. They are kept in the research workspace.
+
+## Exness Pro live snapshot
+
+`profiles/exness-pro.json` (and `profiles/exness-pro.yaml`) is an
+`mt5_live_snapshot` profile exported by
+`scripts/export_exness_pro_profile.py` through the read-only MT5 bridge on
+`127.0.0.1:18812`. The exporter never calls a trading function and never reads
+the account password. Symbol paths on demo server `Exness-MT5Trial9` are rooted
+at `Pro`, and symbols have no suffix. Canonical names map as WTI=`USOIL`,
+BRENT=`UKOIL`, NATGAS=`XNGUSD`.
+
+### Server timezone
+
+MT5 bar and tick timestamps are broker **server** time. The conversion used by
+the bridge labels that server wall clock as UTC, so the offset has to be checked
+before joining Exness bars to UTC data.
+
+On 2026-12-25 the BTCUSD tick timestamp matched the box UTC clock within one
+second. BTCUSD D1 bars open at 00:00 on that clock, and H4 bars align to
+00/04/08/12/16/20. Observed FX H1 coverage starts on Sunday at 22:00, which is
+the winter FX week open in UTC. **Exness-MT5Trial9 server time is UTC
+(offset 0).** This is a winter measurement; the offset is exactly zero, so the
+server is not on the common UTC+2/+3 broker clock.
+
+Trade sessions in the Pro profile are observed from recent H1 bars, not from
+`symbol_info_session_*`, which the read-only bridge does not expose.

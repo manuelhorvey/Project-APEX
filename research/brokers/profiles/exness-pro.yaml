@@ -1,0 +1,1486 @@
+profile_schema_version: 0.1-draft
+profile_id: exness-pro
+profile_origin: mt5_live_snapshot
+retrieved: 2026-12-25
+account:
+  broker: Exness
+  entity: Exness Technologies Ltd
+  server: Exness-MT5Trial9
+  account_type: Pro
+  account_type_basis: Symbol paths are rooted at Pro; demo account.
+  platform: MT5
+  trade_mode: demo
+  account_currency: USD
+  account_currency_unit_factor: 1
+  leverage: 1000
+  margin_call_level_pct: 30.0
+  stop_out_level_pct: 0.0
+  margin_so_mode: percent
+  margin_mode: hedging
+  commission_model:
+    type: none
+    per_lot_per_side_account_ccy: 0
+    note: Exness Pro charges no commission (spread-only pricing). Not verifiable from symbol_info; confirm from deal history before relying on it.
+  symbol_suffix: null
+  symbol_prefix: null
+  trade_allowed: true
+  trade_allowed_note: Reported by the demo account. APEX uses this connection read-only; the bridge rejects all trading functions.
+  terminal_build: 6416
+  snapshot_time_utc: "2026-12-25T14:55:01+00:00"
+  balance_unit: account currency
+  balance_note: "Balance/equity deliberately not recorded (account state, not a spec)."
+  server_timezone:
+    name: UTC
+    utc_offset_hours: 0
+    observes_dst: false
+    basis: "Measured read-only on 2026-12-25: the BTCUSD tick timestamp, interpreted as a UTC epoch, matched the box UTC clock within 1 second. D1 bars open at 00:00 and H4 bars align to 00/04/08/12/16/20 on that same clock. FX Sunday H1 bars start at 22:00, the winter FX week open in UTC."
+    caveat: "Single winter observation. The offset is exactly zero, so this is not a UTC+2/+3 broker clock, but a later DST check is still worth repeating."
+canonical_to_broker:
+  EURUSD: EURUSD
+  GBPUSD: GBPUSD
+  USDJPY: USDJPY
+  USDCHF: USDCHF
+  AUDUSD: AUDUSD
+  NZDUSD: NZDUSD
+  USDCAD: USDCAD
+  EURGBP: EURGBP
+  GBPJPY: GBPJPY
+  EURJPY: EURJPY
+  AUDJPY: AUDJPY
+  AUDCAD: AUDCAD
+  GBPCHF: GBPCHF
+  CHFJPY: CHFJPY
+  NZDJPY: NZDJPY
+  XAUUSD: XAUUSD
+  XAGUSD: XAGUSD
+  WTI: USOIL
+  BRENT: UKOIL
+  NATGAS: XNGUSD
+  BTCUSD: BTCUSD
+symbols:
+  EURUSD:
+    canonical: EURUSD
+    broker_symbol: EURUSD
+    offered: true
+    path: Pro\Forex\EURUSD
+    description: Euro vs US Dollar
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 1e-05
+    SYMBOL_TRADE_TICK_VALUE: 1.0
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 1.0
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 1.0
+    SYMBOL_DIGITS: 5
+    SYMBOL_POINT: 1e-05
+    SYMBOL_SPREAD: 35
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 6.0
+      p90_points: 6.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 6e-05
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: EUR
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: EUR
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  GBPUSD:
+    canonical: GBPUSD
+    broker_symbol: GBPUSD
+    offered: true
+    path: Pro\Forex\GBPUSD
+    description: Great Britain Pound vs US Dollar
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 1e-05
+    SYMBOL_TRADE_TICK_VALUE: 1.0
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 1.0
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 1.0
+    SYMBOL_DIGITS: 5
+    SYMBOL_POINT: 1e-05
+    SYMBOL_SPREAD: 13
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 7.0
+      p90_points: 7.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 7e-05
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: GBP
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: GBP
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  USDJPY:
+    canonical: USDJPY
+    broker_symbol: USDJPY
+    offered: true
+    path: Pro\Forex\USDJPY
+    description: US Dollar vs Japanese Yen
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 300.0
+    SYMBOL_TRADE_TICK_SIZE: 0.001
+    SYMBOL_TRADE_TICK_VALUE: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 0.6175622348342154
+    SYMBOL_DIGITS: 3
+    SYMBOL_POINT: 0.001
+    SYMBOL_SPREAD: 37
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 7.0
+      p90_points: 7.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 0.007
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: USD
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: USD
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  USDCHF:
+    canonical: USDCHF
+    broker_symbol: USDCHF
+    offered: true
+    path: Pro\Forex\USDCHF
+    description: US Dollar vs Swiss Franc
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 1e-05
+    SYMBOL_TRADE_TICK_VALUE: 1.1591918114690438
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 1.1591918114690438
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 1.1594337325650153
+    SYMBOL_DIGITS: 5
+    SYMBOL_POINT: 1e-05
+    SYMBOL_SPREAD: 18
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 9.0
+      p90_points: 9.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 9e-05
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: USD
+    SYMBOL_CURRENCY_PROFIT: CHF
+    SYMBOL_CURRENCY_MARGIN: USD
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  AUDUSD:
+    canonical: AUDUSD
+    broker_symbol: AUDUSD
+    offered: true
+    path: Pro\Forex\AUDUSD
+    description: Australian Dollar vs US Dollar
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 1e-05
+    SYMBOL_TRADE_TICK_VALUE: 1.0
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 1.0
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 1.0
+    SYMBOL_DIGITS: 5
+    SYMBOL_POINT: 1e-05
+    SYMBOL_SPREAD: 9
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 6.0
+      p90_points: 6.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 6e-05
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: AUD
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: AUD
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  NZDUSD:
+    canonical: NZDUSD
+    broker_symbol: NZDUSD
+    offered: true
+    path: Pro\Forex\NZDUSD
+    description: New Zealand Dollar vs US Dollar
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 1e-05
+    SYMBOL_TRADE_TICK_VALUE: 1.0
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 1.0
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 1.0
+    SYMBOL_DIGITS: 5
+    SYMBOL_POINT: 1e-05
+    SYMBOL_SPREAD: 10
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 10.0
+      p90_points: 10.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 0.0001
+    SYMBOL_SWAP_LONG: -3.8
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: NZD
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: NZD
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  USDCAD:
+    canonical: USDCAD
+    broker_symbol: USDCAD
+    offered: true
+    path: Pro\Forex\USDCAD
+    description: US Dollar vs Canadian Dollar
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 1e-05
+    SYMBOL_TRADE_TICK_VALUE: 0.6969126768415919
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 0.6969126768415919
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 0.6970681314391669
+    SYMBOL_DIGITS: 5
+    SYMBOL_POINT: 1e-05
+    SYMBOL_SPREAD: 32
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 10.0
+      p90_points: 11.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 0.0001
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Thursday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 4
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: USD
+    SYMBOL_CURRENCY_PROFIT: CAD
+    SYMBOL_CURRENCY_MARGIN: USD
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  EURGBP:
+    canonical: EURGBP
+    broker_symbol: EURGBP
+    offered: true
+    path: Pro\Forex\EURGBP
+    description: Euro vs Great Britain Pound
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 1e-05
+    SYMBOL_TRADE_TICK_VALUE: 1.2788599999999999
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 1.2788599999999999
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 1.27899
+    SYMBOL_DIGITS: 5
+    SYMBOL_POINT: 1e-05
+    SYMBOL_SPREAD: 26
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 9.0
+      p90_points: 9.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 9e-05
+    SYMBOL_SWAP_LONG: -3.8
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: EUR
+    SYMBOL_CURRENCY_PROFIT: GBP
+    SYMBOL_CURRENCY_MARGIN: EUR
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  GBPJPY:
+    canonical: GBPJPY
+    broker_symbol: GBPJPY
+    offered: true
+    path: Pro\Forex\GBPJPY
+    description: Great Britain Pound vs Japanese Yen
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 0.001
+    SYMBOL_TRADE_TICK_VALUE: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 0.6175622348342154
+    SYMBOL_DIGITS: 3
+    SYMBOL_POINT: 0.001
+    SYMBOL_SPREAD: 155
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 15.0
+      p90_points: 42.0
+      bars: 2160
+      first_bar_server: "2026-08-20T19:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 0.015
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: GBP
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: GBP
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  EURJPY:
+    canonical: EURJPY
+    broker_symbol: EURJPY
+    offered: true
+    path: Pro\Forex\EURJPY
+    description: Euro vs Japanese Yen
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 0.001
+    SYMBOL_TRADE_TICK_VALUE: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 0.6175622348342154
+    SYMBOL_DIGITS: 3
+    SYMBOL_POINT: 0.001
+    SYMBOL_SPREAD: 96
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 11.0
+      p90_points: 17.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 0.011
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: EUR
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: EUR
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  AUDJPY:
+    canonical: AUDJPY
+    broker_symbol: AUDJPY
+    offered: true
+    path: Pro\Forex\AUDJPY
+    description: Australian Dollar vs Japanese Yen
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 0.001
+    SYMBOL_TRADE_TICK_VALUE: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 0.6175622348342154
+    SYMBOL_DIGITS: 3
+    SYMBOL_POINT: 0.001
+    SYMBOL_SPREAD: 187
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 8.0
+      p90_points: 21.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 0.008
+    SYMBOL_SWAP_LONG: -0.2
+    SYMBOL_SWAP_SHORT: -2.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: AUD
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: AUD
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  AUDCAD:
+    canonical: AUDCAD
+    broker_symbol: AUDCAD
+    offered: true
+    path: Pro\Forex\AUDCAD
+    description: Australian Dollar vs Canadian Dollar
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 1e-05
+    SYMBOL_TRADE_TICK_VALUE: 0.6969126768415919
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 0.6969126768415919
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 0.6970681314391669
+    SYMBOL_DIGITS: 5
+    SYMBOL_POINT: 1e-05
+    SYMBOL_SPREAD: 29
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 12.0
+      p90_points: 12.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 0.00012
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: -9.1
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: AUD
+    SYMBOL_CURRENCY_PROFIT: CAD
+    SYMBOL_CURRENCY_MARGIN: AUD
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  GBPCHF:
+    canonical: GBPCHF
+    broker_symbol: GBPCHF
+    offered: true
+    path: Pro\Forex\GBPCHF
+    description: Great Britain Pound vs Swiss Franc
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 1e-05
+    SYMBOL_TRADE_TICK_VALUE: 1.1591918114690438
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 1.1591918114690438
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 1.1594337325650153
+    SYMBOL_DIGITS: 5
+    SYMBOL_POINT: 1e-05
+    SYMBOL_SPREAD: 204
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 10.0
+      p90_points: 10.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 0.0001
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: -16.5
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: GBP
+    SYMBOL_CURRENCY_PROFIT: CHF
+    SYMBOL_CURRENCY_MARGIN: GBP
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  CHFJPY:
+    canonical: CHFJPY
+    broker_symbol: CHFJPY
+    offered: true
+    path: Pro\Forex\CHFJPY
+    description: Swiss Franc vs Japanese Yen
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 0.001
+    SYMBOL_TRADE_TICK_VALUE: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 0.6175622348342154
+    SYMBOL_DIGITS: 3
+    SYMBOL_POINT: 0.001
+    SYMBOL_SPREAD: 471
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 15.0
+      p90_points: 23.0
+      bars: 2160
+      first_bar_server: "2026-08-20T18:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 0.015
+    SYMBOL_SWAP_LONG: -10.3
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: CHF
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: CHF
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  NZDJPY:
+    canonical: NZDJPY
+    broker_symbol: NZDJPY
+    offered: true
+    path: Pro\Forex\NZDJPY
+    description: New Zealand Dollar vs Japanese Yen
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 0.001
+    SYMBOL_TRADE_TICK_VALUE: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 0.6174211553184659
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 0.6175622348342154
+    SYMBOL_DIGITS: 3
+    SYMBOL_POINT: 0.001
+    SYMBOL_SPREAD: 37
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 10.0
+      p90_points: 10.0
+      bars: 2160
+      first_bar_server: "2026-08-20T20:00:00+00:00"
+      last_bar_server: "2026-12-24T20:00:00+00:00"
+    spread_observed_median_price: 0.01
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: -6.2
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: NZD
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: NZD
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "22:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  XAUUSD:
+    canonical: XAUUSD
+    broker_symbol: XAUUSD
+    offered: true
+    path: Pro\Forex\XAUUSD
+    description: Gold vs US Dollar
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 100.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 0.001
+    SYMBOL_TRADE_TICK_VALUE: 0.1
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 0.1
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 0.1
+    SYMBOL_DIGITS: 3
+    SYMBOL_POINT: 0.001
+    SYMBOL_SPREAD: 140
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 168.0
+      p90_points: 182.0
+      bars: 2160
+      first_bar_server: "2026-08-14T13:00:00+00:00"
+      last_bar_server: "2026-12-24T17:00:00+00:00"
+    spread_observed_median_price: 0.168
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: XAU
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: XAU
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Tuesday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Wednesday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Thursday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "23:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  XAGUSD:
+    canonical: XAGUSD
+    broker_symbol: XAGUSD
+    offered: true
+    path: Pro\Forex\XAGUSD
+    description: Silver vs US Dollar
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 5000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 0.001
+    SYMBOL_TRADE_TICK_VALUE: 5.0
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 5.0
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 5.0
+    SYMBOL_DIGITS: 3
+    SYMBOL_POINT: 0.001
+    SYMBOL_SPREAD: 12
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 18.0
+      p90_points: 21.0
+      bars: 2160
+      first_bar_server: "2026-08-14T13:00:00+00:00"
+      last_bar_server: "2026-12-24T17:00:00+00:00"
+    spread_observed_median_price: 0.018
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 3
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: XAG
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: XAG
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Tuesday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Wednesday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Thursday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "23:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  WTI:
+    canonical: WTI
+    broker_symbol: USOIL
+    offered: true
+    path: Pro\Energies\USOIL
+    description: Crude Oil
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 4
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 100.0
+    SYMBOL_TRADE_TICK_SIZE: 0.001
+    SYMBOL_TRADE_TICK_VALUE: 1.0
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 1.0
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 1.0
+    SYMBOL_DIGITS: 3
+    SYMBOL_POINT: 0.001
+    SYMBOL_SPREAD: 10
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 14.0
+      p90_points: 14.0
+      bars: 2160
+      first_bar_server: "2026-08-14T10:00:00+00:00"
+      last_bar_server: "2026-12-24T17:00:00+00:00"
+    spread_observed_median_price: 0.014
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: -53.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Friday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 5
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: USD
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: USD
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Tuesday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Wednesday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Thursday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "23:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  BRENT:
+    canonical: BRENT
+    broker_symbol: UKOIL
+    offered: true
+    path: Pro\Energies\UKOIL
+    description: Crude Oil Brent
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 4
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 100.0
+    SYMBOL_TRADE_TICK_SIZE: 0.001
+    SYMBOL_TRADE_TICK_VALUE: 1.0
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 1.0
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 1.0
+    SYMBOL_DIGITS: 3
+    SYMBOL_POINT: 0.001
+    SYMBOL_SPREAD: 12
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 12.0
+      p90_points: 25.0
+      bars: 2160
+      first_bar_server: "2026-08-04T00:00:00+00:00"
+      last_bar_server: "2026-12-24T17:00:00+00:00"
+    spread_observed_median_price: 0.012
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Friday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 5
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: USD
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: USD
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-22:00"
+        Tuesday:
+          - "01:00-22:00"
+        Wednesday:
+          - "01:00-22:00"
+        Thursday:
+          - "01:00-22:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "23:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  NATGAS:
+    canonical: NATGAS
+    broker_symbol: XNGUSD
+    offered: true
+    path: Pro\Energies\XNGUSD
+    description: Natural Gas vs US Dollar
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 4
+    SYMBOL_TRADE_CONTRACT_SIZE: 10000.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 20.0
+    SYMBOL_TRADE_TICK_SIZE: 0.0001
+    SYMBOL_TRADE_TICK_VALUE: 1.0
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 1.0
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 1.0
+    SYMBOL_DIGITS: 4
+    SYMBOL_POINT: 0.0001
+    SYMBOL_SPREAD: 69
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 60.0
+      p90_points: 70.0
+      bars: 2160
+      first_bar_server: "2026-08-14T10:00:00+00:00"
+      last_bar_server: "2026-12-24T17:00:00+00:00"
+    spread_observed_median_price: 0.006
+    SYMBOL_SWAP_LONG: 0.0
+    SYMBOL_SWAP_SHORT: -384.9
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: none (no triple-swap day)
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 7
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: USD
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: USD
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 1
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Tuesday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Wednesday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Thursday:
+          - "00:00-22:00"
+          - "23:00-24:00"
+        Friday:
+          - "00:00-22:00"
+        Saturday: null
+        Sunday:
+          - "23:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+  BTCUSD:
+    canonical: BTCUSD
+    broker_symbol: BTCUSD
+    offered: true
+    path: Pro\Crypto\BTCUSD
+    description: Bitcoin vs US Dollar
+    SYMBOL_TRADE_MODE: full
+    SYMBOL_TRADE_CALC_MODE: 0
+    SYMBOL_TRADE_CONTRACT_SIZE: 1.0
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: 0.01
+    SYMBOL_VOLUME_MAX: 200.0
+    SYMBOL_TRADE_TICK_SIZE: 0.01
+    SYMBOL_TRADE_TICK_VALUE: 0.01
+    SYMBOL_TRADE_TICK_VALUE_PROFIT: 0.01
+    SYMBOL_TRADE_TICK_VALUE_LOSS: 0.01
+    SYMBOL_DIGITS: 2
+    SYMBOL_POINT: 0.01
+    SYMBOL_SPREAD: 448
+    SYMBOL_SPREAD_FLOAT: true
+    spread_snapshot_note: "SYMBOL_SPREAD is the last quote's spread in points at snapshot time (Christmas Day 2026: FX/metals/energy markets closed, quotes stale)."
+    spread_typical_published: null
+    spread_observed_h1:
+      median_points: 448.0
+      p90_points: 700.0
+      bars: 2160
+      first_bar_server: "2026-09-26T14:00:00+00:00"
+      last_bar_server: "2026-12-25T13:00:00+00:00"
+    spread_observed_median_price: 4.48
+    SYMBOL_SWAP_LONG: -1132.2
+    SYMBOL_SWAP_SHORT: 0.0
+    SYMBOL_SWAP_MODE: 1
+    SYMBOL_SWAP_MODE_NAME: points
+    SYMBOL_SWAP_ROLLOVER3DAYS: Friday
+    SYMBOL_SWAP_ROLLOVER3DAYS_VALUE: 5
+    SYMBOL_TRADE_STOPS_LEVEL: 0
+    SYMBOL_TRADE_FREEZE_LEVEL: 0
+    SYMBOL_CURRENCY_BASE: BTC
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: BTC
+    SYMBOL_TRADE_EXEMODE: 2
+    SYMBOL_FILLING_MODE: 3
+    SYMBOL_START_TIME: 0
+    SYMBOL_EXPIRATION_TIME: 0
+    sessions:
+      source: "observed from H1 bars (server time = UTC), last 5 weeks"
+      note: "Observed bar coverage, not the broker session table: the read-only bridge does not expose symbol_info_session_trade/quote. Hours with no ticks (holidays, thin sessions) can look closed."
+      weekly:
+        Monday:
+          - "00:00-24:00"
+        Tuesday:
+          - "00:00-24:00"
+        Wednesday:
+          - "00:00-24:00"
+        Thursday:
+          - "00:00-24:00"
+        Friday:
+          - "00:00-24:00"
+        Saturday:
+          - "00:00-24:00"
+        Sunday:
+          - "00:00-24:00"
+    commission_override: null
+    derived_fields:
+      - spread_observed_median_price
+    notes: []
+    field_sources:
+      "*": "MT5 symbol_info() via read-only bridge, live snapshot"
+sources:
+  MT5_LIVE: "Live read-only snapshot of Exness demo server Exness-MT5Trial9 via the APEX MT5 bridge, 2026-12-25T14:55:01+00:00."
