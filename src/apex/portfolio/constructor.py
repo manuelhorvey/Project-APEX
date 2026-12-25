@@ -299,7 +299,7 @@ class EqualWeightPortfolioConstructor:
 
         for slot in self._ordered_slots:
             entry_sig = sig_by_slot.get(slot.slot_id)
-            if entry_sig is None or entry_entry_sig.direction == 0:
+            if entry_sig is None or entry_sig.direction == 0:
                 continue
 
             w = slot_weights.get(slot.slot_id, 0.0)
