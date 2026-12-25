@@ -38,6 +38,18 @@ ALLOWED_IMPORTS: dict[str, frozenset[str]] = {
             "regimes",
         }
     ),
+    "trade_management": frozenset(
+        {
+            "domain",
+            "config",
+            "observability",
+            "data",
+            "brokers",
+            "governance",
+            "strategies",
+            "regimes",
+        }
+    ),
     "portfolio": frozenset(
         {
             "domain",
@@ -81,6 +93,7 @@ ALLOWED_IMPORTS: dict[str, frozenset[str]] = {
             "data",
             "brokers",
             "governance",
+            "trade_management",
             "risk",
             "execution",
         }
@@ -109,6 +122,7 @@ ALLOWED_IMPORTS: dict[str, frozenset[str]] = {
             "regimes",
             "selection",
             "portfolio",
+            "trade_management",
             "risk",
             "execution",
             "simulation",
@@ -127,6 +141,7 @@ ALLOWED_IMPORTS: dict[str, frozenset[str]] = {
             "regimes",
             "selection",
             "portfolio",
+            "trade_management",
             "risk",
             "execution",
             "simulation",
