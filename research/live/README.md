@@ -162,3 +162,47 @@ owner limits (1% risk/trade, 2% aggregate open risk, 4 concurrent positions, 2.5
 When an already-running ledger transitions to the new breaker configuration, a hash-chained
 `config_change` event is appended without rewriting prior history. Note that pre-registered
 standalone forecast bands were calibrated without rolling breakers and remain unchanged.
+
+### Blocking Data-Quality Gate
+Before every live poll decision, `apexlive.feed.evaluate_bar_data_quality` checks feed health,
+OHLC invariants, clock skew (`<= 10s`), open-market gaps, and bar staleness. Any failure forces
+`decision_action="NO_TRADE"` with explicit reason codes (`DQ_BAD_OHLC`, `DQ_GAP_OPEN_MARKET`,
+`DQ_CLOCK_SKEW`, `DQ_STALE_FEED`, `DQ_FEED_UNHEALTHY`) logged to the hash-chained ledger.
+
+### Kill Switch & Per-Book Suspension (Manual Resume Required)
+- Global kill switch (halts all new entries across all books immediately; `--flatten` closes open paper positions):
+  ```bash
+  uv run --no-sync python scripts/kill_switch.py --output-dir /workspace/apex-shadow activate --reason "operator halt" [--flatten]
+  uv run --no-sync python scripts/kill_switch.py --output-dir /workspace/apex-shadow status
+  uv run --no-sync python scripts/kill_switch.py --output-dir /workspace/apex-shadow clear --reason "reviewed and cleared"
+  ```
+- Monitor `DISABLE` / `SUSPEND` recommendations automatically set per-book flags under
+  `/workspace/apex-shadow/controls/suspended_books.json` and log `book_suspension` events to
+  the book's ledger. Resuming a suspended/disabled book is always manual:
+  ```bash
+  uv run --no-sync python scripts/kill_switch.py --output-dir /workspace/apex-shadow resume-book --config-id <CONFIG_ID> --reason "reviewed"
+  ```
+
+### MT5 Bridge Isolation & Hung-Bridge Detection
+- Production shadow uses port `18812`; batch/history exports use dedicated port `18813`
+  (`./scripts/mt5_supervisor.sh start-batch` / `stop-batch`) so research downloads never block shadow.
+- `mt5_supervisor.sh` runs an active read probe (`python -m apexlive.mt5_client --health-check`)
+  with a short timeout and kills/restarts the bridge if it hangs while still listening on the port.
+
+### Off-Box Ledger Backup & Anchoring (Secret Gist)
+- Run `./scripts/backup_ledgers.sh backup` (also triggered automatically on shadow restarts and
+  intended for daily execution) to upload all `*.jsonl` ledgers plus `heads_manifest.json` to a
+  GitHub **secret gist** (its revision history serves as an append-only off-box anchor log).
+- **Security note:** A GitHub secret gist is **unlisted, not private** — anyone with the URL can
+  read it. Shadow ledgers contain only paper trading decisions and never any secrets or credentials.
+- Verify local ledgers against the latest anchored heads (detects deletion, truncation, or rewrites):
+  ```bash
+  ./scripts/backup_ledgers.sh verify
+  ```
+
+### Boot Recovery
+- Use `/workspace/apex-live-run/research/live/scripts/boot_start.sh` to start both the MT5
+  supervisor and the shadow supervisor after a reboot.
+- On hosts with `cron`, install `@reboot /workspace/apex-live-run/research/live/scripts/boot_start.sh >> /workspace/apex-shadow/boot.log 2>&1`.
+  (Note: the current container environment has no `cron` or `systemd` user session, so `boot_start.sh`
+  is the documented startup entrypoint.)

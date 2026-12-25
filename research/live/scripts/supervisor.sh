@@ -16,6 +16,8 @@ mkdir -p "${SHADOW_DIR}"
 _loop() {
   trap 'if [[ -f "${CHILD_PID_FILE}" ]]; then kill "$(cat "${CHILD_PID_FILE}")" 2>/dev/null || true; fi; exit 0' TERM INT
   while true; do
+    echo "$(date -u +"%Y-%m-%dT%H:%M:%SZ") [supervisor] running off-box ledger backup/anchor..." >> "${LOG_FILE}"
+    "${SCRIPT_DIR}/backup_ledgers.sh" backup >> "${LOG_FILE}" 2>&1 || true
     echo "$(date -u +"%Y-%m-%dT%H:%M:%SZ") [supervisor] starting apexlive shadow service..." >> "${LOG_FILE}"
     (
       cd "${LIVE_DIR}"

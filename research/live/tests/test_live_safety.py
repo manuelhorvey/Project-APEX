@@ -486,3 +486,58 @@ def test_per_book_suspension_and_manual_resume(tmp_path: Path) -> None:
     assert resume_book(tmp_path, "T09_BTC_D1_CENT", reason="owner reviewed") is True
     assert is_book_suspended(tmp_path, "T09_BTC_D1_CENT") is None
     assert verify_ledger(ledger_path).valid is True
+
+
+def test_anchor_manifest_verifies_growth_and_detects_truncation_and_rewrite(
+    tmp_path: Path,
+) -> None:
+    from apexlive.anchor import build_heads_manifest, verify_against_manifest
+
+    ledgers_dir = tmp_path / "ledgers"
+    ledgers_dir.mkdir(parents=True)
+    lp = ledgers_dir / "T09_BTC_D1_CENT.jsonl"
+    led = HashChainLedger(lp)
+    led.write_header(
+        config_id="T09_BTC_D1_CENT",
+        strategy_name="T09_BTC_DONCHIAN_ENSEMBLE",
+        profile_id="exness-standard-cent",
+        symbol="BTCUSD",
+        timeframe="D1",
+        params={},
+        initial_equity_usd=500.0,
+        forecast_commit_sha="test-sha",
+    )
+    led.append_decision({"bar_open_time_utc": "2026-01-01T00:00:00+00:00", "equity_usd": 500.0})
+    manifest = build_heads_manifest(tmp_path)
+    assert manifest["ledger_count"] == 1
+    assert manifest["ledgers"]["T09_BTC_D1_CENT"]["record_count"] == 2
+
+    # Appending more decisions still verifies cleanly against the earlier anchor
+    led.append_decision({"bar_open_time_utc": "2026-01-02T00:00:00+00:00", "equity_usd": 505.0})
+    ok, errs = verify_against_manifest(tmp_path, manifest)
+    assert ok is True and errs == []
+
+    # Truncating the ledger below the anchored record_count is detected
+    lines = lp.read_text(encoding="utf-8").splitlines()
+    lp.write_text(lines[0] + "\n", encoding="utf-8")
+    ok_t, errs_t = verify_against_manifest(tmp_path, manifest)
+    assert ok_t is False
+    assert any("TRUNCATION_DETECTED" in e for e in errs_t)
+
+    # Rewriting history with a brand-new valid chain of the same length is detected
+    lp.unlink()
+    forged = HashChainLedger(lp)
+    forged.write_header(
+        config_id="T09_BTC_D1_CENT",
+        strategy_name="T09_BTC_DONCHIAN_ENSEMBLE",
+        profile_id="exness-standard-cent",
+        symbol="BTCUSD",
+        timeframe="D1",
+        params={"forged": True},
+        initial_equity_usd=500.0,
+        forecast_commit_sha="test-sha",
+    )
+    forged.append_decision({"bar_open_time_utc": "2026-01-01T00:00:00+00:00", "equity_usd": 999.0})
+    ok_r, errs_r = verify_against_manifest(tmp_path, manifest)
+    assert ok_r is False
+    assert any("REWRITE_DETECTED" in e for e in errs_r)
