@@ -2,6 +2,28 @@
 
 from __future__ import annotations
 
+from apex.risk.authority import (
+    IndependentRiskAuthority,
+    sign_decision,
+    verify_decision_signature,
+)
+from apex.risk.drawdown import (
+    DailyDrawdownTracker,
+    RollingDrawdownBreaker,
+    RollingDrawdownWindow,
+    compute_atr,
+    compute_ewma_vol_scale,
+    rolling_reason_code,
+    trading_day_key,
+)
+from apex.risk.exposure import (
+    ExposureCheckResult,
+    ExtendedRiskLimits,
+    check_correlation_concentration,
+    check_currency_exposure,
+    check_margin_and_leverage,
+    default_correlation_group,
+)
 from apex.risk.interfaces import (
     KillSwitch,
     KillSwitchState,
@@ -9,11 +31,95 @@ from apex.risk.interfaces import (
     RiskState,
     RiskStateStore,
 )
+from apex.risk.ipc import (
+    RiskAuthorityClient,
+    RiskAuthorityServer,
+    decision_from_dict,
+    decision_to_dict,
+    dispatch_rpc_request,
+    intent_from_dict,
+    intent_to_dict,
+    portfolio_state_from_dict,
+    portfolio_state_to_dict,
+    serve_stdio,
+)
+from apex.risk.kill_switch import (
+    KILL_SWITCH_SCHEMA_VERSION,
+    FileKillSwitch,
+    KillSwitchAuditEntry,
+)
+from apex.risk.reasons import RiskReasonCode
+from apex.risk.sizing import (
+    SizingResult,
+    compute_notional_usd,
+    compute_position_risk_usd,
+    compute_required_margin_usd,
+    estimate_spread_cost_per_lot_usd,
+    min_stop_distance_price,
+    resolve_currency_to_usd,
+    round_volume_down,
+    size_fixed_fractional,
+    value_per_price_unit_per_lot_usd,
+)
+from apex.risk.state import (
+    STATE_SCHEMA_VERSION,
+    FileRiskStateStore,
+    PersistedRiskSnapshot,
+    RiskStateCorruptionError,
+    atomic_write_json,
+    compute_payload_hash,
+)
 
 __all__ = [
+    "KILL_SWITCH_SCHEMA_VERSION",
+    "STATE_SCHEMA_VERSION",
+    "DailyDrawdownTracker",
+    "ExposureCheckResult",
+    "ExtendedRiskLimits",
+    "FileKillSwitch",
+    "FileRiskStateStore",
+    "IndependentRiskAuthority",
     "KillSwitch",
+    "KillSwitchAuditEntry",
     "KillSwitchState",
+    "PersistedRiskSnapshot",
     "RiskAuthority",
+    "RiskAuthorityClient",
+    "RiskAuthorityServer",
+    "RiskReasonCode",
     "RiskState",
+    "RiskStateCorruptionError",
     "RiskStateStore",
+    "RollingDrawdownBreaker",
+    "RollingDrawdownWindow",
+    "SizingResult",
+    "atomic_write_json",
+    "check_correlation_concentration",
+    "check_currency_exposure",
+    "check_margin_and_leverage",
+    "compute_atr",
+    "compute_ewma_vol_scale",
+    "compute_notional_usd",
+    "compute_payload_hash",
+    "compute_position_risk_usd",
+    "compute_required_margin_usd",
+    "decision_from_dict",
+    "decision_to_dict",
+    "default_correlation_group",
+    "dispatch_rpc_request",
+    "estimate_spread_cost_per_lot_usd",
+    "intent_from_dict",
+    "intent_to_dict",
+    "min_stop_distance_price",
+    "portfolio_state_from_dict",
+    "portfolio_state_to_dict",
+    "resolve_currency_to_usd",
+    "rolling_reason_code",
+    "round_volume_down",
+    "serve_stdio",
+    "sign_decision",
+    "size_fixed_fractional",
+    "trading_day_key",
+    "value_per_price_unit_per_lot_usd",
+    "verify_decision_signature",
 ]
