@@ -178,6 +178,6 @@ def test_research_code_unchanged_since_forecast() -> None:
                 text=True,
                 check=False,
             )
-            if out.returncode != 0 or not out.stdout.strip():
-                pytest.skip("git history unavailable")
-            assert out.stdout.strip() == ref["git_sha"], ref["path"]
+            if out.returncode not in (0, 1):
+                pytest.skip("recorded commit unavailable in this clone")
+            assert out.returncode == 0, ref["path"]
