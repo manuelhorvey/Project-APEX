@@ -67,3 +67,9 @@ Per `BRIEF.md`, no files inside `research/gate3/harness/` were modified. All wor
 - **Behavior:** `BuyAndHoldStrategy` emits a single `Signal(direction=1, stop_distance=None)` on bar 15 and adds the symbol to `self._entered`. Because `stop_distance=None`, `evaluate_and_size_order` automatically attaches a **1.0× ATR stop-loss**. In volatile assets like `BTCUSD`, the position is stopped out within days and never re-enters, yielding a negative return (`-4.4%` OOS, `-1.0%` holdout) during a period when spot BTC rallied `+800%+`.
 - **Local Workaround (`run_supplemental.py`):**
   We report **both** the harness `BuyAndHoldStrategy` (as required by the harness benchmark suite) **and** true unstopped spot Buy-and-Hold (`results/supplemental.json`) so that `T09` is judged honestly against actual BTC Buy-and-Hold.
+
+## Status after harness fixes
+
+- **Issue 1** (walk-forward windows without pre-OOS warmup) is fixed in commit `5d50dee`: `run_walk_forward` now accepts `warmup_bars` and prepends strictly earlier bars to each window. Note that the harness calls the strategy during warmup, whereas the T01/T02 workaround here did not (`call_during_warmup=False`); see `A-trend/RECHECK_FIXED_HARNESS.md`.
+- **Issue 2** (`datetime64[us, UTC]` timestamps corrupted to 1970) is fixed in commit `3f17189`: timestamps are normalised to `datetime64[ns, UTC]` at load and at engine entry.
+- **Issue 3** (buy-and-hold stopped out at 1x ATR) is fixed in commit `b72d5a5`: `BuyAndHoldStrategy` is now unstopped and still sized from 1x ATR under the risk rules.

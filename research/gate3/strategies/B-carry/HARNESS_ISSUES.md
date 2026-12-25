@@ -23,3 +23,8 @@ Core harness files in `research/gate3/harness/` were NOT modified.
 - **Location**: `apexbt/validation.py` (L435).
 - **Description**: `run_walk_forward`, `run_cost_sensitivity`, and `run_parameter_sensitivity` instantiate `BacktestEngine` directly rather than accepting an `engine_factory` parameter.
 - **Local Workaround**: Implemented `run_walk_forward_tv`, `run_cost_sensitivity_tv`, and `run_parameter_sensitivity_tv` in `carry_engine.py` that mirror `apexbt.validation` identically while accepting an `engine_factory` and logging every run to `apexbt.TrialsLedger`.
+
+## Status after harness fixes
+
+- The three harness issues fixed after Gate 3 (timestamps `3f17189`, walk-forward warmup `5d50dee`, buy-and-hold `b72d5a5`) are separate from the two issues logged here.
+- **Issue 1** (static `SwapRateConfig(mode="rate_diff")`) and **Issue 2** (hard-coded `BacktestEngine` in the validation runners) are not fixed; the local workarounds above still apply.

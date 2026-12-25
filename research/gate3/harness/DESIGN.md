@@ -37,3 +37,27 @@ Vectorised engines either omit these constraints or require complex iterative pa
 3. **Spread modelling:** When Parquet data lacks a `spread` column (e.g. Yahoo Finance D1), the engine falls back to static per-symbol spreads from Gate 2 Specialist E scaled by `spread_stress_mult` (1x/1.5x/2x). Intraday spread widening around news and rollover is not captured until tick/bid-ask data is supplied.
 4. **Public-web broker profile gaps:** Live Exness swaps, stops levels, and floating spreads are not published on Exness's public pages and must be populated from live MT5 `symbol_info` before Gate 4/5 ratification.
 5. **Margin / leverage simulation:** The harness enforces strict equity-based risk limits (1% per trade, 2% aggregate, 2.5% daily DD) rather than broker margin-call / stop-out mechanics, which are far looser than the owner's 1% risk budget on leveraged FX/CFD accounts.
+
+## 6. Issues Found by Gate 3 Specialists and Fixed
+
+The Gate 3 specialists logged harness issues in `research/gate3/strategies/*/HARNESS_ISSUES.md`
+and worked around them locally. Three of them are now fixed in the harness:
+
+| Issue | Fix | Commit |
+| --- | --- | --- |
+| `_SymbolArrays` read `ts` with `astype("int64")`, so `datetime64[us, UTC]` frames (BTCUSD, spread sidecars) became 1970 timestamps when mixed with `datetime64[ns, UTC]` frames. | Every `ts` column is converted to `datetime64[ns, UTC]` in the engine and in the OHLC loader/validator. | `3f17189` |
+| `run_walk_forward` evaluated each window without pre-window history, so strategies whose lookback was at least the window length never traded. | `run_walk_forward(..., warmup_bars=None)` prepends strictly earlier bars to each in-sample and out-of-sample window, discards signals during warmup, and counts only window bars. Default: the strategy's declared lookback, else `ValidationConfig.warmup_bars` (0). `warmup_bars=0` restores the old behaviour. | `5d50dee` |
+| `BuyAndHoldStrategy` received the default 1x ATR stop and never re-entered, so it was not buy-and-hold. | New `Signal.attach_stop` flag (default `True`). Buy-and-hold is sized from `stop_atr_mult` x ATR(14) (default 1.0) but carries no stop, and is held to the end of the run. | `b72d5a5` |
+
+Notes on the warmup fix:
+
+- During warmup the inner strategy is called on every bar, so stateful strategies advance, but
+  its signals are discarded. Specialist A's T01/T02 runs did not call the strategy during warmup
+  (`call_during_warmup=False`), which changes the phase of T01's rebalance counter; its T09 runs
+  did call it. Results can therefore differ slightly from the specialists' local workarounds.
+- Warmup bars are taken from whatever history precedes the window, including bars before a
+  specialist's chosen development start date.
+
+Still open (not fixed here): Specialist B's static `SwapRateConfig(mode="rate_diff")` and the
+hard-coded `BacktestEngine` in the validation runners, and Specialist D's `MISSING_FX_RATE` skips
+for crosses when the USD conversion pair is not loaded.

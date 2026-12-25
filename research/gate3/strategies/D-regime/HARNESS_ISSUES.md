@@ -18,3 +18,9 @@ Per `BRIEF.md`, no files inside `research/gate3/harness/` were edited. All issue
 ## 3. `MISSING_FX_RATE` Skips for Crosses Without Quote-Currency USD Pair
 - **Observation:** In our 8-symbol Trend universe and 6-symbol FX Reversion universe, `AUDCAD` generated `MISSING_FX_RATE` skips because `USDCAD` was not included in the loaded universe dict (and `fx_rates_fallback_to_usd` was left empty).
 - **Impact:** Identical across `BASE`, `Q07`, `Q01`, and `Q02` on every profile × horizon, so all filter-vs-base and Q01/Q02-vs-Q07 comparisons remain strictly apples-to-apples across the remaining 7 Trend / 5 Reversion active instruments. Noted transparently in `report.md`.
+
+## Status after harness fixes
+
+- **Issue 1** (`run_walk_forward` slices OOS without pre-OOS warm-up bars) is fixed in commit `5d50dee`: `run_walk_forward` now accepts `warmup_bars` and prepends strictly earlier bars to each window. The missing hook for injecting IS-fitted stateful models into the OOS strategy instance is not addressed by this fix.
+- **Issue 2** (`_SymbolArrays` timestamp precision) is fixed in commit `3f17189`: timestamps are normalised to `datetime64[ns, UTC]` at load and at engine entry.
+- **Issue 3** (`MISSING_FX_RATE` skips for crosses) is not a harness defect fix in this round and remains as documented above.

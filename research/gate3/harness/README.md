@@ -138,3 +138,9 @@ editable install created by `uv sync` inside `research/gate3/harness`. The Parqu
 stored in Git; rebuild it with the scripts in `research/gate3/data/` or point `APEX_DATA_ROOT` at an
 existing copy. The tests use the small fixtures in `tests/fixtures/` and the committed broker
 profiles, so they do not need the full data set.
+
+## Fixed issues
+
+Three harness issues reported by the Gate 3 specialists are fixed: mixed `datetime64[us]`/`[ns]`
+timestamps (`3f17189`), missing pre-window warmup in `run_walk_forward` (`5d50dee`), and the
+stopped buy-and-hold benchmark (`b72d5a5`). See `DESIGN.md`, section 6.

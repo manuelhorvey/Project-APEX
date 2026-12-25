@@ -7,3 +7,8 @@
 2. **Walk-forward OOS slice warmup interaction (`run_walk_forward`)**:
    - `apexbt.validation.run_walk_forward()` slices each OOS fold DataFrame strictly to `[oos_start, oos_end]` without prepending a lookback warmup prefix. For strategies whose lookback exceeds `oos_bars` (specifically R04 on D1 when `coint_window=250` is selected in-sample while `oos_bars=126`), the OOS fold cannot reach `len(view) >= 250` and emits 0 trades.
    - **Handling**: Documented explicitly for R04 D1; full 10-year development parameter sensitivity (`param_sensitivity_dev`) and H4/H1 walk-forward folds (`oos_bars > coint_window`) still provide complete evidence on R04, and R09/S01-S02 (`bb_window <= 40`) are unaffected on every horizon.
+
+## Status after harness fixes
+
+- **Issue 1** (`datetime64[us, UTC]` vs `datetime64[ns, UTC]` timestamps) is fixed in commit `3f17189`: timestamps are normalised to `datetime64[ns, UTC]` at load and at engine entry.
+- **Issue 2** (walk-forward OOS slices without warmup) is fixed in commit `5d50dee`: `run_walk_forward` now accepts `warmup_bars` (default: the strategy's declared lookback, else `ValidationConfig.warmup_bars`). The R04 D1 results in this report were produced with the unfixed harness.
