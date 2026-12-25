@@ -27,9 +27,14 @@ from apex.simulation.models import (
     trigger_offset,
 )
 from apex.simulation.simulator import RealisticExecutionSimulator
+from apex.simulation.trade_management import (
+    FaultInjectionConfig,
+    TradeManagedSimulatedBroker,
+)
 
 __all__ = [
     "ExecutionSimulator",
+    "FaultInjectionConfig",
     "FixedLatencyModel",
     "InstrumentSimSpec",
     "LatencyModel",
@@ -43,6 +48,7 @@ __all__ = [
     "SpreadSlippageModel",
     "SwapCalculator",
     "SwapRateSpec",
+    "TradeManagedSimulatedBroker",
     "apply_entry_fill_price",
     "apply_exit_fill_price",
     "is_weekend_bar",
