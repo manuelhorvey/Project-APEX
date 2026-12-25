@@ -55,3 +55,19 @@ missing ledger.
 4. Restore only from an anchored copy, following
    [backup-restore.md](backup-restore.md), and record the restore as an incident.
 5. Release the kill switch only after verification passes against all anchors.
+
+## Trade Management: Unprotected or Unverifiable Position (ADR-0007)
+
+### Trigger Conditions
+- `ProtectionVerifierAdapter` reports `UNPROTECTED` (including broker `stop_price == 0` / `None`), `PROTECTED_MISMATCH` (stop regression), `UNVERIFIED` (disconnect or stale feed), or `UNEXPECTED` (broker position absent from local state).
+- `PositionStateStore` raises `StateCorruptionError` on restart.
+
+### Automated Owner-Approved Response (Paper / Demo Default)
+1. **Re-place stop:** `EmergencyProtectionController` proposes `EMERGENCY_REPLACE_STOP` (up to `max_replace_attempts=2` within `replace_timeout_seconds=15s`).
+2. **Escalate if unconfirmed:** If broker snapshot does not confirm `PROTECTED` within timeout/attempts (or on disconnect / stale feed / unexpected exposure), the controller requests immediate **flatten** (`CLOSE`) through `ModificationRiskGate`, sets `halt_new_entries=True`, and emits `CRITICAL` alert + ledger audit events.
+
+### Operator Recovery Checklist
+1. Verify broker terminal connectivity and inspect broker open positions and deal history directly.
+2. Confirm no unhedged or stop-less exposure remains on the broker.
+3. Inspect `TM_*` audit events and `PositionStateStore` integrity checksum before clearing the new-entry halt.
+4. Never manually widen a protective stop beyond `initial_stop` or re-enable entries until broker truth and local state agree 100%.

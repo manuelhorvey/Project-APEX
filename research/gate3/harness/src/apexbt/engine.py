@@ -7,6 +7,7 @@ import math
 import uuid
 from collections.abc import Callable
 from datetime import datetime
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -78,6 +79,8 @@ class BacktestEngine:
         data: dict[str, pd.DataFrame],
         strategy: Strategy,
         run_id: str | None = None,
+        *,
+        trade_management_hook: Any | None = None,
     ) -> BacktestResult:
         """Run a strictly causal backtest over data (canonical symbol -> OHLC DataFrame)."""
         if not data:
@@ -336,6 +339,97 @@ class BacktestEngine:
 
             pending_orders = remaining_pending
 
+            # 3b. Apply trade-management modifications decided at bar t-1 close (default OFF)
+            if trade_management_hook is not None:
+                pos_by_id = {p.position_id: p for p in open_positions}
+                for qm in trade_management_hook.pop_queued_for_open():
+                    tm_pos = pos_by_id.get(qm.position_id)
+                    if tm_pos is None or tm_pos not in open_positions:
+                        continue
+                    idx = active_syms_now.get(tm_pos.symbol)
+                    if idx is None:
+                        continue
+                    prop = qm.proposal
+                    act = str(prop.action.value)
+                    if act == "MOVE_STOP" and prop.requested_stop is not None:
+                        if (
+                            tm_pos.side == Side.LONG and prop.requested_stop > tm_pos.stop_price
+                        ) or (
+                            tm_pos.side == Side.SHORT and prop.requested_stop < tm_pos.stop_price
+                        ):
+                            tm_pos.stop_price = float(prop.requested_stop)
+                            trade_management_hook.record_applied(prop)
+                    elif act == "MOVE_TARGET" and prop.requested_target is not None:
+                        tm_pos.target_price = float(prop.requested_target)
+                        trade_management_hook.record_applied(prop)
+                    elif act in ("PARTIAL_CLOSE", "CLOSE"):
+                        arr = arrays[tm_pos.symbol]
+                        b_open = float(arr.open[idx])
+                        raw_sp = float(arr.spread[idx])
+                        bar_sp = raw_sp if math.isfinite(raw_sp) else None
+                        wk_gap = is_weekend_gap_bar(prev_ts_by_sym.get(tm_pos.symbol), ts_dt)
+                        sp = effective_spread_price(tm_pos.symbol, bar_sp, self.profile, cfg.costs)
+                        slip = slippage_per_side_price(
+                            tm_pos.symbol, sp, cfg.costs, is_weekend_gap=wk_gap
+                        )
+                        basis = price_basis_for_symbol(tm_pos.symbol, cfg.costs)
+                        exit_px = apply_exit_fill_price(tm_pos.side, b_open, sp, slip, basis)
+                        held = max(
+                            1, bar_num - pos_entry_bar_count.get(tm_pos.position_id, bar_num)
+                        )
+                        req_lots = float(prop.close_lots or tm_pos.lots)
+                        if act == "CLOSE" or req_lots >= tm_pos.lots - 1e-9:
+                            trade, realized_net = self._close_position(
+                                pos=tm_pos,
+                                exit_ts=ts_dt,
+                                exit_price=exit_px,
+                                spread_price=sp,
+                                slippage_price=slip,
+                                exit_reason=f"tm_{prop.reason_code.lower()}",
+                                exit_adverse=exit_adverse_price(tm_pos.side, sp, slip, basis),
+                                bars_held=held,
+                                fx_to_usd=fx_open,
+                            )
+                            trades.append(trade)
+                            balance_usd += realized_net
+                            open_positions.remove(tm_pos)
+                            trade_management_hook.record_applied(prop)
+                        elif req_lots > 0:
+                            frac = req_lots / tm_pos.lots
+                            partial_pos = Position(
+                                position_id=tm_pos.position_id,
+                                symbol=tm_pos.symbol,
+                                side=tm_pos.side,
+                                lots=req_lots,
+                                entry_ts=tm_pos.entry_ts,
+                                entry_price=tm_pos.entry_price,
+                                stop_price=tm_pos.stop_price,
+                                target_price=tm_pos.target_price,
+                                initial_risk_usd=tm_pos.initial_risk_usd * frac,
+                                entry_cost_usd=tm_pos.entry_cost_usd * frac,
+                                accumulated_swap_usd=tm_pos.accumulated_swap_usd * frac,
+                                last_swap_date=tm_pos.last_swap_date,
+                                tag=tm_pos.tag,
+                            )
+                            trade, realized_net = self._close_position(
+                                pos=partial_pos,
+                                exit_ts=ts_dt,
+                                exit_price=exit_px,
+                                spread_price=sp,
+                                slippage_price=slip,
+                                exit_reason=f"tm_{prop.reason_code.lower()}",
+                                exit_adverse=exit_adverse_price(tm_pos.side, sp, slip, basis),
+                                bars_held=held,
+                                fx_to_usd=fx_open,
+                            )
+                            trades.append(trade)
+                            balance_usd += realized_net
+                            tm_pos.lots = round(tm_pos.lots - req_lots, 8)
+                            tm_pos.initial_risk_usd *= 1.0 - frac
+                            tm_pos.entry_cost_usd *= 1.0 - frac
+                            tm_pos.accumulated_swap_usd *= 1.0 - frac
+                            trade_management_hook.record_applied(prop)
+
             # 4. Check stop-loss and take-profit hits on current bar (OHLC)
             for pos in list(open_positions):
                 idx = active_syms_now.get(pos.symbol)
@@ -502,6 +596,17 @@ class BacktestEngine:
                         tag=sig.tag,
                         attach_stop=bool(sig.attach_stop),
                     )
+                )
+
+            if trade_management_hook is not None and open_positions:
+                trade_management_hook.on_bar_close(
+                    ts_dt=ts_dt,
+                    open_positions=open_positions,
+                    arrays=arrays,
+                    last_seen_idx=last_seen_idx,
+                    profile=self.profile,
+                    atr_period=cfg.risk.atr_period,
+                    daily_halted=daily_halted or rolling_halted,
                 )
 
         metrics = compute_metrics(
