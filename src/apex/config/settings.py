@@ -7,6 +7,7 @@ vault via `SecretStr` and are never persisted in YAML/JSON config files.
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -14,6 +15,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 __all__ = [
     "SUPPORTED_SCHEMA_VERSION",
     "ApexSettings",
+    "CalendarSettings",
     "Environment",
     "ExecutionSafetyConfig",
     "ObservabilityConfig",
@@ -79,6 +81,36 @@ class ObservabilityConfig(BaseModel):
     service_name: str = Field(default="apex")
 
 
+class CalendarSettings(BaseModel):
+    """Local economic-calendar snapshot source settings."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    snapshot_path: str | None = Field(
+        default=None,
+        description=(
+            "Local JSON or CSV economic-calendar snapshot path. "
+            "None means no calendar source is configured."
+        ),
+    )
+    snapshot_format: Literal["auto", "json", "csv"] = Field(default="auto")
+    csv_source_id: str | None = Field(
+        default=None,
+        description="Required when loading a CSV snapshot. Never invented.",
+    )
+    csv_refreshed_at: str | None = Field(
+        default=None,
+        description=(
+            "Caller-supplied timezone-aware ISO-8601 refresh timestamp for CSV "
+            "snapshots. Never invented."
+        ),
+    )
+    stale_after_seconds: float = Field(default=21600.0, gt=0.0)
+    fail_safe_mode: Literal["TREAT_AS_ACTIVE", "RAISE"] = Field(
+        default="TREAT_AS_ACTIVE"
+    )
+
+
 class ApexSettings(BaseSettings):
     """Top-level typed runtime configuration for Project APEX."""
 
@@ -97,6 +129,7 @@ class ApexSettings(BaseSettings):
         default_factory=ExecutionSafetyConfig
     )
     observability: ObservabilityConfig = Field(default_factory=ObservabilityConfig)
+    calendar: CalendarSettings = Field(default_factory=CalendarSettings)
     trade_management_enabled: bool = Field(
         default=False,
         description=(

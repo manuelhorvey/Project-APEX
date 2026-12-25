@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from apex.runtime.calendar import build_calendar_provider, calendar_source_configured
 from apex.runtime.config import (
     BookRuntimeConfig,
+    CalendarRuntimeConfig,
     MonitoringRuntimeConfig,
     RiskRuntimeConfig,
     RuntimeConfig,
@@ -16,12 +18,15 @@ from apex.runtime.replay import ReplaySummary, run_replay, run_shadow_loop
 __all__ = [
     "ApexPipeline",
     "BookRuntimeConfig",
+    "CalendarRuntimeConfig",
     "CycleReport",
     "MonitoringRuntimeConfig",
     "ReplaySummary",
     "RiskRuntimeConfig",
     "RuntimeConfig",
     "SimulationRuntimeConfig",
+    "build_calendar_provider",
+    "calendar_source_configured",
     "load_runtime_config",
     "run_replay",
     "run_shadow_loop",

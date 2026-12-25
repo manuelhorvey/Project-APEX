@@ -18,6 +18,7 @@ from apex.domain import ConfigError, Timeframe
 
 __all__ = [
     "BookRuntimeConfig",
+    "CalendarRuntimeConfig",
     "MonitoringRuntimeConfig",
     "RiskRuntimeConfig",
     "RuntimeConfig",
@@ -93,6 +94,41 @@ class MonitoringRuntimeConfig(BaseModel):
     heartbeat_filename: str = Field(default="heartbeat.json", min_length=1)
 
 
+class CalendarRuntimeConfig(BaseModel):
+    """Local economic-calendar snapshot source for the runtime pipeline.
+
+    `snapshot_path` of None (or blank) means no calendar source is configured.
+    CSV snapshots require caller-supplied `csv_source_id` and
+    `csv_refreshed_at`; those values are never invented.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    snapshot_path: str | None = Field(
+        default=None,
+        description=(
+            "Local JSON or CSV economic-calendar snapshot path. "
+            "None means no calendar source is configured."
+        ),
+    )
+    snapshot_format: Literal["auto", "json", "csv"] = Field(default="auto")
+    csv_source_id: str | None = Field(
+        default=None,
+        description="Required when loading a CSV snapshot. Never invented.",
+    )
+    csv_refreshed_at: str | None = Field(
+        default=None,
+        description=(
+            "Caller-supplied timezone-aware ISO-8601 refresh timestamp for CSV "
+            "snapshots. Never invented."
+        ),
+    )
+    stale_after_seconds: float = Field(default=21600.0, gt=0.0)
+    fail_safe_mode: Literal["TREAT_AS_ACTIVE", "RAISE"] = Field(
+        default="TREAT_AS_ACTIVE"
+    )
+
+
 class RuntimeConfig(BaseModel):
     """Top-level config-driven specification for `ApexPipeline`."""
 
@@ -112,6 +148,7 @@ class RuntimeConfig(BaseModel):
             "shadow/replay behaviour stays identical until explicitly enabled."
         ),
     )
+    calendar: CalendarRuntimeConfig = Field(default_factory=CalendarRuntimeConfig)
     execution_safety: ExecutionSafetyConfig = Field(
         default_factory=ExecutionSafetyConfig
     )

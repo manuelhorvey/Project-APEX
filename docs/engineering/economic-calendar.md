@@ -107,9 +107,115 @@ empty window list for an unassessed calendar.
 
 A **fresh** snapshot with zero events is assessed: `active_windows` returns `()`.
 
-## 7. Out of scope
+## 7. Runtime and CLI configuration
 
-- Wiring the adapter into `apex.runtime` or CLI (owned by other streams)
+The adapter is wired into `ApexSettings`, `RuntimeConfig`, `ApexPipeline`, and
+the `apex` CLI. Wiring never unlocks live execution: `ExecutionInterlock`
+remains hard-locked and `LIVE_BROKER` is still refused. `trade_management_enabled`
+defaults to `False` on both `ApexSettings` and `RuntimeConfig`. Calendar windows
+affect trade management only when trade management is explicitly enabled.
+
+`NullCalendarProvider` and `StaticCalendarProvider` remain the deterministic
+providers for unit tests and injected replay.
+
+### 7.1 Unconfigured versus configured sources
+
+| State | Runtime behaviour |
+| --- | --- |
+| No `snapshot_path` | No calendar source. `ApexPipeline` uses `NullCalendarProvider`. `active_windows` returns `()`. The runtime does not invent events and does not emit `CALENDAR_FAILSAFE`. |
+| `snapshot_path` set to a fresh JSON/CSV snapshot | `EconomicCalendarAdapter` loads caller-supplied events only. |
+| Snapshot missing, stale, malformed, or otherwise unassessed | Fail-closed policy from `fail_safe_mode` (default `TREAT_AS_ACTIVE` → HIGH window `event_id=CALENDAR_FAILSAFE`). `RAISE` raises `CalendarError`; the pipeline fail-closes rather than assuming a quiet calendar. |
+
+CSV snapshots still require caller-supplied `csv_source_id` and
+`csv_refreshed_at`. The runtime never fabricates those values.
+
+HTTP calendar URLs and API keys are not runtime/CLI options. Secrets stay in
+the environment or vault and are forbidden in config files.
+
+### 7.2 `ApexSettings` / environment
+
+Nested settings object `calendar` (environment prefix `APEX_`, nested delimiter `__`):
+
+| Field | Default | Environment variable | Meaning |
+| --- | --- | --- | --- |
+| `calendar.snapshot_path` | `null` | `APEX_CALENDAR__SNAPSHOT_PATH` | Local JSON or CSV snapshot path |
+| `calendar.snapshot_format` | `auto` | `APEX_CALENDAR__SNAPSHOT_FORMAT` | `auto`, `json`, or `csv` |
+| `calendar.csv_source_id` | `null` | `APEX_CALENDAR__CSV_SOURCE_ID` | Required for CSV snapshots |
+| `calendar.csv_refreshed_at` | `null` | `APEX_CALENDAR__CSV_REFRESHED_AT` | Required timezone-aware ISO-8601 CSV refresh time |
+| `calendar.stale_after_seconds` | `21600` | `APEX_CALENDAR__STALE_AFTER_SECONDS` | Snapshot age limit (6 hours) |
+| `calendar.fail_safe_mode` | `TREAT_AS_ACTIVE` | `APEX_CALENDAR__FAIL_SAFE_MODE` | `TREAT_AS_ACTIVE` or `RAISE` |
+
+Example YAML fragment for `apex check-config`:
+
+```yaml
+schema_version: "1.0"
+calendar:
+  snapshot_path: /var/apex/calendar/snapshot.json
+  snapshot_format: json
+  stale_after_seconds: 21600
+  fail_safe_mode: TREAT_AS_ACTIVE
+```
+
+### 7.3 `RuntimeConfig` YAML/JSON
+
+`apex run-shadow` and `apex replay` load `RuntimeConfig`. The same fields live
+under the top-level `calendar` mapping:
+
+```yaml
+schema_version: "1.0"
+trade_management_enabled: false
+calendar:
+  snapshot_path: /var/apex/calendar/snapshot.json
+  snapshot_format: auto
+  stale_after_seconds: 21600
+  fail_safe_mode: TREAT_AS_ACTIVE
+monitoring:
+  state_dir: /var/apex/shadow
+books:
+  - book_id: BOOK_EURUSD_H4
+    strategy_id: STRAT_EURUSD_H4
+    symbol: EURUSD
+    timeframe: H4
+```
+
+CSV example:
+
+```yaml
+calendar:
+  snapshot_path: /var/apex/calendar/snapshot.csv
+  snapshot_format: csv
+  csv_source_id: operator-archive
+  csv_refreshed_at: "2026-06-15T10:00:00+00:00"
+  fail_safe_mode: TREAT_AS_ACTIVE
+```
+
+### 7.4 CLI flags
+
+`apex run-shadow` and `apex replay` accept optional overrides. Flags replace
+the corresponding `RuntimeConfig.calendar` values only when supplied:
+
+| Flag | Meaning |
+| --- | --- |
+| `--calendar-snapshot PATH` | Local JSON or CSV snapshot path |
+| `--calendar-format {auto,json,csv}` | Snapshot format |
+| `--calendar-csv-source-id ID` | CSV `source_id` |
+| `--calendar-csv-refreshed-at TS` | CSV timezone-aware refresh timestamp |
+| `--calendar-stale-after-seconds N` | Staleness threshold in seconds |
+| `--calendar-fail-safe-mode {TREAT_AS_ACTIVE,RAISE}` | Unassessed-calendar policy |
+
+```bash
+apex run-shadow --config runtime.yaml --once \
+  --calendar-snapshot /var/apex/calendar/snapshot.json \
+  --calendar-stale-after-seconds 21600 \
+  --calendar-fail-safe-mode TREAT_AS_ACTIVE
+```
+
+Omitting calendar flags leaves the config file unchanged. Omitting both the
+config mapping and the flags leaves the calendar source unconfigured.
+
+## 8. Out of scope
+
 - Live execution
 - Bundled third-party calendar credentials or fabricated future calendars
+- Runtime HTTP calendar fetching
 - Empirical claims that event-risk rules improve returns
