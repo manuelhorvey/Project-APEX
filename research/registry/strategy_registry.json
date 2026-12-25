@@ -1,0 +1,1542 @@
+{
+  "registry": "Project APEX strategy lifecycle registry",
+  "as_of": "2026-12-25",
+  "source": "Independent audit research catalogue (catalogue_summary.json, generated 2026-12-25), audit brief Part XV lifecycle",
+  "lifecycle_stages": [
+    {
+      "order": 1,
+      "stage": "DISCOVERED"
+    },
+    {
+      "order": 2,
+      "stage": "UNDER INVESTIGATION"
+    },
+    {
+      "order": 3,
+      "stage": "RESEARCH VERIFIED"
+    },
+    {
+      "order": 4,
+      "stage": "BACKTEST VALIDATED"
+    },
+    {
+      "order": 5,
+      "stage": "OUT-OF-SAMPLE VALIDATED"
+    },
+    {
+      "order": 6,
+      "stage": "EXECUTION SIMULATED"
+    },
+    {
+      "order": 7,
+      "stage": "SHADOW MODE"
+    },
+    {
+      "order": 8,
+      "stage": "PAPER TRADING"
+    },
+    {
+      "order": 9,
+      "stage": "PRODUCTION CANDIDATE"
+    },
+    {
+      "order": 10,
+      "stage": "PRODUCTION APPROVED"
+    },
+    {
+      "order": 11,
+      "stage": "SUSPENDED"
+    },
+    {
+      "order": 12,
+      "stage": "REJECTED"
+    }
+  ],
+  "shadow_mode_label": "SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed)",
+  "stage_skipping_note": "9 individual strategies + 1 portfolio allocator + 2 zero-authority challengers are running in Stage 7 (SHADOW MODE) despite 0 strategies passing Stage 5 (OUT-OF-SAMPLE VALIDATED: combined DSR >= 0.95). No strategy is in PAPER TRADING, PRODUCTION CANDIDATE, or PRODUCTION APPROVED.",
+  "promotion_rule": "A strategy must never skip stages. Promotion from SHADOW MODE to PAPER TRADING requires at least 90 days of prospective shadow results inside the pre-registered forecast bands, completion of stages 5-6 evidence, and explicit owner approval.",
+  "stage_counts": {
+    "REJECTED": 66,
+    "RESEARCH VERIFIED": 3,
+    "SHADOW MODE": 9,
+    "DISCOVERED": 7,
+    "UNDER INVESTIGATION": 2
+  },
+  "total_candidates": 87,
+  "candidates": [
+    {
+      "id": "T01",
+      "name": "Time-series momentum (12-month sign, vol-scaled)",
+      "family": "Trend-following",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED (benchmark baseline only)",
+      "instrument_suitability": "FX/Metals/BTC tested; weak standalone edge under 2% open-risk cap",
+      "timeframe_suitability": "D1/H4/H1 tested (Cent only feasible at D1)",
+      "regime_suitability": "Sustained directional trends; whipsaws in ranges",
+      "evidence_refs": [
+        "research/gate3/strategies/A-trend/report.md",
+        "research/gate3b/Z-audit/audit.md"
+      ],
+      "key_metrics": "Gate 3 Cent D1 OOS SR 0.140, H4 0.218; XAUUSD Cent H4 T01+metal_agree dropped after bug fix (DD 33.5%)"
+    },
+    {
+      "id": "T02",
+      "name": "Century-long trend-following (1/3/12-month blend)",
+      "family": "Trend-following",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED (FAIL in Gate 3)",
+      "instrument_suitability": "20 Cent / 21 Std multi-asset tested; only 7/20 positive standalone",
+      "timeframe_suitability": "D1/H4/H1 tested; fails all horizons",
+      "regime_suitability": "Long-horizon macro trends",
+      "evidence_refs": [
+        "research/gate3/strategies/A-trend/report.md"
+      ],
+      "key_metrics": "Cent D1 OOS SR 0.072, HO -0.166; H4 OOS 0.105; H1 OOS -0.561; DSR 0.000-0.145"
+    },
+    {
+      "id": "T03",
+      "name": "TSMOM critique: predictability vs historical mean",
+      "family": "Trend-following (evidence check)",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "RESEARCH VERIFIED",
+      "decision": "CLASS 3 DIAGNOSTIC / BENCHMARK (T03 historical mean, M07 carry crash stress test)",
+      "instrument_suitability": "All instruments (benchmark/diagnostic)",
+      "timeframe_suitability": "D1/H4/H1",
+      "regime_suitability": "All regimes",
+      "evidence_refs": [
+        "research/reports/synthesis/gate2/gate2-final.json",
+        "research/gate3/strategies/B-carry/REPORT.md"
+      ],
+      "key_metrics": "Used as mandatory Gate 3/3B benchmarks and stress diagnostics."
+    },
+    {
+      "id": "T04",
+      "name": "Volatility-estimator and trading-rule variants of TSMOM",
+      "family": "Trend-following",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Useful design guidance (prefer lower-turnover trend rules; efficient vol estimators) but not a separate strategy. Fold into the T02 trend engine as an implement",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "T05",
+      "name": "EWMAC (exponentially weighted moving-average crossover) trend",
+      "family": "Trend-following",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Same exposure as T02 with a different filter; treat as an alternative signal implementation inside the trend engine, restricted to slow speeds. Not an independe",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "T06",
+      "name": "Moving-average and trading-range break rules",
+      "family": "Trend-following",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Equity-index evidence that did not survive out-of-sample; superseded by T02/T05 as trend implementations.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "T07",
+      "name": "Data-snooping-adjusted technical rules",
+      "family": "Trend-following (evidence check)",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "RESEARCH VERIFIED",
+      "decision": "CLASS 3 DIAGNOSTIC / BENCHMARK (T03 historical mean, M07 carry crash stress test)",
+      "instrument_suitability": "All instruments (benchmark/diagnostic)",
+      "timeframe_suitability": "D1/H4/H1",
+      "regime_suitability": "All regimes",
+      "evidence_refs": [
+        "research/reports/synthesis/gate2/gate2-final.json",
+        "research/gate3/strategies/B-carry/REPORT.md"
+      ],
+      "key_metrics": "Used as mandatory Gate 3/3B benchmarks and stress diagnostics."
+    },
+    {
+      "id": "T08",
+      "name": "Donchian channel breakout (Turtle-style)",
+      "family": "Trend-following / breakout",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Plausible breakout expression of trend but no verified standalone evidence; test in Gate 3 only as an alternative signal within the trend engine, benchmarked ag",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "T09",
+      "name": "Donchian ensemble trend model for Bitcoin and crypto",
+      "family": "Trend-following / breakout",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "SHADOW MODE",
+      "decision": "SHADOW MODE (stage-skipped past Stage 5 OOS VALIDATED; DSR < 0.95)",
+      "instrument_suitability": "BTCUSD (Cent: D1/H4/H1), XAUUSD (Cent: H4); NOT feasible on $500 Standard",
+      "timeframe_suitability": "D1, H4, H1 (BTCUSD Cent); H4 (XAUUSD Cent)",
+      "regime_suitability": "High-volatility trending & breakout regimes",
+      "evidence_refs": [
+        "research/gate3/strategies/A-trend/report.md",
+        "research/gate3b/metals/report.md",
+        "research/gate3b/Z-audit/audit.md",
+        "research/live/src/apexlive/registry.py",
+        "research/live/forecasts/T09_btc_cent_forecast.json",
+        "research/live/forecasts/shadow_candidates_p1_p3_forecast.json"
+      ],
+      "key_metrics": "BTC Cent H4 dev OOS SR 0.796 (+24.5%, DD 7.44%, 206 tr — bit-for-bit verified), HO SR 0.857; XAUUSD Cent H4 T09_20_10_atr_trail dev OOS SR 0.4722 (+100.57%, DD 21.88% — bit-for-bit verified), HO SR 0.69. Combined DSR = 0.0000 (< 0.95).",
+      "status_label": "SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed)",
+      "stages_skipped": [
+        "5. OUT-OF-SAMPLE VALIDATED",
+        "6. EXECUTION SIMULATED"
+      ],
+      "runtime_configs": [
+        "T09_BTC_D1_CENT",
+        "T09_BTC_H4_CENT",
+        "T09_BTC_H1_CENT",
+        "P1_XAUUSD_T09_H4_CENT"
+      ]
+    },
+    {
+      "id": "T10",
+      "name": "Multi-speed trend with volatility scaling (institutional CTA style)",
+      "family": "Trend-following",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Not a distinct strategy; duplicates T02/T05. Eliminate as separate candidate, use Man findings as cost/speed context.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "T11",
+      "name": "Dual moving-average crossover (single market)",
+      "family": "Trend-following",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Duplicate, no independent evidence; subsumed by multi-speed trend.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "T12",
+      "name": "Trend + carry combination",
+      "family": "Trend-following / carry",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Defer to Specialist B for carry evidence; do not count as a trend survivor.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "M01",
+      "name": "Cross-sectional equity momentum",
+      "family": "Momentum",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Foundational evidence for momentum, but it is an equity strategy outside the APEX universe and needs a wide cross-section. Keep as background literature only.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "M02",
+      "name": "Currency cross-sectional momentum",
+      "family": "Momentum",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Eliminated as a standalone cross-sectional strategy (needs many currencies; not capturable with 2-4 small positions). CORRECTION: the specialist's statement tha",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "M03",
+      "name": "FX carry (dollar and carry factors)",
+      "family": "Momentum / carry",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED (FAIL in Gate 3; retail swap markup destroys carry)",
+      "instrument_suitability": "15 Exness FX pairs tested (Cent D1/H1); Standard 0 trades on D1",
+      "timeframe_suitability": "D1, H1 tested; fails both",
+      "regime_suitability": "High rate-differential low-vol carry regimes",
+      "evidence_refs": [
+        "research/gate3/strategies/B-carry/REPORT.md",
+        "research/gate3/strategies/B-carry/results_m03_dev.json"
+      ],
+      "key_metrics": "M03(b) Cent D1 OOS SR -0.2956, CAGR -1.23%, DD 19.44%, 38 tr (bit-for-bit verified); M03(a) Cent D1 OOS SR -0.421."
+    },
+    {
+      "id": "M04",
+      "name": "Value and momentum everywhere",
+      "family": "Momentum / value",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Verified, high-quality cross-asset evidence, but it is a portfolio result. CONDITIONAL only as a design principle (value and momentum diversify each other) and ",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "M05",
+      "name": "FX value (PPP / real exchange rate reversion)",
+      "family": "Value",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Weak standalone significance, very slow horizon incompatible with the stop/risk limits, and out-of-sample doubts. At most a slow macro context variable, not a s",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "M06",
+      "name": "Cryptocurrency momentum and risk factors",
+      "family": "Momentum",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Real cross-sectional crypto evidence, but unusable with one coin and infeasible at min lot on $500.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "M07",
+      "name": "Momentum crashes and crash risk",
+      "family": "Momentum (risk)",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "RESEARCH VERIFIED",
+      "decision": "CLASS 3 DIAGNOSTIC / BENCHMARK (T03 historical mean, M07 carry crash stress test)",
+      "instrument_suitability": "All instruments (benchmark/diagnostic)",
+      "timeframe_suitability": "D1/H4/H1",
+      "regime_suitability": "All regimes",
+      "evidence_refs": [
+        "research/reports/synthesis/gate2/gate2-final.json",
+        "research/gate3/strategies/B-carry/REPORT.md"
+      ],
+      "key_metrics": "Used as mandatory Gate 3/3B benchmarks and stress diagnostics."
+    },
+    {
+      "id": "M08",
+      "name": "Volatility-scaled momentum ('Momentum has its moments')",
+      "family": "Momentum / risk",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Eliminated at Gate 2",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "M09",
+      "name": "Commodity futures risk premia (basis, momentum)",
+      "family": "Momentum / carry",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED (FAIL in Gate 3; CFDs do not collect physical roll yield; EIA discontinued)",
+      "instrument_suitability": "WTI, BRENT (Cent D1)",
+      "timeframe_suitability": "D1",
+      "regime_suitability": "Backwardated/contango commodity curve",
+      "evidence_refs": [
+        "research/gate3/strategies/B-carry/REPORT.md"
+      ],
+      "key_metrics": "Cent D1 OOS SR -0.270, CAGR -2.09%, DSR 0.000; EIA C1-C4 ended 2024-04-05 (holdout untestable)."
+    },
+    {
+      "id": "M10",
+      "name": "Combining mean reversion and momentum in FX",
+      "family": "Momentum / mean reversion",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Unvalidated tutorial with look-ahead in the reversal feature. Eliminate.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "M11",
+      "name": "Factor timing with valuation and momentum",
+      "family": "Momentum / value",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: About timing equity factor allocations; outside APEX markets. Eliminate as a strategy candidate.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "R01",
+      "name": "Distance-method pairs trading",
+      "family": "Mean reversion / pairs",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Historically real in US equities but decayed; no verified transfer to our markets; poor fit with min-lot constraints.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "R02",
+      "name": "Pairs trading decay",
+      "family": "Mean reversion / pairs (evidence check)",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Verified decay evidence; not a candidate strategy in its own right.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "R03",
+      "name": "Recent sector-ETF pairs replication",
+      "family": "Mean reversion / pairs (evidence check)",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Post-2010 losses after modest costs.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "R04",
+      "name": "Cointegration pairs",
+      "family": "Mean reversion / pairs",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED (FAIL in Gate 3; 0.01-lot granularity causes 37-92% hedge-ratio error)",
+      "instrument_suitability": "6 Exness FX pairs tested; fails on both Standard and Cent at $500",
+      "timeframe_suitability": "D1/H4/H1 tested; fails all",
+      "regime_suitability": "Cointegrated range-bound FX pairs",
+      "evidence_refs": [
+        "research/gate3/strategies/C-meanrev/REPORT.md"
+      ],
+      "key_metrics": "Cent H1 OOS SR +0.245 (DSR 0.003), holdout collapsed to -1.180 (-7.25%, PF 0.32)."
+    },
+    {
+      "id": "R05",
+      "name": "Copula pairs trading",
+      "family": "Mean reversion / pairs",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: After costs the edge is ~5 bp/month in equities.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "R06",
+      "name": "Ornstein-Uhlenbeck residual statistical arbitrage",
+      "family": "Mean reversion / statistical arbitrage",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Equity cross-sectional method, not portable to our universe or constraints.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "R07",
+      "name": "Gold-silver long-run relationship / ratio reversion",
+      "family": "Mean reversion / pairs",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Unstable relationship, no costed rule evidence, and both legs infeasible under constraints.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "R08",
+      "name": "Short-horizon reversal",
+      "family": "Mean reversion",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: FX evidence points to short-horizon momentum rather than reversal, and cost-adjusted intraday reversal is negative.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "R09",
+      "name": "Bollinger-band / z-score single-asset reversion",
+      "family": "Mean reversion",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED (FAIL in Gate 3; 1:2.5 R:R and spreads kill intraday/swing reversion)",
+      "instrument_suitability": "15 Exness FX pairs, metals, BTC tested; fails across all",
+      "timeframe_suitability": "D1/H4/H1/M15 tested; all 6 holdout cells negative in Gate 3",
+      "regime_suitability": "Range-bound mean-reverting regimes",
+      "evidence_refs": [
+        "research/gate3/strategies/C-meanrev/REPORT.md",
+        "research/gate3b/Z-audit/audit.md"
+      ],
+      "key_metrics": "Gate 3 Cent D1 OOS SR +0.083 (DSR 0.001), H4 -0.991, H1 -2.083, M15 -3.074; holdout negative in 6/6 cells."
+    },
+    {
+      "id": "R10",
+      "name": "RSI / oscillator mean reversion",
+      "family": "Mean reversion",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: No verified evidence for contrarian RSI after costs.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "R11",
+      "name": "FX intraday seasonality around fixings",
+      "family": "Mean reversion / intraday",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Robust pattern but negative after costs for takers. Useful as an execution-timing/avoidance input, not a strategy.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "R12",
+      "name": "VWAP mean reversion (intraday)",
+      "family": "Mean reversion",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: No verifiable evidence.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "B01",
+      "name": "Opening range breakout (stocks in play)",
+      "family": "Breakout",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Evidence is equity-specific and relies on cross-sectional stock selection; not transferable to our markets.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "B02",
+      "name": "Volatility-contraction breakout (squeeze)",
+      "family": "Breakout / volatility expansion",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: No verified evidence.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "B03",
+      "name": "ATR / volatility breakout (open +/- k*ATR)",
+      "family": "Breakout / volatility expansion",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: No verified evidence; intraday cost concerns.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "B04",
+      "name": "Inside-bar / NR7 narrow-range breakout",
+      "family": "Breakout",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: No verified evidence.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "B05",
+      "name": "Trading-range breakout (channel)",
+      "family": "Breakout",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Duplicate of T08 with evidence of OOS decay; eliminate as separate candidate.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "S01",
+      "name": "Support and resistance levels in FX",
+      "family": "Market structure / price action",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED (FAIL in Gate 3 as filter on R09 and T01)",
+      "instrument_suitability": "FX majors/crosses",
+      "timeframe_suitability": "D1/H4/H1/M15",
+      "regime_suitability": "Round-number order clustering",
+      "evidence_refs": [
+        "research/gate3/strategies/C-meanrev/REPORT.md"
+      ],
+      "key_metrics": "Degraded D1 Cent R09 (+0.146 -> -0.076) and D1 Cent T01 holdout (+0.630 -> +0.351)."
+    },
+    {
+      "id": "S02",
+      "name": "Order clustering explanation of S/R and breakouts",
+      "family": "Market structure / price action",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED (paired with S01; FAIL in Gate 3)",
+      "instrument_suitability": "FX majors/crosses",
+      "timeframe_suitability": "D1/H4/H1/M15",
+      "regime_suitability": "Round-number order clustering",
+      "evidence_refs": [
+        "research/gate3/strategies/C-meanrev/REPORT.md"
+      ],
+      "key_metrics": "Evaluated jointly with S01; no positive alpha added."
+    },
+    {
+      "id": "S03",
+      "name": "Algorithmic chart patterns",
+      "family": "Market structure / price action",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Shows objective pattern detection is possible, but no costed, market-relevant edge.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "S04",
+      "name": "Fair value gap (FVG) retest",
+      "family": "Market structure / SMC",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Independent tests: Tangirala (2026, SSRN, S&P 500 daily 2010-2026): 'none of the 44 detectors beats random entry at any horizon'; for liquidity-sweep detectors ",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "S05",
+      "name": "Order blocks",
+      "family": "Market structure / SMC",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: No better than placebo candles in the controlled test.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "S06",
+      "name": "Liquidity sweeps (stop hunts)",
+      "family": "Market structure / SMC",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Textbook reversal direction not supported in FX; at best a weak, unresolved effect.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "S07",
+      "name": "Break of structure / change of character",
+      "family": "Market structure / SMC",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Negative test; duplicates breakout logic.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "S08",
+      "name": "ICT Silver Bullet / kill zones / OTE",
+      "family": "Market structure / SMC",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: No verified positive evidence.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "S09",
+      "name": "SMC combined 'perfect setup'",
+      "family": "Market structure / SMC",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Sample too small; components unsupported.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "Q01",
+      "name": "Markov regime-switching (HMM)",
+      "family": "Statistical model / regime",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED (FAIL in Gate 3; fails Q07 hurdle in 12/12 cells)",
+      "instrument_suitability": "Multi-asset T01 + FX BB_REV tested",
+      "timeframe_suitability": "D1/H4/H1",
+      "regime_suitability": "2-3 state Gaussian HMM regime filter",
+      "evidence_refs": [
+        "research/gate3/strategies/D-regime/report.md"
+      ],
+      "key_metrics": "RC p vs Q07 >= 0.170 in all 12 cells; max DSR 0.067; highest whipsaw (4.0-5.3 switches/100 bars)."
+    },
+    {
+      "id": "Q02",
+      "name": "Statistical jump models for regimes",
+      "family": "Statistical model / regime",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED (FAIL in Gate 3; fails Q07 hurdle in 12/12 cells)",
+      "instrument_suitability": "Multi-asset T01 + FX BB_REV tested",
+      "timeframe_suitability": "D1/H4/H1",
+      "regime_suitability": "Statistical jump model regime filter",
+      "evidence_refs": [
+        "research/gate3/strategies/D-regime/report.md"
+      ],
+      "key_metrics": "RC p vs Q07 >= 0.104 in all 12 cells; max DSR 0.011; cuts switches 60-75% but no alpha."
+    },
+    {
+      "id": "Q03",
+      "name": "Kalman filter for dynamic hedge ratios / trend",
+      "family": "Statistical model",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Citation mismatch and no verified performance evidence; pairs implementation is infeasible under min-lot constraints.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "Q04",
+      "name": "GARCH volatility forecasting",
+      "family": "Statistical model / volatility",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Eliminated at Gate 2",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "Q05",
+      "name": "HAR-RV realised volatility",
+      "family": "Statistical model / volatility",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Credible forecasting model but adds data requirements without demonstrated sizing benefit over EWMA. Later research track.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "Q06",
+      "name": "Bayesian online changepoint detection",
+      "family": "Statistical model / regime",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Statistical detection method without trading evidence; at most a feature inside later ML research.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "Q07",
+      "name": "Trend/volatility regime classification (ADX, vol percentile)",
+      "family": "Statistical model / regime",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED (FAIL in Gate 3; max DSR 0.049, inflates turnover +35-61%)",
+      "instrument_suitability": "Multi-asset T01 + FX BB_REV tested",
+      "timeframe_suitability": "D1/H4/H1",
+      "regime_suitability": "Trend/vol regime filter",
+      "evidence_refs": [
+        "research/gate3/strategies/D-regime/report.md"
+      ],
+      "key_metrics": "OOS SR -2.82 to +0.24, max DSR 0.049."
+    },
+    {
+      "id": "L01",
+      "name": "ML asset pricing (trees, NNs)",
+      "family": "Machine learning",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "DISCOVERED",
+      "decision": "DEFERRED (ML parked at Gate 2; not implemented or tested)",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "L02",
+      "name": "Deep momentum networks",
+      "family": "Machine learning",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "DISCOVERED",
+      "decision": "DEFERRED (ML parked at Gate 2; not implemented or tested)",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "L03",
+      "name": "Momentum Transformer",
+      "family": "Machine learning",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "DISCOVERED",
+      "decision": "DEFERRED (ML parked at Gate 2; not implemented or tested)",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "L04",
+      "name": "LSTM equity prediction",
+      "family": "Machine learning",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "DISCOVERED",
+      "decision": "DEFERRED (ML parked at Gate 2; not implemented or tested)",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "L05",
+      "name": "Trees/forests/DNN statistical arbitrage",
+      "family": "Machine learning",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "DISCOVERED",
+      "decision": "DEFERRED (ML parked at Gate 2; not implemented or tested)",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "L06",
+      "name": "Deep reinforcement learning for trading",
+      "family": "Machine learning / RL",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "DISCOVERED",
+      "decision": "DEFERRED (ML parked at Gate 2; not implemented or tested)",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "L07",
+      "name": "Meta-labelling",
+      "family": "Machine learning",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "DISCOVERED",
+      "decision": "DEFERRED (ML parked at Gate 2; not implemented or tested)",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "P01",
+      "name": "Volatility targeting",
+      "family": "Portfolio / risk",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Eliminated at Gate 2",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "P02",
+      "name": "Volatility-managed portfolios",
+      "family": "Portfolio / risk",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Eliminated at Gate 2",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "P03",
+      "name": "Equal risk contribution / risk parity",
+      "family": "Portfolio / risk",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Eliminated at Gate 2",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "P04",
+      "name": "Hierarchical Risk Parity",
+      "family": "Portfolio / risk",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Unnecessary at this portfolio size; simpler inverse-vol/ERC budgeting covers the same need.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "P05",
+      "name": "Fractional Kelly sizing",
+      "family": "Portfolio / risk",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Fractional Kelly is a reasonable caution about overbetting, but it conflicts with the fixed-risk rule and adds estimation risk. Do not use unless the owner appr",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "P06",
+      "name": "Drawdown control (exposure cut on drawdown)",
+      "family": "Portfolio / risk",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Eliminated at Gate 2",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "P07",
+      "name": "Fixed-fractional risk per trade with ATR stops",
+      "family": "Portfolio / risk",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Eliminated at Gate 2",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "P08",
+      "name": "Correlation-aware exposure limits",
+      "family": "Portfolio / risk",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Sensible risk-engine rule but evidence not verified. Conditional pending source check; implement as simple currency concentration limits rather than estimated c",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "X01",
+      "name": "Almgren-Chriss optimal execution",
+      "family": "Execution / costs",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Not relevant at retail minimum size.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "X02",
+      "name": "Avellaneda-Stoikov market making",
+      "family": "Execution / costs",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Out of scope for a retail MT5 taker.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "X03",
+      "name": "FX liquidity measurement and cost modelling",
+      "family": "Execution / costs",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Eliminated at Gate 2",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "X04",
+      "name": "Empirical trading cost estimates",
+      "family": "Execution / costs",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Institutional equity costs do not represent retail CFD costs; broker documentation is the right source.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "X05",
+      "name": "Anomalies net of trading costs",
+      "family": "Execution / costs",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Eliminated at Gate 2",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "X06",
+      "name": "Turnover buffering / rebalance thresholds",
+      "family": "Execution / costs",
+      "origin": "Gate 1 catalogue",
+      "lifecycle_stage": "REJECTED",
+      "decision": "REJECTED at Gate 2: Compatible with X05 turnover reduction but low standalone evidence and limited use at min-lot granularity.",
+      "instrument_suitability": "See Gate 1 catalogue",
+      "timeframe_suitability": "See Gate 1 catalogue",
+      "regime_suitability": "Not empirically tested in APEX",
+      "evidence_refs": [
+        "research/strategy-catalogue/gate1-catalogue.json",
+        "research/reports/synthesis/gate2/gate2-final.json"
+      ],
+      "key_metrics": "No APEX backtest run."
+    },
+    {
+      "id": "G3B-NZDJPY-SQZ",
+      "name": "NZDJPY H4 Volatility-Squeeze Breakout (SQZ_p60_fixed_2p5r)",
+      "family": "Breakout / volatility expansion (reopened)",
+      "origin": "Gate 3B FX Crosses",
+      "lifecycle_stage": "SHADOW MODE",
+      "decision": "SHADOW MODE (P1; stage-skipped past Stage 5 OOS VALIDATED — Z-audit overturned ADMIT-CANDIDATE to WATCHLIST; DSR = 0.0000)",
+      "instrument_suitability": "NZDJPY on Exness Standard ($500 USD) — 0.01 lot fits",
+      "timeframe_suitability": "H4 (swing)",
+      "regime_suitability": "Post-compression volatility expansion breakouts",
+      "evidence_refs": [
+        "research/gate3b/fx-crosses/results/NZDJPY.json",
+        "research/gate3b/Z-audit/audit.md",
+        "research/live/forecasts/shadow_candidates_p1_p3_forecast.json",
+        "research/live/src/apexlive/registry.py"
+      ],
+      "key_metrics": "Dev OOS SR 0.4679, return +30.93%, DD 11.56%, 243 trades (bit-for-bit verified); Clean HO SR +0.72; 2.5x spread positive; combined DSR 0.0000 (< 0.95).",
+      "status_label": "SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed)",
+      "stages_skipped": [
+        "5. OUT-OF-SAMPLE VALIDATED",
+        "6. EXECUTION SIMULATED"
+      ],
+      "runtime_configs": [
+        "P1_NZDJPY_SQZ_H4_STD"
+      ]
+    },
+    {
+      "id": "G3B-BTC-ROC",
+      "name": "BTCUSD H4 ROC Momentum + Trailing Stop (ROC_EXITS)",
+      "family": "Momentum (reopened)",
+      "origin": "Gate 3B BTC",
+      "lifecycle_stage": "SHADOW MODE",
+      "decision": "SHADOW MODE (P2 challenger; stage-skipped past Stage 5; DSR < 0.95)",
+      "instrument_suitability": "BTCUSD on Exness Standard Cent ($500) only; Standard fails min-lot",
+      "timeframe_suitability": "H4",
+      "regime_suitability": "Directional crypto momentum (2026 bear-market profit concentrated)",
+      "evidence_refs": [
+        "research/gate3b/btc/report.md",
+        "research/gate3b/Z-audit/audit_btc.md",
+        "research/live/forecasts/shadow_candidates_p1_p3_forecast.json",
+        "research/live/src/apexlive/registry.py"
+      ],
+      "key_metrics": "WF OOS SR 1.21 (fixed-config dev OOS 1.41); Clean HO SR +0.69 (+14%, DD ~16-17% vs T09 4%); combined DSR < 0.95.",
+      "status_label": "SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed)",
+      "stages_skipped": [
+        "5. OUT-OF-SAMPLE VALIDATED",
+        "6. EXECUTION SIMULATED"
+      ],
+      "runtime_configs": [
+        "P2_BTCUSD_ROC_H4_CENT"
+      ]
+    },
+    {
+      "id": "G3B-BTC-VOLEXP",
+      "name": "BTCUSD H4 Volatility-Expansion Breakout (VOLEXP_EXITS)",
+      "family": "Breakout / volatility expansion (reopened)",
+      "origin": "Gate 3B BTC",
+      "lifecycle_stage": "SHADOW MODE",
+      "decision": "SHADOW MODE (P3 challenger; stage-skipped past Stage 5; lost -9.8% in 2025; DSR < 0.95)",
+      "instrument_suitability": "BTCUSD on Exness Standard Cent ($500) only",
+      "timeframe_suitability": "H4",
+      "regime_suitability": "Volatility expansion breakouts",
+      "evidence_refs": [
+        "research/gate3b/btc/report.md",
+        "research/gate3b/Z-audit/audit_btc.md",
+        "research/live/forecasts/shadow_candidates_p1_p3_forecast.json",
+        "research/live/src/apexlive/registry.py"
+      ],
+      "key_metrics": "WF OOS SR 1.40 (fixed 1.82); Clean HO SR +0.41 (lost -9.8% in 2025, DD ~16-17%); combined DSR < 0.95.",
+      "status_label": "SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed)",
+      "stages_skipped": [
+        "5. OUT-OF-SAMPLE VALIDATED",
+        "6. EXECUTION SIMULATED"
+      ],
+      "runtime_configs": [
+        "P3_BTCUSD_VOLEXP_H4_CENT"
+      ]
+    },
+    {
+      "id": "G3B-USDJPY-ORBLON",
+      "name": "USDJPY M15 London Open Range Breakout (ORBLON_7_8_time_stop, DST-fixed + 20d breaker)",
+      "family": "Breakout / session (reopened)",
+      "origin": "Gate 3B FX Majors + Audit Fixes",
+      "lifecycle_stage": "SHADOW MODE",
+      "decision": "SHADOW MODE (P3 low-priority; stage-skipped past Stage 5; 80% PnL in 2024, BST-concentrated, nomination-pool look-ahead flagged)",
+      "instrument_suitability": "USDJPY on Exness Standard Cent ($500)",
+      "timeframe_suitability": "M15 (intraday London open)",
+      "regime_suitability": "High-volatility trending yen sessions (summer/BST concentrated)",
+      "evidence_refs": [
+        "research/gate3b/fx-majors/report.md",
+        "research/gate3b/Z-audit/audit.md",
+        "research/gate3b/fixes/REPORT.md",
+        "research/live/src/apexlive/registry.py"
+      ],
+      "key_metrics": "Pre-fix OOS SR 1.28 (DD 35-39%), HO +0.43; DST-fixed dev-only SR 1.45, DD ~21% with 20d breaker (holdout NOT re-run after fix). Combined DSR < 0.95.",
+      "status_label": "SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed)",
+      "stages_skipped": [
+        "5. OUT-OF-SAMPLE VALIDATED",
+        "6. EXECUTION SIMULATED"
+      ],
+      "runtime_configs": [
+        "P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20"
+      ]
+    },
+    {
+      "id": "G3B-USDJPY-ORBASIA",
+      "name": "USDJPY M15 Asian Range Breakout (ORBASIA_0_6_time_stop)",
+      "family": "Breakout / session (reopened)",
+      "origin": "Gate 3B FX Majors",
+      "lifecycle_stage": "SHADOW MODE",
+      "decision": "SHADOW MODE (P3 low-priority; stage-skipped past Stage 5; DSR < 0.95)",
+      "instrument_suitability": "USDJPY on Exness Standard ($500)",
+      "timeframe_suitability": "M15 (intraday Tokyo/Asian range)",
+      "regime_suitability": "Post-Asian range breakouts",
+      "evidence_refs": [
+        "research/gate3b/fx-majors/report.md",
+        "research/gate3b/fixes/REPORT.md",
+        "research/live/src/apexlive/registry.py"
+      ],
+      "key_metrics": "Immune to London DST; enrolled in P3 shadow logging; combined DSR < 0.95.",
+      "status_label": "SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed)",
+      "stages_skipped": [
+        "5. OUT-OF-SAMPLE VALIDATED",
+        "6. EXECUTION SIMULATED"
+      ],
+      "runtime_configs": [
+        "P3_USDJPY_ORBASIA_M15_STD"
+      ]
+    },
+    {
+      "id": "G3B-BRENT-SEAS",
+      "name": "BRENT D1 Driving-Season Seasonality (long Feb-Jun, short Sep-Nov)",
+      "family": "Macro / seasonality (reopened)",
+      "origin": "Gate 3B Energy",
+      "lifecycle_stage": "UNDER INVESTIGATION",
+      "decision": "WATCHLIST (holdout had only 4 trades; pending Exness broker-data cross-check; rollout paused for audit)",
+      "instrument_suitability": "BRENT on Exness Standard Cent ($500) only",
+      "timeframe_suitability": "D1",
+      "regime_suitability": "Annual refined-product seasonal cycle",
+      "evidence_refs": [
+        "research/gate3b/energy/report.md",
+        "research/gate3b/Z-audit/audit.md"
+      ],
+      "key_metrics": "Dev OOS SR 0.33, 2x spread positive, Clean HO SR +0.23 (only 4 trades); combined DSR 0.0000.",
+      "note": "Exness cross-check (research/exness-crosscheck/REPORT.md): development results consistent, but the 4-trade 2025-2026 sample flips sign between data sources. Forecast computed but NOT registered (research/live/forecasts/shadow_candidates_p4_forecast.json). Not in shadow mode."
+    },
+    {
+      "id": "G3B-GBPJPY-CARRY",
+      "name": "GBPJPY H4 Carry-Tilted Channel Breakout (CARRY_n20_channel_exit)",
+      "family": "Trend / carry (reopened)",
+      "origin": "Gate 3B FX Crosses",
+      "lifecycle_stage": "UNDER INVESTIGATION",
+      "decision": "WATCHLIST (Z-audit overturned ADMIT-CANDIDATE to WATCHLIST; weak HO +0.10, partially contaminated)",
+      "instrument_suitability": "GBPJPY on Exness Standard Cent ($500)",
+      "timeframe_suitability": "H4",
+      "regime_suitability": "Positive-carry yen-cross trends",
+      "evidence_refs": [
+        "research/gate3b/fx-crosses/results/GBPJPY.json",
+        "research/gate3b/Z-audit/audit.md"
+      ],
+      "key_metrics": "Dev OOS SR 0.50 (+68%), partially contaminated HO SR +0.10; combined DSR 0.0000."
+    },
+    {
+      "id": "G3C-M6-EW",
+      "name": "Gate 3C Equal-Weight Multi-Instrument Portfolio (M6_EQUAL_WEIGHT)",
+      "family": "Portfolio allocation",
+      "origin": "Gate 3C Selection",
+      "lifecycle_stage": "SHADOW MODE",
+      "decision": "SHADOW MODE (portfolio allocator; stage-skipped past Stage 5; CSCV PBO 72.8% across selection pool; DSR 0.217 combined)",
+      "instrument_suitability": "Multi-asset Cent portfolio (9 instruments in study; 6 instruments/9 configs in live shadow)",
+      "timeframe_suitability": "Daily portfolio aggregation over D1/H4/H1/M15 strategies",
+      "regime_suitability": "Cross-asset diversification",
+      "evidence_refs": [
+        "research/gate3c/selection/report.md",
+        "research/gate3c/selection/results/selection_results.json",
+        "research/live/src/apexlive/portfolio.py"
+      ],
+      "key_metrics": "Dev OOS 2019-2024 SR 0.9745, CAGR +13.26%, Max DD 20.08%, 1,928 trades (bit-for-bit verified using raw components_cent.json); CONTAMINATED HO SR 0.3778, DD 30.52%. Combined DSR 0.2168.",
+      "status_label": "SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed)",
+      "stages_skipped": [
+        "5. OUT-OF-SAMPLE VALIDATED",
+        "6. EXECUTION SIMULATED"
+      ],
+      "runtime_configs": [
+        "PORTFOLIO_EQW_M6"
+      ]
+    },
+    {
+      "id": "G3C-M3-BMA",
+      "name": "Gate 3C Bayesian Model Averaging with Skeptical Prior (M3_BMA_SKEPTICAL)",
+      "family": "Adaptive selection / ensemble",
+      "origin": "Gate 3C Selection",
+      "lifecycle_stage": "SHADOW MODE",
+      "decision": "SHADOW MODE (zero-authority logging challenger only; CSCV PBO 72.8%, combined DSR 0.217)",
+      "instrument_suitability": "Multi-asset Cent portfolio",
+      "timeframe_suitability": "Quarterly re-estimation",
+      "regime_suitability": "Shrinks noisy trailing Sharpes toward equal diversification + NO TRADE",
+      "evidence_refs": [
+        "research/gate3c/selection/report.md",
+        "research/live/src/apexlive/challengers.py"
+      ],
+      "key_metrics": "Dev OOS SR 0.97, CAGR +12.8%, Max DD 19.9%, 0.80 switches/inst-yr; tied M6.",
+      "status_label": "SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed)",
+      "stages_skipped": [
+        "5. OUT-OF-SAMPLE VALIDATED",
+        "6. EXECUTION SIMULATED"
+      ],
+      "runtime_configs": [
+        "CHALLENGERS_M3_M4 (zero-authority logger)"
+      ]
+    },
+    {
+      "id": "G3C-M4-BANDIT",
+      "name": "Gate 3C Smoothed 50-Draw Thompson Sampling Bandit (M4_BANDIT_THOMPSON)",
+      "family": "Adaptive selection / contextual bandit",
+      "origin": "Gate 3C Selection",
+      "lifecycle_stage": "SHADOW MODE",
+      "decision": "SHADOW MODE (zero-authority logging challenger only; CSCV PBO 72.8%)",
+      "instrument_suitability": "Multi-asset Cent portfolio",
+      "timeframe_suitability": "Quarterly updates with delta_SR=0.15 hysteresis",
+      "regime_suitability": "Adaptive drawdown-limiting allocation",
+      "evidence_refs": [
+        "research/gate3c/selection/report.md",
+        "research/live/src/apexlive/challengers.py"
+      ],
+      "key_metrics": "Dev OOS SR 0.89, CAGR +11.0%, lowest Max DD 13.1% (Calmar 0.84).",
+      "status_label": "SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed)",
+      "stages_skipped": [
+        "5. OUT-OF-SAMPLE VALIDATED",
+        "6. EXECUTION SIMULATED"
+      ],
+      "runtime_configs": [
+        "CHALLENGERS_M3_M4 (zero-authority logger)"
+      ]
+    }
+  ]
+}
