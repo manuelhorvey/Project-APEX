@@ -42,6 +42,8 @@ class SymbolSpec:
     currency_profit: str | None
     commission_per_lot_per_side_acct: float
     applied_overrides: tuple[str, ...] = ()
+    spread_observed_median: float | None = None  # median live H1 spread, price units
+    trades_7_days: bool = False  # trades (and charges swap) on Saturday as well
 
     @property
     def point_size(self) -> float | None:
@@ -261,6 +263,8 @@ def load_profile(
             currency_profit=s.get("SYMBOL_CURRENCY_PROFIT"),
             commission_per_lot_per_side_acct=sym_comm,
             applied_overrides=tuple(applied),
+            spread_observed_median=_opt_float(s.get("spread_observed_median_price")),
+            trades_7_days=_trades_7_days(s, canon),
         )
 
     return BrokerProfile(
@@ -279,6 +283,25 @@ def load_profile(
             "source_path": str(p),
         },
     )
+
+
+def _trades_7_days(s: dict[str, Any], canon: str) -> bool:
+    """Whether a symbol trades seven days a week (swap charged every calendar day).
+
+    Order: explicit ``trades_7_days`` field; observed sessions with Saturday bars; the broker
+    path (``Crypto\\...``); otherwise crypto tickers (BTC/ETH) are assumed seven-day.
+    """
+    if s.get("trades_7_days") is not None:
+        return bool(s["trades_7_days"])
+    sessions = s.get("sessions")
+    if isinstance(sessions, dict) and isinstance(sessions.get("weekly"), dict):
+        weekly = sessions["weekly"]
+        if "Saturday" in weekly:
+            return bool(weekly.get("Saturday"))
+    path = str(s.get("path") or "")
+    if path.lower().startswith("crypto"):
+        return True
+    return canon.upper().startswith(("BTC", "ETH"))
 
 
 def _opt_float(val: Any) -> float | None:

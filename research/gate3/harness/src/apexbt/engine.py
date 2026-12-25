@@ -18,9 +18,14 @@ from apexbt.costs import (
     apply_exit_fill_price,
     daily_swap_usd,
     effective_spread_price,
+    entry_adverse_price,
+    exit_adverse_price,
     is_weekend_gap_bar,
+    price_basis_for_symbol,
     round_trip_commission_usd,
     slippage_per_side_price,
+    stop_or_target_fill_price,
+    trigger_offset,
 )
 from apexbt.metrics import compute_metrics
 from apexbt.risk import (
@@ -123,7 +128,8 @@ class BacktestEngine:
                 bar_sp = raw_sp if math.isfinite(raw_sp) else None
                 sp = effective_spread_price(pos.symbol, bar_sp, self.profile, cfg.costs)
                 slip = slippage_per_side_price(pos.symbol, sp, cfg.costs, is_weekend_gap=False)
-                exit_px = apply_exit_fill_price(pos.side, px, sp, slip)
+                basis = price_basis_for_symbol(pos.symbol, cfg.costs)
+                exit_px = apply_exit_fill_price(pos.side, px, sp, slip, basis)
                 held = max(1, bar_num - pos_entry_bar_count.get(pos.position_id, bar_num))
                 fx_now = dict(cfg.fx_rates_fallback_to_usd)
                 fx_now.update(last_close)
@@ -136,6 +142,7 @@ class BacktestEngine:
                     spread_price=sp,
                     slippage_price=slip,
                     exit_reason="rolling_dd_flatten",
+                    exit_adverse=exit_adverse_price(pos.side, sp, slip, basis),
                     bars_held=held,
                     fx_to_usd=fx_now,
                 )
@@ -229,7 +236,8 @@ class BacktestEngine:
                         )
                     )
                     if want_close:
-                        exit_px = apply_exit_fill_price(pos.side, bar_open, sp, slip)
+                        basis = price_basis_for_symbol(pos.symbol, cfg.costs)
+                        exit_px = apply_exit_fill_price(pos.side, bar_open, sp, slip, basis)
                         held = max(1, bar_num - pos_entry_bar_count.get(pos.position_id, bar_num))
                         trade, realized_net = self._close_position(
                             pos=pos,
@@ -238,6 +246,7 @@ class BacktestEngine:
                             spread_price=sp,
                             slippage_price=slip,
                             exit_reason="signal",
+                            exit_adverse=exit_adverse_price(pos.side, sp, slip, basis),
                             bars_held=held,
                             fx_to_usd=fx_open,
                         )
@@ -287,7 +296,8 @@ class BacktestEngine:
                     continue
 
                 side = Side.LONG if order.direction > 0 else Side.SHORT
-                entry_px = apply_entry_fill_price(side, bar_open, sp, slip)
+                basis = price_basis_for_symbol(order.symbol, cfg.costs)
+                entry_px = apply_entry_fill_price(side, bar_open, sp, slip, basis)
                 if not order.attach_stop:
                     # Unstopped position: sized from the stop distance, but never stopped out.
                     stop_px = -math.inf if side == Side.LONG else math.inf
@@ -304,7 +314,7 @@ class BacktestEngine:
                     )
 
                 val_pp = self.profile.value_per_price_unit_per_lot_usd(order.symbol, fx_open)
-                entry_cost_usd = (0.5 * sp + slip) * val_pp * decision.lots
+                entry_cost_usd = entry_adverse_price(side, sp, slip, basis) * val_pp * decision.lots
 
                 pos = Position(
                     position_id=next_pos_id,
@@ -343,38 +353,60 @@ class BacktestEngine:
 
                 hit_reason: str | None = None
                 hit_mid: float | None = None
+                hit_at_open = False
+
+                # Price basis (WP-07a): stops/targets trigger on the closing side of the quote.
+                # Longs close on the bid, shorts on the ask. Offsets are zero for the legacy
+                # "mid" basis, so published results are unchanged.
+                basis = price_basis_for_symbol(pos.symbol, cfg.costs)
+                trig = trigger_offset(pos.side, basis, sp)
+                t_open = b_open + trig
+                t_high = b_high + trig
+                t_low = b_low + trig
 
                 if pos.side == Side.LONG:
-                    if b_open <= pos.stop_price:
+                    if t_open <= pos.stop_price:
                         hit_reason = "stop_gap" if wk_gap else "stop"
-                        hit_mid = b_open
-                    elif pos.target_price is not None and b_open >= pos.target_price:
+                        hit_mid = t_open
+                        hit_at_open = True
+                    elif pos.target_price is not None and t_open >= pos.target_price:
                         hit_reason = "target_gap" if wk_gap else "target"
-                        hit_mid = b_open
+                        hit_mid = t_open
+                        hit_at_open = True
                     else:
-                        if b_low <= pos.stop_price:
+                        if t_low <= pos.stop_price:
                             hit_reason = "stop"
                             hit_mid = pos.stop_price
-                        elif pos.target_price is not None and b_high >= pos.target_price:
+                        elif pos.target_price is not None and t_high >= pos.target_price:
                             hit_reason = "target"
                             hit_mid = pos.target_price
                 else:
-                    if b_open >= pos.stop_price:
+                    if t_open >= pos.stop_price:
                         hit_reason = "stop_gap" if wk_gap else "stop"
-                        hit_mid = b_open
-                    elif pos.target_price is not None and b_open <= pos.target_price:
+                        hit_mid = t_open
+                        hit_at_open = True
+                    elif pos.target_price is not None and t_open <= pos.target_price:
                         hit_reason = "target_gap" if wk_gap else "target"
-                        hit_mid = b_open
+                        hit_mid = t_open
+                        hit_at_open = True
                     else:
-                        if b_high >= pos.stop_price:
+                        if t_high >= pos.stop_price:
                             hit_reason = "stop"
                             hit_mid = pos.stop_price
-                        elif pos.target_price is not None and b_low <= pos.target_price:
+                        elif pos.target_price is not None and t_low <= pos.target_price:
                             hit_reason = "target"
                             hit_mid = pos.target_price
 
                 if hit_reason is not None and hit_mid is not None:
-                    exit_px = apply_exit_fill_price(pos.side, hit_mid, sp, slip)
+                    if basis == "mid" or hit_at_open:
+                        # Open gaps are filled from the recorded open; legacy mid treats
+                        # levels as mid prices.
+                        ref = b_open if (hit_at_open and basis != "mid") else hit_mid
+                        exit_px = apply_exit_fill_price(pos.side, ref, sp, slip, basis)
+                        adverse = exit_adverse_price(pos.side, sp, slip, basis)
+                    else:
+                        exit_px = stop_or_target_fill_price(pos.side, hit_mid, sp, slip, basis)
+                        adverse = slip
                     held = max(1, bar_num - pos_entry_bar_count.get(pos.position_id, bar_num))
                     trade, realized_net = self._close_position(
                         pos=pos,
@@ -384,6 +416,7 @@ class BacktestEngine:
                         slippage_price=slip,
                         exit_reason=hit_reason,
                         bars_held=held,
+                        exit_adverse=adverse,
                         fx_to_usd=fx_open,
                     )
                     trades.append(trade)
@@ -513,6 +546,14 @@ class BacktestEngine:
             },
         )
 
+    def _liquidation_price(self, pos: Position, recorded: float, bar_spread: float | None) -> float:
+        """Price a position could be closed at, given the recorded price and its basis."""
+        basis = price_basis_for_symbol(pos.symbol, self.config.costs)
+        if basis == "mid":
+            return recorded
+        sp = effective_spread_price(pos.symbol, bar_spread, self.profile, self.config.costs)
+        return recorded + trigger_offset(pos.side, basis, sp)
+
     def _mark_to_market(
         self,
         balance_usd: float,
@@ -522,6 +563,8 @@ class BacktestEngine:
         eq = balance_usd
         for pos in positions:
             px = fx_to_usd.get(pos.symbol, pos.entry_price)
+            if pos.symbol in fx_to_usd:
+                px = self._liquidation_price(pos, px, None)
             try:
                 val_pp = self.profile.value_per_price_unit_per_lot_usd(pos.symbol, fx_to_usd)
             except BrokerSpecError:
@@ -541,6 +584,7 @@ class BacktestEngine:
         exit_reason: str,
         bars_held: int,
         fx_to_usd: dict[str, float],
+        exit_adverse: float | None = None,
     ) -> tuple[Trade, float]:
         val_pp = self.profile.value_per_price_unit_per_lot_usd(pos.symbol, fx_to_usd)
         price_diff = (
@@ -548,7 +592,9 @@ class BacktestEngine:
             if pos.side == Side.LONG
             else (pos.entry_price - exit_price)
         )
-        exit_cost_usd = (0.5 * spread_price + slippage_price) * val_pp * pos.lots
+        if exit_adverse is None:
+            exit_adverse = 0.5 * spread_price + slippage_price
+        exit_cost_usd = exit_adverse * val_pp * pos.lots
         spread_slip_total = pos.entry_cost_usd + exit_cost_usd
         net_before_comm_swap = price_diff * val_pp * pos.lots
         gross_pnl_usd = net_before_comm_swap + spread_slip_total

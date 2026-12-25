@@ -124,6 +124,20 @@ class CostConfig:
     triple_swap_weekday: int = 2  # Wednesday (Monday=0 .. Sunday=6)
     swap_rollover_hour_utc: int = 22
     weekend_gap_slippage_mult: float = 1.0
+    # Price basis of the OHLC bars (WP-07a). "mid" = legacy behaviour: bars are treated as mid
+    # prices and every fill pays half the spread. "bid" = bid-only bars (HistData): buys fill at
+    # bid + spread, sells at bid, and short stops/targets trigger on the ask (bid + spread).
+    # "ask" = ask-only bars (mirror image). Default "mid" keeps published results reproducible;
+    # use histdata_cost_config() / with_price_basis() to select the bid basis for HistData.
+    price_basis: str = "mid"
+    price_basis_by_symbol: dict[str, str] = field(default_factory=dict)
+    # Seven-day instruments (WP-07b): swap is charged every calendar day, so the triple-swap
+    # day must not add two extra days. None = use the broker profile (sessions / crypto path).
+    seven_day_swap_symbols: tuple[str, ...] | None = None
+    # Spread source when a bar has no spread column (WP-07c). "profile" = legacy order
+    # (profile spread_typical, then default table). "median_live" = median live spread observed
+    # on the broker's own H1 bars (spread_observed_median_price), then the legacy order.
+    spread_source: str = "profile"
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,6 +201,28 @@ def recommended_risk_config(**overrides: object) -> RiskConfig:
 def recommended_backtest_config(**overrides: object) -> BacktestConfig:
     """BacktestConfig preset using recommended_risk_config() (rolling breaker ON)."""
     cfg = BacktestConfig(risk=recommended_risk_config())
+    if overrides:
+        cfg = replace(cfg, **overrides)  # type: ignore[arg-type]
+    return cfg
+
+
+PRICE_BASES: tuple[str, ...] = ("mid", "bid", "ask")
+
+
+def with_price_basis(costs: CostConfig, basis: str, symbols: tuple[str, ...] = ()) -> CostConfig:
+    """Return a copy of ``costs`` with the price basis set (globally, or per symbol)."""
+    if basis not in PRICE_BASES:
+        raise ValueError(f"price basis must be one of {PRICE_BASES}, got {basis!r}")
+    if symbols:
+        by_sym = dict(costs.price_basis_by_symbol)
+        by_sym.update({sym: basis for sym in symbols})
+        return replace(costs, price_basis_by_symbol=by_sym)
+    return replace(costs, price_basis=basis)
+
+
+def histdata_cost_config(costs: CostConfig | None = None, **overrides: object) -> CostConfig:
+    """CostConfig for HistData bars, which are BID prices (price_basis="bid")."""
+    cfg = with_price_basis(costs or CostConfig(), "bid")
     if overrides:
         cfg = replace(cfg, **overrides)  # type: ignore[arg-type]
     return cfg
