@@ -1,0 +1,20 @@
+# Project APEX Operational Runbooks
+
+These runbooks cover the paper-only shadow stack and the production `apex` CLI
+(`src/apex`). APEX places **no orders**: execution stays hard-disabled behind
+`apex.execution.ExecutionInterlock` until the owner explicitly approves demo
+paper trading (see [paper-trading-enablement.md](paper-trading-enablement.md)).
+
+| Runbook | Purpose |
+| --- | --- |
+| [daily-operations.md](daily-operations.md) | Routine health, ledger, drift and backup checks |
+| [incident-response.md](incident-response.md) | Feed outage, bridge hang, breaker trip, kill switch, ledger mismatch |
+| [restart-boot-recovery.md](restart-boot-recovery.md) | Restarting services and recovering after a reboot |
+| [backup-restore.md](backup-restore.md) | Off-box ledger backup, anchoring, verification and restore |
+| [release-procedure.md](release-procedure.md) | Releasing code to `develop`/`main` and deploying |
+| [paper-trading-enablement.md](paper-trading-enablement.md) | Checklist that requires explicit owner approval |
+
+Conventions: all times are UTC. The production shadow directory is
+`/workspace/apex-shadow`; the CLI never defaults to it, so pass
+`--shadow-dir /workspace/apex-shadow` deliberately. Never edit, truncate or
+rewrite a ledger file by hand.
