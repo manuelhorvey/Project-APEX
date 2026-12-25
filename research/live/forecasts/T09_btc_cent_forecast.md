@@ -1,5 +1,7 @@
 # Pre-Registered Live Shadow Forecast Bands — T09 BTC Donchian Ensemble (Cent)
 
+> **Lifecycle status: SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed).** See [strategy registry](../registry/strategy_registry.md). Band values below are unchanged from pre-registration.
+
 - **Generated (UTC):** `2026-12-25T12:53:09.104744+00:00`
 - **OOS calibration window:** `2019-08-17T00:00:00Z` to `2024-12-31T23:59:59Z` (pre-2025, holdout untouched)
 - **Method:** Moving block bootstrap (`block_len=5d`, `n_boot=10000`, `seed=20261225`)

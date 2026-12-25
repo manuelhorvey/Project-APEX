@@ -75,6 +75,14 @@ ignore = []
     "S101", "S110", "SIM102",
 ]
 
+# Exness cross-check research scripts are kept as run (formatting only); style-only rules
+# and unused imports are not enforced on them.
+"research/exness-crosscheck/**" = [
+    "ANN001", "ANN201", "ANN401", "B023", "B905", "C408", "E401", "E402", "E501",
+    "E701", "E702", "E731", "F401", "I001", "PTH123", "RUF046", "RUF059", "SIM115",
+    "RUF100", "UP031",
+]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"

@@ -1,0 +1,1338 @@
+{
+  "P1_NZDJPY_SQZ_H4_STD": {
+    "symbol": "NZDJPY",
+    "timeframe": "H4",
+    "profile": "exness-standard",
+    "reference_source": "HistData",
+    "exness_true_tf_start": "2021-07-16 12:00:00+00:00",
+    "run_start": "2021-07-16 12:00:00+00:00",
+    "eval_dev_start": "2021-10-14 08:00:00+00:00",
+    "common_end": "2026-11-13 20:00:00+00:00",
+    "windows": {
+      "dev": {
+        "reference": {
+          "sharpe": 0.4244,
+          "total_return_pct": 7.234,
+          "max_dd_pct": -5.182,
+          "trades": 70,
+          "start": "2021-10-14 08:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.6626,
+          "total_return_pct": 12.37,
+          "max_dd_pct": -6.483,
+          "trades": 76,
+          "start": "2021-10-14 08:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.6787,
+          "total_return_pct": 12.608,
+          "max_dd_pct": -6.521,
+          "trades": 76,
+          "start": "2021-10-14 08:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 70,
+          "entries_exness": 76,
+          "entries_matched": 59,
+          "entry_agreement_pct": 67.8,
+          "position_agreement_pct": 94.9,
+          "position_agreement_when_either_in_market_pct": 73.9
+        },
+        "price_diff": {
+          "common_bars": 5167,
+          "ref_bars": 5173,
+          "exness_bars": 5181,
+          "median_abs_close_diff_bps": 0.84,
+          "p95_abs_close_diff_bps": 5.94,
+          "return_corr": 0.98488,
+          "median_range_ref_bps": 34.82,
+          "median_range_exness_bps": 34.77
+        }
+      },
+      "holdout_2025_latest_already_viewed": {
+        "reference": {
+          "sharpe": 0.3991,
+          "total_return_pct": 4.365,
+          "max_dd_pct": -6.221,
+          "trades": 44,
+          "start": "2025-01-01 20:00:00+00:00",
+          "end": "2026-11-13 20:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.7345,
+          "total_return_pct": 9.263,
+          "max_dd_pct": -5.408,
+          "trades": 44,
+          "start": "2025-01-01 20:00:00+00:00",
+          "end": "2026-11-13 20:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.8139,
+          "total_return_pct": 10.319,
+          "max_dd_pct": -5.856,
+          "trades": 44,
+          "start": "2025-01-01 20:00:00+00:00",
+          "end": "2026-11-13 20:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 44,
+          "entries_exness": 44,
+          "entries_matched": 30,
+          "entry_agreement_pct": 51.7,
+          "position_agreement_pct": 90.6,
+          "position_agreement_when_either_in_market_pct": 52.4
+        },
+        "price_diff": {
+          "common_bars": 3010,
+          "ref_bars": 3012,
+          "exness_bars": 3010,
+          "median_abs_close_diff_bps": 1.04,
+          "p95_abs_close_diff_bps": 2.5,
+          "return_corr": 0.9958,
+          "median_range_ref_bps": 30.87,
+          "median_range_exness_bps": 28.92
+        }
+      }
+    },
+    "spread": {
+      "modelled_default_spread": 0.022,
+      "by_year": {
+        "2020": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.16,
+          "p90_nonzero": 0.16
+        },
+        "2021": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.018,
+          "p90_nonzero": 0.16
+        },
+        "2022": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.018,
+          "p90_nonzero": 0.018
+        },
+        "2023": {
+          "zero_pct": 0.1,
+          "median_nonzero": 0.022,
+          "p90_nonzero": 0.026
+        },
+        "2024": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.026,
+          "p90_nonzero": 0.03
+        },
+        "2025": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.03,
+          "p90_nonzero": 0.03
+        },
+        "2026": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.01,
+          "p90_nonzero": 0.03
+        }
+      },
+      "overall_median_nonzero": 0.024,
+      "overall_zero_pct": 0.0,
+      "exness_median_over_modelled": 1.091
+    },
+    "sharpe_basis": "daily equity returns, annualised sqrt(252)"
+  },
+  "P1_XAUUSD_T09_H4_CENT": {
+    "symbol": "XAUUSD",
+    "timeframe": "H4",
+    "profile": "exness-standard-cent",
+    "reference_source": "HistData",
+    "exness_true_tf_start": "2021-07-16 12:00:00+00:00",
+    "run_start": "2021-07-16 12:00:00+00:00",
+    "eval_dev_start": "2021-10-14 08:00:00+00:00",
+    "common_end": "2026-11-13 20:00:00+00:00",
+    "windows": {
+      "dev": {
+        "reference": {
+          "sharpe": 0.2665,
+          "total_return_pct": 9.607,
+          "max_dd_pct": -15.388,
+          "trades": 214,
+          "start": "2021-10-14 08:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.2974,
+          "total_return_pct": 11.19,
+          "max_dd_pct": -14.771,
+          "trades": 216,
+          "start": "2021-10-14 08:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.446,
+          "total_return_pct": 19.089,
+          "max_dd_pct": -14.442,
+          "trades": 214,
+          "start": "2021-10-14 08:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 214,
+          "entries_exness": 216,
+          "entries_matched": 195,
+          "entry_agreement_pct": 83.0,
+          "position_agreement_pct": 95.1,
+          "position_agreement_when_either_in_market_pct": 93.5
+        },
+        "price_diff": {
+          "common_bars": 5125,
+          "ref_bars": 5126,
+          "exness_bars": 5141,
+          "median_abs_close_diff_bps": 0.59,
+          "p95_abs_close_diff_bps": 2.93,
+          "return_corr": 0.99255,
+          "median_range_ref_bps": 38.52,
+          "median_range_exness_bps": 38.84
+        }
+      },
+      "holdout_2025_latest_already_viewed": {
+        "reference": {
+          "sharpe": 0.6089,
+          "total_return_pct": 14.82,
+          "max_dd_pct": -14.744,
+          "trades": 128,
+          "start": "2025-01-01 20:00:00+00:00",
+          "end": "2026-11-13 20:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.5361,
+          "total_return_pct": 12.832,
+          "max_dd_pct": -15.285,
+          "trades": 130,
+          "start": "2025-01-01 20:00:00+00:00",
+          "end": "2026-11-13 20:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.5402,
+          "total_return_pct": 12.985,
+          "max_dd_pct": -15.113,
+          "trades": 130,
+          "start": "2025-01-01 20:00:00+00:00",
+          "end": "2026-11-13 20:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 128,
+          "entries_exness": 130,
+          "entries_matched": 124,
+          "entry_agreement_pct": 92.5,
+          "position_agreement_pct": 99.8,
+          "position_agreement_when_either_in_market_pct": 99.7
+        },
+        "price_diff": {
+          "common_bars": 2991,
+          "ref_bars": 2991,
+          "exness_bars": 2993,
+          "median_abs_close_diff_bps": 0.66,
+          "p95_abs_close_diff_bps": 1.4,
+          "return_corr": 0.99906,
+          "median_range_ref_bps": 64.85,
+          "median_range_exness_bps": 64.63
+        }
+      }
+    },
+    "spread": {
+      "modelled_default_spread": 0.25,
+      "by_year": {
+        "2018": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2019": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2020": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2021": {
+          "zero_pct": 24.0,
+          "median_nonzero": 0.125,
+          "p90_nonzero": 0.187
+        },
+        "2022": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.125,
+          "p90_nonzero": 0.125
+        },
+        "2023": {
+          "zero_pct": 0.1,
+          "median_nonzero": 0.125,
+          "p90_nonzero": 0.125
+        },
+        "2024": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.124,
+          "p90_nonzero": 0.124
+        },
+        "2025": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.112,
+          "p90_nonzero": 0.112
+        },
+        "2026": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.168,
+          "p90_nonzero": 0.196
+        }
+      },
+      "overall_median_nonzero": 0.125,
+      "overall_zero_pct": 10.4,
+      "exness_median_over_modelled": 0.5
+    },
+    "sharpe_basis": "daily equity returns, annualised sqrt(252)"
+  },
+  "P2_BTCUSD_ROC_H4_CENT": {
+    "symbol": "BTCUSD",
+    "timeframe": "H4",
+    "profile": "exness-standard-cent",
+    "reference_source": "Binance BTCUSDT",
+    "exness_true_tf_start": "2021-07-16 12:00:00+00:00",
+    "run_start": "2021-07-16 12:00:00+00:00",
+    "eval_dev_start": "2021-11-02 00:00:00+00:00",
+    "common_end": "2026-12-24 20:00:00+00:00",
+    "windows": {
+      "dev": {
+        "reference": {
+          "sharpe": 0.8398,
+          "total_return_pct": 32.069,
+          "max_dd_pct": -8.869,
+          "trades": 189,
+          "start": "2021-11-02 00:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.8454,
+          "total_return_pct": 31.141,
+          "max_dd_pct": -10.907,
+          "trades": 188,
+          "start": "2021-11-02 00:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.9582,
+          "total_return_pct": 37.395,
+          "max_dd_pct": -10.815,
+          "trades": 188,
+          "start": "2021-11-02 00:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 189,
+          "entries_exness": 188,
+          "entries_matched": 171,
+          "entry_agreement_pct": 83.0,
+          "position_agreement_pct": 99.3,
+          "position_agreement_when_either_in_market_pct": 97.8
+        },
+        "price_diff": {
+          "common_bars": 6936,
+          "ref_bars": 6936,
+          "exness_bars": 6936,
+          "median_abs_close_diff_bps": 4.11,
+          "p95_abs_close_diff_bps": 13.35,
+          "return_corr": 0.99857,
+          "median_range_ref_bps": 128.63,
+          "median_range_exness_bps": 128.67
+        }
+      },
+      "holdout_2025_latest_already_viewed": {
+        "reference": {
+          "sharpe": 0.7396,
+          "total_return_pct": 15.668,
+          "max_dd_pct": -18.221,
+          "trades": 127,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 20:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.6113,
+          "total_return_pct": 11.999,
+          "max_dd_pct": -17.206,
+          "trades": 128,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 20:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.7239,
+          "total_return_pct": 14.783,
+          "max_dd_pct": -16.67,
+          "trades": 127,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 20:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 127,
+          "entries_exness": 128,
+          "entries_matched": 123,
+          "entry_agreement_pct": 93.2,
+          "position_agreement_pct": 99.6,
+          "position_agreement_when_either_in_market_pct": 98.7
+        },
+        "price_diff": {
+          "common_bars": 4338,
+          "ref_bars": 4338,
+          "exness_bars": 4338,
+          "median_abs_close_diff_bps": 4.45,
+          "p95_abs_close_diff_bps": 14.48,
+          "return_corr": 0.99971,
+          "median_range_ref_bps": 106.37,
+          "median_range_exness_bps": 108.96
+        }
+      }
+    },
+    "spread": {
+      "modelled_default_spread": 25.0,
+      "by_year": {
+        "2018": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2019": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2020": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2021": {
+          "zero_pct": 16.4,
+          "median_nonzero": 19.625,
+          "p90_nonzero": 31.698
+        },
+        "2022": {
+          "zero_pct": 0.0,
+          "median_nonzero": 8.225,
+          "p90_nonzero": 21.601
+        },
+        "2023": {
+          "zero_pct": 0.1,
+          "median_nonzero": 7.1,
+          "p90_nonzero": 12.079
+        },
+        "2024": {
+          "zero_pct": 0.0,
+          "median_nonzero": 18.505,
+          "p90_nonzero": 27.945
+        },
+        "2025": {
+          "zero_pct": 0.0,
+          "median_nonzero": 15.12,
+          "p90_nonzero": 20.29
+        },
+        "2026": {
+          "zero_pct": 0.0,
+          "median_nonzero": 7.0,
+          "p90_nonzero": 12.6
+        }
+      },
+      "overall_median_nonzero": 12.6,
+      "overall_zero_pct": 7.3,
+      "exness_median_over_modelled": 0.504
+    },
+    "sharpe_basis": "daily equity returns, annualised sqrt(365)"
+  },
+  "P3_BTCUSD_VOLEXP_H4_CENT": {
+    "symbol": "BTCUSD",
+    "timeframe": "H4",
+    "profile": "exness-standard-cent",
+    "reference_source": "Binance BTCUSDT",
+    "exness_true_tf_start": "2021-07-16 12:00:00+00:00",
+    "run_start": "2021-07-16 12:00:00+00:00",
+    "eval_dev_start": "2021-09-21 08:00:00+00:00",
+    "common_end": "2026-12-24 20:00:00+00:00",
+    "windows": {
+      "dev": {
+        "reference": {
+          "sharpe": 1.2864,
+          "total_return_pct": 53.374,
+          "max_dd_pct": -13.759,
+          "trades": 55,
+          "start": "2021-09-21 08:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 1.2499,
+          "total_return_pct": 51.441,
+          "max_dd_pct": -14.613,
+          "trades": 55,
+          "start": "2021-09-21 08:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 1.3137,
+          "total_return_pct": 56.793,
+          "max_dd_pct": -13.798,
+          "trades": 54,
+          "start": "2021-09-21 08:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 55,
+          "entries_exness": 55,
+          "entries_matched": 49,
+          "entry_agreement_pct": 80.3,
+          "position_agreement_pct": 99.2,
+          "position_agreement_when_either_in_market_pct": 98.1
+        },
+        "price_diff": {
+          "common_bars": 7186,
+          "ref_bars": 7186,
+          "exness_bars": 7186,
+          "median_abs_close_diff_bps": 4.13,
+          "p95_abs_close_diff_bps": 13.33,
+          "return_corr": 0.99862,
+          "median_range_ref_bps": 131.16,
+          "median_range_exness_bps": 130.94
+        }
+      },
+      "holdout_2025_latest_already_viewed": {
+        "reference": {
+          "sharpe": 0.3902,
+          "total_return_pct": 7.41,
+          "max_dd_pct": -18.471,
+          "trades": 44,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 20:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.4838,
+          "total_return_pct": 9.313,
+          "max_dd_pct": -17.851,
+          "trades": 43,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 20:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.502,
+          "total_return_pct": 9.789,
+          "max_dd_pct": -17.859,
+          "trades": 43,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 20:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 44,
+          "entries_exness": 43,
+          "entries_matched": 38,
+          "entry_agreement_pct": 77.6,
+          "position_agreement_pct": 98.3,
+          "position_agreement_when_either_in_market_pct": 95.9
+        },
+        "price_diff": {
+          "common_bars": 4338,
+          "ref_bars": 4338,
+          "exness_bars": 4338,
+          "median_abs_close_diff_bps": 4.45,
+          "p95_abs_close_diff_bps": 14.48,
+          "return_corr": 0.99971,
+          "median_range_ref_bps": 106.37,
+          "median_range_exness_bps": 108.96
+        }
+      }
+    },
+    "spread": {
+      "modelled_default_spread": 25.0,
+      "by_year": {
+        "2018": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2019": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2020": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2021": {
+          "zero_pct": 16.4,
+          "median_nonzero": 19.625,
+          "p90_nonzero": 31.698
+        },
+        "2022": {
+          "zero_pct": 0.0,
+          "median_nonzero": 8.225,
+          "p90_nonzero": 21.601
+        },
+        "2023": {
+          "zero_pct": 0.1,
+          "median_nonzero": 7.1,
+          "p90_nonzero": 12.079
+        },
+        "2024": {
+          "zero_pct": 0.0,
+          "median_nonzero": 18.505,
+          "p90_nonzero": 27.945
+        },
+        "2025": {
+          "zero_pct": 0.0,
+          "median_nonzero": 15.12,
+          "p90_nonzero": 20.29
+        },
+        "2026": {
+          "zero_pct": 0.0,
+          "median_nonzero": 7.0,
+          "p90_nonzero": 12.6
+        }
+      },
+      "overall_median_nonzero": 12.6,
+      "overall_zero_pct": 7.3,
+      "exness_median_over_modelled": 0.504
+    },
+    "sharpe_basis": "daily equity returns, annualised sqrt(365)"
+  },
+  "P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20": {
+    "symbol": "USDJPY",
+    "timeframe": "M15",
+    "profile": "exness-standard-cent",
+    "reference_source": "HistData",
+    "exness_true_tf_start": "2022-12-20 02:30:00+00:00",
+    "run_start": "2022-12-20 02:30:00+00:00",
+    "eval_dev_start": "2022-12-29 09:30:00+00:00",
+    "common_end": "2026-11-13 21:45:00+00:00",
+    "windows": {
+      "dev": {
+        "reference": {
+          "sharpe": 1.8362,
+          "total_return_pct": 194.328,
+          "max_dd_pct": -20.614,
+          "trades": 369,
+          "start": "2022-12-29 09:30:00+00:00",
+          "end": "2024-12-31 21:45:00+00:00"
+        },
+        "exness": {
+          "sharpe": 1.6514,
+          "total_return_pct": 158.782,
+          "max_dd_pct": -20.541,
+          "trades": 370,
+          "start": "2022-12-29 09:30:00+00:00",
+          "end": "2024-12-31 21:45:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 1.839,
+          "total_return_pct": 202.419,
+          "max_dd_pct": -17.95,
+          "trades": 367,
+          "start": "2022-12-29 09:30:00+00:00",
+          "end": "2024-12-31 21:45:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 369,
+          "entries_exness": 370,
+          "entries_matched": 335,
+          "entry_agreement_pct": 82.9,
+          "position_agreement_pct": 98.8,
+          "position_agreement_when_either_in_market_pct": 92.7
+        },
+        "price_diff": {
+          "common_bars": 46570,
+          "ref_bars": 46652,
+          "exness_bars": 49961,
+          "median_abs_close_diff_bps": 0.08,
+          "p95_abs_close_diff_bps": 1.09,
+          "return_corr": 0.99287,
+          "median_range_ref_bps": 6.24,
+          "median_range_exness_bps": 6.27
+        }
+      },
+      "holdout_2025_latest_already_viewed": {
+        "reference": {
+          "sharpe": 0.5159,
+          "total_return_pct": 24.007,
+          "max_dd_pct": -19.624,
+          "trades": 350,
+          "start": "2025-01-01 22:00:00+00:00",
+          "end": "2026-11-13 21:45:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.635,
+          "total_return_pct": 32.554,
+          "max_dd_pct": -19.921,
+          "trades": 353,
+          "start": "2025-01-01 22:00:00+00:00",
+          "end": "2026-11-13 21:45:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.6131,
+          "total_return_pct": 28.556,
+          "max_dd_pct": -20.569,
+          "trades": 333,
+          "start": "2025-01-01 22:00:00+00:00",
+          "end": "2026-11-13 21:45:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 350,
+          "entries_exness": 353,
+          "entries_matched": 333,
+          "entry_agreement_pct": 90.0,
+          "position_agreement_pct": 99.2,
+          "position_agreement_when_either_in_market_pct": 95.1
+        },
+        "price_diff": {
+          "common_bars": 46528,
+          "ref_bars": 46572,
+          "exness_bars": 46555,
+          "median_abs_close_diff_bps": 0.13,
+          "p95_abs_close_diff_bps": 0.51,
+          "return_corr": 0.9915,
+          "median_range_ref_bps": 5.68,
+          "median_range_exness_bps": 5.82
+        }
+      }
+    },
+    "spread": {
+      "modelled_default_spread": 0.012,
+      "by_year": {
+        "2022": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.005,
+          "p90_nonzero": 0.0235
+        },
+        "2023": {
+          "zero_pct": 1.4,
+          "median_nonzero": 0.006,
+          "p90_nonzero": 0.026
+        },
+        "2024": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.006,
+          "p90_nonzero": 0.011
+        },
+        "2025": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.006,
+          "p90_nonzero": 0.007
+        },
+        "2026": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.007,
+          "p90_nonzero": 0.007
+        }
+      },
+      "overall_median_nonzero": 0.006,
+      "overall_zero_pct": 0.4,
+      "exness_median_over_modelled": 0.5
+    },
+    "sharpe_basis": "daily equity returns, annualised sqrt(252)"
+  },
+  "P3_USDJPY_ORBASIA_M15_STD": {
+    "symbol": "USDJPY",
+    "timeframe": "M15",
+    "profile": "exness-standard",
+    "reference_source": "HistData",
+    "exness_true_tf_start": "2022-12-20 02:30:00+00:00",
+    "run_start": "2022-12-20 02:30:00+00:00",
+    "eval_dev_start": "2022-12-29 09:30:00+00:00",
+    "common_end": "2026-11-13 21:45:00+00:00",
+    "windows": {
+      "dev": {
+        "reference": {
+          "sharpe": 0.645,
+          "total_return_pct": 17.646,
+          "max_dd_pct": -11.049,
+          "trades": 291,
+          "start": "2022-12-29 09:30:00+00:00",
+          "end": "2024-12-31 21:45:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.0076,
+          "total_return_pct": -1.095,
+          "max_dd_pct": -15.559,
+          "trades": 269,
+          "start": "2022-12-29 09:30:00+00:00",
+          "end": "2024-12-31 21:45:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.2566,
+          "total_return_pct": 5.556,
+          "max_dd_pct": -13.46,
+          "trades": 275,
+          "start": "2022-12-29 09:30:00+00:00",
+          "end": "2024-12-31 21:45:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 291,
+          "entries_exness": 269,
+          "entries_matched": 259,
+          "entry_agreement_pct": 86.0,
+          "position_agreement_pct": 97.9,
+          "position_agreement_when_either_in_market_pct": 88.1
+        },
+        "price_diff": {
+          "common_bars": 46570,
+          "ref_bars": 46652,
+          "exness_bars": 49961,
+          "median_abs_close_diff_bps": 0.08,
+          "p95_abs_close_diff_bps": 1.09,
+          "return_corr": 0.99287,
+          "median_range_ref_bps": 6.24,
+          "median_range_exness_bps": 6.27
+        }
+      },
+      "holdout_2025_latest_already_viewed": {
+        "reference": {
+          "sharpe": 0.4563,
+          "total_return_pct": 10.319,
+          "max_dd_pct": -14.272,
+          "trades": 329,
+          "start": "2025-01-01 22:00:00+00:00",
+          "end": "2026-11-13 21:45:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.721,
+          "total_return_pct": 17.611,
+          "max_dd_pct": -10.342,
+          "trades": 305,
+          "start": "2025-01-01 22:00:00+00:00",
+          "end": "2026-11-13 21:45:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.7558,
+          "total_return_pct": 19.311,
+          "max_dd_pct": -12.143,
+          "trades": 318,
+          "start": "2025-01-01 22:00:00+00:00",
+          "end": "2026-11-13 21:45:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 329,
+          "entries_exness": 305,
+          "entries_matched": 297,
+          "entry_agreement_pct": 88.1,
+          "position_agreement_pct": 98.0,
+          "position_agreement_when_either_in_market_pct": 91.2
+        },
+        "price_diff": {
+          "common_bars": 46528,
+          "ref_bars": 46572,
+          "exness_bars": 46555,
+          "median_abs_close_diff_bps": 0.13,
+          "p95_abs_close_diff_bps": 0.51,
+          "return_corr": 0.9915,
+          "median_range_ref_bps": 5.68,
+          "median_range_exness_bps": 5.82
+        }
+      }
+    },
+    "spread": {
+      "modelled_default_spread": 0.012,
+      "by_year": {
+        "2022": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.005,
+          "p90_nonzero": 0.0235
+        },
+        "2023": {
+          "zero_pct": 1.4,
+          "median_nonzero": 0.006,
+          "p90_nonzero": 0.026
+        },
+        "2024": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.006,
+          "p90_nonzero": 0.011
+        },
+        "2025": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.006,
+          "p90_nonzero": 0.007
+        },
+        "2026": {
+          "zero_pct": 0.0,
+          "median_nonzero": 0.007,
+          "p90_nonzero": 0.007
+        }
+      },
+      "overall_median_nonzero": 0.006,
+      "overall_zero_pct": 0.4,
+      "exness_median_over_modelled": 0.5
+    },
+    "sharpe_basis": "daily equity returns, annualised sqrt(252)"
+  },
+  "T09_BTC_D1_CENT": {
+    "symbol": "BTCUSD",
+    "timeframe": "D1",
+    "profile": "exness-standard-cent",
+    "reference_source": "Binance BTCUSDT",
+    "exness_true_tf_start": "2018-12-29 00:00:00+00:00",
+    "run_start": "2018-12-29 00:00:00+00:00",
+    "eval_dev_start": "2019-05-08 00:00:00+00:00",
+    "common_end": "2026-12-24 00:00:00+00:00",
+    "windows": {
+      "dev": {
+        "reference": {
+          "sharpe": 0.9527,
+          "total_return_pct": 37.312,
+          "max_dd_pct": -8.24,
+          "trades": 68,
+          "start": "2019-05-08 00:00:00+00:00",
+          "end": "2024-12-31 00:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.9486,
+          "total_return_pct": 37.734,
+          "max_dd_pct": -7.702,
+          "trades": 69,
+          "start": "2019-05-08 00:00:00+00:00",
+          "end": "2024-12-31 00:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.9506,
+          "total_return_pct": 37.886,
+          "max_dd_pct": -7.702,
+          "trades": 69,
+          "start": "2019-05-08 00:00:00+00:00",
+          "end": "2024-12-31 00:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 68,
+          "entries_exness": 69,
+          "entries_matched": 63,
+          "entry_agreement_pct": 85.1,
+          "position_agreement_pct": 98.5,
+          "position_agreement_when_either_in_market_pct": 98.3
+        },
+        "price_diff": {
+          "common_bars": 2065,
+          "ref_bars": 2065,
+          "exness_bars": 2065,
+          "median_abs_close_diff_bps": 5.04,
+          "p95_abs_close_diff_bps": 24.54,
+          "return_corr": 0.99917,
+          "median_range_ref_bps": 405.54,
+          "median_range_exness_bps": 404.96
+        }
+      },
+      "holdout_2025_latest_already_viewed": {
+        "reference": {
+          "sharpe": 0.4472,
+          "total_return_pct": 3.002,
+          "max_dd_pct": -4.044,
+          "trades": 30,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 00:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.4024,
+          "total_return_pct": 2.605,
+          "max_dd_pct": -4.092,
+          "trades": 30,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 00:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.3928,
+          "total_return_pct": 2.54,
+          "max_dd_pct": -4.077,
+          "trades": 30,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 00:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 30,
+          "entries_exness": 30,
+          "entries_matched": 28,
+          "entry_agreement_pct": 87.5,
+          "position_agreement_pct": 99.4,
+          "position_agreement_when_either_in_market_pct": 99.3
+        },
+        "price_diff": {
+          "common_bars": 723,
+          "ref_bars": 723,
+          "exness_bars": 723,
+          "median_abs_close_diff_bps": 4.57,
+          "p95_abs_close_diff_bps": 14.47,
+          "return_corr": 0.99988,
+          "median_range_ref_bps": 296.72,
+          "median_range_exness_bps": 301.02
+        }
+      }
+    },
+    "spread": {
+      "modelled_default_spread": 25.0,
+      "by_year": {
+        "2018": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2019": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2020": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2021": {
+          "zero_pct": 54.2,
+          "median_nonzero": 11.86,
+          "p90_nonzero": 19.394
+        },
+        "2022": {
+          "zero_pct": 0.0,
+          "median_nonzero": 5.3,
+          "p90_nonzero": 13.918
+        },
+        "2023": {
+          "zero_pct": 0.3,
+          "median_nonzero": 5.25,
+          "p90_nonzero": 8.955
+        },
+        "2024": {
+          "zero_pct": 0.0,
+          "median_nonzero": 16.34,
+          "p90_nonzero": 24.605
+        },
+        "2025": {
+          "zero_pct": 0.0,
+          "median_nonzero": 15.12,
+          "p90_nonzero": 20.27
+        },
+        "2026": {
+          "zero_pct": 0.0,
+          "median_nonzero": 7.0,
+          "p90_nonzero": 12.6
+        }
+      },
+      "overall_median_nonzero": 10.23,
+      "overall_zero_pct": 32.0,
+      "exness_median_over_modelled": 0.409
+    },
+    "sharpe_basis": "daily equity returns, annualised sqrt(365)"
+  },
+  "T09_BTC_H4_CENT": {
+    "symbol": "BTCUSD",
+    "timeframe": "H4",
+    "profile": "exness-standard-cent",
+    "reference_source": "Binance BTCUSDT",
+    "exness_true_tf_start": "2021-07-16 12:00:00+00:00",
+    "run_start": "2021-07-16 12:00:00+00:00",
+    "eval_dev_start": "2021-09-13 00:00:00+00:00",
+    "common_end": "2026-12-24 20:00:00+00:00",
+    "windows": {
+      "dev": {
+        "reference": {
+          "sharpe": 1.0606,
+          "total_return_pct": 18.593,
+          "max_dd_pct": -5.45,
+          "trades": 150,
+          "start": "2021-09-13 00:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 1.2951,
+          "total_return_pct": 29.817,
+          "max_dd_pct": -6.157,
+          "trades": 152,
+          "start": "2021-09-13 00:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 1.443,
+          "total_return_pct": 36.055,
+          "max_dd_pct": -5.85,
+          "trades": 150,
+          "start": "2021-09-13 00:00:00+00:00",
+          "end": "2024-12-31 20:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 150,
+          "entries_exness": 152,
+          "entries_matched": 142,
+          "entry_agreement_pct": 88.8,
+          "position_agreement_pct": 99.0,
+          "position_agreement_when_either_in_market_pct": 98.8
+        },
+        "price_diff": {
+          "common_bars": 7236,
+          "ref_bars": 7236,
+          "exness_bars": 7236,
+          "median_abs_close_diff_bps": 4.11,
+          "p95_abs_close_diff_bps": 13.32,
+          "return_corr": 0.99862,
+          "median_range_ref_bps": 131.48,
+          "median_range_exness_bps": 131.26
+        }
+      },
+      "holdout_2025_latest_already_viewed": {
+        "reference": {
+          "sharpe": 0.8121,
+          "total_return_pct": 9.96,
+          "max_dd_pct": -4.029,
+          "trades": 114,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 20:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.4147,
+          "total_return_pct": 4.107,
+          "max_dd_pct": -4.925,
+          "trades": 115,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 20:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.438,
+          "total_return_pct": 4.455,
+          "max_dd_pct": -4.865,
+          "trades": 115,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 20:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 114,
+          "entries_exness": 115,
+          "entries_matched": 106,
+          "entry_agreement_pct": 86.2,
+          "position_agreement_pct": 98.4,
+          "position_agreement_when_either_in_market_pct": 98.0
+        },
+        "price_diff": {
+          "common_bars": 4338,
+          "ref_bars": 4338,
+          "exness_bars": 4338,
+          "median_abs_close_diff_bps": 4.45,
+          "p95_abs_close_diff_bps": 14.48,
+          "return_corr": 0.99971,
+          "median_range_ref_bps": 106.37,
+          "median_range_exness_bps": 108.96
+        }
+      }
+    },
+    "spread": {
+      "modelled_default_spread": 25.0,
+      "by_year": {
+        "2018": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2019": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2020": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2021": {
+          "zero_pct": 16.4,
+          "median_nonzero": 19.625,
+          "p90_nonzero": 31.698
+        },
+        "2022": {
+          "zero_pct": 0.0,
+          "median_nonzero": 8.225,
+          "p90_nonzero": 21.601
+        },
+        "2023": {
+          "zero_pct": 0.1,
+          "median_nonzero": 7.1,
+          "p90_nonzero": 12.079
+        },
+        "2024": {
+          "zero_pct": 0.0,
+          "median_nonzero": 18.505,
+          "p90_nonzero": 27.945
+        },
+        "2025": {
+          "zero_pct": 0.0,
+          "median_nonzero": 15.12,
+          "p90_nonzero": 20.29
+        },
+        "2026": {
+          "zero_pct": 0.0,
+          "median_nonzero": 7.0,
+          "p90_nonzero": 12.6
+        }
+      },
+      "overall_median_nonzero": 12.6,
+      "overall_zero_pct": 7.3,
+      "exness_median_over_modelled": 0.504
+    },
+    "sharpe_basis": "daily equity returns, annualised sqrt(365)"
+  },
+  "T09_BTC_H1_CENT": {
+    "symbol": "BTCUSD",
+    "timeframe": "H1",
+    "profile": "exness-standard-cent",
+    "reference_source": "Binance BTCUSDT",
+    "exness_true_tf_start": "2021-07-12 12:00:00+00:00",
+    "run_start": "2021-07-12 12:00:00+00:00",
+    "eval_dev_start": "2021-08-03 02:00:00+00:00",
+    "common_end": "2026-12-24 23:00:00+00:00",
+    "windows": {
+      "dev": {
+        "reference": {
+          "sharpe": 0.631,
+          "total_return_pct": 15.477,
+          "max_dd_pct": -11.124,
+          "trades": 186,
+          "start": "2021-08-03 02:00:00+00:00",
+          "end": "2024-12-31 23:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.658,
+          "total_return_pct": 17.498,
+          "max_dd_pct": -12.312,
+          "trades": 194,
+          "start": "2021-08-03 02:00:00+00:00",
+          "end": "2024-12-31 23:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.7238,
+          "total_return_pct": 20.255,
+          "max_dd_pct": -12.285,
+          "trades": 193,
+          "start": "2021-08-03 02:00:00+00:00",
+          "end": "2024-12-31 23:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 186,
+          "entries_exness": 194,
+          "entries_matched": 172,
+          "entry_agreement_pct": 82.7,
+          "position_agreement_pct": 98.6,
+          "position_agreement_when_either_in_market_pct": 97.4
+        },
+        "price_diff": {
+          "common_bars": 29911,
+          "ref_bars": 29919,
+          "exness_bars": 29918,
+          "median_abs_close_diff_bps": 4.07,
+          "p95_abs_close_diff_bps": 13.2,
+          "return_corr": 0.99745,
+          "median_range_ref_bps": 62.06,
+          "median_range_exness_bps": 62.92
+        }
+      },
+      "holdout_2025_latest_already_viewed": {
+        "reference": {
+          "sharpe": 0.3847,
+          "total_return_pct": 6.013,
+          "max_dd_pct": -10.024,
+          "trades": 126,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 23:00:00+00:00"
+        },
+        "exness": {
+          "sharpe": 0.3653,
+          "total_return_pct": 5.401,
+          "max_dd_pct": -10.48,
+          "trades": 121,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 23:00:00+00:00"
+        },
+        "exness_recorded_spread": {
+          "sharpe": 0.4072,
+          "total_return_pct": 6.175,
+          "max_dd_pct": -10.409,
+          "trades": 120,
+          "start": "2025-01-01 00:00:00+00:00",
+          "end": "2026-12-24 23:00:00+00:00"
+        },
+        "agreement": {
+          "entries_ref": 126,
+          "entries_exness": 121,
+          "entries_matched": 114,
+          "entry_agreement_pct": 85.7,
+          "position_agreement_pct": 99.0,
+          "position_agreement_when_either_in_market_pct": 97.9
+        },
+        "price_diff": {
+          "common_bars": 17351,
+          "ref_bars": 17352,
+          "exness_bars": 17351,
+          "median_abs_close_diff_bps": 4.4,
+          "p95_abs_close_diff_bps": 14.41,
+          "return_corr": 0.99936,
+          "median_range_ref_bps": 49.48,
+          "median_range_exness_bps": 51.43
+        }
+      }
+    },
+    "spread": {
+      "modelled_default_spread": 25.0,
+      "by_year": {
+        "2018": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2019": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2020": {
+          "zero_pct": 100.0,
+          "median_nonzero": null,
+          "p90_nonzero": null
+        },
+        "2021": {
+          "zero_pct": 4.7,
+          "median_nonzero": 24.49,
+          "p90_nonzero": 36.094
+        },
+        "2022": {
+          "zero_pct": 0.0,
+          "median_nonzero": 9.86,
+          "p90_nonzero": 24.04
+        },
+        "2023": {
+          "zero_pct": 0.0,
+          "median_nonzero": 8.16,
+          "p90_nonzero": 13.06
+        },
+        "2024": {
+          "zero_pct": 0.0,
+          "median_nonzero": 19.395,
+          "p90_nonzero": 30.52
+        },
+        "2025": {
+          "zero_pct": 0.0,
+          "median_nonzero": 15.12,
+          "p90_nonzero": 20.29
+        },
+        "2026": {
+          "zero_pct": 0.0,
+          "median_nonzero": 7.0,
+          "p90_nonzero": 12.6
+        }
+      },
+      "overall_median_nonzero": 12.6,
+      "overall_zero_pct": 1.9,
+      "exness_median_over_modelled": 0.504
+    },
+    "sharpe_basis": "daily equity returns, annualised sqrt(365)"
+  }
+}

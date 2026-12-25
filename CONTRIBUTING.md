@@ -39,7 +39,7 @@ Every meaningful development task follows these ten steps.
 | --- | --- |
 | `main` | Stable, reviewed baseline. Changes arrive only through approved pull requests. |
 | `develop` | Integration branch for ongoing work. Topic branches start here and merge back here. |
-| `feature/<short-description>` | New functionality or tooling, once authorized. |
+| `feat/<short-description>` | New functionality or tooling, once authorized. |
 | `research/<short-description>` | Research documents, catalogues, hypotheses and experiment records. |
 | `fix/<short-description>` | Corrections to code, configuration or documentation errors. |
 | `docs/<short-description>` | Documentation-only changes. |

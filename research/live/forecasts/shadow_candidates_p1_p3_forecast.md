@@ -1,5 +1,7 @@
 # Pre-Registered Live Shadow Forecast Bands: P1-P3 Candidates and Equal-Weight Portfolio
 
+> **Lifecycle status: SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed).** See [strategy registry](../registry/strategy_registry.md). Band values below are unchanged from pre-registration.
+
 - **Generated (UTC):** `2026-12-25T15:37:12.437751+00:00`
 - **Development cutoff:** `2024-12-31T23:59:59Z` (holdout 2025-2026 not used)
 - **Method:** Moving block bootstrap (`block_len=5d`, `n_boot=10000`, `seed=20261225`, re-seeded per config), identical to the T09 BTC bands in `T09_btc_cent_forecast.md`

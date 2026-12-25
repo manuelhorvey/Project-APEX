@@ -1,0 +1,472 @@
+{
+  "schema_version": "1.0",
+  "status": "computed, NOT registered",
+  "generated_at_utc": "2026-12-25T16:40:59.617637+00:00",
+  "development_cutoff": "2024-12-31T23:59:59Z",
+  "holdout_used": false,
+  "bootstrap": {
+    "method": "moving_block_bootstrap",
+    "block_len_days": 5,
+    "n_boot": 10000,
+    "seed": 20261225
+  },
+  "generator": {
+    "script": "research/exness-crosscheck/build_p4_forecasts.py",
+    "method_source": "research/live/scripts/build_shadow_forecasts.py helpers"
+  },
+  "configs": {
+    "P4_BRENT_SEASONAL_D1_CENT": {
+      "priority": "P4",
+      "symbol": "BRENT",
+      "timeframe": "D1",
+      "profile_id": "exness-standard-cent",
+      "strategy_id": "REOPENED_ENERGY_SEASONALITY",
+      "params": {
+        "exit_mode": "signal",
+        "mode": "driving_seasonal"
+      },
+      "protocol": "energy/run_evaluation.py diagnose_nominated: fixed modal config on rolling WF OOS folds (D1 is=504, oos=252, step=252, warmup=260), stitched; 1.5% p.a. financing; modelled spread 0.04.",
+      "risk": "apexbt RiskConfig defaults (1% risk/trade, owner limits), breaker off",
+      "oos_window": {
+        "start": "2012-10-22T00:00:00+00:00",
+        "end": "2024-07-02T00:00:00+00:00",
+        "calendar_days": 4272
+      },
+      "oos_summary": {
+        "reported_dev_oos_sharpe": 0.2504,
+        "reproduced_dev_oos_sharpe": 0.2504,
+        "reported_trades": 20,
+        "reproduced_trades": 20,
+        "reported_source": "research/gate3b/energy/results/BRENT.json (Cent D1, fixed modal)",
+        "series_source": "HistData BRENT D1 (development protocol source)",
+        "sharpe_basis": "stitched rolling walk-forward OOS bar returns, annualised sqrt(252), as in energy/common.py",
+        "daily_total_return_pct": 13.7879,
+        "daily_max_dd_pct": 8.3477,
+        "trades_counted_on_exit_day": 20,
+        "win_rate_pct": 30.0
+      },
+      "bootstrap_seed": 20261225,
+      "horizons": {
+        "30d": {
+          "return_pct": {
+            "mean": 0.1018,
+            "std": 1.3141,
+            "p05": -2.016,
+            "p25": -0.5278,
+            "p50": 0.0,
+            "p75": 0.7005,
+            "p95": 2.1556
+          },
+          "max_dd_pct": {
+            "mean": 0.8998,
+            "std": 0.9214,
+            "p05": 0.0,
+            "p25": 0.2496,
+            "p50": 0.6488,
+            "p75": 1.2049,
+            "p95": 2.7903
+          },
+          "trade_count": {
+            "mean": 0.1383,
+            "std": 0.366,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 0.0,
+            "p95": 1.0
+          },
+          "win_rate_pct": {
+            "mean": 27.1963,
+            "std": 43.8653,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 100.0,
+            "p95": 100.0
+          }
+        },
+        "60d": {
+          "return_pct": {
+            "mean": 0.1755,
+            "std": 1.8368,
+            "p05": -2.7799,
+            "p25": -0.8683,
+            "p50": 0.1372,
+            "p75": 1.192,
+            "p95": 3.1375
+          },
+          "max_dd_pct": {
+            "mean": 1.5235,
+            "std": 1.1841,
+            "p05": 0.2135,
+            "p25": 0.6782,
+            "p50": 1.1918,
+            "p75": 2.0252,
+            "p95": 3.9153
+          },
+          "trade_count": {
+            "mean": 0.2617,
+            "std": 0.5068,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 0.0,
+            "p95": 1.0
+          },
+          "win_rate_pct": {
+            "mean": 28.2787,
+            "std": 43.6268,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 100.0,
+            "p95": 100.0
+          }
+        },
+        "90d": {
+          "return_pct": {
+            "mean": 0.2804,
+            "std": 2.3,
+            "p05": -3.3563,
+            "p25": -1.1124,
+            "p50": 0.2588,
+            "p75": 1.5786,
+            "p95": 4.071
+          },
+          "max_dd_pct": {
+            "mean": 2.0141,
+            "std": 1.3618,
+            "p05": 0.4674,
+            "p25": 1.0228,
+            "p50": 1.6683,
+            "p75": 2.6697,
+            "p95": 4.8859
+          },
+          "trade_count": {
+            "mean": 0.4138,
+            "std": 0.6372,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 1.0,
+            "p95": 2.0
+          },
+          "win_rate_pct": {
+            "mean": 27.8668,
+            "std": 42.8252,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 50.0,
+            "p95": 100.0
+          }
+        }
+      }
+    },
+    "SENSITIVITY_P4_BRENT_SEASONAL_D1_CENT_EXNESS": {
+      "priority": "P4",
+      "symbol": "BRENT",
+      "timeframe": "D1",
+      "profile_id": "exness-standard-cent",
+      "strategy_id": "REOPENED_ENERGY_SEASONALITY",
+      "params": {
+        "exit_mode": "signal",
+        "mode": "driving_seasonal"
+      },
+      "protocol": "energy/run_evaluation.py diagnose_nominated: fixed modal config on rolling WF OOS folds (D1 is=504, oos=252, step=252, warmup=260), stitched; 1.5% p.a. financing; modelled spread 0.04.",
+      "risk": "apexbt RiskConfig defaults (1% risk/trade, owner limits), breaker off",
+      "oos_window": {
+        "start": "2021-12-23T00:00:00+00:00",
+        "end": "2024-11-26T00:00:00+00:00",
+        "calendar_days": 1070
+      },
+      "oos_summary": {
+        "reported_dev_oos_sharpe": null,
+        "reproduced_dev_oos_sharpe": 0.2424,
+        "reported_trades": null,
+        "reproduced_trades": 6,
+        "reported_source": "research/gate3b/energy/results/BRENT.json (Cent D1, fixed modal)",
+        "series_source": "Exness UKOIL D1, weekend bars removed (sensitivity only)",
+        "sharpe_basis": "stitched rolling walk-forward OOS bar returns, annualised sqrt(252), as in energy/common.py",
+        "daily_total_return_pct": 4.307,
+        "daily_max_dd_pct": 8.2147,
+        "trades_counted_on_exit_day": 6,
+        "win_rate_pct": 33.3333
+      },
+      "bootstrap_seed": 20261225,
+      "horizons": {
+        "30d": {
+          "return_pct": {
+            "mean": 0.1436,
+            "std": 1.8818,
+            "p05": -2.7237,
+            "p25": -0.8445,
+            "p50": 0.0,
+            "p75": 0.962,
+            "p95": 3.363
+          },
+          "max_dd_pct": {
+            "mean": 1.3358,
+            "std": 1.28,
+            "p05": 0.0,
+            "p25": 0.4487,
+            "p50": 0.939,
+            "p75": 1.7908,
+            "p95": 4.0449
+          },
+          "trade_count": {
+            "mean": 0.1699,
+            "std": 0.4072,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 0.0,
+            "p95": 1.0
+          },
+          "win_rate_pct": {
+            "mean": 32.2976,
+            "std": 45.7321,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 100.0,
+            "p95": 100.0
+          }
+        },
+        "60d": {
+          "return_pct": {
+            "mean": 0.2401,
+            "std": 2.6897,
+            "p05": -3.8777,
+            "p25": -1.3909,
+            "p50": 0.0942,
+            "p75": 1.647,
+            "p95": 5.0317
+          },
+          "max_dd_pct": {
+            "mean": 2.2189,
+            "std": 1.588,
+            "p05": 0.4373,
+            "p25": 1.0225,
+            "p50": 1.8037,
+            "p75": 3.0135,
+            "p95": 5.3135
+          },
+          "trade_count": {
+            "mean": 0.3358,
+            "std": 0.5693,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 1.0,
+            "p95": 1.0
+          },
+          "win_rate_pct": {
+            "mean": 33.8542,
+            "std": 45.4137,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 100.0,
+            "p95": 100.0
+          }
+        },
+        "90d": {
+          "return_pct": {
+            "mean": 0.3917,
+            "std": 3.3516,
+            "p05": -4.6941,
+            "p25": -1.6957,
+            "p50": 0.167,
+            "p75": 2.2448,
+            "p95": 6.414
+          },
+          "max_dd_pct": {
+            "mean": 2.9139,
+            "std": 1.8207,
+            "p05": 0.7501,
+            "p25": 1.533,
+            "p50": 2.441,
+            "p75": 3.9349,
+            "p95": 6.398
+          },
+          "trade_count": {
+            "mean": 0.5119,
+            "std": 0.7048,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 1.0,
+            "p95": 2.0
+          },
+          "win_rate_pct": {
+            "mean": 33.0605,
+            "std": 44.1661,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 100.0,
+            "p95": 100.0
+          }
+        }
+      }
+    },
+    "SENSITIVITY_WTI_T09_D1_CENT_EXNESS_NOT_REGISTERED": {
+      "priority": "P4",
+      "symbol": "WTI",
+      "timeframe": "D1",
+      "profile_id": "exness-standard-cent",
+      "strategy_id": "T09_DONCHIAN",
+      "params": {
+        "channels": [
+          10,
+          20,
+          40,
+          60
+        ],
+        "exit_mode": "fixed_2p5r"
+      },
+      "protocol": "energy/run_evaluation.py diagnose_nominated: fixed modal config on rolling WF OOS folds (D1 is=504, oos=252, step=252, warmup=260), stitched; 1.5% p.a. financing; modelled spread 0.04.",
+      "risk": "apexbt RiskConfig defaults (1% risk/trade, owner limits), breaker off",
+      "oos_window": {
+        "start": "2020-06-18T00:00:00+00:00",
+        "end": "2024-05-08T00:00:00+00:00",
+        "calendar_days": 1421
+      },
+      "oos_summary": {
+        "reported_dev_oos_sharpe": null,
+        "reproduced_dev_oos_sharpe": 0.0165,
+        "reported_trades": null,
+        "reproduced_trades": 21,
+        "reported_source": "research/gate3b/energy/results/WTI.json (Cent D1, fixed modal)",
+        "series_source": "Exness USOIL D1, weekend bars removed (WTI failed pre-declared rule; not registered)",
+        "sharpe_basis": "stitched rolling walk-forward OOS bar returns, annualised sqrt(252), as in energy/common.py",
+        "daily_total_return_pct": -0.0032,
+        "daily_max_dd_pct": 3.6566,
+        "trades_counted_on_exit_day": 21,
+        "win_rate_pct": 28.5714
+      },
+      "bootstrap_seed": 20261225,
+      "horizons": {
+        "30d": {
+          "return_pct": {
+            "mean": -0.0084,
+            "std": 1.0032,
+            "p05": -1.6455,
+            "p25": -0.6432,
+            "p50": 0.0,
+            "p75": 0.6145,
+            "p95": 1.6864
+          },
+          "max_dd_pct": {
+            "mean": 0.8475,
+            "std": 0.6024,
+            "p05": 0.0488,
+            "p25": 0.401,
+            "p50": 0.7047,
+            "p75": 1.1828,
+            "p95": 1.9753
+          },
+          "trade_count": {
+            "mean": 0.4519,
+            "std": 0.6477,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 1.0,
+            "p95": 2.0
+          },
+          "win_rate_pct": {
+            "mean": 27.4115,
+            "std": 42.2937,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 50.0,
+            "p95": 100.0
+          }
+        },
+        "60d": {
+          "return_pct": {
+            "mean": -0.0055,
+            "std": 1.4109,
+            "p05": -2.2912,
+            "p25": -0.9253,
+            "p50": -0.0166,
+            "p75": 0.9126,
+            "p95": 2.3357
+          },
+          "max_dd_pct": {
+            "mean": 1.3675,
+            "std": 0.7764,
+            "p05": 0.3953,
+            "p25": 0.7838,
+            "p50": 1.2148,
+            "p75": 1.7945,
+            "p95": 2.8618
+          },
+          "trade_count": {
+            "mean": 0.8939,
+            "std": 0.9094,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 1.0,
+            "p75": 1.0,
+            "p95": 3.0
+          },
+          "win_rate_pct": {
+            "mean": 29.1602,
+            "std": 40.5226,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 50.0,
+            "p95": 100.0
+          }
+        },
+        "90d": {
+          "return_pct": {
+            "mean": -0.0027,
+            "std": 1.756,
+            "p05": -2.8936,
+            "p25": -1.1531,
+            "p50": -0.0021,
+            "p75": 1.1652,
+            "p95": 2.8736
+          },
+          "max_dd_pct": {
+            "mean": 1.762,
+            "std": 0.9412,
+            "p05": 0.6059,
+            "p25": 1.0508,
+            "p50": 1.577,
+            "p75": 2.2533,
+            "p95": 3.5898
+          },
+          "trade_count": {
+            "mean": 1.3293,
+            "std": 1.1064,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 1.0,
+            "p75": 2.0,
+            "p95": 3.0
+          },
+          "win_rate_pct": {
+            "mean": 28.7589,
+            "std": 37.9266,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 0.0,
+            "p75": 50.0,
+            "p95": 100.0
+          }
+        }
+      }
+    }
+  },
+  "registration": {
+    "registered": false,
+    "note": "Computed during the Exness cross-check and committed for the record only (WP-09). Not registered in apexlive, not pre-registered for any shadow or live run, and not a forecast that any ledger is judged against. Brent seasonality remains UNDER INVESTIGATION; WTI T09 failed the pre-declared Exness rule."
+  }
+}

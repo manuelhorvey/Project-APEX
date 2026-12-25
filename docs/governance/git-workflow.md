@@ -8,7 +8,7 @@ This document describes how changes move through the Project APEX repository.
 | --- | --- | --- |
 | `main` | Stable, reviewed baseline | Approved pull requests from `develop` (releases) |
 | `develop` | Integration branch for ongoing work | Approved pull requests from topic branches |
-| `feature/<description>` | Functionality and tooling | Created from `develop` |
+| `feat/<description>` | Functionality and tooling | Created from `develop` |
 | `research/<description>` | Research documents and records | Created from `develop` |
 | `fix/<description>` | Corrections | Created from `develop` |
 | `docs/<description>` | Documentation-only changes | Created from `develop` |
