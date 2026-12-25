@@ -63,6 +63,25 @@ class ConfigMonitorReport:
     alarms: tuple[Alarm, ...]
 
 
+def _fx_market_closed(last_close: datetime, now: datetime) -> bool:
+    """True when an FX/metals feed is stale only because of the weekly close or Dec 25 / Jan 1.
+
+    Only applies when the latest closed bar ended at or after Thursday 20:00 UTC of the
+    current closure window and ``now`` is before the Sunday reopen plus one bar.
+    """
+    wd = now.weekday()
+    if wd == 5 or (wd == 6 and now.hour < 23) or (wd == 4 and now.hour >= 22):
+        # Weekend window; require the last bar to be from the preceding Friday session.
+        return (now - last_close).total_seconds() < 3.2 * 86400 and last_close.weekday() in (
+            3,
+            4,
+        )
+    holiday_today = (now.month, now.day) in ((12, 25), (1, 1))
+    holiday_last = (last_close.month, last_close.day) in ((12, 24), (12, 25), (12, 31), (1, 1))
+    recent = (now - last_close).total_seconds() < 2.5 * 86400
+    return holiday_today or (holiday_last and recent)
+
+
 def _select_horizon(elapsed_days: float) -> str:
     if elapsed_days < 45.0:
         return "30d"
@@ -256,7 +275,18 @@ def evaluate_config_ledger(
         )
 
     stale_threshold_s = 2.5 * tf_spec.duration_seconds
-    if age_s > stale_threshold_s:
+    if age_s > stale_threshold_s and _fx_market_closed(last_close, now):
+        alarms.append(
+            Alarm(
+                severity="WARN",
+                code="MARKET_CLOSED",
+                message=(
+                    f"Latest closed {timeframe} bar is {age_s / 3600.0:.2f}h old, but the "
+                    "FX/metals market is in its weekend/holiday closure; not a feed failure."
+                ),
+            )
+        )
+    elif age_s > stale_threshold_s:
         alarms.append(
             Alarm(
                 severity="CRITICAL",

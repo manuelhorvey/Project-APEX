@@ -21,7 +21,8 @@ _loop() {
       cd "${LIVE_DIR}"
       exec uv run --no-sync python scripts/run_shadow.py \
         --output-dir "${SHADOW_DIR}" \
-        --poll-seconds "${POLL_SECONDS}"
+        --poll-seconds "${POLL_SECONDS}" \
+        ${APEX_SHADOW_EXTRA_ARGS:---candidates}
     ) >> "${LOG_FILE}" 2>&1 &
     CHILD_PID=$!
     echo "${CHILD_PID}" > "${CHILD_PID_FILE}"

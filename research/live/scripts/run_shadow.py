@@ -7,7 +7,7 @@ import logging
 import subprocess
 from pathlib import Path
 
-from apexlive.feed import BinancePublicAdapter
+from apexlive.feed import BinancePublicAdapter, DataFeedAdapter
 from apexlive.runner import ShadowService
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -35,6 +35,19 @@ def main() -> None:
     parser.add_argument("--forecast-sha", type=str, default=DEFAULT_FORECAST_SHA)
     parser.add_argument("--poll-seconds", type=float, default=60.0)
     parser.add_argument("--once", action="store_true", help="Run a single poll cycle and exit.")
+    parser.add_argument(
+        "--candidates",
+        action="store_true",
+        help=(
+            "Also run the pre-registered P1-P3 shadow candidates, the equal-weight portfolio "
+            "and the logging-only challengers (paper only, no orders)."
+        ),
+    )
+    parser.add_argument(
+        "--no-mt5",
+        action="store_true",
+        help="Do not configure the MT5 bridge feed (MT5-fed candidates are skipped).",
+    )
     args = parser.parse_args()
 
     logging.basicConfig(
@@ -42,6 +55,22 @@ def main() -> None:
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
 
+    registry = None
+    config_ids = None
+    feeds: dict[str, DataFeedAdapter] | None = None
+    if args.candidates:
+        from apexlive.registry import build_shadow_candidates_registry
+
+        registry = build_shadow_candidates_registry()
+        feeds = {}
+        if not args.no_mt5:
+            from apexlive.mt5_client import bridge_factory
+            from apexlive.mt5_feed import Mt5BridgeAdapter
+
+            feeds["mt5"] = Mt5BridgeAdapter(bridge_factory=bridge_factory)
+        config_ids = [
+            s.config_id for s in registry.list_specs() if s.feed == "binance" or "mt5" in feeds
+        ]
     service = ShadowService(
         output_dir=args.output_dir,
         profile_path=args.profile,
@@ -49,6 +78,10 @@ def main() -> None:
         forecast_commit_sha=args.forecast_sha,
         code_commit_sha=_git_head_sha(),
         feed=BinancePublicAdapter(),
+        config_ids=config_ids,
+        registry=registry,
+        feeds=feeds,
+        enable_portfolio=bool(args.candidates and feeds),
     )
     if args.once:
         hb = service.run_once()
