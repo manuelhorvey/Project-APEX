@@ -26,6 +26,38 @@ def parquet_path(data_dir: Path, symbol: str, timeframe: str) -> Path:
     return data_dir / symbol / f"{symbol}_{timeframe}.parquet"
 
 
+def aux_parquet_path(data_dir: Path, aux_symbol: str, timeframe: str) -> Path:
+    """Return the auxiliary-series parquet path for `aux_symbol`."""
+    return parquet_path(data_dir, aux_symbol, timeframe)
+
+
+def load_aux_parquet_bars(
+    data_dir: Path, *, aux_symbol: str, timeframe: str
+) -> tuple[Bar, ...] | None:
+    """Load auxiliary bars when the parquet file is present; otherwise None."""
+    if not aux_symbol:
+        return None
+    path = aux_parquet_path(data_dir, aux_symbol, timeframe)
+    if not path.is_file():
+        return None
+    return load_parquet_bars(path, symbol=aux_symbol, timeframe=timeframe)
+
+
+def align_aux_close(
+    aux_bars: tuple[Bar, ...] | None, timestamp: datetime
+) -> float | None:
+    """Return the latest auxiliary close at or before `timestamp`."""
+    if not aux_bars:
+        return None
+    chosen: float | None = None
+    for bar in aux_bars:
+        if bar.timestamp <= timestamp:
+            chosen = float(bar.close)
+        else:
+            break
+    return chosen
+
+
 def synthetic_bars(
     *,
     symbol: str = "XAUUSD",

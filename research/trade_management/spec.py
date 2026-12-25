@@ -26,7 +26,7 @@ from __future__ import annotations
 from typing import Final
 
 STUDY_ID: Final[str] = "APEX-TM-162"
-STUDY_VERSION: Final[str] = "1.0.0"
+STUDY_VERSION: Final[str] = "1.1.0"
 RUN_COUNT: Final[int] = 162
 SCHEMA_VERSION: Final[int] = 1
 
@@ -73,7 +73,10 @@ PROVENANCE: Final[dict[str, str]] = {
     "reconstruction_note": (
         "First committed 162-run pre-registration assembled only from "
         "documented artefacts because the original matrix was never in Git. "
-        "No new hypotheses or numeric acceptance thresholds were added."
+        "No new hypotheses or numeric acceptance thresholds were added. "
+        "Harness 1.1.0 evaluates the same 162 run IDs with multi-trade "
+        "walk-forward accounting; gate labels never lower the documented "
+        "DSR 0.95 / multiple-testing bar."
     ),
 }
 
@@ -184,10 +187,16 @@ VARIANTS: Final[tuple[dict[str, object], ...]] = (
             {
                 "type": "fixed_trail",
                 "distance_price": 0.0,
+                "distance_stop_mult": 1.0,
                 "use_close_anchor": False,
             },
         ),
-        "notes": "Documented FixedDistanceTrailRule builder defaults.",
+        "notes": (
+            "Fixed-distance trail. Policy-builder distance_price=0.0 is a "
+            "placeholder: the harness resolves a non-zero trail of "
+            "distance_stop_mult=1.0 times the trade initial stop distance "
+            "(floored at one tick) so the variant is not a no-op."
+        ),
     },
     {
         "variant_id": "percent_trail",
