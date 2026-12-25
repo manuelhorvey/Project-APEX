@@ -247,10 +247,30 @@ def dispatch_rpc_request(
                     "reason": ks.reason,
                 },
             }
+        if method == "release":
+            reason = str(params.get("reason", "ipc_release"))
+            ks = authority.kill_switch.release(reason)
+            return {
+                "ok": True,
+                "result": {
+                    "global_halted": ks.global_halted,
+                    "reason": ks.reason,
+                },
+            }
         if method == "suspend_strategy":
             strategy_id = str(params["strategy_id"])
             reason = str(params.get("reason", "ipc_suspend"))
             ks = authority.kill_switch.suspend_strategy(strategy_id, reason)
+            return {
+                "ok": True,
+                "result": {
+                    "suspended_strategies": sorted(ks.suspended_strategies),
+                },
+            }
+        if method == "resume_strategy":
+            strategy_id = str(params["strategy_id"])
+            reason = str(params.get("reason", "ipc_resume"))
+            ks = authority.kill_switch.resume_strategy(strategy_id, reason)
             return {
                 "ok": True,
                 "result": {

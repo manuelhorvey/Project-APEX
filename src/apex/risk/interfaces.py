@@ -71,8 +71,16 @@ class KillSwitch(Protocol):
         """Immediately engage the global kill switch."""
         ...
 
+    def release(self, reason: str) -> KillSwitchState:
+        """Release the global kill switch with an audit reason."""
+        ...
+
     def suspend_strategy(self, strategy_id: str, reason: str) -> KillSwitchState:
         """Suspend new entries for a single strategy."""
+        ...
+
+    def resume_strategy(self, strategy_id: str, reason: str) -> KillSwitchState:
+        """Resume new entries for a previously suspended strategy."""
         ...
 
 

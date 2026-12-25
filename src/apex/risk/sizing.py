@@ -142,7 +142,11 @@ def min_stop_distance_price(
     """
     if spec.stops_level_points <= 0:
         return 0.0
-    point_size = spec.instrument.pip_size * point_size_ratio
+    point_size = (
+        spec.point_size
+        if spec.point_size is not None
+        else spec.instrument.pip_size * point_size_ratio
+    )
     return float(spec.stops_level_points) * point_size
 
 
@@ -338,10 +342,15 @@ def size_fixed_fractional(
     raw_budget_lots = (
         eff_budget / total_risk_per_lot if total_risk_per_lot > 0.0 else 0.0
     )
-    budget_lots = round_volume_down(raw_budget_lots, lot_step, max_lot=max_lot)
+    effective_max_lot = max_lot if max_lot is not None else spec.max_lot
+    budget_lots = round_volume_down(
+        raw_budget_lots, lot_step, max_lot=effective_max_lot
+    )
 
     if requested_lots is not None:
-        req_rounded = round_volume_down(requested_lots, lot_step, max_lot=max_lot)
+        req_rounded = round_volume_down(
+            requested_lots, lot_step, max_lot=effective_max_lot
+        )
         lots = min(budget_lots, req_rounded)
         resized = lots < requested_lots - 1e-12
     else:

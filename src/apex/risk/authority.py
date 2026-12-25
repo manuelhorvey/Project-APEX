@@ -27,6 +27,7 @@ import hmac
 import math
 import time
 import uuid
+import warnings
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from threading import RLock
@@ -149,9 +150,16 @@ class IndependentRiskAuthority(RiskAuthority):
         self._profile = broker_profile
         self._kill_switch = kill_switch
         self._state_store = state_store
-        self._ext = (
-            extended_limits if extended_limits is not None else ExtendedRiskLimits()
-        )
+        if extended_limits is not None:
+            warnings.warn(
+                "Passing extended_limits directly to IndependentRiskAuthority is "
+                "deprecated; configure these fields on RiskLimitsConfig instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            self._ext = extended_limits
+        else:
+            self._ext = ExtendedRiskLimits.from_config(limits)
         self._fx_provider = fx_rates_provider
         self._default_fx: dict[str, float] = (
             dict(default_fx_to_usd) if default_fx_to_usd is not None else {}

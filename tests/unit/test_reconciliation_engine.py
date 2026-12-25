@@ -48,8 +48,15 @@ class _RecordingKillSwitch:
         self.halted_reasons.append(reason)
         return KillSwitchState(True, reason, NOW)
 
+    def release(self, reason: str) -> KillSwitchState:
+        self.halted_reasons.clear()
+        return KillSwitchState(False, reason, NOW)
+
     def suspend_strategy(self, strategy_id: str, reason: str) -> KillSwitchState:
         return KillSwitchState(False, reason, NOW, frozenset({strategy_id}))
+
+    def resume_strategy(self, strategy_id: str, reason: str) -> KillSwitchState:
+        return KillSwitchState(False, reason, NOW)
 
 
 def _pos(

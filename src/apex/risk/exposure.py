@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 
 from apex.brokers import BrokerProfile, SymbolSpec
+from apex.config import RiskLimitsConfig
 from apex.domain import AssetClass, Instrument, Position, RiskVetoError
 from apex.risk.reasons import RiskReasonCode
 from apex.risk.sizing import (
@@ -78,6 +79,19 @@ class ExtendedRiskLimits:
         if self.max_clock_skew_seconds < 0.0:
             msg = "max_clock_skew_seconds must be non-negative"
             raise ValueError(msg)
+
+    @classmethod
+    def from_config(cls, limits: RiskLimitsConfig) -> ExtendedRiskLimits:
+        """Build extended risk limits from `apex.config.RiskLimitsConfig`."""
+        return cls(
+            daily_reset_hour_utc=limits.daily_reset_hour_utc,
+            require_target_for_rr=limits.require_target_for_rr,
+            max_currency_risk_pct=limits.max_currency_risk_pct,
+            max_correlated_risk_pct=limits.max_correlated_risk_pct,
+            max_margin_utilization_pct=limits.max_margin_utilization_pct,
+            max_effective_leverage=limits.max_effective_leverage,
+            max_clock_skew_seconds=limits.max_clock_skew_seconds,
+        )
 
 
 @dataclass(frozen=True, slots=True)

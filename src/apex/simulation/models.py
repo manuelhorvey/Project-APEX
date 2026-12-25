@@ -170,7 +170,8 @@ class InstrumentSimSpec:
         spec: SymbolSpec,
         *,
         point_size: float | None = None,
-        stops_level_points: int = 0,
+        max_lot: float | None = None,
+        stops_level_points: int | None = None,
         trades_7_days: bool = False,
         price_basis: PriceBasis = PriceBasis.BID,
         val_per_price_per_lot_usd: float | None = None,
@@ -179,7 +180,23 @@ class InstrumentSimSpec:
     ) -> InstrumentSimSpec:
         """Build an `InstrumentSimSpec` from a canonical `apex.brokers.SymbolSpec`."""
         inst = spec.instrument
-        pt = point_size if point_size is not None else inst.pip_size * 0.1
+        pt = (
+            point_size
+            if point_size is not None
+            else (
+                spec.point_size if spec.point_size is not None else inst.pip_size * 0.1
+            )
+        )
+        resolved_max_lot = (
+            max_lot
+            if max_lot is not None
+            else (spec.max_lot if spec.max_lot is not None else 100.0)
+        )
+        resolved_stops = (
+            stops_level_points
+            if stops_level_points is not None
+            else spec.stops_level_points
+        )
         vpp = (
             val_per_price_per_lot_usd
             if val_per_price_per_lot_usd is not None
@@ -192,7 +209,8 @@ class InstrumentSimSpec:
             contract_size=inst.contract_size,
             min_lot=inst.min_lot,
             lot_step=inst.lot_step,
-            stops_level_points=stops_level_points,
+            max_lot=resolved_max_lot,
+            stops_level_points=resolved_stops,
             typical_spread=spec.typical_spread_pips * inst.pip_size,
             commission_per_lot_per_side_usd=spec.commission_per_lot_usd * 0.5,
             val_per_price_per_lot_usd=vpp,

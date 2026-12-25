@@ -44,6 +44,13 @@ class RiskLimitsConfig(BaseModel):
     rolling_20d_drawdown_halt_pct: float = Field(default=6.0, gt=0.0, le=30.0)
     min_reward_to_risk: float = Field(default=2.5, ge=1.0)
     max_concurrent_positions: int = Field(default=4, ge=1)
+    daily_reset_hour_utc: int = Field(default=22, ge=0, le=23)
+    max_currency_risk_pct: float = Field(default=1.5, gt=0.0, le=25.0)
+    max_correlated_risk_pct: float = Field(default=1.5, gt=0.0, le=25.0)
+    max_margin_utilization_pct: float = Field(default=50.0, gt=0.0, le=100.0)
+    max_effective_leverage: float = Field(default=20.0, gt=0.0, le=2000.0)
+    max_clock_skew_seconds: float = Field(default=300.0, ge=0.0)
+    require_target_for_rr: bool = Field(default=False)
 
 
 class ExecutionSafetyConfig(BaseModel):

@@ -13,6 +13,10 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[project.optional-dependencies]
+parquet = ["pyarrow>=17"]
+mt5 = ["rpyc>=6"]
+
 [project.scripts]
 apex = "apex.cli:main"
 

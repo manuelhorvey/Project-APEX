@@ -29,6 +29,9 @@ class PortfolioState:
     daily_pnl_usd: float = 0.0
     rolling_5d_dd_pct: float = 0.0
     rolling_20d_dd_pct: float = 0.0
+    mark_prices: Mapping[str, float] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
 
 
 @dataclass(frozen=True, slots=True)

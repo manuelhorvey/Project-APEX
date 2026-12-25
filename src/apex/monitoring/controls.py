@@ -25,11 +25,13 @@ from typing import Any
 from apex.domain import ApexError
 from apex.monitoring.ledger import HashChainedLedgerStore, LedgerIntegrityError
 from apex.observability import get_logger
+from apex.risk import FileKillSwitch, KillSwitch, KillSwitchState
 
 __all__ = [
     "ControlStateError",
     "FileRiskControl",
     "KillSwitchSnapshot",
+    "ShadowKillSwitchAdapter",
 ]
 
 _logger = get_logger("apex.monitoring.controls")
@@ -294,3 +296,87 @@ class FileRiskControl:
             "suspended_books": susp,
             "suspension_state_error": susp_error,
         }
+
+
+class ShadowKillSwitchAdapter(KillSwitch):
+    """`apex.risk.KillSwitch` adapter coordinating shadow controls and risk state.
+
+    Writes both the independent `apex.risk.FileKillSwitch` state (under
+    `<shadow_dir>/controls/risk_kill_switch.json`) and the ledger-mirrored
+    `FileRiskControl` files (`kill_switch.json`, `suspended_books.json`) so the
+    CLI routes every operational halt/release/suspend/resume through the
+    canonical `apex.risk.KillSwitch` protocol.
+    """
+
+    def __init__(self, shadow_dir: Path) -> None:
+        self.shadow_dir = Path(shadow_dir)
+        self._legacy = FileRiskControl(self.shadow_dir)
+        self._risk_ks = FileKillSwitch(
+            self.shadow_dir / CONTROLS_SUBDIR / "risk_kill_switch.json"
+        )
+        self.last_ledgers_recorded: list[str] = []
+        self.last_changed: bool = False
+
+    def status(self) -> KillSwitchState:
+        """Return merged kill-switch state (fail-closed if either store is halted)."""
+        risk_st = self._risk_ks.status()
+        snap = self._legacy.kill_switch()
+        susp = frozenset(self._legacy.suspended().keys()) | risk_st.suspended_strategies
+        halted = risk_st.global_halted or snap.active or snap.fail_closed
+        reason = snap.reason or risk_st.reason
+        return KillSwitchState(
+            global_halted=halted,
+            reason=reason,
+            updated_at=risk_st.updated_at,
+            suspended_strategies=susp,
+        )
+
+    def halt_all(
+        self,
+        reason: str,
+        *,
+        actor: str = "cli",
+        flatten: bool = False,
+    ) -> KillSwitchState:
+        """Engage the global kill switch through both risk and shadow stores."""
+        if not reason.strip():
+            raise ControlStateError("A reason is required to engage the kill switch")
+        _, ledgers = self._legacy.engage(reason, actor=actor, flatten=flatten)
+        self.last_ledgers_recorded = ledgers
+        return self._risk_ks.halt_all(reason, actor=actor)
+
+    def release(self, reason: str, *, actor: str = "cli") -> KillSwitchState:
+        """Release the global kill switch through both risk and shadow stores."""
+        if not reason.strip():
+            raise ControlStateError("A reason is required to release the kill switch")
+        _, ledgers = self._legacy.release(reason, actor=actor)
+        self.last_ledgers_recorded = ledgers
+        return self._risk_ks.release(reason, actor=actor)
+
+    def suspend_strategy(
+        self,
+        strategy_id: str,
+        reason: str,
+        *,
+        state: str = "SUSPEND",
+    ) -> KillSwitchState:
+        """Suspend new entries for one strategy via risk and shadow stores."""
+        if not reason.strip():
+            raise ControlStateError("A reason is required to suspend a strategy")
+        self.last_changed = self._legacy.suspend(
+            strategy_id, reason=reason, state=state
+        )
+        return self._risk_ks.suspend_strategy(strategy_id, reason)
+
+    def resume_strategy(
+        self,
+        strategy_id: str,
+        reason: str,
+        *,
+        actor: str = "cli",
+    ) -> KillSwitchState:
+        """Resume a suspended strategy via risk and shadow stores."""
+        if not reason.strip():
+            raise ControlStateError("A reason is required to resume a strategy")
+        self.last_changed = self._legacy.resume(strategy_id, reason=reason, actor=actor)
+        return self._risk_ks.resume_strategy(strategy_id, reason, actor=actor)
