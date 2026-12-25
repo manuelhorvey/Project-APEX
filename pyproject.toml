@@ -68,6 +68,13 @@ ignore = []
     "UP035",
 ]
 
+# Gate 3C selection-study research scripts are kept as run (formatting only); style-only rules
+# and unused imports are not enforced on them.
+"research/gate3c/**" = [
+    "ANN202", "B905", "C414", "C420", "E501", "F401", "F541", "I001", "RUF001", "RUF046",
+    "S101", "S110", "SIM102",
+]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
