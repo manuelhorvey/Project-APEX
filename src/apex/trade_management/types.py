@@ -254,9 +254,7 @@ class EconomicCalendarProvider(Protocol):
     causal (returning only events known at or before `now`).
     """
 
-    def active_windows(
-        self, symbol: str, now: datetime
-    ) -> tuple[EventRiskWindow, ...]:
+    def active_windows(self, symbol: str, now: datetime) -> tuple[EventRiskWindow, ...]:
         """Return event windows active at `now` for `symbol`."""
         ...
 
@@ -264,9 +262,7 @@ class EconomicCalendarProvider(Protocol):
 class NullCalendarProvider:
     """Default calendar provider returning no scheduled events."""
 
-    def active_windows(
-        self, symbol: str, now: datetime
-    ) -> tuple[EventRiskWindow, ...]:
+    def active_windows(self, symbol: str, now: datetime) -> tuple[EventRiskWindow, ...]:
         """Always return an empty tuple."""
         _ = (symbol, now)
         return ()
@@ -278,9 +274,7 @@ class StaticCalendarProvider:
     def __init__(self, windows: tuple[EventRiskWindow, ...] = ()) -> None:
         self._windows = windows
 
-    def active_windows(
-        self, symbol: str, now: datetime
-    ) -> tuple[EventRiskWindow, ...]:
+    def active_windows(self, symbol: str, now: datetime) -> tuple[EventRiskWindow, ...]:
         """Return configured windows matching `symbol` (or its currency) at `now`."""
         sym_upper = symbol.upper()
         matched: list[EventRiskWindow] = []
@@ -375,9 +369,7 @@ class ManagementProposal:
     based_on_confirmed_stop: float | None
     correlation_id: str = ""
     priority: int = 100
-    metadata: Mapping[str, object] = field(
-        default_factory=lambda: MappingProxyType({})
-    )
+    metadata: Mapping[str, object] = field(default_factory=lambda: MappingProxyType({}))
 
 
 @dataclass(frozen=True, slots=True)
@@ -413,7 +405,5 @@ class TradeManagementAuditEvent:
     to_state: str
     protection_status: str
     reason_code: str
-    payload: Mapping[str, object] = field(
-        default_factory=lambda: MappingProxyType({})
-    )
+    payload: Mapping[str, object] = field(default_factory=lambda: MappingProxyType({}))
     correlation_id: str = ""

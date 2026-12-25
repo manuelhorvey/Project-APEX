@@ -80,9 +80,7 @@ class ApexBtTradeManagementHook:
         max_history_bars: int = 100,
     ) -> None:
         self._policy = policy
-        self._risk_gate = (
-            risk_gate if risk_gate is not None else ModificationRiskGate()
-        )
+        self._risk_gate = risk_gate if risk_gate is not None else ModificationRiskGate()
         self._calendar = event_calendar
         self._max_history = max_history_bars
         self._sm = PositionStateMachine()
@@ -178,9 +176,7 @@ class ApexBtTradeManagementHook:
                     entry_price=float(pos.entry_price),
                     initial_stop=float(pos.stop_price),
                     initial_target=(
-                        None
-                        if pos.target_price is None
-                        else float(pos.target_price)
+                        None if pos.target_price is None else float(pos.target_price)
                     ),
                     opened_at=pos.entry_ts,
                 )

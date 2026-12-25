@@ -333,9 +333,9 @@ def _bool(d: Mapping[str, object], key: str, default: bool) -> bool:
     return bool(v) if isinstance(v, bool) else default
 
 
-def _build_gate(spec: Mapping[str, object]) -> (
-    AlwaysActive | RMultipleActivation | AtrMoveActivation | AfterPartialActivation
-):
+def _build_gate(
+    spec: Mapping[str, object],
+) -> AlwaysActive | RMultipleActivation | AtrMoveActivation | AfterPartialActivation:
     if "activation_r" in spec:
         return RMultipleActivation(min_r=_float(spec, "activation_r", 1.0))
     if "activation_atr" in spec:

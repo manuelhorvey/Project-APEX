@@ -11,4 +11,4 @@
 - [x] Step 4: Simulation integration (`apex.simulation.trade_management`) + `apexbt` parity adapter (default OFF)
 - [x] Step 5: Unit, property-based, integration, regression, and failure-injection tests (coverage >= 90%, ruff/mypy strict)
 - [x] Step 6: Documentation (`docs/engineering/trade-management.md` + runbook section)
-- [ ] Step 7: Merge `origin/develop`, full CI checks, open PR, merge into `develop`
+- [x] Step 7: Merge `origin/develop`, full CI checks, open PR, merge into `develop`

@@ -100,9 +100,7 @@ class PositionStateMachine:
         )
         return pos, ev
 
-    def update_bar_extremes(
-        self, pos: ManagedPosition, bar: Bar
-    ) -> ManagedPosition:
+    def update_bar_extremes(self, pos: ManagedPosition, bar: Bar) -> ManagedPosition:
         """Update MFE, MAE, extremes, and bars_held causally on closed bar t."""
         if pos.state is PositionMgmtState.CLOSED:
             return pos
@@ -383,9 +381,7 @@ class PositionStateMachine:
         self, pos: ManagedPosition, *, reason: str, now: datetime
     ) -> tuple[ManagedPosition, TradeManagementAuditEvent]:
         """Transition position into `CLOSING` awaiting broker close confirmation."""
-        updated = replace(
-            pos, state=PositionMgmtState.CLOSING, exit_reason=reason
-        )
+        updated = replace(pos, state=PositionMgmtState.CLOSING, exit_reason=reason)
         ev = TradeManagementAuditEvent(
             event_type="TM_CLOSE_REQUESTED",
             timestamp=now,
@@ -520,9 +516,7 @@ class PositionStateStore:
     def save(self, positions: dict[str, ManagedPosition]) -> str:
         """Atomically persist `positions` with SHA-256 digest and return the digest."""
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        payload = {
-            pid: _pos_to_dict(pos) for pid, pos in sorted(positions.items())
-        }
+        payload = {pid: _pos_to_dict(pos) for pid, pos in sorted(positions.items())}
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode(
             "utf-8"
         )

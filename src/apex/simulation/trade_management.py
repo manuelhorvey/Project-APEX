@@ -71,9 +71,7 @@ class TradeManagedSimulatedBroker:
     ) -> None:
         self._policy = policy
         self._broker = broker if broker is not None else LocalSimulatedBrokerAdapter()
-        self._risk_gate = (
-            risk_gate if risk_gate is not None else ModificationRiskGate()
-        )
+        self._risk_gate = risk_gate if risk_gate is not None else ModificationRiskGate()
         self._sm = PositionStateMachine()
         self._verifier = ProtectionVerifierAdapter()
         self._emergency = EmergencyProtectionController(
@@ -375,9 +373,7 @@ class TradeManagedSimulatedBroker:
         self._apply_to_broker(prop)
         # Confirm immediately from updated broker snapshot
         bp = self._broker_positions.get(pos.position_id)
-        bview = (
-            broker_view_from_domain_position(bp, now) if bp is not None else None
-        )
+        bview = broker_view_from_domain_position(bp, now) if bp is not None else None
         status = self._verifier.verify_position(
             pending_pos,
             bview,
@@ -423,14 +419,16 @@ class TradeManagedSimulatedBroker:
             if bp.symbol != bar.symbol:
                 continue
             if bp.side is Side.LONG:
-                if (bp.stop_price > 0 and (
-                    bar.open <= bp.stop_price or bar.low <= bp.stop_price
-                )) or (bp.target_price is not None and bar.high >= bp.target_price):
+                if (
+                    bp.stop_price > 0
+                    and (bar.open <= bp.stop_price or bar.low <= bp.stop_price)
+                ) or (bp.target_price is not None and bar.high >= bp.target_price):
                     del self._broker_positions[pid]
             else:
-                if (bp.stop_price > 0 and (
-                    bar.open >= bp.stop_price or bar.high >= bp.stop_price
-                )) or (bp.target_price is not None and bar.low <= bp.target_price):
+                if (
+                    bp.stop_price > 0
+                    and (bar.open >= bp.stop_price or bar.high >= bp.stop_price)
+                ) or (bp.target_price is not None and bar.low <= bp.target_price):
                     del self._broker_positions[pid]
 
     def _record_response(self, resp: EmergencyResponse) -> None:

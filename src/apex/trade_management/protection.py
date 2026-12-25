@@ -207,9 +207,12 @@ class ModificationRiskGate:
         if proposal.proposal_id in self._cache:
             return self._cache[proposal.proposal_id]
 
-        decision_id = "mod-" + hashlib.sha256(
-            f"{proposal.proposal_id}|{now.isoformat()}".encode()
-        ).hexdigest()[:20]
+        decision_id = (
+            "mod-"
+            + hashlib.sha256(
+                f"{proposal.proposal_id}|{now.isoformat()}".encode()
+            ).hexdigest()[:20]
+        )
 
         def _make(
             verdict: RiskVerdict,
