@@ -31,6 +31,9 @@ class TimeframeSpec:
 
 
 TIMEFRAMES: dict[str, TimeframeSpec] = {
+    "M15": TimeframeSpec(
+        name="M15", binance_interval="15m", duration_seconds=900, bars_per_year=35040
+    ),
     "H1": TimeframeSpec(
         name="H1", binance_interval="1h", duration_seconds=3600, bars_per_year=8760
     ),
