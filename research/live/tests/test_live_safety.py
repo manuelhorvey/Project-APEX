@@ -337,3 +337,60 @@ def test_runner_logs_no_trade_on_dq_failure_and_unhealthy_feed(tmp_path: Path) -
     assert len(dq_blocks) == 1
     assert dq_blocks[0]["decision_action"] == "NO_TRADE"
     assert "DQ_FEED_UNHEALTHY" in dq_blocks[0]["blocked_reason_codes"]
+
+
+def test_holiday_rule_does_not_mask_outage_or_crypto_or_old_bars() -> None:
+    from apexlive.monitor import _fx_market_closed
+
+    dec25 = datetime(2026, 12, 25, 16, 0, tzinfo=UTC)
+    dec24_close = datetime(2026, 12, 24, 20, 0, tzinfo=UTC)
+    dec18_close = datetime(2026, 12, 18, 20, 0, tzinfo=UTC)
+
+    # Genuine FX holiday closure when feed liveness probe is OK
+    assert _fx_market_closed(dec24_close, dec25, symbol="XAUUSD", feed_alive=True) is True
+
+    # Genuine feed outage on Dec 25 MUST NOT be masked as MARKET_CLOSED
+    assert _fx_market_closed(dec24_close, dec25, symbol="XAUUSD", feed_alive=False) is False
+
+    # Stale bar from a week earlier on Dec 25 MUST NOT be masked as MARKET_CLOSED
+    assert _fx_market_closed(dec18_close, dec25, symbol="XAUUSD", feed_alive=True) is False
+
+    # 24/7 crypto is NEVER market closed, even on Dec 25 / Jan 1
+    assert _fx_market_closed(dec24_close, dec25, symbol="BTCUSD", feed_alive=True) is False
+
+
+def test_mt5_health_check_detects_hung_or_disconnected_bridge() -> None:
+    from apexlive.mt5_client import check_bridge_health
+
+    class _OkClient:
+        def terminal_info(self) -> dict[str, object]:
+            return {"connected": True}
+
+        def symbol_info_tick(self, sym: str) -> dict[str, object]:
+            return {"time": 1700000000, "bid": 100.0}
+
+        def close(self) -> None:
+            pass
+
+    class _HungClient:
+        def terminal_info(self) -> dict[str, object]:
+            raise TimeoutError("sync_request_timeout")
+
+        def close(self) -> None:
+            pass
+
+    class _DisconnectedClient:
+        def terminal_info(self) -> dict[str, object]:
+            return {"connected": False}
+
+        def close(self) -> None:
+            pass
+
+    ok, msg = check_bridge_health(connector=lambda **_: _OkClient())
+    assert ok is True and msg == "ok"
+
+    ok_h, msg_h = check_bridge_health(connector=lambda **_: _HungClient())
+    assert ok_h is False and "sync_request_timeout" in msg_h
+
+    ok_d, msg_d = check_bridge_health(connector=lambda **_: _DisconnectedClient())
+    assert ok_d is False and "connected=False" in msg_d

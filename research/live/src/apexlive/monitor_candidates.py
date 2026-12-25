@@ -111,12 +111,33 @@ def _extra_rules(ledger_path: Path, config_id: str, rep: dict[str, Any]) -> list
     return alarms
 
 
+def _load_heartbeat_feed_health(shadow_dir: Path, now: datetime) -> dict[str, bool]:
+    hb_path = shadow_dir / "heartbeat.json"
+    if not hb_path.exists():
+        return {}
+    try:
+        hb = json.loads(hb_path.read_text(encoding="utf-8"))
+        ts_raw = hb.get("timestamp_utc")
+        if ts_raw:
+            age = (now - datetime.fromisoformat(str(ts_raw)).astimezone(UTC)).total_seconds()
+            if age > 600.0:
+                return {}
+        fh = hb.get("feed_health") or {}
+        return {str(k): bool(v.get("ok", True)) for k, v in fh.items() if isinstance(v, dict)}
+    except Exception:
+        return {}
+
+
 def evaluate_all(
     shadow_dir: Path,
     config_ids: list[str] | None = None,
     now_utc: datetime | None = None,
+    feed_health: dict[str, bool] | None = None,
 ) -> dict[str, Any]:
     now = (now_utc or datetime.now(UTC)).astimezone(UTC)
+    resolved_health = (
+        feed_health if feed_health is not None else _load_heartbeat_feed_health(shadow_dir, now)
+    )
     ledgers = sorted((shadow_dir / "ledgers").glob("*.jsonl"))
     ids = config_ids or [p.stem for p in ledgers if p.stem != "CHALLENGERS_M3_M4"]
     reports: list[dict[str, Any]] = []
@@ -126,8 +147,18 @@ def evaluate_all(
         fc, fc_path = _forecast_for(cid)
         if cid not in fc["configs"]:
             continue
+        header_pre = HashChainLedger(path).read_records()[0] if path.exists() else {}
+        feed_src = str((header_pre.get("extra") or {}).get("feed_source", ""))
+        feed_key = "mt5" if "mt5" in feed_src.lower() else "binance"
+        feed_alive = resolved_health.get(feed_key)
         rep = asdict(
-            evaluate_config_ledger(ledger_path=path, forecast_data=fc, config_id=cid, now_utc=now)
+            evaluate_config_ledger(
+                ledger_path=path,
+                forecast_data=fc,
+                config_id=cid,
+                now_utc=now,
+                feed_alive=feed_alive,
+            )
         )
         rep["forecast_file"] = fc_path.name
         header = HashChainLedger(path).read_records()[0] if path.exists() else {}

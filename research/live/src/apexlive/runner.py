@@ -465,6 +465,17 @@ class ShadowService:
 
     def run_once(self) -> dict[str, Any]:
         """Run one full poll + decision + monitor cycle across all registered configs."""
+        feed_health: dict[str, dict[str, Any]] = {}
+        feed_health_bool: dict[str, bool] = {}
+        for fname, fadapter in self.feeds.items():
+            ok, detail = fadapter.check_health()
+            feed_health[fname] = {
+                "ok": ok,
+                "detail": detail,
+                "checked_at_utc": datetime.now(UTC).isoformat(),
+            }
+            feed_health_bool[fname] = ok
+
         processed: dict[str, int] = {}
         errors: dict[str, str] = {}
         for cid, rt in self.runtimes.items():
@@ -491,7 +502,7 @@ class ShadowService:
         if self.portfolio is not None:
             ids.append("PORTFOLIO_EQW_M6")
         if any(not cid.startswith("T09_BTC_") for cid in ids):
-            summary = evaluate_all(self.output_dir, config_ids=ids)
+            summary = evaluate_all(self.output_dir, config_ids=ids, feed_health=feed_health_bool)
         else:
             summary = evaluate_shadow_dir(
                 shadow_dir=self.output_dir,
@@ -509,6 +520,7 @@ class ShadowService:
             "updated_at_utc": datetime.now(UTC).isoformat(),
             "overall_status": summary["overall_status"],
             "processed_bars": processed,
+            "feed_health": feed_health,
             "errors": errors,
             "forecast_commit_sha": self.forecast_commit_sha,
             "configs": list(self.runtimes.keys()),

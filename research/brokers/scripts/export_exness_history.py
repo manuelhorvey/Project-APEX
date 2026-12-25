@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from mt5_readonly_client import ReadOnlyBridgeClient  # noqa: E402
+from mt5_readonly_client import DEFAULT_BATCH_PORT, ReadOnlyBridgeClient  # noqa: E402
 
 UNIVERSE: dict[str, str] = {
     "EURUSD": "EURUSD",
@@ -155,7 +155,7 @@ def main() -> None:
     now = dt.datetime.now(dt.UTC)
     files: list[dict[str, object]] = []
 
-    with ReadOnlyBridgeClient() as client:
+    with ReadOnlyBridgeClient(port=DEFAULT_BATCH_PORT) as client:
         client.initialize_from_env()
         account = client.account_info()
         for canonical in args.symbols:
