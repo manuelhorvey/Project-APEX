@@ -1,4 +1,4 @@
-"""Order Management System, broker adapter contracts, and live execution interlock."""
+"""Order Management System, execution interlock, and broker adapters (Layer 6)."""
 
 from __future__ import annotations
 
@@ -10,12 +10,47 @@ from apex.execution.interfaces import (
     OrderManagementSystem,
     SimulatedBrokerAdapter,
 )
+from apex.execution.live_adapter import Mt5LiveBrokerAdapter, ReadOnlyMt5Bridge
+from apex.execution.oms import (
+    DefaultOrderManagementSystem,
+    OmsLifecycleState,
+    TrackedOrder,
+    generate_client_order_id,
+)
+from apex.execution.store import (
+    InMemoryOmsStateStore,
+    JsonOmsStateStore,
+    OmsSnapshot,
+    OmsStateStore,
+    build_audit_event,
+    verify_audit_chain,
+)
+from apex.execution.verification import (
+    RiskDecisionVerifier,
+    compute_risk_decision_signature,
+    sign_risk_decision,
+)
 
 __all__ = [
     "BrokerAdapter",
+    "DefaultOrderManagementSystem",
     "ExecutionInterlock",
     "ExecutionMode",
+    "InMemoryOmsStateStore",
+    "JsonOmsStateStore",
     "LiveBrokerAdapter",
+    "Mt5LiveBrokerAdapter",
+    "OmsLifecycleState",
+    "OmsSnapshot",
+    "OmsStateStore",
     "OrderManagementSystem",
+    "ReadOnlyMt5Bridge",
+    "RiskDecisionVerifier",
     "SimulatedBrokerAdapter",
+    "TrackedOrder",
+    "build_audit_event",
+    "compute_risk_decision_signature",
+    "generate_client_order_id",
+    "sign_risk_decision",
+    "verify_audit_chain",
 ]
