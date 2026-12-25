@@ -43,6 +43,7 @@ htmlcov/
 # The Gate 3 data pipeline (scripts, manifest, quality report) is tracked; its data is not.
 data/
 !research/gate3/data/
+!src/apex/data/
 research/gate3/data/parquet/
 research/gate3/data/raw/
 datasets/
