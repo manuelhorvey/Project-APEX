@@ -1,0 +1,230 @@
+{
+  "symbol": "NATGAS",
+  "profiles": {
+    "exness-standard-cent": {
+      "swing": {
+        "verdict": "NO TRADE",
+        "reason": "NATGAS is NOT OFFERED on exness-standard-cent.",
+        "nominated": [],
+        "dev_cells_summary": {
+          "D1": {
+            "dev_bars": 4025,
+            "dev_start": "2009-01-02 05:00:00+00:00",
+            "dev_end": "2024-12-31 05:00:00+00:00",
+            "benchmarks": {},
+            "top_families": []
+          }
+        }
+      },
+      "intraday": {
+        "verdict": "NO TRADE",
+        "reason": "No intraday data available for NATGAS (Yahoo NG=F is D1 only).",
+        "nominated": [],
+        "dev_cells": {}
+      }
+    },
+    "exness-standard": {
+      "swing": {
+        "verdict": "NO TRADE",
+        "reason": "No strategy family achieved positive OOS Sharpe with >= 15 trades on Development.",
+        "nominated": [],
+        "dev_cells_summary": {
+          "D1": {
+            "dev_bars": 4025,
+            "dev_start": "2009-01-02 05:00:00+00:00",
+            "dev_end": "2024-12-31 05:00:00+00:00",
+            "benchmarks": {
+              "T03_HISTORICAL_MEAN": {
+                "sharpe": 0.0,
+                "sharpe_per_bar": 0.0,
+                "n_obs": 3263,
+                "skewness": 0.0,
+                "excess_kurtosis": 0.0,
+                "total_return": 0.0,
+                "cagr": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "win_rate": 0.0,
+                "profit_factor": 0.0,
+                "total_net_pnl_usd": 0,
+                "skipped_total": 143,
+                "skipped_by_reason": {
+                  "MIN_LOT_EXCEEDS_BUDGET": 143
+                },
+                "n_folds": 13
+              },
+              "T01_BASELINE": {
+                "sharpe": 0.0,
+                "sharpe_per_bar": 0.0,
+                "n_obs": 3263,
+                "skewness": 0.0,
+                "excess_kurtosis": 0.0,
+                "total_return": 0.0,
+                "cagr": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "win_rate": 0.0,
+                "profit_factor": 0.0,
+                "total_net_pnl_usd": 0,
+                "skipped_total": 156,
+                "skipped_by_reason": {
+                  "MIN_LOT_EXCEEDS_BUDGET": 156
+                },
+                "n_folds": 13
+              },
+              "BUY_AND_HOLD": {
+                "sharpe": 0.0,
+                "sharpe_per_bar": 0.0,
+                "n_obs": 3263,
+                "skewness": 0.0,
+                "excess_kurtosis": 0.0,
+                "total_return": 0.0,
+                "cagr": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "win_rate": 0.0,
+                "profit_factor": 0.0,
+                "total_net_pnl_usd": 0,
+                "skipped_total": 0,
+                "skipped_by_reason": {},
+                "n_folds": 13
+              },
+              "FLAT_CASH": {
+                "sharpe": 0.0,
+                "sharpe_per_bar": 0.0,
+                "n_obs": 3263,
+                "skewness": 0.0,
+                "excess_kurtosis": 0.0,
+                "total_return": 0.0,
+                "cagr": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "win_rate": 0.0,
+                "profit_factor": 0.0,
+                "total_net_pnl_usd": 0,
+                "skipped_total": 0,
+                "skipped_by_reason": {},
+                "n_folds": 13
+              }
+            },
+            "top_families": [
+              {
+                "family": "T01_TSMOM",
+                "reopened": false,
+                "sharpe": 0.0,
+                "total_return": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "skipped_total": 53
+              },
+              {
+                "family": "T02_MULTI_HORIZON",
+                "reopened": false,
+                "sharpe": 0.0,
+                "total_return": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "skipped_total": 121
+              },
+              {
+                "family": "T09_DONCHIAN",
+                "reopened": false,
+                "sharpe": 0.0,
+                "total_return": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "skipped_total": 78
+              },
+              {
+                "family": "R09_ZSCORE_REV",
+                "reopened": false,
+                "sharpe": 0.0,
+                "total_return": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "skipped_total": 13
+              },
+              {
+                "family": "BOLLINGER_REV",
+                "reopened": false,
+                "sharpe": 0.0,
+                "total_return": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "skipped_total": 13
+              },
+              {
+                "family": "REOPENED_VOL_SQUEEZE",
+                "reopened": true,
+                "sharpe": 0.0,
+                "total_return": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "skipped_total": 0
+              },
+              {
+                "family": "REOPENED_MA_CROSS",
+                "reopened": true,
+                "sharpe": 0.0,
+                "total_return": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "skipped_total": 133
+              },
+              {
+                "family": "REOPENED_ROC_TREND",
+                "reopened": true,
+                "sharpe": 0.0,
+                "total_return": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "skipped_total": 258
+              },
+              {
+                "family": "REOPENED_ENERGY_SEASONALITY",
+                "reopened": true,
+                "sharpe": 0.0,
+                "total_return": 0.0,
+                "max_drawdown": 0.0,
+                "max_dd_5d": 0.0,
+                "max_dd_20d": 0.0,
+                "trade_count": 0,
+                "skipped_total": 13
+              }
+            ]
+          }
+        }
+      },
+      "intraday": {
+        "verdict": "NO TRADE",
+        "reason": "No intraday data available for NATGAS (Yahoo NG=F is D1 only).",
+        "nominated": [],
+        "dev_cells": {}
+      }
+    }
+  }
+}
