@@ -28,6 +28,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - ADR-0004 on Engine 02 live shadow architecture (Proposed).
 - Optional rolling multi-day drawdown circuit breaker in the `apexbt` harness (proposed defaults pending owner approval: 4% over 5 calendar days and 6% over 20 calendar days; halt new entries, optional flattening; off by default, on in `recommended_risk_config()`).
 - Gate 3B instrument-discovery reports for FX majors, FX crosses, metals and energy, and the independent Gate 3B audit (`research/gate3b/`).
+- Gate 3B BTCUSD instrument-discovery report (`research/gate3b/btc/`): Cent swing watchlist (H4 ROC-momentum and H4 volatility-expansion breakout as challengers; T09 Donchian stays the reference), Standard no trade.
+- Gate 3B audit addendum for BTCUSD and the consolidated live shadow-test list across all instruments (`research/gate3b/Z-audit/audit_btc.md`).
+- Gate 3C strategy selection and allocation comparison (`research/gate3c/selection/`): equal weight across surviving strategies matches or beats the adaptive selection methods tested.
 - Engine 02 live shadow package (`research/live`, `apexlive`): Binance public closed-bar feed adapter, SQLite/Parquet bar store, strategy registry, causal shadow decision loop with exact `apexbt` parity, SHA-256 hash-chained decision ledger, pre-registered T09 BTC Cent 30/60/90-day forecast bands, monitor/alarms, supervisor runbook and CI checks.
 
 ### Fixed
