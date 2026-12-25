@@ -269,12 +269,33 @@ class ApexBtTradeManagementHook:
         sym_spec = profile.symbols.get(symbol)
         if sym_spec is None:
             return BrokerSpecView(tick_size=1e-5, digits=5)
-        point = float(getattr(sym_spec, "point", 1e-5) or 1e-5)
         digits = int(getattr(sym_spec, "digits", 5) or 5)
-        stops_pts = float(getattr(sym_spec, "stops_level_points", 0) or 0)
-        freeze_pts = float(getattr(sym_spec, "freeze_level_points", 0) or 0)
-        min_lot = float(getattr(sym_spec, "min_lot", 0.01) or 0.01)
-        lot_step = float(getattr(sym_spec, "lot_step", 0.01) or 0.01)
+        point = float(
+            getattr(sym_spec, "tick_size", None)
+            or getattr(sym_spec, "point_size", None)
+            or getattr(sym_spec, "point", None)
+            or (10.0 ** (-digits))
+        )
+        stops_pts = float(
+            getattr(sym_spec, "stops_level", None)
+            or getattr(sym_spec, "stops_level_points", 0)
+            or 0
+        )
+        freeze_pts = float(
+            getattr(sym_spec, "freeze_level", None)
+            or getattr(sym_spec, "freeze_level_points", 0)
+            or 0
+        )
+        min_lot = float(
+            getattr(sym_spec, "volume_min", None)
+            or getattr(sym_spec, "min_lot", 0.01)
+            or 0.01
+        )
+        lot_step = float(
+            getattr(sym_spec, "volume_step", None)
+            or getattr(sym_spec, "lot_step", 0.01)
+            or 0.01
+        )
         return BrokerSpecView(
             tick_size=max(point, 1e-9),
             digits=max(0, digits),

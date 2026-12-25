@@ -403,7 +403,7 @@ class BacktestEngine:
                                 target_price=pos.target_price,
                                 initial_risk_usd=pos.initial_risk_usd * frac,
                                 entry_cost_usd=pos.entry_cost_usd * frac,
-                                swap_accrued_usd=pos.swap_accrued_usd * frac,
+                                accumulated_swap_usd=pos.accumulated_swap_usd * frac,
                                 last_swap_date=pos.last_swap_date,
                                 tag=pos.tag,
                             )
@@ -423,7 +423,7 @@ class BacktestEngine:
                             pos.lots = round(pos.lots - req_lots, 8)
                             pos.initial_risk_usd *= 1.0 - frac
                             pos.entry_cost_usd *= 1.0 - frac
-                            pos.swap_accrued_usd *= 1.0 - frac
+                            pos.accumulated_swap_usd *= 1.0 - frac
                             trade_management_hook.record_applied(prop)
 
             # 4. Check stop-loss and take-profit hits on current bar (OHLC)
@@ -699,3 +699,80 @@ class BacktestEngine:
         spread_slip_total = pos.entry_cost_usd + exit_cost_usd
         net_before_comm_swap = price_diff * val_pp * pos.lots
         gross_pnl_usd = net_before_comm_swap + spread_slip_total
+        comm_usd = round_trip_commission_usd(pos.symbol, pos.lots, self.profile, self.config.costs)
+        realized_cash_delta = net_before_comm_swap - comm_usd
+        net_pnl_usd = realized_cash_delta + pos.accumulated_swap_usd
+
+        trade = Trade(
+            position_id=pos.position_id,
+            symbol=pos.symbol,
+            side=pos.side,
+            lots=pos.lots,
+            entry_ts=pos.entry_ts,
+            exit_ts=exit_ts,
+            entry_price=pos.entry_price,
+            exit_price=exit_price,
+            stop_price=pos.stop_price,
+            target_price=pos.target_price,
+            initial_risk_usd=pos.initial_risk_usd,
+            gross_pnl_usd=gross_pnl_usd,
+            spread_slippage_cost_usd=spread_slip_total,
+            commission_usd=comm_usd,
+            swap_usd=pos.accumulated_swap_usd,
+            net_pnl_usd=net_pnl_usd,
+            exit_reason=exit_reason,
+            bars_held=bars_held,
+            tag=pos.tag,
+        )
+        return trade, realized_cash_delta
+
+
+def verify_no_lookahead(
+    engine: BacktestEngine,
+    data: dict[str, pd.DataFrame],
+    strategy_factory: Callable[[], Strategy],
+    split_frac: float = 0.6,
+) -> tuple[bool, str]:
+    """Causal self-test: compare prefix run vs full run truncated at split_frac."""
+    full_res = engine.run(data, strategy_factory(), run_id="la_full")
+    if len(full_res.equity_curve) < 10:
+        return False, "Insufficient bars for look-ahead test"
+
+    split_idx = max(5, int(len(full_res.equity_curve) * split_frac))
+    split_ts = full_res.equity_curve[split_idx - 1].ts
+
+    prefix_data: dict[str, pd.DataFrame] = {}
+    for sym, df in data.items():
+        sub = df[df["ts"] <= pd.Timestamp(split_ts)].reset_index(drop=True)
+        if len(sub) > 0:
+            prefix_data[sym] = sub
+
+    pref_res = engine.run(copy.deepcopy(prefix_data), strategy_factory(), run_id="la_prefix")
+
+    if len(pref_res.equity_curve) != split_idx:
+        return (
+            False,
+            f"Prefix equity length {len(pref_res.equity_curve)} != expected {split_idx}",
+        )
+
+    for i in range(split_idx):
+        e_full = full_res.equity_curve[i]
+        e_pref = pref_res.equity_curve[i]
+        if (
+            abs(e_full.equity_usd - e_pref.equity_usd) > 1e-9
+            or abs(e_full.balance_usd - e_pref.balance_usd) > 1e-9
+        ):
+            return (
+                False,
+                f"Look-ahead divergence at bar {i} ({e_full.ts}): "
+                f"full={e_full.equity_usd:.6f} vs prefix={e_pref.equity_usd:.6f}",
+            )
+
+    full_trades_before = [t for t in full_res.trades if t.exit_ts <= split_ts]
+    if len(full_trades_before) != len(pref_res.trades):
+        return (
+            False,
+            f"Trade count mismatch up to split: full={len(full_trades_before)} "
+            f"vs prefix={len(pref_res.trades)}",
+        )
+    return True, "OK"
