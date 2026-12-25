@@ -109,8 +109,12 @@ def test_domain_event_append_roundtrip(tmp_path: Path) -> None:
     assert store.head() == (2, ev.event_hash)
     with pytest.raises(ValueError):
         store.append(
-            LedgerEvent(sequence=0, event_type="decision", timestamp=datetime.now(UTC),
-                        payload={"seq": 9})
+            LedgerEvent(
+                sequence=0,
+                event_type="decision",
+                timestamp=datetime.now(UTC),
+                payload={"seq": 9},
+            )
         )
     with pytest.raises(ValueError):
         store.append_record("header", {})
@@ -189,9 +193,10 @@ def test_anchor_roundtrip_and_growth_ok(tmp_path: Path) -> None:
     backend = LocalFileAnchorBackend(tmp_path / "anchors")
     anchor_ledgers(shadow, backend)
     p = shadow / "ledgers" / "T09_BTC_D1_CENT.jsonl"
-    HashChainedLedgerStore(p).append_record("decision", {"equity_usd": 500.0,
-                                                          "bar_open_time_utc": "x",
-                                                          "bar_close_time_utc": "x"})
+    HashChainedLedgerStore(p).append_record(
+        "decision",
+        {"equity_usd": 500.0, "bar_open_time_utc": "x", "bar_close_time_utc": "x"},
+    )
     anchor_ledgers(shadow, backend)
     res = verify_shadow_anchors(shadow, backend)
     assert res.ok, res.errors
@@ -261,8 +266,11 @@ def test_manifest_malformed_entries(tmp_path: Path) -> None:
     assert not ok
     ok, errs = verify_against_manifest(
         shadow,
-        {"ledgers": {"T09_BTC_D1_CENT": {"record_count": 1, "head_hash": "a",
-                                          "valid": False}}},
+        {
+            "ledgers": {
+                "T09_BTC_D1_CENT": {"record_count": 1, "head_hash": "a", "valid": False}
+            }
+        },
     )
     assert not ok and "ANCHORED_WHILE_INVALID" in errs[0]
 
@@ -282,7 +290,9 @@ class _FakeGh:
             return "https://gist.github.com/manuelhorvey/abc123\n"
         if a[1] == "api" and "-X" in a:
             payload = json.loads(Path(a[a.index("--input") + 1]).read_text())
-            self.revisions.append({k: v["content"] for k, v in payload["files"].items()})
+            self.revisions.append(
+                {k: v["content"] for k, v in payload["files"].items()}
+            )
             return "https://gist.github.com/abc123\n"
         if a[1] == "api" and a[2].count("/") == 2:
             return json.dumps([f"v{i}" for i in range(len(self.revisions))][::-1])
