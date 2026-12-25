@@ -16,6 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 parquet = ["pyarrow>=17"]
 mt5 = ["rpyc>=6"]
+visual = ["matplotlib>=3.8"]
 
 [project.scripts]
 apex = "apex.cli:main"
