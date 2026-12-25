@@ -28,7 +28,7 @@ from apexlive.registry import (
 LOGGER = logging.getLogger("apexlive.runner")
 
 
-PROFILES_DIR = Path(__file__).resolve().parents[3] / "research" / "brokers" / "profiles"
+PROFILES_DIR = Path(__file__).resolve().parents[4] / "research" / "brokers" / "profiles"
 
 
 def load_profile_by_id(profile_id: str) -> BrokerProfile:
