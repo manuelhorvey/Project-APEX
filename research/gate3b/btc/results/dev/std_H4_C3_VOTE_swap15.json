@@ -1,0 +1,121 @@
+{
+ "profile": "std",
+ "tf": "H4",
+ "family": "C3_VOTE",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-19T20:00:00+00:00",
+   "oos_end": "2020-08-18T20:00:00+00:00",
+   "selected": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "stop_atr_mult": 2.0,
+    "mode": "long_short"
+   },
+   "is_sharpe": 1.5031212137183805,
+   "oos_sharpe_bar": 1.2825717376904393,
+   "oos_trades": 28
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-19T00:00:00+00:00",
+   "oos_end": "2021-08-18T20:00:00+00:00",
+   "selected": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "stop_atr_mult": 2.0,
+    "mode": "long_short"
+   },
+   "is_sharpe": 1.7701858931847079,
+   "oos_sharpe_bar": 1.7021305425187487,
+   "oos_trades": 9
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-19T00:00:00+00:00",
+   "oos_end": "2022-08-18T20:00:00+00:00",
+   "selected": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "stop_atr_mult": 2.0,
+    "mode": "long_short"
+   },
+   "is_sharpe": 1.5032765222085338,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-19T00:00:00+00:00",
+   "oos_end": "2023-08-18T20:00:00+00:00",
+   "selected": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "stop_atr_mult": 2.0,
+    "mode": "long_short"
+   },
+   "is_sharpe": 1.2028915495110404,
+   "oos_sharpe_bar": -0.08395456511443716,
+   "oos_trades": 28
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-19T00:00:00+00:00",
+   "oos_end": "2024-08-17T20:00:00+00:00",
+   "selected": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "stop_atr_mult": 3.0,
+    "mode": "long_only"
+   },
+   "is_sharpe": 0.41552094677643125,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  }
+ ],
+ "metrics": {
+  "sharpe": 0.8484171237571733,
+  "sortino": 0.506529374819364,
+  "total_return": 0.6116269429291361,
+  "cagr": 0.10009502932984882,
+  "max_dd": 0.18393758410584993,
+  "n_days": 1826,
+  "skew": 1.7998493155159023,
+  "kurt": 40.586060585261954
+ },
+ "trades": 65,
+ "profit_factor": 2.062380881425628,
+ "win_rate": 0.2153846153846154,
+ "costs_usd": 28.274999999999974,
+ "swaps_usd": -34.5553144109589,
+ "skipped": {
+  "MIN_LOT_EXCEEDS_BUDGET": 4376
+ },
+ "skipped_total": 4376,
+ "roll5_dd": 0.08674260896895114,
+ "roll20_dd": 0.1310377456238343,
+ "n_trials_logged": 25,
+ "runtime_s": 15.5
+}

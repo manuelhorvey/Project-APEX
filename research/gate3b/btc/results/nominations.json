@@ -1,0 +1,2004 @@
+{
+ "rule": "NOMINATION_RULE.md",
+ "nominations": {
+  "cent_swing": [
+   {
+    "profile": "cent",
+    "tf": "H4",
+    "family": "VOLEXP_EXITS",
+    "horizon": "swing",
+    "sharpe": 1.3997441381311815,
+    "total_return": 1.3608677946210959,
+    "trades": 64,
+    "skip_rate": 0.0,
+    "modal_cfg": {
+     "exit_mode": "time",
+     "k": 1.0,
+     "mode": "long_short",
+     "stop_atr_mult": 2.0,
+     "time_bars": 120
+    },
+    "modal_count": 2
+   },
+   {
+    "profile": "cent",
+    "tf": "H4",
+    "family": "ROC_EXITS",
+    "horizon": "swing",
+    "sharpe": 1.2116716148684057,
+    "total_return": 1.1528426395098177,
+    "trades": 226,
+    "skip_rate": 0.0,
+    "modal_cfg": {
+     "exit_mode": "trail",
+     "mode": "long_short",
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "trail_k": 2.5
+    },
+    "modal_count": 2
+   }
+  ],
+  "cent_intraday": [
+   {
+    "profile": "cent",
+    "tf": "H1",
+    "family": "VOL_EXP",
+    "horizon": "intraday",
+    "sharpe": 1.1256539885638457,
+    "total_return": 1.830823488519564,
+    "trades": 102,
+    "skip_rate": 0.08108108108108109,
+    "modal_cfg": {
+     "k": 1.2,
+     "mode": "long_short",
+     "stop_atr_mult": 3.0
+    },
+    "modal_count": 2
+   },
+   {
+    "profile": "cent",
+    "tf": "H1",
+    "family": "C1_T09_SMA",
+    "horizon": "intraday",
+    "sharpe": 1.1119357274079718,
+    "total_return": 0.7922770710730664,
+    "trades": 304,
+    "skip_rate": 0.0440251572327044,
+    "modal_cfg": {
+     "channels": [
+      24,
+      48,
+      96,
+      192
+     ],
+     "gate": "sma_trend",
+     "mode": "long_only",
+     "stop_atr_mult": 3.0
+    },
+    "modal_count": 2
+   }
+  ],
+  "std_swing": [],
+  "std_intraday": []
+ },
+ "cells": [
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "BOLL",
+   "horizon": "swing",
+   "sharpe": -0.6743982696441786,
+   "total_return": -0.1556949429408021,
+   "trades": 129,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "boll": true,
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.0
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "C1_T09_SMA",
+   "horizon": "swing",
+   "sharpe": 0.7167720383144808,
+   "total_return": 0.17405328240414697,
+   "trades": 52,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "channels": [
+     10,
+     20,
+     40,
+     80
+    ],
+    "gate": "sma_trend",
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "C2_T09_VOLEXP",
+   "horizon": "swing",
+   "sharpe": 0.8216827230872739,
+   "total_return": 0.3801901004898367,
+   "trades": 37,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "channels": [
+     10,
+     20,
+     40,
+     80
+    ],
+    "gate": "vol_expansion",
+    "mode": "long_only",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "C3_VOTE",
+   "horizon": "swing",
+   "sharpe": 0.9578376110858012,
+   "total_return": 0.8445265466655238,
+   "trades": 79,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "channels": [
+     10,
+     20,
+     40,
+     80
+    ],
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "MA_CROSS",
+   "horizon": "swing",
+   "sharpe": 0.896770449797337,
+   "total_return": 0.7858380935886293,
+   "trades": 58,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "fast_d": 10,
+    "mode": "long_short",
+    "slow_d": 50,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "MA_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.42479972491338186,
+   "total_return": 0.09257205746066477,
+   "trades": 52,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "exit_mode": "target",
+    "fast_d": 20,
+    "mode": "long_short",
+    "slow_d": 100,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "R09",
+   "horizon": "swing",
+   "sharpe": -0.698717037787463,
+   "total_return": -0.15330706499601365,
+   "trades": 112,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "ROC_EXITS",
+   "horizon": "swing",
+   "sharpe": 1.0293911001130618,
+   "total_return": 0.29682836848566985,
+   "trades": 101,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "exit_mode": "time",
+    "mode": "long_short",
+    "roc_d": 20,
+    "stop_atr_mult": 2.0,
+    "time_bars": 20
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "ROC_TREND",
+   "horizon": "swing",
+   "sharpe": 0.7937131262359357,
+   "total_return": 0.31331829302372305,
+   "trades": 87,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "mode": "long_only",
+    "roc_d": 20,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 1
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "T01",
+   "horizon": "swing",
+   "sharpe": 0.2936522278869447,
+   "total_return": 0.10422012763463573,
+   "trades": 23,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "lookback_bars": 252,
+    "rebalance_every_bars": 21,
+    "stop_atr_mult": 1.5
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "T02",
+   "horizon": "swing",
+   "sharpe": 0.42965539718449075,
+   "total_return": 0.09223139547534287,
+   "trades": 43,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "mode": "long_short",
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "T09_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.662714545742385,
+   "total_return": 0.12063734937398674,
+   "trades": 83,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "channels": [
+     10,
+     20,
+     40,
+     80
+    ],
+    "exit_mode": "target",
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "T09",
+   "horizon": "swing",
+   "sharpe": 0.7614197588911112,
+   "total_return": 0.18858032672191172,
+   "trades": 54,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "channels": [
+     10,
+     20,
+     40,
+     80
+    ],
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "VOLEXP_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.46116473230544336,
+   "total_return": 0.06848063836442742,
+   "trades": 22,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "exit_mode": "target",
+    "k": 1.0,
+    "mode": "long_only",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "VOL_EXP",
+   "horizon": "swing",
+   "sharpe": 0.8075585907012734,
+   "total_return": 0.35597330110190906,
+   "trades": 16,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "k": 1.2,
+    "mode": "long_only",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 1
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "WEEKEND",
+   "horizon": "swing",
+   "sharpe": 0.03253295562885743,
+   "total_return": 0.0019814872161674213,
+   "trades": 260,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "stop_atr_mult": 3.0,
+    "weekend_dir": 1
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "BOLL",
+   "horizon": "intraday",
+   "sharpe": -1.2907950792009208,
+   "total_return": -0.7252826964169541,
+   "trades": 512,
+   "skip_rate": 0.4214689265536723,
+   "modal_cfg": {
+    "boll": true,
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.0
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "C1_T09_SMA",
+   "horizon": "intraday",
+   "sharpe": 1.1119357274079718,
+   "total_return": 0.7922770710730664,
+   "trades": 304,
+   "skip_rate": 0.0440251572327044,
+   "modal_cfg": {
+    "channels": [
+     24,
+     48,
+     96,
+     192
+    ],
+    "gate": "sma_trend",
+    "mode": "long_only",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "C2_T09_VOLEXP",
+   "horizon": "intraday",
+   "sharpe": 0.5077039756637438,
+   "total_return": 0.21677646437416098,
+   "trades": 716,
+   "skip_rate": 0.002785515320334262,
+   "modal_cfg": {
+    "channels": [
+     24,
+     48,
+     96,
+     192
+    ],
+    "gate": "vol_expansion",
+    "mode": "long_only",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "C3_VOTE",
+   "horizon": "intraday",
+   "sharpe": 0.6866356039684993,
+   "total_return": 1.0167408624371608,
+   "trades": 322,
+   "skip_rate": 0.20884520884520885,
+   "modal_cfg": {
+    "channels": [
+     24,
+     48,
+     96,
+     192
+    ],
+    "mode": "long_short",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "MA_CROSS",
+   "horizon": "intraday",
+   "sharpe": 0.3616328503100852,
+   "total_return": 0.372356924289559,
+   "trades": 147,
+   "skip_rate": 0.46153846153846156,
+   "modal_cfg": {
+    "fast_d": 10,
+    "mode": "long_short",
+    "slow_d": 50,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "MA_EXITS",
+   "horizon": "intraday",
+   "sharpe": -0.09060001216549725,
+   "total_return": -0.0988294310629908,
+   "trades": 78,
+   "skip_rate": 0.4264705882352941,
+   "modal_cfg": {
+    "exit_ch": 240,
+    "exit_mode": "channel",
+    "fast_d": 20,
+    "mode": "long_short",
+    "slow_d": 100,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "R09",
+   "horizon": "intraday",
+   "sharpe": -1.2154717594515576,
+   "total_return": -0.686100818609447,
+   "trades": 452,
+   "skip_rate": 0.4474327628361858,
+   "modal_cfg": {
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.5
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "ROC_EXITS",
+   "horizon": "intraday",
+   "sharpe": 0.9940462448837093,
+   "total_return": 1.4573643088316262,
+   "trades": 295,
+   "skip_rate": 0.21957671957671956,
+   "modal_cfg": {
+    "exit_mode": "time",
+    "mode": "long_only",
+    "roc_d": 20,
+    "stop_atr_mult": 2.0,
+    "time_bars": 480
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "ROC_TREND",
+   "horizon": "intraday",
+   "sharpe": 0.6835296618690785,
+   "total_return": 0.9632886143291686,
+   "trades": 253,
+   "skip_rate": 0.12758620689655173,
+   "modal_cfg": {
+    "mode": "long_short",
+    "roc_d": 60,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "SESSION_BO",
+   "horizon": "intraday",
+   "sharpe": -0.6578878630619289,
+   "total_return": -0.5141198754941239,
+   "trades": 1111,
+   "skip_rate": 0.0802980132450331,
+   "modal_cfg": {
+    "mode": "long_only",
+    "stop_atr_mult": 1.5
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "T01",
+   "horizon": "intraday",
+   "sharpe": -0.16548507601738044,
+   "total_return": -0.37383741354981626,
+   "trades": 653,
+   "skip_rate": 0.3775023832221163,
+   "modal_cfg": {
+    "lookback_bars": 240,
+    "rebalance_every_bars": 24,
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "T02",
+   "horizon": "intraday",
+   "sharpe": -0.3114973860678115,
+   "total_return": -0.20998599228826342,
+   "trades": 108,
+   "skip_rate": 0.55,
+   "modal_cfg": {
+    "mode": "long_short",
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "T09_EXITS",
+   "horizon": "intraday",
+   "sharpe": 0.47672331462787393,
+   "total_return": 0.271203416735714,
+   "trades": 715,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "channels": [
+     24,
+     48,
+     96,
+     192
+    ],
+    "exit_ch": 240,
+    "exit_mode": "channel",
+    "mode": "long_only",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "T09",
+   "horizon": "intraday",
+   "sharpe": 0.9800367117647487,
+   "total_return": 0.5013588042491888,
+   "trades": 306,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "channels": [
+     48,
+     96,
+     192,
+     384
+    ],
+    "mode": "long_only",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "VOLEXP_EXITS",
+   "horizon": "intraday",
+   "sharpe": 0.41954858640937837,
+   "total_return": 0.37071317344525356,
+   "trades": 136,
+   "skip_rate": 0.2916666666666667,
+   "modal_cfg": {
+    "exit_ch": 240,
+    "exit_mode": "channel",
+    "k": 1.0,
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "VOL_EXP",
+   "horizon": "intraday",
+   "sharpe": 1.1256539885638457,
+   "total_return": 1.830823488519564,
+   "trades": 102,
+   "skip_rate": 0.08108108108108109,
+   "modal_cfg": {
+    "k": 1.2,
+    "mode": "long_short",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "WEEKEND",
+   "horizon": "intraday",
+   "sharpe": -0.2006026873884714,
+   "total_return": -0.08590926958774259,
+   "trades": 352,
+   "skip_rate": 0.030303030303030304,
+   "modal_cfg": {
+    "stop_atr_mult": 3.0,
+    "weekend_dir": 1
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "BOLL",
+   "horizon": "swing",
+   "sharpe": -1.4590717030070832,
+   "total_return": -0.5822134111651562,
+   "trades": 314,
+   "skip_rate": 0.012578616352201259,
+   "modal_cfg": {
+    "boll": true,
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.0
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "C1_T09_SMA",
+   "horizon": "swing",
+   "sharpe": 0.9825094060182559,
+   "total_return": 0.5262669100643242,
+   "trades": 147,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "gate": "sma_trend",
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "C2_T09_VOLEXP",
+   "horizon": "swing",
+   "sharpe": 0.7616222239683734,
+   "total_return": 0.2862280219606599,
+   "trades": 313,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "gate": "vol_expansion",
+    "mode": "long_short",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "C3_VOTE",
+   "horizon": "swing",
+   "sharpe": 0.9831292118204694,
+   "total_return": 1.0803343921742763,
+   "trades": 181,
+   "skip_rate": 0.021621621621621623,
+   "modal_cfg": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "MA_CROSS",
+   "horizon": "swing",
+   "sharpe": 0.825442625996829,
+   "total_return": 1.2155374508628585,
+   "trades": 100,
+   "skip_rate": 0.038461538461538464,
+   "modal_cfg": {
+    "fast_d": 10,
+    "mode": "long_short",
+    "slow_d": 50,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "MA_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.07244619431076318,
+   "total_return": 0.012780077328687911,
+   "trades": 93,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "exit_ch": 60,
+    "exit_mode": "channel",
+    "fast_d": 20,
+    "mode": "long_only",
+    "slow_d": 100,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "R09",
+   "horizon": "swing",
+   "sharpe": -1.3698892423019093,
+   "total_return": -0.5419995851255027,
+   "trades": 276,
+   "skip_rate": 0.014285714285714285,
+   "modal_cfg": {
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.5
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "ROC_EXITS",
+   "horizon": "swing",
+   "sharpe": 1.2116716148684057,
+   "total_return": 1.1528426395098177,
+   "trades": 226,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "exit_mode": "trail",
+    "mode": "long_short",
+    "roc_d": 20,
+    "stop_atr_mult": 2.0,
+    "trail_k": 2.5
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "ROC_TREND",
+   "horizon": "swing",
+   "sharpe": 1.0431660364239055,
+   "total_return": 1.3298840046174192,
+   "trades": 195,
+   "skip_rate": 0.00510204081632653,
+   "modal_cfg": {
+    "mode": "long_short",
+    "roc_d": 20,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "T01",
+   "horizon": "swing",
+   "sharpe": 0.19981435816032933,
+   "total_return": 0.07814236889747339,
+   "trades": 24,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "lookback_bars": 1512,
+    "rebalance_every_bars": 126,
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "T02",
+   "horizon": "swing",
+   "sharpe": -0.27553962117134845,
+   "total_return": -0.09860530581436266,
+   "trades": 58,
+   "skip_rate": 0.01694915254237288,
+   "modal_cfg": {
+    "mode": "long_short",
+    "stop_atr_mult": 1.5
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "T09_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.6489465046194731,
+   "total_return": 0.2701632941460419,
+   "trades": 296,
+   "skip_rate": 0.010033444816053512,
+   "modal_cfg": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "exit_ch": 60,
+    "exit_mode": "channel",
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "T09",
+   "horizon": "swing",
+   "sharpe": 0.5841021637865889,
+   "total_return": 0.18549238625072162,
+   "trades": 206,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "mode": "long_short",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "VOLEXP_EXITS",
+   "horizon": "swing",
+   "sharpe": 1.3997441381311815,
+   "total_return": 1.3608677946210959,
+   "trades": 64,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "exit_mode": "time",
+    "k": 1.0,
+    "mode": "long_short",
+    "stop_atr_mult": 2.0,
+    "time_bars": 120
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "VOL_EXP",
+   "horizon": "swing",
+   "sharpe": 0.9095721167918454,
+   "total_return": 0.5459432281860714,
+   "trades": 50,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "k": 1.2,
+    "mode": "long_short",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "WEEKEND",
+   "horizon": "swing",
+   "sharpe": 0.056358804371711126,
+   "total_return": 0.006984390620177194,
+   "trades": 274,
+   "skip_rate": 0.0,
+   "modal_cfg": {
+    "stop_atr_mult": 3.0,
+    "weekend_dir": 1
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "cent",
+   "tf": "M15",
+   "family": "MA_CROSS",
+   "horizon": "intraday",
+   "sharpe": 0.26410628277329257,
+   "total_return": 0.14526144635935,
+   "trades": 244,
+   "skip_rate": 0.9018503620273531,
+   "modal_cfg": {
+    "fast_d": 10,
+    "mode": "long_only",
+    "slow_d": 50,
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "M15",
+   "family": "ROC_TREND",
+   "horizon": "intraday",
+   "sharpe": 0.26671649747452525,
+   "total_return": 0.19213710313752363,
+   "trades": 398,
+   "skip_rate": 0.7344896597731821,
+   "modal_cfg": {
+    "mode": "long_only",
+    "roc_d": 60,
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "cent",
+   "tf": "M15",
+   "family": "T01",
+   "horizon": "intraday",
+   "sharpe": -0.02832324924154689,
+   "total_return": -0.5470914858008593,
+   "trades": 1156,
+   "skip_rate": 0.8799958476071836,
+   "modal_cfg": {
+    "lookback_bars": 960,
+    "rebalance_every_bars": 96,
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "cent",
+   "tf": "M15",
+   "family": "T02",
+   "horizon": "intraday",
+   "sharpe": -0.9090233923165703,
+   "total_return": -0.47677570977288186,
+   "trades": 134,
+   "skip_rate": 0.8605619146722164,
+   "modal_cfg": {
+    "mode": "long_short",
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "cent",
+   "tf": "M15",
+   "family": "T09",
+   "horizon": "intraday",
+   "sharpe": 0.43286764954474016,
+   "total_return": 0.31890140117993493,
+   "trades": 620,
+   "skip_rate": 0.06060606060606061,
+   "modal_cfg": {
+    "channels": [
+     192,
+     384,
+     768,
+     1536
+    ],
+    "mode": "long_only",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "BOLL",
+   "horizon": "swing",
+   "sharpe": -0.9924746726030009,
+   "total_return": -0.025232430381846194,
+   "trades": 3,
+   "skip_rate": 0.9970089730807578,
+   "modal_cfg": {
+    "boll": true,
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.0
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "C1_T09_SMA",
+   "horizon": "swing",
+   "sharpe": 0.0,
+   "total_return": 0.0,
+   "trades": 0,
+   "skip_rate": 1.0,
+   "modal_cfg": {
+    "channels": [
+     10,
+     20,
+     40,
+     80
+    ],
+    "gate": "sma_trend",
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "C2_T09_VOLEXP",
+   "horizon": "swing",
+   "sharpe": 0.0,
+   "total_return": 0.0,
+   "trades": 0,
+   "skip_rate": 1.0,
+   "modal_cfg": {
+    "channels": [
+     10,
+     20,
+     40,
+     80
+    ],
+    "gate": "vol_expansion",
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "C3_VOTE",
+   "horizon": "swing",
+   "sharpe": 0.3403608083073204,
+   "total_return": 0.02722718199494012,
+   "trades": 2,
+   "skip_rate": 0.9983619983619983,
+   "modal_cfg": {
+    "channels": [
+     10,
+     20,
+     40,
+     80
+    ],
+    "mode": "long_only",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "MA_CROSS",
+   "horizon": "swing",
+   "sharpe": 0.12677042961893464,
+   "total_return": 0.009797862325608975,
+   "trades": 3,
+   "skip_rate": 0.9978843441466855,
+   "modal_cfg": {
+    "fast_d": 10,
+    "mode": "long_short",
+    "slow_d": 50,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "MA_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.36370182492678227,
+   "total_return": 0.011154962030012205,
+   "trades": 2,
+   "skip_rate": 0.9982142857142857,
+   "modal_cfg": {
+    "exit_mode": "target",
+    "fast_d": 20,
+    "mode": "long_only",
+    "slow_d": 100,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "R09",
+   "horizon": "swing",
+   "sharpe": -0.7844577709620828,
+   "total_return": -0.017813682076892046,
+   "trades": 2,
+   "skip_rate": 0.9972677595628415,
+   "modal_cfg": {
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.5
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "ROC_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.46807015858756174,
+   "total_return": 0.03687620870120534,
+   "trades": 2,
+   "skip_rate": 0.9976662777129521,
+   "modal_cfg": {
+    "exit_mode": "target",
+    "mode": "long_only",
+    "roc_d": 20,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "ROC_TREND",
+   "horizon": "swing",
+   "sharpe": 0.46807015858756174,
+   "total_return": 0.03687620870120534,
+   "trades": 2,
+   "skip_rate": 0.998,
+   "modal_cfg": {
+    "mode": "long_only",
+    "roc_d": 20,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "T01",
+   "horizon": "swing",
+   "sharpe": -1.4608477347148863,
+   "total_return": -0.05167131915888146,
+   "trades": 6,
+   "skip_rate": 0.9949494949494949,
+   "modal_cfg": {
+    "lookback_bars": 252,
+    "rebalance_every_bars": 21,
+    "stop_atr_mult": 1.5
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "T02",
+   "horizon": "swing",
+   "sharpe": 0.42321174673220424,
+   "total_return": 0.03201271813102635,
+   "trades": 2,
+   "skip_rate": 0.9953917050691244,
+   "modal_cfg": {
+    "mode": "long_only",
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "T09_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.0,
+   "total_return": 0.0,
+   "trades": 0,
+   "skip_rate": 1.0,
+   "modal_cfg": {
+    "channels": [
+     10,
+     20,
+     40,
+     80
+    ],
+    "exit_mode": "target",
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "T09",
+   "horizon": "swing",
+   "sharpe": 0.0,
+   "total_return": 0.0,
+   "trades": 0,
+   "skip_rate": 1.0,
+   "modal_cfg": {
+    "channels": [
+     10,
+     20,
+     40,
+     80
+    ],
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "VOLEXP_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.0,
+   "total_return": 0.0,
+   "trades": 0,
+   "skip_rate": 1.0,
+   "modal_cfg": {
+    "exit_mode": "target",
+    "k": 1.0,
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "VOL_EXP",
+   "horizon": "swing",
+   "sharpe": 0.0,
+   "total_return": 0.0,
+   "trades": 0,
+   "skip_rate": 1.0,
+   "modal_cfg": {
+    "k": 1.0,
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "WEEKEND",
+   "horizon": "swing",
+   "sharpe": 0.0,
+   "total_return": 0.0,
+   "trades": 0,
+   "skip_rate": 1.0,
+   "modal_cfg": {
+    "stop_atr_mult": 3.0,
+    "weekend_dir": 1
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "BOLL",
+   "horizon": "intraday",
+   "sharpe": -1.3522793580842114,
+   "total_return": -0.6049026309295589,
+   "trades": 347,
+   "skip_rate": 0.9741988251914641,
+   "modal_cfg": {
+    "boll": true,
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.0
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "C1_T09_SMA",
+   "horizon": "intraday",
+   "sharpe": 0.9865724871551782,
+   "total_return": 0.6621248247779628,
+   "trades": 121,
+   "skip_rate": 0.9867135170747776,
+   "modal_cfg": {
+    "channels": [
+     24,
+     48,
+     96,
+     192
+    ],
+    "gate": "sma_trend",
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "C2_T09_VOLEXP",
+   "horizon": "intraday",
+   "sharpe": 0.6421002240683481,
+   "total_return": 0.1889022132611391,
+   "trades": 136,
+   "skip_rate": 0.9806515862853891,
+   "modal_cfg": {
+    "channels": [
+     24,
+     48,
+     96,
+     192
+    ],
+    "gate": "vol_expansion",
+    "mode": "long_only",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "C3_VOTE",
+   "horizon": "intraday",
+   "sharpe": 0.767667731357826,
+   "total_return": 0.8836992128863892,
+   "trades": 168,
+   "skip_rate": 0.9795868772782503,
+   "modal_cfg": {
+    "channels": [
+     24,
+     48,
+     96,
+     192
+    ],
+    "mode": "long_short",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "MA_CROSS",
+   "horizon": "intraday",
+   "sharpe": 0.6441591356823965,
+   "total_return": 0.9672218129594754,
+   "trades": 71,
+   "skip_rate": 0.9891037446286065,
+   "modal_cfg": {
+    "fast_d": 10,
+    "mode": "long_short",
+    "slow_d": 50,
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "MA_EXITS",
+   "horizon": "intraday",
+   "sharpe": 0.17852826192515375,
+   "total_return": 0.07357809098807122,
+   "trades": 38,
+   "skip_rate": 0.9824480369515012,
+   "modal_cfg": {
+    "exit_ch": 240,
+    "exit_mode": "channel",
+    "fast_d": 20,
+    "mode": "long_short",
+    "slow_d": 100,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "R09",
+   "horizon": "intraday",
+   "sharpe": -1.346295659201293,
+   "total_return": -0.5795651622753972,
+   "trades": 295,
+   "skip_rate": 0.9766040130065826,
+   "modal_cfg": {
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.5
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "ROC_EXITS",
+   "horizon": "intraday",
+   "sharpe": 1.022248029258988,
+   "total_return": 1.011897156926274,
+   "trades": 175,
+   "skip_rate": 0.946220036877689,
+   "modal_cfg": {
+    "exit_mode": "time",
+    "mode": "long_only",
+    "roc_d": 20,
+    "stop_atr_mult": 2.0,
+    "time_bars": 480
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "ROC_TREND",
+   "horizon": "intraday",
+   "sharpe": 0.6159439807348723,
+   "total_return": 0.6756331561422289,
+   "trades": 153,
+   "skip_rate": 0.9609494640122511,
+   "modal_cfg": {
+    "mode": "long_only",
+    "roc_d": 20,
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "SESSION_BO",
+   "horizon": "intraday",
+   "sharpe": -0.4973365383871351,
+   "total_return": -0.3125044604071233,
+   "trades": 714,
+   "skip_rate": 0.7769447047797563,
+   "modal_cfg": {
+    "mode": "long_only",
+    "stop_atr_mult": 1.5
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "T01",
+   "horizon": "intraday",
+   "sharpe": 0.28422023081166703,
+   "total_return": 0.23280484166673987,
+   "trades": 421,
+   "skip_rate": 0.9753166041275797,
+   "modal_cfg": {
+    "lookback_bars": 240,
+    "rebalance_every_bars": 24,
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "T02",
+   "horizon": "intraday",
+   "sharpe": 0.07617768112473815,
+   "total_return": 0.011500768932923844,
+   "trades": 80,
+   "skip_rate": 0.9483870967741935,
+   "modal_cfg": {
+    "mode": "long_short",
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "T09_EXITS",
+   "horizon": "intraday",
+   "sharpe": 0.6686504774076965,
+   "total_return": 0.4546377479020356,
+   "trades": 358,
+   "skip_rate": 0.9790140101998945,
+   "modal_cfg": {
+    "channels": [
+     24,
+     48,
+     96,
+     192
+    ],
+    "exit_mode": "time",
+    "mode": "long_short",
+    "stop_atr_mult": 2.0,
+    "time_bars": 240
+   },
+   "modal_count": 1
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "T09",
+   "horizon": "intraday",
+   "sharpe": 0.3381329395538197,
+   "total_return": 0.14778047577012954,
+   "trades": 134,
+   "skip_rate": 0.9918555886464474,
+   "modal_cfg": {
+    "channels": [
+     48,
+     96,
+     192,
+     384
+    ],
+    "mode": "long_only",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "VOLEXP_EXITS",
+   "horizon": "intraday",
+   "sharpe": 0.6903983666848764,
+   "total_return": 0.6235535216184025,
+   "trades": 73,
+   "skip_rate": 0.9816950852557673,
+   "modal_cfg": {
+    "exit_mode": "time",
+    "k": 1.0,
+    "mode": "long_short",
+    "stop_atr_mult": 2.0,
+    "time_bars": 240
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "VOL_EXP",
+   "horizon": "intraday",
+   "sharpe": 1.106008356220306,
+   "total_return": 2.267476466242262,
+   "trades": 109,
+   "skip_rate": 0.9863271450075264,
+   "modal_cfg": {
+    "k": 1.0,
+    "mode": "long_short",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "WEEKEND",
+   "horizon": "intraday",
+   "sharpe": -0.9672635418044092,
+   "total_return": -0.25868387719031316,
+   "trades": 222,
+   "skip_rate": 0.965203761755486,
+   "modal_cfg": {
+    "stop_atr_mult": 3.0,
+    "weekend_dir": 1
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "BOLL",
+   "horizon": "swing",
+   "sharpe": -0.8191274701530883,
+   "total_return": -0.20621653097102333,
+   "trades": 111,
+   "skip_rate": 0.9778752242375922,
+   "modal_cfg": {
+    "boll": true,
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.0
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "C1_T09_SMA",
+   "horizon": "swing",
+   "sharpe": 1.036213915559243,
+   "total_return": 0.335362598005547,
+   "trades": 19,
+   "skip_rate": 0.9951219512195122,
+   "modal_cfg": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "gate": "sma_trend",
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "C2_T09_VOLEXP",
+   "horizon": "swing",
+   "sharpe": 1.080691889501359,
+   "total_return": 0.19101487181561705,
+   "trades": 18,
+   "skip_rate": 0.9936215450035436,
+   "modal_cfg": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "gate": "vol_expansion",
+    "mode": "long_short",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "C3_VOTE",
+   "horizon": "swing",
+   "sharpe": 0.8484171237571733,
+   "total_return": 0.6116269429291361,
+   "trades": 65,
+   "skip_rate": 0.9853636568340464,
+   "modal_cfg": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "MA_CROSS",
+   "horizon": "swing",
+   "sharpe": 0.8997237617790177,
+   "total_return": 1.0511936601066592,
+   "trades": 59,
+   "skip_rate": 0.9820341047503045,
+   "modal_cfg": {
+    "fast_d": 10,
+    "mode": "long_short",
+    "slow_d": 50,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "MA_EXITS",
+   "horizon": "swing",
+   "sharpe": -0.03774928016164059,
+   "total_return": -0.015001852283898609,
+   "trades": 40,
+   "skip_rate": 0.9659863945578231,
+   "modal_cfg": {
+    "exit_ch": 60,
+    "exit_mode": "channel",
+    "fast_d": 20,
+    "mode": "long_only",
+    "slow_d": 100,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "R09",
+   "horizon": "swing",
+   "sharpe": -0.6887327258454288,
+   "total_return": -0.1749835305755657,
+   "trades": 97,
+   "skip_rate": 0.9791800815625671,
+   "modal_cfg": {
+    "stop_atr_mult": 2.0,
+    "z_entry": 2.5
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "ROC_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.7946660520543102,
+   "total_return": 0.357748266936192,
+   "trades": 72,
+   "skip_rate": 0.9666048237476809,
+   "modal_cfg": {
+    "exit_mode": "time",
+    "mode": "long_short",
+    "roc_d": 20,
+    "stop_atr_mult": 2.0,
+    "time_bars": 120
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "ROC_TREND",
+   "horizon": "swing",
+   "sharpe": 0.8400873444708614,
+   "total_return": 0.6036059627679431,
+   "trades": 62,
+   "skip_rate": 0.9803049555273189,
+   "modal_cfg": {
+    "mode": "long_short",
+    "roc_d": 20,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "T01",
+   "horizon": "swing",
+   "sharpe": -0.5407960701244836,
+   "total_return": -0.14642180684884587,
+   "trades": 25,
+   "skip_rate": 0.9936900555275113,
+   "modal_cfg": {
+    "lookback_bars": 1512,
+    "rebalance_every_bars": 126,
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "T02",
+   "horizon": "swing",
+   "sharpe": -0.1073804734760957,
+   "total_return": -0.0298633783156802,
+   "trades": 25,
+   "skip_rate": 0.9809014514896868,
+   "modal_cfg": {
+    "mode": "long_only",
+    "stop_atr_mult": 1.5
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "T09_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.6042234506179586,
+   "total_return": 0.12153564288310492,
+   "trades": 51,
+   "skip_rate": 0.992571012381646,
+   "modal_cfg": {
+    "channels": [
+     20,
+     40,
+     80,
+     160
+    ],
+    "exit_mode": "trail",
+    "mode": "long_short",
+    "stop_atr_mult": 2.0,
+    "trail_k": 2.5
+   },
+   "modal_count": 1
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "T09",
+   "horizon": "swing",
+   "sharpe": 0.9706069047355671,
+   "total_return": 0.6923962802932468,
+   "trades": 19,
+   "skip_rate": 0.9967560184394741,
+   "modal_cfg": {
+    "channels": [
+     40,
+     80,
+     160,
+     320
+    ],
+    "mode": "long_only",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 3
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "VOLEXP_EXITS",
+   "horizon": "swing",
+   "sharpe": 0.8424015989046375,
+   "total_return": 0.3184112310202034,
+   "trades": 22,
+   "skip_rate": 0.9856115107913669,
+   "modal_cfg": {
+    "exit_ch": 60,
+    "exit_mode": "channel",
+    "k": 1.0,
+    "mode": "long_short",
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "VOL_EXP",
+   "horizon": "swing",
+   "sharpe": 0.6493308006572455,
+   "total_return": 0.19373143080897548,
+   "trades": 14,
+   "skip_rate": 0.9955905511811024,
+   "modal_cfg": {
+    "k": 1.0,
+    "mode": "long_only",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "WEEKEND",
+   "horizon": "swing",
+   "sharpe": -0.279030697134906,
+   "total_return": -0.027726694916138772,
+   "trades": 66,
+   "skip_rate": 0.9743788819875776,
+   "modal_cfg": {
+    "stop_atr_mult": 3.0,
+    "weekend_dir": 1
+   },
+   "modal_count": 5
+  },
+  {
+   "profile": "std",
+   "tf": "M15",
+   "family": "MA_CROSS",
+   "horizon": "intraday",
+   "sharpe": 0.4535643925743631,
+   "total_return": 0.63073423562795,
+   "trades": 174,
+   "skip_rate": 0.9783931454116478,
+   "modal_cfg": {
+    "fast_d": 10,
+    "mode": "long_only",
+    "slow_d": 50,
+    "stop_atr_mult": 2.0
+   },
+   "modal_count": 1
+  },
+  {
+   "profile": "std",
+   "tf": "M15",
+   "family": "T01",
+   "horizon": "intraday",
+   "sharpe": -0.048466253352027276,
+   "total_return": -0.5789392040924097,
+   "trades": 1184,
+   "skip_rate": 0.9632115336813324,
+   "modal_cfg": {
+    "lookback_bars": 960,
+    "rebalance_every_bars": 96,
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 4
+  },
+  {
+   "profile": "std",
+   "tf": "M15",
+   "family": "T02",
+   "horizon": "intraday",
+   "sharpe": -1.259044440226403,
+   "total_return": -0.5812887079791722,
+   "trades": 157,
+   "skip_rate": 0.9616511968734733,
+   "modal_cfg": {
+    "mode": "long_short",
+    "stop_atr_mult": 2.5
+   },
+   "modal_count": 2
+  },
+  {
+   "profile": "std",
+   "tf": "M15",
+   "family": "T09",
+   "horizon": "intraday",
+   "sharpe": 0.7024683844525222,
+   "total_return": 0.9375855649408278,
+   "trades": 488,
+   "skip_rate": 0.9874556578067966,
+   "modal_cfg": {
+    "channels": [
+     192,
+     384,
+     768,
+     1536
+    ],
+    "mode": "long_only",
+    "stop_atr_mult": 3.0
+   },
+   "modal_count": 3
+  }
+ ]
+}

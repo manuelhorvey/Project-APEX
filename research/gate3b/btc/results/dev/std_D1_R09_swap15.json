@@ -1,0 +1,91 @@
+{
+ "profile": "std",
+ "tf": "D1",
+ "family": "R09",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-17T00:00:00+00:00",
+   "oos_end": "2020-08-15T00:00:00+00:00",
+   "selected": {
+    "z_entry": 2.5,
+    "stop_atr_mult": 2.0
+   },
+   "is_sharpe": -1.5264433725408806,
+   "oos_sharpe_bar": -1.0013726842426114,
+   "oos_trades": 1
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-16T00:00:00+00:00",
+   "oos_end": "2021-08-15T00:00:00+00:00",
+   "selected": {
+    "z_entry": 2.5,
+    "stop_atr_mult": 2.0
+   },
+   "is_sharpe": -1.679475185812822,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-16T00:00:00+00:00",
+   "oos_end": "2022-08-15T00:00:00+00:00",
+   "selected": {
+    "z_entry": 2.5,
+    "stop_atr_mult": 2.0
+   },
+   "is_sharpe": -0.7075915990571405,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-16T00:00:00+00:00",
+   "oos_end": "2023-08-15T00:00:00+00:00",
+   "selected": {
+    "z_entry": 2.0,
+    "stop_atr_mult": 2.0
+   },
+   "is_sharpe": 0.0,
+   "oos_sharpe_bar": -1.5549257747334186,
+   "oos_trades": 1
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-16T00:00:00+00:00",
+   "oos_end": "2024-08-14T00:00:00+00:00",
+   "selected": {
+    "z_entry": 2.5,
+    "stop_atr_mult": 2.0
+   },
+   "is_sharpe": 0.0,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  }
+ ],
+ "metrics": {
+  "sharpe": -0.7844577709620828,
+  "sortino": -0.03671472147769329,
+  "total_return": -0.017813682076892046,
+  "cagr": -0.00358839735960359,
+  "max_dd": 0.017813682076892046,
+  "n_days": 1825,
+  "skew": -27.74052363501534,
+  "kurt": 822.7399055335044
+ },
+ "trades": 2,
+ "profit_factor": 0.0,
+ "win_rate": 0.0,
+ "costs_usd": 0.65,
+ "swaps_usd": -0.14227265753424656,
+ "skipped": {
+  "MIN_LOT_EXCEEDS_BUDGET": 730
+ },
+ "skipped_total": 730,
+ "roll5_dd": 0.009947688172211366,
+ "roll20_dd": 0.009947688172211366,
+ "n_trials_logged": 15,
+ "runtime_s": 1.8
+}

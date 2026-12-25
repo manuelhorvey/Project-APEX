@@ -1,0 +1,44 @@
+{
+ "cent_D1_T09_swap5": {
+  "sharpe": 0.8824340348542591,
+  "total_return": 0.22239160211125664,
+  "max_dd": 0.04743812764994981,
+  "trades": 54,
+  "skipped_total": 0
+ },
+ "cent_H4_T09_swap5": {
+  "sharpe": 0.7447895296460433,
+  "total_return": 0.24502562272588713,
+  "max_dd": 0.07344259653774543,
+  "trades": 206,
+  "skipped_total": 0
+ },
+ "std_D1_T09_swap5": {
+  "sharpe": 0.0,
+  "total_return": 0.0,
+  "max_dd": 0.0,
+  "trades": 0,
+  "skipped_total": 1611
+ },
+ "std_H4_T09_swap5": {
+  "sharpe": 0.9647213962547354,
+  "total_return": 0.6820654824511119,
+  "max_dd": 0.17376856862567647,
+  "trades": 23,
+  "skipped_total": 5803
+ },
+ "cent_H1_T09_swap5": {
+  "sharpe": 1.1248994472485452,
+  "total_return": 0.5995324908291393,
+  "max_dd": 0.11430415260805349,
+  "trades": 306,
+  "skipped_total": 0
+ },
+ "std_H1_T09_swap5": {
+  "sharpe": 0.4273038696126866,
+  "total_return": 0.19709580830753382,
+  "max_dd": 0.1862793038554168,
+  "trades": 135,
+  "skipped_total": 16278
+ }
+}

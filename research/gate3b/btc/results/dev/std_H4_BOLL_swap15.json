@@ -1,0 +1,96 @@
+{
+ "profile": "std",
+ "tf": "H4",
+ "family": "BOLL",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-19T20:00:00+00:00",
+   "oos_end": "2020-08-18T20:00:00+00:00",
+   "selected": {
+    "z_entry": 2.0,
+    "stop_atr_mult": 2.0,
+    "boll": true
+   },
+   "is_sharpe": -2.1553923806059645,
+   "oos_sharpe_bar": -2.7673241012466674,
+   "oos_trades": 57
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-19T00:00:00+00:00",
+   "oos_end": "2021-08-18T20:00:00+00:00",
+   "selected": {
+    "z_entry": 2.0,
+    "stop_atr_mult": 2.0,
+    "boll": true
+   },
+   "is_sharpe": -2.2487520278718325,
+   "oos_sharpe_bar": -1.6067587406898958,
+   "oos_trades": 13
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-19T00:00:00+00:00",
+   "oos_end": "2022-08-18T20:00:00+00:00",
+   "selected": {
+    "z_entry": 2.0,
+    "stop_atr_mult": 2.0,
+    "boll": true
+   },
+   "is_sharpe": -2.2160139591164185,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-19T00:00:00+00:00",
+   "oos_end": "2023-08-18T20:00:00+00:00",
+   "selected": {
+    "z_entry": 2.0,
+    "stop_atr_mult": 2.0,
+    "boll": true
+   },
+   "is_sharpe": -1.1358151722040122,
+   "oos_sharpe_bar": -0.5376994583119263,
+   "oos_trades": 33
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-19T00:00:00+00:00",
+   "oos_end": "2024-08-17T20:00:00+00:00",
+   "selected": {
+    "z_entry": 2.0,
+    "stop_atr_mult": 2.0,
+    "boll": true
+   },
+   "is_sharpe": -0.38019840626377027,
+   "oos_sharpe_bar": 1.5646617624414747,
+   "oos_trades": 8
+  }
+ ],
+ "metrics": {
+  "sharpe": -0.8191274701530883,
+  "sortino": -0.35475823782090005,
+  "total_return": -0.20621653097102333,
+  "cagr": -0.04511428675622031,
+  "max_dd": 0.28691025027180905,
+  "n_days": 1826,
+  "skew": -0.17306199248733317,
+  "kurt": 27.4188803407662
+ },
+ "trades": 111,
+ "profit_factor": 0.6407772698399683,
+ "win_rate": 0.2702702702702703,
+ "costs_usd": 40.300000000000026,
+ "swaps_usd": -21.530636753424663,
+ "skipped": {
+  "MIN_LOT_EXCEEDS_BUDGET": 4906
+ },
+ "skipped_total": 4906,
+ "roll5_dd": 0.040992158533053824,
+ "roll20_dd": 0.0704217577764108,
+ "n_trials_logged": 10,
+ "runtime_s": 2.9
+}

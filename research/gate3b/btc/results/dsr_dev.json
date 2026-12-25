@@ -1,0 +1,1006 @@
+{
+ "ledger_rows_here": 3947,
+ "sr_var_daily_is": 0.0022703577195715635,
+ "rows": [
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "BOLL",
+   "sharpe": -0.6743982696441786,
+   "dsr_combined": 4.011163596021784e-19,
+   "dsr_own": 5.90699307407498e-19,
+   "dsr_combined_defaultvar": 1.5666793568200683e-07,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "C1_T09_SMA",
+   "sharpe": 0.7167720383144808,
+   "dsr_combined": 1.045495277840984e-09,
+   "dsr_own": 1.3763237331546724e-09,
+   "dsr_combined_defaultvar": 0.01758749123223476,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "C2_T09_VOLEXP",
+   "sharpe": 0.8216827230872739,
+   "dsr_combined": 2.9247759035579837e-09,
+   "dsr_own": 3.8345373860874796e-09,
+   "dsr_combined_defaultvar": 0.02949271786846572,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "C3_VOTE",
+   "sharpe": 0.9578376110858012,
+   "dsr_combined": 2.366956095502966e-08,
+   "dsr_own": 3.048175574499793e-08,
+   "dsr_combined_defaultvar": 0.059500939265710796,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "MA_CROSS",
+   "sharpe": 0.896770449797337,
+   "dsr_combined": 1.2329009961611984e-08,
+   "dsr_own": 1.5937947172372697e-08,
+   "dsr_combined_defaultvar": 0.045318062412067255,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "MA_EXITS",
+   "sharpe": 0.42479972491338186,
+   "dsr_combined": 3.636444873001127e-11,
+   "dsr_own": 4.866459019124952e-11,
+   "dsr_combined_defaultvar": 0.003298626777090679,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "R09",
+   "sharpe": -0.698717037787463,
+   "dsr_combined": 2.6895588178036964e-19,
+   "dsr_own": 3.9666437161832065e-19,
+   "dsr_combined_defaultvar": 1.2107435790921916e-07,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "ROC_EXITS",
+   "sharpe": 1.0293911001130618,
+   "dsr_combined": 1.887138986204437e-08,
+   "dsr_own": 2.4586073360652967e-08,
+   "dsr_combined_defaultvar": 0.07385076583292809,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "ROC_TREND",
+   "sharpe": 0.7937131262359357,
+   "dsr_combined": 3.850675747967329e-09,
+   "dsr_own": 5.012701291254561e-09,
+   "dsr_combined_defaultvar": 0.027650098174919494,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "T01",
+   "sharpe": 0.2936522278869447,
+   "dsr_combined": 5.523954122804689e-12,
+   "dsr_own": 7.47515123037847e-12,
+   "dsr_combined_defaultvar": 0.0013338058491835785,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "T02",
+   "sharpe": 0.42965539718449075,
+   "dsr_combined": 2.2795390509775436e-11,
+   "dsr_own": 3.070895947176934e-11,
+   "dsr_combined_defaultvar": 0.0030798741838366324,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "T09_EXITS",
+   "sharpe": 0.662714545742385,
+   "dsr_combined": 1.4235585668569867e-09,
+   "dsr_own": 1.85542383099906e-09,
+   "dsr_combined_defaultvar": 0.01511993786508307,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "T09",
+   "sharpe": 0.7614197588911112,
+   "dsr_combined": 1.8905939199663775e-09,
+   "dsr_own": 2.4789231366799107e-09,
+   "dsr_combined_defaultvar": 0.022451992464582276,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "VOLEXP_EXITS",
+   "sharpe": 0.46116473230544336,
+   "dsr_combined": 3.5448951117054457e-12,
+   "dsr_own": 4.911455143567218e-12,
+   "dsr_combined_defaultvar": 0.002493700172473147,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "VOL_EXP",
+   "sharpe": 0.8075585907012734,
+   "dsr_combined": 2.2588476961048764e-09,
+   "dsr_own": 2.9685133016944637e-09,
+   "dsr_combined_defaultvar": 0.027144723729113883,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "D1",
+   "family": "WEEKEND",
+   "sharpe": 0.03253295562885743,
+   "dsr_combined": 1.0201694116261794e-13,
+   "dsr_own": 1.411794511116024e-13,
+   "dsr_combined_defaultvar": 0.000175804304687181,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "BOLL",
+   "sharpe": -1.2907950792009208,
+   "dsr_combined": 4.775239375944516e-25,
+   "dsr_own": 7.484461748981993e-25,
+   "dsr_combined_defaultvar": 3.8066179355942405e-11,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "C1_T09_SMA",
+   "sharpe": 1.1119357274079718,
+   "dsr_combined": 1.5473836468662788e-09,
+   "dsr_own": 2.1249235590496992e-09,
+   "dsr_combined_defaultvar": 0.0816451051825478,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "C2_T09_VOLEXP",
+   "sharpe": 0.5077039756637438,
+   "dsr_combined": 1.1844458849085555e-11,
+   "dsr_own": 1.6231547169063626e-11,
+   "dsr_combined_defaultvar": 0.003804185126853209,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "C3_VOTE",
+   "sharpe": 0.6866356039684993,
+   "dsr_combined": 9.654816663238632e-10,
+   "dsr_own": 1.2684671775498616e-09,
+   "dsr_combined_defaultvar": 0.01564466475236958,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "MA_CROSS",
+   "sharpe": 0.3616328503100852,
+   "dsr_combined": 1.2891770574602295e-11,
+   "dsr_own": 1.737605046442396e-11,
+   "dsr_combined_defaultvar": 0.002107101611770105,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "MA_EXITS",
+   "sharpe": -0.09060001216549725,
+   "dsr_combined": 1.1908307045108188e-14,
+   "dsr_own": 1.6685244715870172e-14,
+   "dsr_combined_defaultvar": 5.893000631453885e-05,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "R09",
+   "sharpe": -1.2154717594515576,
+   "dsr_combined": 1.1386658064461715e-24,
+   "dsr_own": 1.7847863470605298e-24,
+   "dsr_combined_defaultvar": 8.146009285585127e-11,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "ROC_EXITS",
+   "sharpe": 0.9940462448837093,
+   "dsr_combined": 2.3495202216592394e-08,
+   "dsr_own": 3.0379693311289236e-08,
+   "dsr_combined_defaultvar": 0.06725844462916018,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "ROC_TREND",
+   "sharpe": 0.6835296618690785,
+   "dsr_combined": 1.06763176080577e-09,
+   "dsr_own": 1.4001990587342515e-09,
+   "dsr_combined_defaultvar": 0.01569737817695917,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "SESSION_BO",
+   "sharpe": -0.6578878630619289,
+   "dsr_combined": 6.536417549925179e-18,
+   "dsr_own": 9.384778111516472e-18,
+   "dsr_combined_defaultvar": 4.42751285707534e-07,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "T01",
+   "sharpe": -0.16548507601738044,
+   "dsr_combined": 4.1752394740700605e-15,
+   "dsr_own": 5.875244377767266e-15,
+   "dsr_combined_defaultvar": 3.1572868738993986e-05,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "T02",
+   "sharpe": -0.3114973860678115,
+   "dsr_combined": 1.2816457699500146e-15,
+   "dsr_own": 1.801259911815508e-15,
+   "dsr_combined_defaultvar": 1.1618190625820773e-05,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "T09_EXITS",
+   "sharpe": 0.47672331462787393,
+   "dsr_combined": 1.9999333091815634e-11,
+   "dsr_own": 2.7122435913901222e-11,
+   "dsr_combined_defaultvar": 0.003666454919903477,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "T09",
+   "sharpe": 0.9800367117647487,
+   "dsr_combined": 4.055382129852869e-08,
+   "dsr_own": 5.189824094497628e-08,
+   "dsr_combined_defaultvar": 0.06770981738267945,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "VOLEXP_EXITS",
+   "sharpe": 0.41954858640937837,
+   "dsr_combined": 1.3628176115143992e-11,
+   "dsr_own": 1.8464546656009563e-11,
+   "dsr_combined_defaultvar": 0.0026990062114753285,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "VOL_EXP",
+   "sharpe": 1.1256539885638457,
+   "dsr_combined": 2.2094913575131273e-07,
+   "dsr_own": 2.791726051880015e-07,
+   "dsr_combined_defaultvar": 0.12225780963314803,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H1",
+   "family": "WEEKEND",
+   "sharpe": -0.2006026873884714,
+   "dsr_combined": 1.5403059146039543e-15,
+   "dsr_own": 2.1836754472265414e-15,
+   "dsr_combined_defaultvar": 2.0346571564714657e-05,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "BOLL",
+   "sharpe": -1.4590717030070832,
+   "dsr_combined": 3.0150647168912635e-27,
+   "dsr_own": 4.845808733596577e-27,
+   "dsr_combined_defaultvar": 1.821786159040369e-12,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "C1_T09_SMA",
+   "sharpe": 0.9825094060182559,
+   "dsr_combined": 5.119833712531721e-10,
+   "dsr_own": 7.033852283468459e-10,
+   "dsr_combined_defaultvar": 0.044961604512765097,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "C2_T09_VOLEXP",
+   "sharpe": 0.7616222239683734,
+   "dsr_combined": 3.0340507335523973e-10,
+   "dsr_own": 4.087608204130782e-10,
+   "dsr_combined_defaultvar": 0.017663486854841995,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "C3_VOTE",
+   "sharpe": 0.9831292118204694,
+   "dsr_combined": 2.7211554010997703e-08,
+   "dsr_own": 3.5059813164212776e-08,
+   "dsr_combined_defaultvar": 0.06567017745591297,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "MA_CROSS",
+   "sharpe": 0.825442625996829,
+   "dsr_combined": 5.292027537535567e-09,
+   "dsr_own": 6.878828583821861e-09,
+   "dsr_combined_defaultvar": 0.03222580530511172,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "MA_EXITS",
+   "sharpe": 0.07244619431076318,
+   "dsr_combined": 1.695905914898963e-13,
+   "dsr_own": 2.3422432465670324e-13,
+   "dsr_combined_defaultvar": 0.00023806430253155782,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "R09",
+   "sharpe": -1.3698892423019093,
+   "dsr_combined": 7.356183466921865e-27,
+   "dsr_own": 1.1842512282192325e-26,
+   "dsr_combined_defaultvar": 4.3870314028207765e-12,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "ROC_EXITS",
+   "sharpe": 1.2116716148684057,
+   "dsr_combined": 1.1557035292283806e-07,
+   "dsr_own": 1.491295358762573e-07,
+   "dsr_combined_defaultvar": 0.15132194489956097,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "ROC_TREND",
+   "sharpe": 1.0431660364239055,
+   "dsr_combined": 7.308189161145566e-08,
+   "dsr_own": 9.325197335424048e-08,
+   "dsr_combined_defaultvar": 0.08705922477115446,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "T01",
+   "sharpe": 0.19981435816032933,
+   "dsr_combined": 7.447699401447286e-13,
+   "dsr_own": 1.0235107022518685e-12,
+   "dsr_combined_defaultvar": 0.0005840285386697057,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "T02",
+   "sharpe": -0.27553962117134845,
+   "dsr_combined": 1.1941727313949774e-15,
+   "dsr_own": 1.6852971356447166e-15,
+   "dsr_combined_defaultvar": 1.3337053855015555e-05,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "T09_EXITS",
+   "sharpe": 0.6489465046194731,
+   "dsr_combined": 3.642877641937926e-10,
+   "dsr_own": 4.834189855206804e-10,
+   "dsr_combined_defaultvar": 0.01172075665763465,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "T09",
+   "sharpe": 0.5841021637865889,
+   "dsr_combined": 1.701451672144929e-10,
+   "dsr_own": 2.2666543589316262e-10,
+   "dsr_combined_defaultvar": 0.008105285378740928,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "VOLEXP_EXITS",
+   "sharpe": 1.3997441381311815,
+   "dsr_combined": 2.626747597286466e-06,
+   "dsr_own": 3.269530300720615e-06,
+   "dsr_combined_defaultvar": 0.2909235297853631,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "VOL_EXP",
+   "sharpe": 0.9095721167918454,
+   "dsr_combined": 1.6770019174812665e-08,
+   "dsr_own": 2.1604059606140418e-08,
+   "dsr_combined_defaultvar": 0.049034720805518,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "H4",
+   "family": "WEEKEND",
+   "sharpe": 0.056358804371711126,
+   "dsr_combined": 1.5482069890618424e-13,
+   "dsr_own": 2.1371431431051229e-13,
+   "dsr_combined_defaultvar": 0.0002170675991192877,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "M15",
+   "family": "MA_CROSS",
+   "sharpe": 0.26410628277329257,
+   "dsr_combined": 2.684608859318613e-12,
+   "dsr_own": 3.655058639055537e-12,
+   "dsr_combined_defaultvar": 0.0010229634902238437,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "M15",
+   "family": "ROC_TREND",
+   "sharpe": 0.26671649747452525,
+   "dsr_combined": 2.8981473379755378e-12,
+   "dsr_own": 3.9430551988561134e-12,
+   "dsr_combined_defaultvar": 0.0010512357924668272,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "M15",
+   "family": "T01",
+   "sharpe": -0.02832324924154689,
+   "dsr_combined": 3.557704058675819e-14,
+   "dsr_own": 4.9537845631475183e-14,
+   "dsr_combined_defaultvar": 0.00010415313622148326,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "M15",
+   "family": "T02",
+   "sharpe": -0.9090233923165703,
+   "dsr_combined": 1.0082336991521607e-19,
+   "dsr_own": 1.471662179847625e-19,
+   "dsr_combined_defaultvar": 3.119954301833309e-08,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "cent",
+   "tf": "M15",
+   "family": "T09",
+   "sharpe": 0.43286764954474016,
+   "dsr_combined": 2.6711411559395628e-11,
+   "dsr_own": 3.592120091270299e-11,
+   "dsr_combined_defaultvar": 0.003244116554629298,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "BOLL",
+   "sharpe": -0.9924746726030009,
+   "dsr_combined": 2.2060749573511782e-89,
+   "dsr_own": 1.3496934681212724e-88,
+   "dsr_combined_defaultvar": 2.0556073805747684e-34,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "C3_VOTE",
+   "sharpe": 0.3403608083073204,
+   "dsr_combined": 8.360014389957687e-13,
+   "dsr_own": 1.1644581364271706e-12,
+   "dsr_combined_defaultvar": 0.0011061416322489164,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "MA_CROSS",
+   "sharpe": 0.12677042961893464,
+   "dsr_combined": 1.370566951692261e-13,
+   "dsr_own": 1.9081609745246636e-13,
+   "dsr_combined_defaultvar": 0.00028655515051345844,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "MA_EXITS",
+   "sharpe": 0.36370182492678227,
+   "dsr_combined": 2.998074374750444e-14,
+   "dsr_own": 4.37085581101117e-14,
+   "dsr_combined_defaultvar": 0.0006384909520858981,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "R09",
+   "sharpe": -0.7844577709620828,
+   "dsr_combined": 4.4458825040119435e-90,
+   "dsr_own": 3.0262939744527208e-89,
+   "dsr_combined_defaultvar": 1.4117735733082012e-32,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "ROC_EXITS",
+   "sharpe": 0.46807015858756174,
+   "dsr_combined": 2.8478261622036567e-12,
+   "dsr_own": 3.960342622991102e-12,
+   "dsr_combined_defaultvar": 0.002470968437459606,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "ROC_TREND",
+   "sharpe": 0.46807015858756174,
+   "dsr_combined": 2.8478261622036567e-12,
+   "dsr_own": 3.960342622991102e-12,
+   "dsr_combined_defaultvar": 0.002470968437459606,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "T01",
+   "sharpe": -1.4608477347148863,
+   "dsr_combined": 4.564746458276021e-106,
+   "dsr_own": 3.196507799198257e-105,
+   "dsr_combined_defaultvar": 1.2534986670838873e-45,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "D1",
+   "family": "T02",
+   "sharpe": 0.42321174673220424,
+   "dsr_combined": 7.511874933395403e-13,
+   "dsr_own": 1.0577381410689075e-12,
+   "dsr_combined_defaultvar": 0.0015785617136968033,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "BOLL",
+   "sharpe": -1.3522793580842114,
+   "dsr_combined": 4.665023086508651e-25,
+   "dsr_own": 7.270104297876249e-25,
+   "dsr_combined_defaultvar": 2.7086807772159042e-11,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "C1_T09_SMA",
+   "sharpe": 0.9865724871551782,
+   "dsr_combined": 9.011654145016999e-11,
+   "dsr_own": 1.2742323296180086e-10,
+   "dsr_combined_defaultvar": 0.0390328420412702,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "C2_T09_VOLEXP",
+   "sharpe": 0.6421002240683481,
+   "dsr_combined": 3.332416292497382e-13,
+   "dsr_own": 4.88111528617685e-13,
+   "dsr_combined_defaultvar": 0.003975135200502016,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "C3_VOTE",
+   "sharpe": 0.767667731357826,
+   "dsr_combined": 2.9346371047351698e-09,
+   "dsr_own": 3.825376347920265e-09,
+   "dsr_combined_defaultvar": 0.024461677552214473,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "MA_CROSS",
+   "sharpe": 0.6441591356823965,
+   "dsr_combined": 5.463657391813935e-10,
+   "dsr_own": 7.205230740388652e-10,
+   "dsr_combined_defaultvar": 0.012278594092828334,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "MA_EXITS",
+   "sharpe": 0.17852826192515375,
+   "dsr_combined": 1.1168021135701502e-12,
+   "dsr_own": 1.5239704561255423e-12,
+   "dsr_combined_defaultvar": 0.0005863910782451472,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "R09",
+   "sharpe": -1.346295659201293,
+   "dsr_combined": 6.392842639707092e-25,
+   "dsr_own": 9.942516874465923e-25,
+   "dsr_combined_defaultvar": 3.184478850455177e-11,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "ROC_EXITS",
+   "sharpe": 1.022248029258988,
+   "dsr_combined": 9.228661070265511e-09,
+   "dsr_own": 1.2155447015653097e-08,
+   "dsr_combined_defaultvar": 0.06795140263469034,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "ROC_TREND",
+   "sharpe": 0.6159439807348723,
+   "dsr_combined": 4.2442881908753197e-10,
+   "dsr_own": 5.600914946807572e-10,
+   "dsr_combined_defaultvar": 0.010624252339193686,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "SESSION_BO",
+   "sharpe": -0.4973365383871351,
+   "dsr_combined": 1.963547481296082e-16,
+   "dsr_own": 2.7660312446483334e-16,
+   "dsr_combined_defaultvar": 2.8297818591296667e-06,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "T01",
+   "sharpe": 0.28422023081166703,
+   "dsr_combined": 3.4208923357012765e-12,
+   "dsr_own": 4.65281287910109e-12,
+   "dsr_combined_defaultvar": 0.0011675494574778713,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "T02",
+   "sharpe": 0.07617768112473815,
+   "dsr_combined": 1.2428282648022177e-13,
+   "dsr_own": 1.7234248336715062e-13,
+   "dsr_combined_defaultvar": 0.00022529185275856596,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "T09_EXITS",
+   "sharpe": 0.6686504774076965,
+   "dsr_combined": 2.851448817244783e-10,
+   "dsr_own": 3.805194126717325e-10,
+   "dsr_combined_defaultvar": 0.012216828637206257,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "T09",
+   "sharpe": 0.3381329395538197,
+   "dsr_combined": 4.095172163898817e-12,
+   "dsr_own": 5.587994975465643e-12,
+   "dsr_combined_defaultvar": 0.0015194089749431155,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "VOLEXP_EXITS",
+   "sharpe": 0.6903983666848764,
+   "dsr_combined": 1.9702545516862334e-10,
+   "dsr_own": 2.6496179978403885e-10,
+   "dsr_combined_defaultvar": 0.01259974692820517,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "VOL_EXP",
+   "sharpe": 1.106008356220306,
+   "dsr_combined": 1.4443624320397606e-07,
+   "dsr_own": 1.8343862609401028e-07,
+   "dsr_combined_defaultvar": 0.11173292493587456,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H1",
+   "family": "WEEKEND",
+   "sharpe": -0.9672635418044092,
+   "dsr_combined": 8.370799096763382e-20,
+   "dsr_own": 1.2176236900282746e-19,
+   "dsr_combined_defaultvar": 2.200311935024064e-08,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "BOLL",
+   "sharpe": -0.8191274701530883,
+   "dsr_combined": 1.3848997478253502e-20,
+   "dsr_own": 2.0760404278975347e-20,
+   "dsr_combined_defaultvar": 2.34173267776131e-08,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "C1_T09_SMA",
+   "sharpe": 1.036213915559243,
+   "dsr_combined": 2.5288652021992527e-09,
+   "dsr_own": 3.408711533686995e-09,
+   "dsr_combined_defaultvar": 0.06372137632946143,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "C2_T09_VOLEXP",
+   "sharpe": 1.080691889501359,
+   "dsr_combined": 1.8861003465576464e-10,
+   "dsr_own": 2.672179291340236e-10,
+   "dsr_combined_defaultvar": 0.06161795569746166,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "C3_VOTE",
+   "sharpe": 0.8484171237571733,
+   "dsr_combined": 6.0485044290178285e-09,
+   "dsr_own": 7.865152278755052e-09,
+   "dsr_combined_defaultvar": 0.03546994960979678,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "MA_CROSS",
+   "sharpe": 0.8997237617790177,
+   "dsr_combined": 1.3255397261294862e-08,
+   "dsr_own": 1.7121492990621635e-08,
+   "dsr_combined_defaultvar": 0.046239206957371125,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "MA_EXITS",
+   "sharpe": -0.03774928016164059,
+   "dsr_combined": 3.072465874861473e-14,
+   "dsr_own": 4.281317988605838e-14,
+   "dsr_combined_defaultvar": 9.540742098642743e-05,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "R09",
+   "sharpe": -0.6887327258454288,
+   "dsr_combined": 1.0706579387230161e-19,
+   "dsr_own": 1.5945895582707223e-19,
+   "dsr_combined_defaultvar": 9.331616497210537e-08,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "ROC_EXITS",
+   "sharpe": 0.7946660520543102,
+   "dsr_combined": 3.4839742473757805e-10,
+   "dsr_own": 4.70225172471143e-10,
+   "dsr_combined_defaultvar": 0.02047977121544956,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "ROC_TREND",
+   "sharpe": 0.8400873444708614,
+   "dsr_combined": 5.698691687912103e-09,
+   "dsr_own": 7.410493917323847e-09,
+   "dsr_combined_defaultvar": 0.034214607961482034,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "T01",
+   "sharpe": -0.5407960701244836,
+   "dsr_combined": 4.672634026508757e-16,
+   "dsr_own": 6.500802354264083e-16,
+   "dsr_combined_defaultvar": 3.0806920346335134e-06,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "T02",
+   "sharpe": -0.1073804734760957,
+   "dsr_combined": 1.3072203625175949e-14,
+   "dsr_own": 1.8266872735219492e-14,
+   "dsr_combined_defaultvar": 5.579240218254059e-05,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "T09_EXITS",
+   "sharpe": 0.6042234506179586,
+   "dsr_combined": 2.5115510320154853e-11,
+   "dsr_own": 3.443949029711603e-11,
+   "dsr_combined_defaultvar": 0.006467713345035195,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "T09",
+   "sharpe": 0.9706069047355671,
+   "dsr_combined": 1.0465953507962552e-08,
+   "dsr_own": 1.367461112667131e-08,
+   "dsr_combined_defaultvar": 0.05739706185298933,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "VOLEXP_EXITS",
+   "sharpe": 0.8424015989046375,
+   "dsr_combined": 9.077228906548226e-10,
+   "dsr_own": 1.2142798265610154e-09,
+   "dsr_combined_defaultvar": 0.02770114983836048,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "VOL_EXP",
+   "sharpe": 0.6493308006572455,
+   "dsr_combined": 6.361750067650951e-10,
+   "dsr_own": 8.37595429571483e-10,
+   "dsr_combined_defaultvar": 0.012777726315452174,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "H4",
+   "family": "WEEKEND",
+   "sharpe": -0.279030697134906,
+   "dsr_combined": 2.2255546382674965e-16,
+   "dsr_own": 3.1964955060233377e-16,
+   "dsr_combined_defaultvar": 8.043075418139965e-06,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "M15",
+   "family": "MA_CROSS",
+   "sharpe": 0.4535643925743631,
+   "dsr_combined": 3.9029330007505185e-11,
+   "dsr_own": 5.233408599808017e-11,
+   "dsr_combined_defaultvar": 0.0037812013039343795,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "M15",
+   "family": "T01",
+   "sharpe": -0.048466253352027276,
+   "dsr_combined": 2.6826725851036928e-14,
+   "dsr_own": 3.7399879268284115e-14,
+   "dsr_combined_defaultvar": 8.85102331939049e-05,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "M15",
+   "family": "T02",
+   "sharpe": -1.259044440226403,
+   "dsr_combined": 4.318592883172224e-23,
+   "dsr_own": 6.53712107862447e-23,
+   "dsr_combined_defaultvar": 2.80856061907787e-10,
+   "emax_comb": 3.32124481481831
+  },
+  {
+   "profile": "std",
+   "tf": "M15",
+   "family": "T09",
+   "sharpe": 0.7024683844525222,
+   "dsr_combined": 7.2768040734792e-10,
+   "dsr_own": 9.61542081754655e-10,
+   "dsr_combined_defaultvar": 0.015964948976963107,
+   "emax_comb": 3.32124481481831
+  }
+ ]
+}

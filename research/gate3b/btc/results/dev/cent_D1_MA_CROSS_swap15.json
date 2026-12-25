@@ -1,0 +1,99 @@
+{
+ "profile": "cent",
+ "tf": "D1",
+ "family": "MA_CROSS",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-17T00:00:00+00:00",
+   "oos_end": "2020-08-15T00:00:00+00:00",
+   "selected": {
+    "fast_d": 10,
+    "slow_d": 50,
+    "stop_atr_mult": 2.0,
+    "mode": "long_short"
+   },
+   "is_sharpe": 0.9831222032796482,
+   "oos_sharpe_bar": 1.0479447986223194,
+   "oos_trades": 9
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-16T00:00:00+00:00",
+   "oos_end": "2021-08-15T00:00:00+00:00",
+   "selected": {
+    "fast_d": 10,
+    "slow_d": 50,
+    "stop_atr_mult": 2.0,
+    "mode": "long_short"
+   },
+   "is_sharpe": 1.1349969114570202,
+   "oos_sharpe_bar": 1.9244270563017396,
+   "oos_trades": 9
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-16T00:00:00+00:00",
+   "oos_end": "2022-08-15T00:00:00+00:00",
+   "selected": {
+    "fast_d": 10,
+    "slow_d": 50,
+    "stop_atr_mult": 2.0,
+    "mode": "long_only"
+   },
+   "is_sharpe": 1.4495265977107317,
+   "oos_sharpe_bar": -0.5581685105692745,
+   "oos_trades": 7
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-16T00:00:00+00:00",
+   "oos_end": "2023-08-15T00:00:00+00:00",
+   "selected": {
+    "fast_d": 10,
+    "slow_d": 50,
+    "stop_atr_mult": 2.0,
+    "mode": "long_short"
+   },
+   "is_sharpe": 1.3468214756023242,
+   "oos_sharpe_bar": 0.019472571442203507,
+   "oos_trades": 16
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-16T00:00:00+00:00",
+   "oos_end": "2024-08-14T00:00:00+00:00",
+   "selected": {
+    "fast_d": 20,
+    "slow_d": 100,
+    "stop_atr_mult": 2.0,
+    "mode": "long_short"
+   },
+   "is_sharpe": 0.2249996689834169,
+   "oos_sharpe_bar": 0.5416506582269859,
+   "oos_trades": 17
+  }
+ ],
+ "metrics": {
+  "sharpe": 0.896770449797337,
+  "sortino": 0.966949313487656,
+  "total_return": 0.7858380935886293,
+  "cagr": 0.12297067806169304,
+  "max_dd": 0.18474057588323478,
+  "n_days": 1825,
+  "skew": 1.4926447743173663,
+  "kurt": 24.17519024526017
+ },
+ "trades": 58,
+ "profit_factor": 2.8667235741228394,
+ "win_rate": 0.3275862068965517,
+ "costs_usd": 5.804499999999999,
+ "swaps_usd": -83.19675553068491,
+ "skipped": {},
+ "skipped_total": 0,
+ "roll5_dd": 0.11091800982885835,
+ "roll20_dd": 0.1392565338792333,
+ "n_trials_logged": 45,
+ "runtime_s": 3.6
+}

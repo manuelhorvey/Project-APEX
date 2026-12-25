@@ -1,0 +1,129 @@
+{
+ "gate3_t09_trials": 342,
+ "btc_ledger_rows": 4936,
+ "partial_aborted_rows": 98,
+ "n_trials_combined": 5278,
+ "sr_var_daily_is": 0.005484075145770058,
+ "rows": [
+  {
+   "key": "cent_H4_ROC_EXITS",
+   "wf_stitched": {
+    "sharpe": 1.2116716148684057,
+    "dsr_combined": 2.8304140265516317e-23,
+    "dsr_own": 5.0942481260237533e-23,
+    "dsr_combined_defaultvar": 0.13809077673305797,
+    "emax_comb": 5.2368697249406795
+   },
+   "dev_fixed": {
+    "sharpe": 1.4109493215325475,
+    "dsr_combined": 3.399057786687882e-22,
+    "dsr_own": 6.115211668275092e-22,
+    "dsr_combined_defaultvar": 0.26913024932033314,
+    "emax_comb": 5.2368697249406795
+   },
+   "holdout": {
+    "sharpe": 0.689254360288006,
+    "dsr_combined": 1.2231164257136594e-11,
+    "dsr_own": 1.5562206023831758e-11,
+    "dsr_combined_defaultvar": 0.0021545304020187395,
+    "emax_comb": 5.2368697249406795
+   }
+  },
+  {
+   "key": "cent_H4_VOLEXP_EXITS",
+   "wf_stitched": {
+    "sharpe": 1.3997441381311815,
+    "dsr_combined": 4.734726497263721e-20,
+    "dsr_own": 7.998937196986456e-20,
+    "dsr_combined_defaultvar": 0.2719554371051073,
+    "emax_comb": 5.2368697249406795
+   },
+   "dev_fixed": {
+    "sharpe": 1.8242090391474752,
+    "dsr_combined": 1.9081734600403527e-18,
+    "dsr_own": 3.267718142242204e-18,
+    "dsr_combined_defaultvar": 0.6658744732365125,
+    "emax_comb": 5.2368697249406795
+   },
+   "holdout": {
+    "sharpe": 0.4087110312899389,
+    "dsr_combined": 4.378789401469258e-12,
+    "dsr_own": 5.5494643916132786e-12,
+    "dsr_combined_defaultvar": 0.0008294416992115426,
+    "emax_comb": 5.2368697249406795
+   }
+  },
+  {
+   "key": "cent_H1_C1_T09_SMA",
+   "wf_stitched": {
+    "sharpe": 1.1119357274079718,
+    "dsr_combined": 9.255449715596653e-29,
+    "dsr_own": 1.9004951183087489e-28,
+    "dsr_combined_defaultvar": 0.07246145036237917,
+    "emax_comb": 5.2368697249406795
+   },
+   "dev_fixed": {
+    "sharpe": 1.0679543350770941,
+    "dsr_combined": 2.2638638218825435e-24,
+    "dsr_own": 4.109989762189282e-24,
+    "dsr_combined_defaultvar": 0.07696101990916403,
+    "emax_comb": 5.2368697249406795
+   },
+   "holdout": {
+    "sharpe": 0.2124346016731849,
+    "dsr_combined": 4.0689330125008653e-13,
+    "dsr_own": 5.22474027584487e-13,
+    "dsr_combined_defaultvar": 0.00028060694031471783,
+    "emax_comb": 5.2368697249406795
+   }
+  },
+  {
+   "key": "cent_H1_VOL_EXP",
+   "wf_stitched": {
+    "sharpe": 1.1256539885638457,
+    "dsr_combined": 1.5999128622418417e-21,
+    "dsr_own": 2.7146509030031168e-21,
+    "dsr_combined_defaultvar": 0.11155211111626717,
+    "emax_comb": 5.2368697249406795
+   },
+   "dev_fixed": {
+    "sharpe": 1.1832278509603282,
+    "dsr_combined": 5.472098435911302e-21,
+    "dsr_own": 9.22053063825128e-21,
+    "dsr_combined_defaultvar": 0.13868811153391153,
+    "emax_comb": 5.2368697249406795
+   },
+   "holdout": {
+    "sharpe": -0.1595794646755164,
+    "dsr_combined": 2.3150605097110967e-14,
+    "dsr_own": 2.9963341838095605e-14,
+    "dsr_combined_defaultvar": 4.736630700836028e-05,
+    "emax_comb": 5.2368697249406795
+   }
+  },
+  {
+   "key": "cent_D1_T09",
+   "wf_stitched": {
+    "sharpe": 0.7614197588911112,
+    "dsr_combined": 3.3851755903884004e-25,
+    "dsr_combined_defaultvar": 0.019690792072877432
+   }
+  },
+  {
+   "key": "cent_H4_T09",
+   "wf_stitched": {
+    "sharpe": 0.5841021637865889,
+    "dsr_combined": 6.749331333265325e-27,
+    "dsr_combined_defaultvar": 0.0069748826198564665
+   }
+  },
+  {
+   "key": "cent_H1_T09",
+   "wf_stitched": {
+    "sharpe": 0.9800367117647487,
+    "dsr_combined": 8.857178406127466e-23,
+    "dsr_combined_defaultvar": 0.06088301971099338
+   }
+  }
+ ]
+}

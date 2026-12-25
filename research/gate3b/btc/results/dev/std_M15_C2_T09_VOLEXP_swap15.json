@@ -1,0 +1,126 @@
+{
+ "profile": "std",
+ "tf": "M15",
+ "family": "C2_T09_VOLEXP",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-21T06:15:00+00:00",
+   "oos_end": "2020-08-21T01:00:00+00:00",
+   "selected": {
+    "channels": [
+     96,
+     192,
+     384,
+     768
+    ],
+    "stop_atr_mult": 3.0,
+    "mode": "long_only",
+    "gate": "vol_expansion"
+   },
+   "is_sharpe": -4.567716544416457,
+   "oos_sharpe_bar": -2.7978734321293586,
+   "oos_trades": 394
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-21T01:15:00+00:00",
+   "oos_end": "2021-08-21T21:00:00+00:00",
+   "selected": {
+    "channels": [
+     96,
+     192,
+     384,
+     768
+    ],
+    "stop_atr_mult": 3.0,
+    "mode": "long_only",
+    "gate": "vol_expansion"
+   },
+   "is_sharpe": -3.1769483108427155,
+   "oos_sharpe_bar": 2.4805276104499816,
+   "oos_trades": 67
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-21T21:15:00+00:00",
+   "oos_end": "2022-08-21T23:00:00+00:00",
+   "selected": {
+    "channels": [
+     96,
+     192,
+     384,
+     768
+    ],
+    "stop_atr_mult": 3.0,
+    "mode": "long_only",
+    "gate": "vol_expansion"
+   },
+   "is_sharpe": -1.9266138858723092,
+   "oos_sharpe_bar": -1.3113762282326151,
+   "oos_trades": 39
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-21T23:15:00+00:00",
+   "oos_end": "2023-08-22T00:15:00+00:00",
+   "selected": {
+    "channels": [
+     96,
+     192,
+     384,
+     768
+    ],
+    "stop_atr_mult": 3.0,
+    "mode": "long_only",
+    "gate": "vol_expansion"
+   },
+   "is_sharpe": 0.6664540670146214,
+   "oos_sharpe_bar": 0.7946436102635224,
+   "oos_trades": 211
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-22T00:30:00+00:00",
+   "oos_end": "2024-08-21T00:15:00+00:00",
+   "selected": {
+    "channels": [
+     96,
+     192,
+     384,
+     768
+    ],
+    "stop_atr_mult": 3.0,
+    "mode": "long_only",
+    "gate": "vol_expansion"
+   },
+   "is_sharpe": 0.016866838429864268,
+   "oos_sharpe_bar": 0.1592321514358379,
+   "oos_trades": 35
+  }
+ ],
+ "metrics": {
+  "sharpe": -0.0457545652880822,
+  "sortino": -0.03403559305152879,
+  "total_return": -0.03537633229234716,
+  "cagr": -0.007165827364715827,
+  "max_dd": 0.23091861243654177,
+  "n_days": 1828,
+  "skew": 5.186907399702966,
+  "kurt": 51.20019221662101
+ },
+ "trades": 746,
+ "profit_factor": 1.0109058416165857,
+ "win_rate": 0.29624664879356566,
+ "costs_usd": 361.0749999999956,
+ "swaps_usd": -12.024672041095886,
+ "skipped": {
+  "MIN_LOT_EXCEEDS_BUDGET": 20059
+ },
+ "skipped_total": 20059,
+ "roll5_dd": 0.03421633849745587,
+ "roll20_dd": 0.0651732132259758,
+ "n_trials_logged": 25,
+ "runtime_s": 322.4
+}

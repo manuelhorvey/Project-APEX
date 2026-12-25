@@ -119,3 +119,74 @@ Per Adaptive Protocol Section 15, **zero** strategies qualify for `OUT-OF-SAMPLE
   6. **`WTI` — Exness Standard Cent — D1 — `T09_DONCHIAN` (Re-Verify on Exness History):** Re-run on Exness MT5 WTI CFD history to resolve the HistData/Yahoo data-source switch.
 - **`UNDER INVESTIGATION` (Hold Out of Shadow for Now):** `GBPJPY` Cent H4 Carry Tilt (100% long-only, +0.10 holdout), `GBPUSD` Cent D1 R09 (WF selection +0.01, 10 holdout trades), `EURJPY` Cent D1 T01, `GBPJPY` Std H4 MA cross (collapses to −0.62 at 2× spreads), `XAUUSD` Cent H1 GSR confirm.
 - **`REJECTED`:** All remaining 69 cells (confirmed `NO TRADE` + 10 overturned weak/negative-holdout `WATCHLIST` cells).
+
+
+---
+
+## Addendum — 2026-12-25 (UTC): BTCUSD audit and consolidated shadow-test list
+
+This addendum extends the audit to `btc` (details in `audit_btc.md` / `audit_btc.json`) and records the outcome of the later development-only fix re-run (`gate3b/fixes/REPORT.md`). Earlier sections are unchanged.
+
+### A. BTC cell verdicts
+
+| Cell | Agent verdict | Audit | Recommended |
+|---|---|---|---|
+| BTCUSD Cent swing — H4 ROC_EXITS (2nd: H4 VOLEXP_EXITS) | WATCHLIST | CONFIRM | WATCHLIST (challengers to T09) |
+| BTCUSD Cent intraday — H1 C1_T09_SMA | WATCHLIST (weak) | **OVERTURN** | NO TRADE |
+| BTCUSD Standard swing | NO TRADE | CONFIRM | NO TRADE |
+| BTCUSD Standard intraday | NO TRADE | CONFIRM | NO TRADE |
+
+BTC counts: **3 CONFIRM, 0 CHALLENGE, 1 OVERTURN**. Across all 84 Gate 3B cells: **62 CONFIRM, 9 CHALLENGE, 13 OVERTURN**.
+
+All headline BTC dev numbers reproduced exactly on dev-only re-runs. Future-perturbation causality passed for all families. The nomination rule was written after the dev results but before the holdout. No holdout tuning was found.
+
+### B. Updated combined-ledger DSR (Gate 3 + Gate 3B including BTC)
+
+| Ledger | Trials | var(SR_ann), clipped at 10 | E[max SR_ann] |
+|---|---:|---:|---:|
+| Previous audit, all rows | 37,018 | 1.6774 | 5.400 |
+| Previous audit, OOS-only | 8,724 | 1.7132 | 5.009 |
+| **Including BTC (4,936 rows), all rows** | **41,954** | **1.7548** | **5.561** |
+| **Including BTC (672 OOS rows), OOS-only** | **9,396** | **1.7313** | **5.060** |
+| Including BTC + 60 audit-fix trials, all rows | 42,014 | 1.7547 | 5.561 |
+
+| Candidate | Profile / TF | Dev OOS SR | Combined DSR (All N=41,954, Emp) | Combined DSR (OOS N=9,396, Emp) | Combined DSR (All, Null) | Combined DSR (OOS, Null) |
+|---|---|---|---|---|---|---|
+| `ROC_EXITS` (WF) [REOPENED] | Cent / H4 | +1.21 | **0.0000** | **0.0000** | 0.0512 | 0.1062 |
+| `ROC_EXITS` (fixed config) | Cent / H4 | +1.41 | **0.0000** | **0.0000** | 0.1202 | 0.2185 |
+| `ROC_EXITS` holdout (stored) | Cent / H4 | +0.69 | **0.0000** | **0.0000** | 0.0004 | 0.0013 |
+| `VOLEXP_EXITS` (WF) [REOPENED] | Cent / H4 | +1.40 | **0.0000** | **0.0000** | 0.1285 | 0.2238 |
+| `VOLEXP_EXITS` (fixed config) | Cent / H4 | +1.82 | **0.0000** | **0.0000** | 0.4456 | 0.6044 |
+| `C1_T09_SMA` (WF) | Cent / H1 | +1.11 | **0.0000** | **0.0000** | 0.0200 | 0.0515 |
+| `VOL_EXP` (WF) [REOPENED] | Cent / H1 | +1.13 | **0.0000** | **0.0000** | 0.0419 | 0.0859 |
+| `T09` replica | Cent / H4 | +0.58 | **0.0000** | **0.0000** | 0.0015 | 0.0046 |
+| `T09` replica | Cent / D1 | +0.76 | **0.0000** | **0.0000** | 0.0051 | 0.0136 |
+| `T09` replica | Cent / H1 | +0.98 | **0.0000** | **0.0000** | 0.0199 | 0.0451 |
+| `USDJPY` `ORBLON_7_8_time_stop` (prior) | Cent / M15 | +1.28 | **0.0000** | **0.0000** | 0.0242 (was 0.0258) | 0.0524 (was 0.0544) |
+| `XAUUSD` `T09_20_10_atr_trail` (prior) | Cent / H4 | +0.47 | **0.0000** | **0.0000** | 0.0060 (was 0.0065) | 0.0155 (was 0.0162) |
+| `NZDJPY` `SQZ_p60_fixed_2p5r` (prior) | Std / H4 | +0.47 | **0.0000** | **0.0000** | 0.0050 (was 0.0054) | 0.0131 (was 0.0137) |
+| `BRENT` seasonality (prior) | Cent / D1 | +0.33 | **0.0000** | **0.0000** | 0.0013 (was 0.0014) | 0.0038 (was 0.0040) |
+
+The BTC agent's own N = 5,278 counted only the Gate 3 T09 ledger plus its own rows. The conclusion is unchanged: **zero** strategies pass DSR ≥ 0.90 / 0.95.
+
+### C. FINAL consolidated live shadow-test list (all instruments)
+
+Status after the fix re-run: the gold `metal_agree` fix still leaves max DD ≈ 30%, above the 20% ceiling, so it is dropped from shadow. The DST-fixed USDJPY London ORB improved (Cent dev SR 1.45) but stays ≈ 80% concentrated in 2024 and ≈ 82% in BST. BTC T09 Cent is already running in live shadow.
+
+| Priority | Instrument / profile / TF / strategy | Status | Gating conditions |
+|---|---|---|---|
+| **P0 — running** | `BTCUSD` Cent D1/H4/H1 `T09` Donchian | Reference, already in live shadow | Keep. Compare challengers against it on a drawdown-adjusted basis |
+| **P1 — immediate** | `NZDJPY` Standard H4 `SQZ_p60_fixed_2p5r` [REOPENED] | BACKTEST VALIDATED | Needs Exness MT5 live feed. Verify real Standard spreads and min-lot skips. Pre-register forecast bands |
+| **P1 — immediate** | `XAUUSD` Cent H4 `T09_20_10_atr_trail` | BACKTEST VALIDATED | Needs Exness MT5 live feed. Pre-register forecast bands |
+| **P2 — challenger** | `BTCUSD` Cent H4 `ROC_EXITS` (trail 2.5) [REOPENED] | WATCHLIST | Pre-register bands. Turn on the rolling 5d/20d breaker. Log financing per side from MT5 (Pro: long ≈ 8.3%/yr, short 0). Holdout DD 16.3%. Judge against T09 |
+| **P3 — challenger, lower** | `BTCUSD` Cent H4 `VOLEXP_EXITS` (time 120) [REOPENED] | WATCHLIST | Same gates. Holdout 2025 −9.8%, DD 17.2%. Optional if capacity is limited |
+| **P3 — low, gated** | `USDJPY` Cent M15 `ORB_LONDON` (DST-fixed) + 20d breaker | UNDER INVESTIGATION | Shadow only the DST-fixed version with the breaker (dev DD ≈ 20.6%). Judge winter months too. 2024/BST concentration remains |
+| **P3 — low** | `USDJPY` Standard M15 `ORB_ASIAN` | UNDER INVESTIGATION | DST-immune. Short leg weak on Cent, so prefer Standard. Check min-lot skips live |
+| **P4 — optional** | `BRENT` Cent D1 seasonality | UNDER INVESTIGATION | ~2 trades/yr. Not a proof vehicle on 30–90 days |
+| **P4 — re-verify first** | `WTI` Cent D1 `T09` | UNDER INVESTIGATION | Re-run on Exness MT5 WTI history (data-source switch) |
+| **Not shadowed** | `XAUUSD` Cent H4 `T01 + metal_agree` (fixed) | Dropped | Fixed DD ≈ 30% > 20% ceiling |
+| **Not shadowed** | `BTCUSD` Cent intraday (H1 C1 / VOL_EXP) | REJECTED (overturned) | Holdout SR 0.21; loses to T03 holdout benchmark |
+| **Not shadowed** | `BTCUSD` Standard (all) | NO TRADE | Min-lot skips |
+| **Hold** | `GBPJPY` Cent H4 carry, `GBPUSD` Cent D1 R09, `EURJPY` Cent D1 T01, `GBPJPY` Std H4 MA cross, `XAUUSD` Cent H1 GSR confirm | UNDER INVESTIGATION | As in section 6 |
+
+No strategy is `OUT-OF-SAMPLE VALIDATED`. Live shadow with pre-registered bands remains the decisive test. FX, gold and oil shadow feeds need the Exness MT5 demo connection; BTC already runs on the free Binance feed.

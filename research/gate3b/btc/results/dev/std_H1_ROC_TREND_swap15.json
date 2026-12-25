@@ -1,0 +1,97 @@
+{
+ "profile": "std",
+ "tf": "H1",
+ "family": "ROC_TREND",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-21T00:00:00+00:00",
+   "oos_end": "2020-08-20T15:00:00+00:00",
+   "selected": {
+    "roc_d": 20,
+    "stop_atr_mult": 3.0,
+    "mode": "long_only"
+   },
+   "is_sharpe": 1.0000513180283837,
+   "oos_sharpe_bar": 1.040202369265662,
+   "oos_trades": 41
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-20T16:00:00+00:00",
+   "oos_end": "2021-08-21T07:00:00+00:00",
+   "selected": {
+    "roc_d": 20,
+    "stop_atr_mult": 3.0,
+    "mode": "long_only"
+   },
+   "is_sharpe": 1.181554128922797,
+   "oos_sharpe_bar": 1.4434766609818035,
+   "oos_trades": 5
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-21T08:00:00+00:00",
+   "oos_end": "2022-08-21T09:00:00+00:00",
+   "selected": {
+    "roc_d": 20,
+    "stop_atr_mult": 2.0,
+    "mode": "long_only"
+   },
+   "is_sharpe": 1.5832213409250426,
+   "oos_sharpe_bar": -0.439898488318334,
+   "oos_trades": 4
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-21T10:00:00+00:00",
+   "oos_end": "2023-08-21T10:00:00+00:00",
+   "selected": {
+    "roc_d": 20,
+    "stop_atr_mult": 3.0,
+    "mode": "long_short"
+   },
+   "is_sharpe": 1.2694990921334823,
+   "oos_sharpe_bar": -1.330957903712062,
+   "oos_trades": 74
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-21T11:00:00+00:00",
+   "oos_end": "2024-08-20T10:00:00+00:00",
+   "selected": {
+    "roc_d": 60,
+    "stop_atr_mult": 2.0,
+    "mode": "long_only"
+   },
+   "is_sharpe": 0.2688115245704052,
+   "oos_sharpe_bar": 1.097298759459971,
+   "oos_trades": 29
+  }
+ ],
+ "metrics": {
+  "sharpe": 0.6159439807348723,
+  "sortino": 0.39107422822368754,
+  "total_return": 0.6756331561422289,
+  "cagr": 0.10863020707455107,
+  "max_dd": 0.33292280260110985,
+  "n_days": 1827,
+  "skew": 1.0561823652495945,
+  "kurt": 21.57463921730765
+ },
+ "trades": 153,
+ "profit_factor": 1.5243749962963875,
+ "win_rate": 0.16339869281045752,
+ "costs_usd": 78.0000000000003,
+ "swaps_usd": -85.63392493150684,
+ "skipped": {
+  "MIN_LOT_EXCEEDS_BUDGET": 3747,
+  "DAILY_DD_HALT": 18
+ },
+ "skipped_total": 3765,
+ "roll5_dd": 0.12427991730838961,
+ "roll20_dd": 0.14991182922512403,
+ "n_trials_logged": 45,
+ "runtime_s": 67.7
+}

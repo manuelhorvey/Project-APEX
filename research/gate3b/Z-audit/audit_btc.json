@@ -1,0 +1,188 @@
+{
+ "audit_id": "APEX-G3B-Z-BTC",
+ "auditor": "Agent 12 - Independent Research Auditor",
+ "timestamp_utc": "2026-12-25T15:30:00Z",
+ "scope": [
+  "btc"
+ ],
+ "excluded_in_progress": [],
+ "combined_ledger": {
+  "gate3_trials": 15856,
+  "gate3b_trials_4_agents": 21162,
+  "gate3b_trials_btc": 4936,
+  "total_trials_all_prior": 37018,
+  "total_trials_all": 41954,
+  "total_trials_oos_only": 9396,
+  "var_sr_ann_all_clipped10": 1.7548,
+  "var_sr_ann_oos_clipped10": 1.7313,
+  "expected_max_sr_ann_all": 5.561,
+  "expected_max_sr_ann_oos": 5.06,
+  "total_trials_all_incl_fixes": 42014
+ },
+ "summary_counts": {
+  "total_cells": 4,
+  "CONFIRM": 3,
+  "CHALLENGE": 0,
+  "OVERTURN": 1
+ },
+ "cells": [
+  {
+   "group": "btc",
+   "instrument": "BTCUSD",
+   "profile": "exness-standard-cent",
+   "horizon": "swing",
+   "timeframe": "H4",
+   "strategy": "ROC_EXITS (trail 2.5, long_short) [REOPENED]; 2nd nominee VOLEXP_EXITS (time 120) [REOPENED]",
+   "family": "ROC_EXITS",
+   "reopened": true,
+   "holdout_label": "clean",
+   "agent_verdict": "WATCHLIST",
+   "audit_verdict": "CONFIRM",
+   "recommended_verdict": "WATCHLIST",
+   "recommended_registry_status": "BACKTEST VALIDATED",
+   "metrics": {
+    "dev_oos_sharpe_1x": 1.2117,
+    "dev_oos_sharpe_2x": null,
+    "dev_oos_max_dd": 0.117,
+    "dev_oos_20d_dd": 0.069,
+    "dev_oos_trades": 226,
+    "fixed_config_dev_oos_sharpe": 1.411,
+    "second_nominee_dev_oos_sharpe": 1.3997,
+    "second_nominee_holdout_sharpe": 0.409,
+    "holdout_sharpe": 0.689,
+    "holdout_return": 0.141,
+    "holdout_max_dd": 0.163,
+    "holdout_trades": 121,
+    "audit_rerun_dev_oos_sharpe": 1.2117,
+    "audit_rerun_fixed_dev_sharpe": 1.4109
+   },
+   "combined_dsr": {
+    "all_emp": 7.486370288073498e-27,
+    "oos_emp": 1.9547865898419187e-21,
+    "all_null": 0.051177065158528476,
+    "oos_null": 0.1062334282843842
+   },
+   "issues": [
+    "Holdout max DD 16.3% vs Gate 3 T09 H4 holdout DD 4.0%; holdout SR at 5% financing 0.85 vs T09 H4 0.86.",
+    "Stored holdout equity: 2025 -0.0%, 2026 +14.2% (profit concentrated in 2026); VOLEXP_EXITS 2025 -9.8%, 2026 +19.5%.",
+    "Nomination tie-break (latest fold) picked the dev-best fixed config; rule written after dev results, before holdout.",
+    "Agent DSR used N=5,278; full combined ledger with BTC is 41,954. DSR remains ~0.",
+    "Symmetric 15% financing vs Exness Pro long ~8.3% / short 0%; harness weekend triple-swap double count (conservative)."
+   ]
+  },
+  {
+   "group": "btc",
+   "instrument": "BTCUSD",
+   "profile": "exness-standard-cent",
+   "horizon": "intraday",
+   "timeframe": "H1",
+   "strategy": "C1_T09_SMA (long_only) ; top nominee H1 VOL_EXP rejected by agent",
+   "family": "C1_T09_SMA",
+   "reopened": false,
+   "holdout_label": "clean (generous: T09-derived)",
+   "agent_verdict": "WATCHLIST (weak)",
+   "audit_verdict": "OVERTURN",
+   "recommended_verdict": "NO TRADE",
+   "recommended_registry_status": "REJECTED",
+   "metrics": {
+    "dev_oos_sharpe_1x": 1.1119,
+    "dev_oos_max_dd": 0.142,
+    "dev_oos_20d_dd": 0.056,
+    "dev_oos_trades": 304,
+    "fixed_config_dev_oos_sharpe": 1.068,
+    "holdout_sharpe": 0.212,
+    "holdout_return": 0.0235,
+    "holdout_max_dd": 0.056,
+    "holdout_trades": 90,
+    "rejected_top_nominee_holdout_sharpe": -0.16,
+    "audit_rerun_dev_oos_sharpe": 1.1119
+   },
+   "combined_dsr": {
+    "all_emp": 3.8918818268547864e-33,
+    "oos_emp": 1.655760711547197e-26,
+    "all_null": 0.02001788259849844,
+    "oos_null": 0.051510703702678864
+   },
+   "issues": [
+    "Holdout SR 0.21 < 0.25 floor applied in the prior audit's harmonized overturns.",
+    "Holdout T03 benchmark SR +0.99 (+50.6%) beats the nominee.",
+    "Long-only; T09 H1 (Gate 3 holdout SR 0.38) is better."
+   ]
+  },
+  {
+   "group": "btc",
+   "instrument": "BTCUSD",
+   "profile": "exness-standard",
+   "horizon": "swing",
+   "timeframe": "D1/H4",
+   "strategy": "NO TRADE",
+   "family": null,
+   "reopened": false,
+   "holdout_label": "not evaluated",
+   "agent_verdict": "NO TRADE",
+   "audit_verdict": "CONFIRM",
+   "recommended_verdict": "NO TRADE",
+   "recommended_registry_status": "REJECTED",
+   "metrics": {
+    "std_skip_share_min": 0.966,
+    "std_skip_share_max": 1.0
+   },
+   "combined_dsr": null,
+   "issues": [
+    "96.6-100% of signals skipped (MIN_LOT_EXCEEDS_BUDGET) at $500 / 1% risk."
+   ]
+  },
+  {
+   "group": "btc",
+   "instrument": "BTCUSD",
+   "profile": "exness-standard",
+   "horizon": "intraday",
+   "timeframe": "H1/M15",
+   "strategy": "NO TRADE",
+   "family": null,
+   "reopened": false,
+   "holdout_label": "not evaluated",
+   "agent_verdict": "NO TRADE",
+   "audit_verdict": "CONFIRM",
+   "recommended_verdict": "NO TRADE",
+   "recommended_registry_status": "REJECTED",
+   "metrics": {
+    "std_skip_share_min": 0.777,
+    "std_skip_share_max": 0.992
+   },
+   "combined_dsr": null,
+   "issues": [
+    "Skip share 77.7-99.2%; report's '95-100%' wording is not true for every intraday cell, but all exceed the 50% threshold."
+   ]
+  }
+ ],
+ "checks": {
+  "causality": "PASS: future-perturbation, 0 past-signal changes, all 17 families on H4 and H1",
+  "nomination_rule": "written 13:43:21 UTC after D1/H4/H1 dev results (~13:14) and before holdout (14:41-14:43); tie-break favoured dev-best config for both H4 nominees; M15 completed later does not change nominations",
+  "holdout_tuning": "none found; 20 holdout/stress ledger rows = 4 configs x 5 pre-declared variants",
+  "financing": {
+   "model": "symmetric rate_diff markup 15% both sides",
+   "exness_pro_btc": {
+    "swap_mode": "points",
+    "swap_long_points": -1132.2,
+    "swap_short_points": 0.0,
+    "approx_long_annual_pct": 8.3,
+    "short_annual_pct": 0.0,
+    "triple_day": "Friday"
+   },
+   "harness_weekend_effect": "7 daily rollovers + Friday triple on 24/7 BTC -> effective ~19-21% at nominal 15%"
+  },
+  "price_basis": {
+   "source": "Exness MT5 Pro demo BTCUSD via read-only bridge, dev only 2018-12-29..2024-12-31",
+   "d1_return_corr": "0.996-0.9998",
+   "d1_median_abs_close_diff_bp": "3.5-6.2 (2020-2024), 22.6 (2019)",
+   "d1_20d_high_breakouts": {
+    "binance": 167,
+    "exness": 164,
+    "both": 159
+   },
+   "exness_h4_history": "daily resolution in 2019-2020 (365/366 bars), 1208 bars in 2021, full from 2022"
+  },
+  "reproduction": "exact match on 7 WF re-runs and all fixed-config nominee dev re-runs"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "profile": "cent",
+ "tf": "M15",
+ "family": "R09",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-21T06:15:00+00:00",
+   "oos_end": "2020-08-21T01:00:00+00:00",
+   "selected": {
+    "z_entry": 2.5,
+    "stop_atr_mult": 2.0
+   },
+   "is_sharpe": -4.179032800241317,
+   "oos_sharpe_bar": -3.3737251897332308,
+   "oos_trades": 188
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-21T01:15:00+00:00",
+   "oos_end": "2021-08-21T21:00:00+00:00",
+   "selected": {
+    "z_entry": 2.5,
+    "stop_atr_mult": 2.0
+   },
+   "is_sharpe": -4.607941579405343,
+   "oos_sharpe_bar": -1.5927948290036367,
+   "oos_trades": 175
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-21T21:15:00+00:00",
+   "oos_end": "2022-08-21T23:00:00+00:00",
+   "selected": {
+    "z_entry": 2.5,
+    "stop_atr_mult": 2.0
+   },
+   "is_sharpe": -2.3871172519957353,
+   "oos_sharpe_bar": -0.37756387146913084,
+   "oos_trades": 128
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-21T23:15:00+00:00",
+   "oos_end": "2023-08-22T00:15:00+00:00",
+   "selected": {
+    "z_entry": 2.5,
+    "stop_atr_mult": 2.0
+   },
+   "is_sharpe": -0.930831079170936,
+   "oos_sharpe_bar": -0.9791911075504042,
+   "oos_trades": 128
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-22T00:30:00+00:00",
+   "oos_end": "2024-08-21T00:15:00+00:00",
+   "selected": {
+    "z_entry": 2.5,
+    "stop_atr_mult": 2.0
+   },
+   "is_sharpe": -0.7835991431793817,
+   "oos_sharpe_bar": -1.222598698140719,
+   "oos_trades": 130
+  }
+ ],
+ "metrics": {
+  "sharpe": -1.4046656868531746,
+  "sortino": -1.0558559088497455,
+  "total_return": -0.90079289392207,
+  "cagr": -0.369568480133479,
+  "max_dd": 0.9076229697338266,
+  "n_days": 1828,
+  "skew": 0.7489057492614623,
+  "kurt": 8.230182480233974
+ },
+ "trades": 749,
+ "profit_factor": 0.633362968656055,
+ "win_rate": 0.09479305740987984,
+ "costs_usd": 408.83699999999976,
+ "swaps_usd": -111.42050011767127,
+ "skipped": {
+  "DAILY_DD_HALT": 7839
+ },
+ "skipped_total": 7839,
+ "roll5_dd": 0.1457410384145319,
+ "roll20_dd": 0.2519409538723125,
+ "n_trials_logged": 15,
+ "runtime_s": 170.0
+}

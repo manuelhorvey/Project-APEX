@@ -1,0 +1,91 @@
+{
+ "profile": "std",
+ "tf": "D1",
+ "family": "T02",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-17T00:00:00+00:00",
+   "oos_end": "2020-08-15T00:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 2.5,
+    "mode": "long_short"
+   },
+   "is_sharpe": 0.6744974989790831,
+   "oos_sharpe_bar": 1.2646437359059126,
+   "oos_trades": 1
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-16T00:00:00+00:00",
+   "oos_end": "2021-08-15T00:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 2.5,
+    "mode": "long_only"
+   },
+   "is_sharpe": 0.917739868929201,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-16T00:00:00+00:00",
+   "oos_end": "2022-08-15T00:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 2.5,
+    "mode": "long_only"
+   },
+   "is_sharpe": 0.7630972575463854,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-16T00:00:00+00:00",
+   "oos_end": "2023-08-15T00:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 1.5,
+    "mode": "long_short"
+   },
+   "is_sharpe": 0.0,
+   "oos_sharpe_bar": -1.611808095065417,
+   "oos_trades": 1
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-16T00:00:00+00:00",
+   "oos_end": "2024-08-14T00:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 1.5,
+    "mode": "long_only"
+   },
+   "is_sharpe": 0.0,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  }
+ ],
+ "metrics": {
+  "sharpe": 0.42321174673220424,
+  "sortino": 0.07133840837437032,
+  "total_return": 0.03201271813102635,
+  "cagr": 0.0063220987854768484,
+  "max_dd": 0.014086504026769142,
+  "n_days": 1825,
+  "skew": 9.546358865599517,
+  "kurt": 402.72168215773763
+ },
+ "trades": 2,
+ "profit_factor": 0.0,
+ "win_rate": 0.0,
+ "costs_usd": 0.65,
+ "swaps_usd": -0.5877024246575342,
+ "skipped": {
+  "MIN_LOT_EXCEEDS_BUDGET": 432
+ },
+ "skipped_total": 432,
+ "roll5_dd": 0.014086504026769142,
+ "roll20_dd": 0.014086504026769142,
+ "n_trials_logged": 25,
+ "runtime_s": 2.2
+}
