@@ -1,0 +1,452 @@
+"""Multi-slot portfolio constructor producing pre-risk ``OrderIntent`` proposals.
+
+Architectural invariant (ADR-0005):
+``apex.portfolio`` proposes ``OrderIntent`` objects only. Independent risk
+approval/veto belongs exclusively to ``apex.risk``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from types import MappingProxyType
+
+from apex.domain import Instrument, OrderIntent, OrderType, Position, Side, Signal
+from apex.observability import MetricsRegistry, get_logger
+from apex.portfolio.interfaces import PortfolioAllocation, PortfolioState
+from apex.selection import SelectionWeights
+
+__all__ = [
+    "EqualWeightPortfolioConstructor",
+    "SkippedSignal",
+    "SlotSpec",
+    "default_shadow_portfolio_slots",
+    "floor_to_lot_step",
+]
+
+LOGGER = get_logger("apex.portfolio.constructor")
+
+
+def floor_to_lot_step(raw_lots: float, lot_step: float) -> float:
+    """Floor ``raw_lots`` down to an integer multiple of ``lot_step``."""
+    if raw_lots <= 0.0 or lot_step <= 0.0 or not math.isfinite(raw_lots):
+        return 0.0
+    steps = math.floor((raw_lots + 1e-12) / lot_step)
+    if steps <= 0:
+        return 0.0
+    decimals = max(0, -math.floor(math.log10(lot_step)) + 2)
+    return round(steps * lot_step, decimals)
+
+
+@dataclass(frozen=True, slots=True)
+class SlotSpec:
+    """Static configuration for one strategy slot in the portfolio."""
+
+    slot_id: str
+    strategy_id: str
+    symbol: str
+    instrument: Instrument
+    priority: int
+    slot_risk_pct: float = 0.005
+    fx_to_usd: float = 1.0
+    allow_multiple_positions: bool = False
+    close_on_flat_signal: bool = True
+    close_on_opposite_signal: bool = True
+
+    def __post_init__(self) -> None:
+        if not self.slot_id or not self.strategy_id:
+            msg = "slot_id and strategy_id must be non-empty"
+            raise ValueError(msg)
+        if not 0.0 < self.slot_risk_pct <= 0.01:
+            msg = "slot_risk_pct must be in (0.0, 0.01]"
+            raise ValueError(msg)
+        if self.fx_to_usd <= 0.0 or not math.isfinite(self.fx_to_usd):
+            msg = "fx_to_usd must be finite and positive"
+            raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class SkippedSignal:
+    """Audit record explaining why a signal did not produce a new-entry intent."""
+
+    slot_id: str
+    strategy_id: str
+    symbol: str
+    direction: int
+    reason: str
+
+
+def _deterministic_intent_id(
+    slot_id: str, symbol: str, side: Side, ts_iso: str, kind: str
+) -> str:
+    raw = f"{slot_id}|{symbol}|{side.value}|{ts_iso}|{kind}".encode()
+    return f"int-{hashlib.sha256(raw).hexdigest()[:16]}"
+
+
+def default_shadow_portfolio_slots(
+    *,
+    btc_instrument: Instrument,
+    xau_instrument: Instrument,
+    nzdjpy_instrument: Instrument,
+    usdjpy_rate: float = 155.0,
+) -> tuple[SlotSpec, ...]:
+    """Return the 4 pre-registered ``PORTFOLIO_EQW_M6`` slots in priority order."""
+    if usdjpy_rate <= 0.0:
+        msg = "usdjpy_rate must be positive"
+        raise ValueError(msg)
+    jpy_to_usd = 1.0 / usdjpy_rate
+    return (
+        SlotSpec(
+            slot_id="BTC_T09_H4_STOP3",
+            strategy_id="BTC_T09_H4_STOP3",
+            symbol="BTCUSD",
+            instrument=btc_instrument,
+            priority=0,
+            slot_risk_pct=0.005,
+            fx_to_usd=1.0,
+        ),
+        SlotSpec(
+            slot_id="XAU_T09_H4",
+            strategy_id="P1_XAUUSD_T09_H4_CENT",
+            symbol="XAUUSD",
+            instrument=xau_instrument,
+            priority=1,
+            slot_risk_pct=0.005,
+            fx_to_usd=1.0,
+        ),
+        SlotSpec(
+            slot_id="NZDJPY_SQZ_H4",
+            strategy_id="P1_NZDJPY_SQZ_H4_STD",
+            symbol="NZDJPY",
+            instrument=nzdjpy_instrument,
+            priority=2,
+            slot_risk_pct=0.005,
+            fx_to_usd=jpy_to_usd,
+        ),
+        SlotSpec(
+            slot_id="BTC_ROC_EXITS_H4",
+            strategy_id="P2_BTCUSD_ROC_H4_CENT",
+            symbol="BTCUSD",
+            instrument=btc_instrument,
+            priority=3,
+            slot_risk_pct=0.005,
+            fx_to_usd=1.0,
+        ),
+    )
+
+
+class EqualWeightPortfolioConstructor:
+    """Constructs pre-risk ``OrderIntent`` proposals at 0.5% slot risk.
+
+    Parity with ``apexlive.portfolio.EqualWeightPortfolioBook``:
+    - Processes closes (flat / opposite signals) before new entries.
+    - Orders candidate entries deterministically by ``(slot.priority, slot.slot_id)``.
+    - Enforces ``max_concurrent_positions`` when slots are full.
+    - Floors position size to ``instrument.lot_step`` and skips below ``min_lot``.
+    - Proposes ``OrderIntent`` objects only; risk approval belongs to ``apex.risk``.
+    """
+
+    def __init__(
+        self,
+        slots: Sequence[SlotSpec],
+        *,
+        max_concurrent_positions: int = 4,
+        default_entry_prices: Mapping[str, float] | None = None,
+        metrics: MetricsRegistry | None = None,
+    ) -> None:
+        if not slots:
+            msg = "EqualWeightPortfolioConstructor requires at least one SlotSpec"
+            raise ValueError(msg)
+        if max_concurrent_positions <= 0:
+            msg = "max_concurrent_positions must be positive"
+            raise ValueError(msg)
+        slot_ids = [s.slot_id for s in slots]
+        if len(set(slot_ids)) != len(slot_ids):
+            msg = "SlotSpec.slot_id values must be unique"
+            raise ValueError(msg)
+        self._slots_by_strategy: dict[str, SlotSpec] = {s.strategy_id: s for s in slots}
+        self._slots_by_id: dict[str, SlotSpec] = {s.slot_id: s for s in slots}
+        self._ordered_slots: tuple[SlotSpec, ...] = tuple(
+            sorted(slots, key=lambda s: (s.priority, s.slot_id))
+        )
+        self._max_positions = int(max_concurrent_positions)
+        self._default_entry_prices: dict[str, float] = dict(default_entry_prices or {})
+        self._metrics = metrics
+        self._last_skipped: tuple[SkippedSignal, ...] = ()
+
+    @property
+    def last_skipped(self) -> tuple[SkippedSignal, ...]:
+        """Return audit records for signals skipped in the most recent build call."""
+        return self._last_skipped
+
+    def update_reference_prices(self, prices: Mapping[str, float]) -> None:
+        """Update cached reference entry prices used by the 3-arg Protocol call."""
+        for sym, px in prices.items():
+            if px <= 0.0 or not math.isfinite(px):
+                msg = f"Reference price for {sym!r} must be finite and positive"
+                raise ValueError(msg)
+            self._default_entry_prices[sym] = float(px)
+
+    def _resolve_slot(self, strategy_id: str) -> SlotSpec | None:
+        slot = self._slots_by_strategy.get(strategy_id)
+        if slot is not None:
+            return slot
+        return self._slots_by_id.get(strategy_id)
+
+    def _resolve_weight(self, slot: SlotSpec, weights: SelectionWeights) -> float:
+        if slot.strategy_id in weights.weights:
+            return float(weights.weights[slot.strategy_id])
+        if slot.slot_id in weights.weights:
+            return float(weights.weights[slot.slot_id])
+        return 0.0
+
+    def build_intents(
+        self,
+        signals: Sequence[Signal],
+        weights: SelectionWeights,
+        state: PortfolioState,
+        *,
+        entry_prices: Mapping[str, float] | None = None,
+        fx_rates: Mapping[str, float] | None = None,
+        correlation_id: str = "",
+    ) -> PortfolioAllocation:
+        """Translate causal signals and selection weights into candidate intents."""
+        if state.equity_usd <= 0.0 or not math.isfinite(state.equity_usd):
+            msg = f"PortfolioState.equity_usd must be positive, got {state.equity_usd}"
+            raise ValueError(msg)
+
+        prices = dict(self._default_entry_prices)
+        if entry_prices is not None:
+            prices.update(entry_prices)
+        fx_override = fx_rates or {}
+
+        ts_iso = state.timestamp.isoformat()
+        intents: list[OrderIntent] = []
+        skipped: list[SkippedSignal] = []
+        slot_weights: dict[str, float] = {}
+        for slot in self._ordered_slots:
+            slot_weights[slot.slot_id] = self._resolve_weight(slot, weights)
+
+        # Group signals by resolved slot, keeping the latest signal per slot.
+        sig_by_slot: dict[str, Signal] = {}
+        for sig in signals:
+            slot = self._resolve_slot(sig.strategy_id)
+            if slot is None:
+                skipped.append(
+                    SkippedSignal(
+                        slot_id="UNKNOWN",
+                        strategy_id=sig.strategy_id,
+                        symbol=sig.symbol,
+                        direction=sig.direction,
+                        reason="unregistered_slot",
+                    )
+                )
+                continue
+            sig_by_slot[slot.slot_id] = sig
+
+        remaining_positions: list[Position] = list(state.open_positions)
+
+        # Pass 1: Process exits (flat or opposite direction) before entries.
+        for slot in self._ordered_slots:
+            sig = sig_by_slot.get(slot.slot_id)
+            if sig is None:
+                continue
+            slot_open = [
+                p
+                for p in remaining_positions
+                if p.strategy_id in (slot.strategy_id, slot.slot_id)
+                and p.symbol == sig.symbol
+            ]
+            for pos in slot_open:
+                want_close = (sig.direction == 0 and slot.close_on_flat_signal) or (
+                    sig.direction != 0
+                    and slot.close_on_opposite_signal
+                    and (
+                        (pos.side is Side.LONG and sig.direction < 0)
+                        or (pos.side is Side.SHORT and sig.direction > 0)
+                    )
+                )
+                if want_close:
+                    close_side = Side.SHORT if pos.side is Side.LONG else Side.LONG
+                    px = prices.get(pos.symbol, pos.entry_price)
+                    intents.append(
+                        OrderIntent(
+                            intent_id=_deterministic_intent_id(
+                                slot.slot_id, pos.symbol, close_side, ts_iso, "close"
+                            ),
+                            strategy_id=slot.strategy_id,
+                            symbol=pos.symbol,
+                            side=close_side,
+                            order_type=OrderType.MARKET,
+                            lots=pos.lots,
+                            entry_price=px,
+                            stop_price=pos.stop_price,
+                            target_price=None,
+                            risk_usd=0.0,
+                            created_at=state.timestamp,
+                            correlation_id=correlation_id,
+                        )
+                    )
+                    remaining_positions.remove(pos)
+
+        # Pass 2: Process new entries in strict priority order.
+        n_slots = len(self._ordered_slots)
+        occupied = len(remaining_positions)
+
+        for slot in self._ordered_slots:
+            sig = sig_by_slot.get(slot.slot_id)
+            if sig is None or sig.direction == 0:
+                continue
+
+            w = slot_weights.get(slot.slot_id, 0.0)
+            if w <= 0.0:
+                skipped.append(
+                    SkippedSignal(
+                        slot.slot_id,
+                        slot.strategy_id,
+                        sig.symbol,
+                        sig.direction,
+                        "zero_selection_weight",
+                    )
+                )
+                continue
+
+            already_open = any(
+                p.strategy_id in (slot.strategy_id, slot.slot_id)
+                and p.symbol == sig.symbol
+                for p in remaining_positions
+            )
+            if already_open and not slot.allow_multiple_positions:
+                skipped.append(
+                    SkippedSignal(
+                        slot.slot_id,
+                        slot.strategy_id,
+                        sig.symbol,
+                        sig.direction,
+                        "position_already_open",
+                    )
+                )
+                continue
+
+            if occupied >= self._max_positions:
+                skipped.append(
+                    SkippedSignal(
+                        slot.slot_id,
+                        slot.strategy_id,
+                        sig.symbol,
+                        sig.direction,
+                        "max_concurrent_positions_reached",
+                    )
+                )
+                continue
+
+            entry_px = prices.get(sig.symbol)
+            if entry_px is None or entry_px <= 0.0 or not math.isfinite(entry_px):
+                skipped.append(
+                    SkippedSignal(
+                        slot.slot_id,
+                        slot.strategy_id,
+                        sig.symbol,
+                        sig.direction,
+                        "missing_entry_price",
+                    )
+                )
+                continue
+
+            if sig.stop_distance is None or sig.stop_distance <= 0.0:
+                skipped.append(
+                    SkippedSignal(
+                        slot.slot_id,
+                        slot.strategy_id,
+                        sig.symbol,
+                        sig.direction,
+                        "missing_stop_distance",
+                    )
+                )
+                continue
+
+            fx = float(fx_override.get(sig.symbol, slot.fx_to_usd))
+            loss_per_lot_usd = sig.stop_distance * slot.instrument.contract_size * fx
+            if loss_per_lot_usd <= 0.0 or not math.isfinite(loss_per_lot_usd):
+                skipped.append(
+                    SkippedSignal(
+                        slot.slot_id,
+                        slot.strategy_id,
+                        sig.symbol,
+                        sig.direction,
+                        "invalid_loss_per_lot",
+                    )
+                )
+                continue
+
+            # Scale slot risk by relative weight vs equal-weight (1 / n_slots).
+            weight_scale = w * float(n_slots)
+            effective_risk_pct = min(0.01, slot.slot_risk_pct * weight_scale)
+            risk_budget_usd = state.equity_usd * effective_risk_pct * sig.strength
+            raw_lots = risk_budget_usd / loss_per_lot_usd
+            lots = floor_to_lot_step(raw_lots, slot.instrument.lot_step)
+            if lots < slot.instrument.min_lot:
+                skipped.append(
+                    SkippedSignal(
+                        slot.slot_id,
+                        slot.strategy_id,
+                        sig.symbol,
+                        sig.direction,
+                        "below_min_lot",
+                    )
+                )
+                continue
+
+            side = Side.LONG if sig.direction > 0 else Side.SHORT
+            stop_px = (
+                entry_px - sig.stop_distance
+                if side is Side.LONG
+                else entry_px + sig.stop_distance
+            )
+            target_px: float | None = None
+            if sig.target_distance is not None:
+                target_px = (
+                    entry_px + sig.target_distance
+                    if side is Side.LONG
+                    else entry_px - sig.target_distance
+                )
+            actual_risk_usd = lots * loss_per_lot_usd
+            intents.append(
+                OrderIntent(
+                    intent_id=_deterministic_intent_id(
+                        slot.slot_id, sig.symbol, side, ts_iso, "open"
+                    ),
+                    strategy_id=slot.strategy_id,
+                    symbol=sig.symbol,
+                    side=side,
+                    order_type=OrderType.MARKET,
+                    lots=lots,
+                    entry_price=entry_px,
+                    stop_price=stop_px,
+                    target_price=target_px,
+                    risk_usd=actual_risk_usd,
+                    created_at=state.timestamp,
+                    correlation_id=correlation_id,
+                )
+            )
+            occupied += 1
+
+        self._last_skipped = tuple(skipped)
+        if self._metrics is not None:
+            self._metrics.inc("apex.portfolio.intents_built", float(len(intents)))
+            self._metrics.inc("apex.portfolio.signals_skipped", float(len(skipped)))
+        LOGGER.info(
+            "Built portfolio intents",
+            extra={
+                "intents": len(intents),
+                "skipped": len(skipped),
+                "equity_usd": round(state.equity_usd, 2),
+            },
+        )
+        return PortfolioAllocation(
+            timestamp=state.timestamp,
+            intents=tuple(intents),
+            slot_weights=MappingProxyType(slot_weights),
+        )
