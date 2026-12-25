@@ -7,7 +7,7 @@ from apexbt import load_universe
 DATA_ROOT = Path(
     os.environ.get(
         "APEX_DATA_ROOT",
-        Path(__file__).resolve().parents[3] / "research" / "gate3" / "data",
+        Path(__file__).resolve().parents[4] / "research" / "gate3" / "data",
     )
 )
 
