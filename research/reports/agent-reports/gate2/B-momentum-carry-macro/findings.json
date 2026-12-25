@@ -1,0 +1,363 @@
+[
+  {
+    "id": "M01",
+    "name": "Cross-sectional equity momentum",
+    "recommendation": "ELIMINATE",
+    "verification_status": "CITATION PROBLEM",
+    "checked": "Opened Jegadeesh & Titman (1993), Journal of Finance 48(1), 65-91, JSTOR copy (bauer.uh.edu mirror via Wayback). Catalogue URL https://doi.org/10.1111/jofi.12021 resolves to Asness, Moskowitz & Pedersen (2013) 'Value and Momentum Everywhere', not to Jegadeesh-Titman; the correct JT DOI is 10.1111/j.1540-6261.1993.tb04702.x.",
+    "verified_metrics": [
+      "JT1993 p. ~68 (results section): 'The most successful zero-cost strategy selects stocks based on their returns over the previous 12 months and then holds the portfolio for 3 months. This strategy yields 1.31% per month ... when there is no time lag ... and it yields 1.49% per month ... when there is a 1-week lag'.",
+      "JT1993: 'The 6-month formation period produces returns of about 1% per month regardless of the holding period.'"
+    ],
+    "contrary_evidence": "Daniel & Moskowitz (2016): momentum has infrequent severe crashes (July-August 1932; March-May 2009). Equity momentum evidence is strong but is about individual stocks.",
+    "robustness_flags": [
+      "Catalogue URL points to a different paper (citation problem).",
+      "Requires a broad cross-section of stocks; long-short deciles."
+    ],
+    "market_suitability": "None directly: APEX universe is FX, metals, energy, BTC. No equities.",
+    "constraint_executability": "Not executable: no equity instruments; cross-sectional decile portfolios cannot be built with <=4 positions.",
+    "rescore": {
+      "evidence": 17,
+      "robustness_oos": 12,
+      "risk_adjusted": 9,
+      "cross_market": 3,
+      "cost_resilience": 5,
+      "regime_adaptability": 4,
+      "feasibility": 0,
+      "simplicity": 4,
+      "total": 54
+    },
+    "rationale": "Foundational evidence for momentum, but it is an equity strategy outside the APEX universe and needs a wide cross-section. Keep as background literature only."
+  },
+  {
+    "id": "M02",
+    "name": "Currency cross-sectional momentum",
+    "recommendation": "ELIMINATE",
+    "verification_status": "PARTIALLY VERIFIED",
+    "checked": "Opened Menkhoff, Sarno, Schmeling & Schrimpf, 'Currency Momentum Strategies', BIS Working Papers No 366 (December 2011), the working-paper version of JFE 106(3) 2012. Published JFE version not opened; numbers may differ slightly.",
+    "verified_metrics": [
+      "Abstract (BIS WP 366): 'significant cross-sectional spread in excess returns of up to 10% p.a. between past winner and loser currencies ... partially explained by transaction costs'.",
+      "Table 1 Panel A, full sample 1976:1-2010:1, MOM(1,1) excess return 9.46% p.a. [t 5.31]; MOM(12,1) 6.16% [t 3.40]. Panel B Sharpe MOM(1,1) 0.95, MOM(12,1) 0.61.",
+      "Table 8, after full bid-ask spreads: MOM(1,1) net excess return 3.92% [t 2.20]; MOM(12,1) 1.40% [t 0.74]. Text: returns for the best strategy 'drop from nearly 10% to about 4% p.a.'.",
+      "Table A.12, 15 developed countries, before costs: MOM(1,1) 3.83% [t 2.72]; MOM(3,1) 5.71% [t 3.58].",
+      "Table A.13, 15 developed countries after costs: MOM(1,1) 0.79% [t 0.44]; MOM(3,1) 3.32% [t 2.05]; most other cells insignificant or negative. Text: 'momentum returns are much smaller and basically non-existent after transaction costs when looking at currencies of developed countries.'",
+      "Table A.14, developed countries 1992-2010, before costs: MOM(1,1) 1.56% [t 1.04].",
+      "Table 5 Panel A: correlation of H-L momentum with H-L carry = 0.04 (MOM1,1), 0.01 (MOM6,1), 0.07 (MOM12,1). Text: momentum skewness slightly positive vs negative for carry."
+    ],
+    "contrary_evidence": "Hutchinson, Kyziropoulos, O'Brien, O'Reilly & Sharma (2022), IRFA 76, 'Are carry, momentum and value still there in currencies?' (abstract only): after published evidence that returns are not fully explained by risk, 'the average out-of-sample Sharpe ratio decreases from +0.39 to -0.32'. Daniel-Moskowitz (2016) Table 11: FX momentum WML Sharpe 0.296 with skewness -0.54 (1980:02-2013:05) - crash exposure exists in FX momentum too.",
+    "robustness_flags": [
+      "Profits concentrated in smaller/emerging, high-cost currencies.",
+      "Developed-currency (majors) subsample weak and mostly insignificant after costs.",
+      "High turnover at 1-month formation/holding.",
+      "Post-publication decay reported (Hutchinson et al. 2022, abstract).",
+      "Cross-sectional: needs many currencies and long and short legs."
+    ],
+    "market_suitability": "FX majors and crosses only; evidence is weakest exactly in the liquid developed currencies APEX would trade.",
+    "constraint_executability": "Poor. A cross-sectional long-short needs at least 2 positions (or 1 cross pair as a relative trade). Monthly holding with a stop sized to ~1 month of volatility (~sqrt(21) x D1 ATR, roughly 250-370 pips on USD majors) far exceeds the ~50-pip stop that $5 buys at 0.01 lot. With <=2 full-risk positions the portfolio holds 1-2 currencies vs 6 portfolios of many currencies in the paper.",
+    "rescore": {
+      "evidence": 14,
+      "robustness_oos": 7,
+      "risk_adjusted": 7,
+      "cross_market": 3,
+      "cost_resilience": 3,
+      "regime_adaptability": 5,
+      "feasibility": 2,
+      "simplicity": 4,
+      "total": 45
+    },
+    "rationale": "Headline ~10% p.a. comes from broad samples incl. emerging currencies and before costs; in developed currencies net returns are near zero. Not capturable with 2-4 small positions. Its near-zero correlation with carry is noted for completeness but does not rescue executability."
+  },
+  {
+    "id": "M03",
+    "name": "FX carry (dollar and carry factors)",
+    "recommendation": "CONDITIONAL",
+    "verification_status": "PARTIALLY VERIFIED",
+    "checked": "Opened Lustig, Roussanov & Verdelhan, 'Common Risk Factors in Currency Markets', draft July 9, 2008 (SNB seminar PDF; SSRN 1139447 matches catalogue). Published RFS 24(11) 2011 not opened. Also opened Menkhoff et al. 'Carry Trades and Global FX Volatility' MPRA 14728 (April 2009; JF 2012 working version); Brunnermeier, Nagel & Pedersen 'Carry Trades and Currency Crashes' NBER WP 14473 (Nov 2008); Koijen, Moskowitz, Pedersen & Vrugt 'Carry' NBER WP 19325 (Aug 2013).",
+    "verified_metrics": [
+      "LRV 2008 abstract/intro: 'The average excess returns on low interest rate currencies are 4.8 percent per annum smaller than those on high interest rate currencies after accounting for transaction costs.' 1983-2008, Sharpe ratio .54.",
+      "LRV Table 1 (11/1983-03/2008), HML net of bid-ask: all countries 4.83% p.a., SR 0.54; developed countries 3.46% p.a., SR 0.40 (text says 0.39). Gross HML all countries 8.83%, SR 0.99.",
+      "Menkhoff et al. carry/vol Table 1 (11/1983-11/2008): H/L all countries 7.99% gross SR 0.82, skew -0.99; net of b-a 3.14% SR 0.32, skew -1.04. Developed: 5.45% gross SR 0.56, skew -1.02; net 2.48% SR 0.26.",
+      "Brunnermeier-Nagel-Pedersen Table 2: carry portfolios '1 long, 1 short' weekly SR 0.704, skewness -0.717; quarterly SR 0.654, skewness -0.700. 'We find no evidence that the negative skewness or excess kurtosis get diversified away as more currencies are added'.",
+      "Koijen et al. Table II Panel A: Currencies carry mean 5.29%, stdev 7.80, skewness -0.68, Sharpe 0.68. Table VII Panel A: currency carry timing (long if carry>0, short if carry<0) mean 7.86%, Sharpe 0.78."
+    ],
+    "contrary_evidence": "Fan, Paseka, Qi & Zhang (2022), JIFMIM 76 (abstract only): carry performance declined after the 2008 GFC, attributed mainly to disappearance of downside risk in the post-crisis carry portfolio. Hutchinson et al. (2022) (abstract only): out-of-sample Sharpe of carry/momentum/value fell from +0.39 to -0.32 after publication. Crash risk: BNP negative skewness; Menkhoff et al. high-interest currencies lose in high global FX volatility.",
+    "robustness_flags": [
+      "Negative skew / crash risk in risk-off, funding-liquidity squeezes; BNP: skewness not diversified away even in 1-long/1-short portfolios.",
+      "Post-2008 and post-publication decay (abstract-level evidence).",
+      "Bid-ask roughly halves gross HML returns in LRV/Menkhoff tables.",
+      "Retail MT5 swap includes broker markup; both long and short swaps can be negative, so realised carry can be far below the interbank differential.",
+      "Rate differentials compressed in some periods (e.g., post-GFC low-rate era) - not quantified here."
+    ],
+    "market_suitability": "FX majors/crosses: directly studied, including developed-country subsamples. Low turnover (monthly). Carry signal is observable from broker swap or rate differentials.",
+    "constraint_executability": "Conditional and weak. Best mapping: one cross pair (e.g., long high-yielder vs low-yielder) = one position, one min lot. But carry is a monthly-to-multi-month premium of a few % p.a.; a ~50-pip stop (the $5 limit at 0.01 lot on USD majors) is well inside one month's typical range, so the position would be stopped out by noise long before the carry accrues. Holding without a stop is not allowed under the controls. Swap markup unknown until broker is named. Two legs via two USD pairs would double min-lot risk.",
+    "rescore": {
+      "evidence": 16,
+      "robustness_oos": 9,
+      "risk_adjusted": 7,
+      "cross_market": 4,
+      "cost_resilience": 6,
+      "regime_adaptability": 5,
+      "feasibility": 3,
+      "simplicity": 4,
+      "total": 54
+    },
+    "rationale": "Strongest and most cost-resilient FX premium in scope, survives developed-currency subsamples net of bid-ask, and has a single-instrument time-series form (carry timing) that suits few positions. But crash risk, post-publication decay, unknown MT5 swap markup, and incompatibility of monthly horizons with ~50-pip stops keep it CONDITIONAL: only worth Gate 3 testing as a carry filter/tilt on trades entered for other reasons, or if the owner accepts wider-horizon risk (owner decision; controls not loosened)."
+  },
+  {
+    "id": "M04",
+    "name": "Value and momentum everywhere",
+    "recommendation": "CONDITIONAL",
+    "verification_status": "VERIFIED",
+    "checked": "Opened Asness, Moskowitz & Pedersen (2013), 'Value and Momentum Everywhere', Journal of Finance 68(3), published version (Lasse Pedersen NYU page via Wayback).",
+    "verified_metrics": [
+      "Table I Panel B, Currencies 01/1979-07/2011: Value P3-P1 mean 3.3% (t 1.89), Sharpe 0.34; Value Factor 3.9% (t 2.47), Sharpe 0.44; Momentum P3-P1 3.5% (t 1.90), Sharpe 0.34; Momentum Factor 3.0% (t 1.77), Sharpe 0.32; 50/50 combination P3-P1 3.4% (t 3.51), Sharpe 0.63; Factor 5.6% (t 3.89), Sharpe 0.69. Correlation(Val, Mom) = -0.42 / -0.43.",
+      "Table I Panel B, Commodities 01/1972-07/2011: Momentum P3-P1 12.4% (t 3.29), Sharpe 0.53; Value P3-P1 6.3% (t 1.61), Sharpe 0.26; 50/50 Factor 17.1% (t 4.78), Sharpe 0.77.",
+      "Currency universe: 10 currencies (Australia, Canada, Germany/Euro, Japan, New Zealand, Norway, Sweden, Switzerland, UK, US); 'minimum number of currencies is 7 at any point in time'.",
+      "Currency value measure: 'the negative of the 5-year return on the exchange rate ... minus the log difference in the change in CPI' = 5-year change in PPP."
+    ],
+    "contrary_evidence": "Alpha Architect (Ordonez, 6 Nov 2026, practitioner blog, not peer-reviewed), using AQR public VME data: 'everywhere' 50/50 long/short Sharpe 1.25 pre-publication vs 0.20 post-publication (July 2013-July 2026); post-publication momentum +10.71% cumulative, value -2.62%. Hutchinson et al. (2022) currency OOS decay (abstract).",
+    "robustness_flags": [
+      "Gross returns; transaction costs not deducted in Table I.",
+      "Individual FX value and FX momentum legs are only marginally significant (t ~1.8-1.9 for P3-P1); the combination carries the significance.",
+      "Cross-sectional across 8 asset classes; post-publication decay.",
+      "Commodity cross-section of up to 27 futures not available on MT5 CFDs as a ranked universe."
+    ],
+    "market_suitability": "FX and commodities covered. Useful mainly as evidence that value and momentum are negatively correlated, i.e., diversifying.",
+    "constraint_executability": "The 'everywhere' portfolio spans dozens of instruments across asset classes. APEX can hold <=4 positions and <=2 at full risk, so only single-instrument time-series analogues could be tested (e.g., a currency's own 12-month momentum, or its 5-year PPP deviation as a slow value tilt).",
+    "rescore": {
+      "evidence": 17,
+      "robustness_oos": 10,
+      "risk_adjusted": 10,
+      "cross_market": 8,
+      "cost_resilience": 6,
+      "regime_adaptability": 6,
+      "feasibility": 2,
+      "simplicity": 3,
+      "total": 62
+    },
+    "rationale": "Verified, high-quality cross-asset evidence, but it is a portfolio result. CONDITIONAL only as a design principle (value and momentum diversify each other) and as time-series analogues for Gate 3; not as a cross-sectional strategy. Overlaps Specialist A on time-series momentum - director should dedupe."
+  },
+  {
+    "id": "M05",
+    "name": "FX value (PPP / real exchange rate reversion)",
+    "recommendation": "ELIMINATE",
+    "verification_status": "PARTIALLY VERIFIED",
+    "checked": "Opened AMP (2013) JF published version; FX value defined there as 5-year PPP change (section A, value measures) and results in Table I Panel B. Broader FX value literature (e.g., PPP-based studies) not opened.",
+    "verified_metrics": [
+      "AMP Table I Panel B, Currencies: Value P3-P1 mean 3.3% (t 1.89), Sharpe 0.34; Value Factor 3.9% (t 2.47), Sharpe 0.44."
+    ],
+    "contrary_evidence": "Alpha Architect (2026, practitioner): post-2013 value legs negative (everywhere value -2.62% cumulative; US value -39.99% cumulative) - equity-heavy aggregates, not FX-specific. Hutchinson et al. (2022): currencies no longer respond to real exchange rate differentials out of sample (abstract).",
+    "robustness_flags": [
+      "Very slow signal (5-year lookback, multi-year reversion).",
+      "Needs CPI data releases with publication lags.",
+      "Marginal standalone significance.",
+      "Cross-sectional."
+    ],
+    "market_suitability": "FX majors: applicable in principle, but holding periods far beyond D1/H4/H1/M15 trading horizons.",
+    "constraint_executability": "Multi-month/multi-year holds accrue swaps and face stop constraints; cannot hold through multi-year deviations with ~50-pip stops.",
+    "rescore": {
+      "evidence": 11,
+      "robustness_oos": 7,
+      "risk_adjusted": 6,
+      "cross_market": 3,
+      "cost_resilience": 7,
+      "regime_adaptability": 4,
+      "feasibility": 2,
+      "simplicity": 4,
+      "total": 44
+    },
+    "rationale": "Weak standalone significance, very slow horizon incompatible with the stop/risk limits, and out-of-sample doubts. At most a slow macro context variable, not a strategy."
+  },
+  {
+    "id": "M06",
+    "name": "Cryptocurrency momentum and risk factors",
+    "recommendation": "ELIMINATE",
+    "verification_status": "PARTIALLY VERIFIED",
+    "checked": "Opened Liu, Tsyvinski & Wu, 'Common Risk Factors in Cryptocurrency', NBER WP 25882 (working-paper version of JF 77(2) 2022). Also opened Liu & Tsyvinski, 'Risks and Returns of Cryptocurrency', NBER WP 24877 for single-coin time-series momentum context.",
+    "verified_metrics": [
+      "LTW NBER 25882 abstract: 'three factors - cryptocurrency market, size, and momentum - capture the cross-sectional expected cryptocurrency returns.'",
+      "Text: momentum long-short 'about 3 percent excess weekly returns (2.7 percent for one-week momentum, 3.3 percent for two-week momentum, 4.1 percent for three-week momentum, and 2.5 percent for four-week momentum strategies)'.",
+      "Table 4: 5-1 weekly means 0.027 (t 1.994), 0.033 (t 2.442), 0.041 (t 2.742), 0.025 (t 2.002) for 1- to 4-week momentum.",
+      "Text: 'The momentum strategy in the below median size group generates statistically insignificant 0.6 percent weekly excess returns; the momentum strategy in the above median size group generates statistically significant 4.2 percent weekly returns.' Sample: coins with market cap above $1m, 2014-2018.",
+      "Liu-Tsyvinski NBER 24877 (time-series, Bitcoin): 'a one-standard-deviation increase in the current day's Bitcoin return predicts a 0.33 percent increase in the daily return over the next day.'"
+    ],
+    "contrary_evidence": "Short sample (2014-2018), weekly turnover, shorting many coins impractical (authors address by shorting Bitcoin instead).",
+    "robustness_flags": [
+      "Cross-section of hundreds of coins (1,707 in market factor).",
+      "Weekly rebalancing = high turnover and costs.",
+      "Short sample."
+    ],
+    "market_suitability": "APEX trades BTCUSD only; cross-sectional coin momentum cannot be formed. Single-BTC time-series momentum belongs to Specialist A.",
+    "constraint_executability": "BTCUSD 0.01 lot: 1x D1 ATR loss about $22.69 vs $5 limit (Gate 1 feasibility). Not feasible at 1% risk.",
+    "rescore": {
+      "evidence": 13,
+      "robustness_oos": 8,
+      "risk_adjusted": 7,
+      "cross_market": 2,
+      "cost_resilience": 4,
+      "regime_adaptability": 4,
+      "feasibility": 1,
+      "simplicity": 4,
+      "total": 43
+    },
+    "rationale": "Real cross-sectional crypto evidence, but unusable with one coin and infeasible at min lot on $500."
+  },
+  {
+    "id": "M07",
+    "name": "Momentum crashes and crash risk",
+    "recommendation": "CONDITIONAL",
+    "verification_status": "VERIFIED",
+    "checked": "Opened Daniel & Moskowitz (2016), 'Momentum crashes', Journal of Financial Economics 122, 221-247, published open-access version (kentdaniel.net via Wayback). Also Brunnermeier, Nagel & Pedersen NBER WP 14473 for carry crash risk.",
+    "verified_metrics": [
+      "Abstract: crashes 'occur in panic states, following market declines and when market volatility is high, and are contemporaneous with market rebounds.' Dynamic strategy 'approximately doubles the alpha and Sharpe ratio of a static momentum strategy'.",
+      "Table 7 (1934:01-2013:03) Sharpe: WML 0.682; cvol 1.041; variance scaled 1.126; dyn out-of-sample 1.194; dyn in-sample 1.202.",
+      "Table 11 Panel A, Sharpe (skewness): FX momentum WML 0.296 (-0.54), cvol 0.423 (-0.47), dyn 0.653 (-0.20); commodities WML 0.587 (0.01), cvol 0.686, dyn 0.803.",
+      "Intro: crashes also 'a feature of index futures-, commodity-, fixed income-, and currency-momentum strategies'.",
+      "BNP Table 2: 1-long/1-short carry skewness -0.717 weekly, -0.700 quarterly."
+    ],
+    "contrary_evidence": "Dynamic weighting can flip the momentum weight negative and adds turnover (authors note higher transaction costs). Crash timing is probabilistic, not deterministic.",
+    "robustness_flags": [
+      "Dynamic strategy relies on estimated conditional mean/variance models.",
+      "Evidence base is mostly equity momentum; FX effect significant for bear-market interaction but optionality significant only for commodities (Table 10 discussion)."
+    ],
+    "market_suitability": "Diagnostic relevant to FX, commodity and BTC momentum. Not an entry strategy.",
+    "constraint_executability": "As a risk diagnostic/filter it needs no extra positions. Dynamic scaling conflicts with min-lot granularity (Specialist E scope).",
+    "rescore": {
+      "evidence": 17,
+      "robustness_oos": 13,
+      "risk_adjusted": 8,
+      "cross_market": 8,
+      "cost_resilience": 6,
+      "regime_adaptability": 8,
+      "feasibility": 6,
+      "simplicity": 4,
+      "total": 70
+    },
+    "rationale": "Not a standalone strategy; retain as a risk requirement: any momentum/carry component must be stress-tested for panic-state crashes, and carry crash risk cannot be diversified away in a 1-2 position book. Dynamic weighting itself is a sizing overlay for Specialist E."
+  },
+  {
+    "id": "M08",
+    "name": "Volatility-scaled momentum ('Momentum has its moments')",
+    "recommendation": "CONDITIONAL",
+    "verification_status": "VERIFIED",
+    "checked": "Opened Barroso & Santa-Clara (2015), 'Momentum has its moments', Journal of Financial Economics 116, 111-120, published version (author page via Wayback).",
+    "verified_metrics": [
+      "Table (risk-managed momentum), 1927-2011: WML max 26.18, min -78.96, mean 14.46, sd 27.53, kurtosis 18.24, skewness -2.47, Sharpe 0.53; WMLn max 21.95, min -28.40, mean 16.50, sd 16.95, kurtosis 2.68, skewness -0.42, Sharpe 0.97, information ratio 0.78.",
+      "Text: realized-variance AR out-of-sample R-square 57.82%; scaling uses previous six months of daily returns; turnover of risk-managed strategy 'very close to the turnover of the raw momentum strategy'."
+    ],
+    "contrary_evidence": "Gate 1 notes volatility-management benefits are contested in general (Moreira-Muir vs Cederburg et al.); not re-checked here. Original sample is equities.",
+    "robustness_flags": [
+      "Equity momentum sample.",
+      "Leverage varies over time; min-lot granularity limits fine scaling.",
+      "Sizing overlay, not an entry signal."
+    ],
+    "market_suitability": "Overlay concept applicable across markets; evidence not FX/commodity-specific in this paper.",
+    "constraint_executability": "Scaling exposure below 0.01 lot is impossible; on $500 the overlay can only switch between 0.01 lot and flat.",
+    "rescore": {
+      "evidence": 15,
+      "robustness_oos": 12,
+      "risk_adjusted": 11,
+      "cross_market": 6,
+      "cost_resilience": 6,
+      "regime_adaptability": 7,
+      "feasibility": 4,
+      "simplicity": 4,
+      "total": 65
+    },
+    "rationale": "Verified and strong for equity momentum, but it is a sizing overlay owned by Specialist E (Gate 1 grouped M08 with P01/P02 overlays). Hand to E; do not count as a separate momentum survivor."
+  },
+  {
+    "id": "M09",
+    "name": "Commodity futures risk premia (basis, momentum)",
+    "recommendation": "CONDITIONAL",
+    "verification_status": "PARTIALLY VERIFIED",
+    "checked": "Opened Szymanowska, de Roon, Nijman & van den Goorbergh SSRN abstract page (archived) only; full text not accessible (SSRN blocked, Wiley timed out). Also opened Koijen et al. 'Carry' NBER WP 19325 for commodity carry, and AMP (2013) for commodity momentum.",
+    "verified_metrics": [
+      "Szymanowska et al. abstract: 'Sorting on forecasting variables such as the futures basis, return momentum, volatility, inflation, hedging pressure, and liquidity, results in sizable spot premia in the high-minus-low sorted portfolios between 5% and 14% per annum and term premia between 1% and 3% per annum.' Single basis HML factor explains spot premia; two more basis factors needed for term premia.",
+      "Koijen et al. Table II Panel A: Commodities carry mean 11.22%, stdev 18.78, skewness -0.40, Sharpe 0.60. Table VII Panel A: commodity carry timing vs zero mean 8.28%, Sharpe 0.40; Panel B vs rolling mean Sharpe 0.75.",
+      "Koijen et al. commodity set includes brent crude oil, WTI crude, natural gas (24 commodities).",
+      "AMP Table I Panel B Commodities: momentum P3-P1 12.4% (t 3.29), Sharpe 0.53."
+    ],
+    "contrary_evidence": "Koijen et al.: carry strategies across asset classes do poorly together in global recessions. Commodity carry skewness -0.40.",
+    "robustness_flags": [
+      "Full Szymanowska text not checked - tables unverified.",
+      "Evidence from futures curves; MT5 oil/gas CFDs may be dated futures contracts with rollover adjustments or cash-style pricing - broker-specific.",
+      "Cross-sectional across ~20+ commodities."
+    ],
+    "market_suitability": "WTI, Brent feasible at min lot under 100-barrel assumption (Gate 1); NatGas not feasible (1x ATR ~$19.7). Single-instrument time-series carry (term-structure sign) is the only form compatible with few positions, and needs curve data.",
+    "constraint_executability": "Oil: feasible on contract-size assumption, but carry requires knowing the futures curve and how the broker handles rolls/swaps. NatGas: infeasible at 1% risk.",
+    "rescore": {
+      "evidence": 11,
+      "robustness_oos": 9,
+      "risk_adjusted": 8,
+      "cross_market": 4,
+      "cost_resilience": 6,
+      "regime_adaptability": 5,
+      "feasibility": 4,
+      "simplicity": 3,
+      "total": 50
+    },
+    "rationale": "Commodity carry/basis is a credible premium, and oil is one of the few instruments that passes the min-lot check. CONDITIONAL on broker contract specs, access to term-structure data, and Gate 3 testing of a single-instrument time-series carry rule on WTI/Brent."
+  },
+  {
+    "id": "M10",
+    "name": "Combining mean reversion and momentum in FX",
+    "recommendation": "ELIMINATE",
+    "verification_status": "VERIFIED",
+    "checked": "Opened QuantConnect tutorial 'Combining Mean Reversion and Momentum in Forex Market' (03 Method) raw GitHub page.",
+    "verified_metrics": [
+      "No performance metrics reported on the method page. Method: monthly resampled log prices; OLS of next-month log return on a reversal factor '(df.price.shift(1) - mean)/sd' and momentum 'df.price.shift(1) - df.price.shift(4)'; predicts monthly expected return."
+    ],
+    "contrary_evidence": "Tutorial code, not research; no out-of-sample or cost analysis found.",
+    "robustness_flags": [
+      "Reversal factor uses the full-sample mean and standard deviation of price ('mean = np.mean(df.price)', 'sd = np.std(df.price)'), i.e., information from the whole history - look-ahead bias.",
+      "Outlier removal on the pooled sample.",
+      "No costs, no validation."
+    ],
+    "market_suitability": "FX, monthly.",
+    "constraint_executability": "Irrelevant given invalid methodology.",
+    "rescore": {
+      "evidence": 2,
+      "robustness_oos": 1,
+      "risk_adjusted": 2,
+      "cross_market": 3,
+      "cost_resilience": 3,
+      "regime_adaptability": 3,
+      "feasibility": 4,
+      "simplicity": 3,
+      "total": 21
+    },
+    "rationale": "Unvalidated tutorial with look-ahead in the reversal feature. Eliminate."
+  },
+  {
+    "id": "M11",
+    "name": "Factor timing with valuation and momentum",
+    "recommendation": "ELIMINATE",
+    "verification_status": "VERIFIED",
+    "checked": "Opened Research Affiliates, 'Factor Timing: Keep It Simple' (Michael Aked, April 2021), full PDF.",
+    "verified_metrics": [
+      "Historical-return timing: Quartile 4 - Quartile 1 '1.3% a year' and 'not significant'.",
+      "Discount + momentum timing: '5.5% a year, with a volatility of 9.1% a year, and a t-statistic of 4.83'.",
+      "Economic-stage forecasts: 2.2% (6-month) and 2.5% (12-month) per year."
+    ],
+    "contrary_evidence": "Practitioner research by an asset manager; equity style factors.",
+    "robustness_flags": [
+      "Equity factor portfolios (market, value, investment, size, illiquidity, profitability, low beta, momentum) across regions.",
+      "Not a tradable FX/commodity strategy."
+    ],
+    "market_suitability": "Indirect only.",
+    "constraint_executability": "Not applicable to APEX instruments.",
+    "rescore": {
+      "evidence": 8,
+      "robustness_oos": 6,
+      "risk_adjusted": 5,
+      "cross_market": 3,
+      "cost_resilience": 6,
+      "regime_adaptability": 6,
+      "feasibility": 1,
+      "simplicity": 3,
+      "total": 38
+    },
+    "rationale": "About timing equity factor allocations; outside APEX markets. Eliminate as a strategy candidate."
+  }
+]
