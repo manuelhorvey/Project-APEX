@@ -1,0 +1,1581 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-25T15:37:12.437751+00:00",
+  "initial_equity_usd": 500.0,
+  "development_cutoff": "2024-12-31T23:59:59Z",
+  "holdout_used": false,
+  "bootstrap": {
+    "method": "moving_block_bootstrap",
+    "block_len_days": 5,
+    "n_boot": 10000,
+    "seed": 20261225,
+    "seed_policy": "numpy default_rng(seed) re-seeded for each config",
+    "day_basis": "UTC calendar days (weekends included as flat days for FX/metals)",
+    "trade_counting": "closed trades counted on their exit day"
+  },
+  "generator": {
+    "script": "research/live/scripts/build_shadow_forecasts.py",
+    "reference_method": "research/live/scripts/build_forecasts.py (T09 BTC)"
+  },
+  "configs": {
+    "P1_NZDJPY_SQZ_H4_STD": {
+      "priority": "P1",
+      "symbol": "NZDJPY",
+      "timeframe": "H4",
+      "profile_id": "exness-standard",
+      "strategy_id": "SQZ_p60_fixed_2p5r",
+      "params": {
+        "pct_win": 60,
+        "bo_n": 10,
+        "squeeze_percentile": 25.0,
+        "exit_mode": "fixed_2p5r",
+        "stop_atr_mult": 1.5,
+        "target_r": 2.5
+      },
+      "protocol": "fx-crosses/runner.py: continuous run from 2009-01-01 (350 warmup bars), signals gated before 2009-01-01, fixed-config OOS metrics on 2013-01-01 to 2024-12-31; swap = dev mean rate differential + 1.5% markup.",
+      "risk": "apexbt RiskConfig defaults (1% risk/trade, owner limits), breaker off",
+      "code": [
+        {
+          "path": "research/gate3b/fx-crosses/strategies.py",
+          "git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3"
+        },
+        {
+          "path": "research/gate3b/fx-crosses/runner.py",
+          "git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3"
+        }
+      ],
+      "oos_window": {
+        "start": "2013-01-01T00:00:00+00:00",
+        "end": "2024-12-31T00:00:00+00:00",
+        "calendar_days": 4383
+      },
+      "oos_summary": {
+        "reported_dev_oos_sharpe": 0.4679,
+        "reproduced_dev_oos_sharpe": 0.4679,
+        "reported_trades": 243,
+        "reproduced_trades": 243,
+        "reported_source": "research/gate3b/fx-crosses/results/NZDJPY.json (Standard H4)",
+        "sharpe_basis": "H4 bar returns, annualised sqrt(252*6), as in fx-crosses/runner.py",
+        "daily_total_return_pct": 30.925,
+        "daily_max_dd_pct": 11.1143,
+        "trades_counted_on_exit_day": 243,
+        "win_rate_pct": 34.9794
+      },
+      "bootstrap_seed": 20261225,
+      "horizons": {
+        "30d": {
+          "return_pct": {
+            "mean": 0.183,
+            "std": 1.4616,
+            "p05": -2.0915,
+            "p25": -0.7785,
+            "p50": 0.0,
+            "p75": 1.0857,
+            "p95": 2.7294
+          },
+          "max_dd_pct": {
+            "mean": 0.9354,
+            "std": 0.8143,
+            "p05": 0.0,
+            "p25": 0.2497,
+            "p50": 0.8268,
+            "p75": 1.4076,
+            "p95": 2.4926
+          },
+          "trade_count": {
+            "mean": 1.6611,
+            "std": 1.2988,
+            "p05": 0.0,
+            "p25": 1.0,
+            "p50": 1.0,
+            "p75": 2.0,
+            "p95": 4.0
+          },
+          "win_rate_pct": {
+            "mean": 37.2186,
+            "std": 39.4841,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 33.3333,
+            "p75": 66.6667,
+            "p95": 100.0
+          }
+        },
+        "60d": {
+          "return_pct": {
+            "mean": 0.4129,
+            "std": 2.0557,
+            "p05": -2.7703,
+            "p25": -0.9778,
+            "p50": 0.3145,
+            "p75": 1.6891,
+            "p95": 3.9721
+          },
+          "max_dd_pct": {
+            "mean": 1.572,
+            "std": 0.9993,
+            "p05": 0.1857,
+            "p25": 0.8583,
+            "p50": 1.4128,
+            "p75": 2.1084,
+            "p95": 3.4701
+          },
+          "trade_count": {
+            "mean": 3.2944,
+            "std": 1.8073,
+            "p05": 1.0,
+            "p25": 2.0,
+            "p50": 3.0,
+            "p75": 4.0,
+            "p95": 7.0
+          },
+          "win_rate_pct": {
+            "mean": 36.5333,
+            "std": 31.0394,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 33.3333,
+            "p75": 50.0,
+            "p95": 100.0
+          }
+        },
+        "90d": {
+          "return_pct": {
+            "mean": 0.5768,
+            "std": 2.5212,
+            "p05": -3.4304,
+            "p25": -1.1287,
+            "p50": 0.4755,
+            "p75": 2.1775,
+            "p95": 4.9208
+          },
+          "max_dd_pct": {
+            "mean": 2.0727,
+            "std": 1.1633,
+            "p05": 0.5941,
+            "p25": 1.2097,
+            "p50": 1.8742,
+            "p75": 2.7116,
+            "p95": 4.2493
+          },
+          "trade_count": {
+            "mean": 4.978,
+            "std": 2.2612,
+            "p05": 2.0,
+            "p25": 3.0,
+            "p50": 5.0,
+            "p75": 6.0,
+            "p95": 9.0
+          },
+          "win_rate_pct": {
+            "mean": 36.077,
+            "std": 25.2957,
+            "p05": 0.0,
+            "p25": 20.0,
+            "p50": 33.3333,
+            "p75": 50.0,
+            "p95": 80.0
+          }
+        }
+      },
+      "harness_git_sha": "1609a616da3dde80cbe09f8d13f9f6fa06741e95"
+    },
+    "P1_XAUUSD_T09_H4_CENT": {
+      "priority": "P1",
+      "symbol": "XAUUSD",
+      "timeframe": "H4",
+      "profile_id": "exness-standard-cent",
+      "strategy_id": "T09_20_10_atr_trail",
+      "params": {
+        "channels": [
+          [
+            20,
+            10
+          ]
+        ],
+        "exit_mode": "atr_trail",
+        "stop_atr_mult": 2.0
+      },
+      "protocol": "metals/run_discovery.py: non-overlapping block walk-forward, 1512-bar H4 blocks, first 2 blocks in-sample, OOS blocks stitched (equity resets to $500 each block), OOS 2011-06-17 to 2024-12-31; swap markup 1.5%.",
+      "risk": "apexbt RiskConfig defaults (1% risk/trade, owner limits), breaker off",
+      "code": [
+        {
+          "path": "research/gate3b/metals/strategies.py",
+          "git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3"
+        },
+        {
+          "path": "research/gate3b/metals/run_discovery.py",
+          "git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3"
+        },
+        {
+          "path": "research/gate3b/metals/common.py",
+          "git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3"
+        }
+      ],
+      "oos_window": {
+        "start": "2011-06-17T00:00:00+00:00",
+        "end": "2024-12-31T00:00:00+00:00",
+        "calendar_days": 4947
+      },
+      "oos_summary": {
+        "reported_dev_oos_sharpe": 0.4722,
+        "reproduced_dev_oos_sharpe": 0.4722,
+        "reported_trades": 865,
+        "reproduced_trades": 865,
+        "reported_source": "research/gate3b/metals/results/XAUUSD.json (Cent H4 nomination)",
+        "sharpe_basis": "stitched block walk-forward OOS (1512-bar blocks), apexbt metrics",
+        "oos_start": "2011-06-17 08:00:00+00:00",
+        "daily_total_return_pct": 100.6027,
+        "daily_max_dd_pct": 21.4028,
+        "trades_counted_on_exit_day": 865,
+        "win_rate_pct": 35.1445
+      },
+      "bootstrap_seed": 20261225,
+      "horizons": {
+        "30d": {
+          "return_pct": {
+            "mean": 0.6101,
+            "std": 3.7942,
+            "p05": -5.0178,
+            "p25": -1.9818,
+            "p50": 0.2385,
+            "p75": 2.8445,
+            "p95": 7.4041
+          },
+          "max_dd_pct": {
+            "mean": 3.1054,
+            "std": 1.5765,
+            "p05": 1.1262,
+            "p25": 1.9271,
+            "p50": 2.7993,
+            "p75": 3.9888,
+            "p95": 6.1377
+          },
+          "trade_count": {
+            "mean": 5.2114,
+            "std": 1.9833,
+            "p05": 2.0,
+            "p25": 4.0,
+            "p50": 5.0,
+            "p75": 6.0,
+            "p95": 9.0
+          },
+          "win_rate_pct": {
+            "mean": 37.5333,
+            "std": 23.661,
+            "p05": 0.0,
+            "p25": 20.0,
+            "p50": 33.3333,
+            "p75": 50.0,
+            "p95": 80.0
+          }
+        },
+        "60d": {
+          "return_pct": {
+            "mean": 0.993,
+            "std": 5.3585,
+            "p05": -7.0489,
+            "p25": -2.7081,
+            "p50": 0.5672,
+            "p75": 4.2271,
+            "p95": 10.3731
+          },
+          "max_dd_pct": {
+            "mean": 4.7224,
+            "std": 2.2009,
+            "p05": 1.9531,
+            "p25": 3.0661,
+            "p50": 4.3253,
+            "p75": 5.929,
+            "p95": 8.9636
+          },
+          "trade_count": {
+            "mean": 10.5172,
+            "std": 2.8278,
+            "p05": 6.0,
+            "p25": 9.0,
+            "p50": 10.0,
+            "p75": 12.0,
+            "p95": 15.0
+          },
+          "win_rate_pct": {
+            "mean": 36.2767,
+            "std": 15.4342,
+            "p05": 12.5,
+            "p25": 25.0,
+            "p50": 35.7143,
+            "p75": 45.4545,
+            "p95": 62.5
+          }
+        },
+        "90d": {
+          "return_pct": {
+            "mean": 1.4375,
+            "std": 6.538,
+            "p05": -8.4114,
+            "p25": -3.1209,
+            "p50": 1.001,
+            "p75": 5.4041,
+            "p95": 13.0493
+          },
+          "max_dd_pct": {
+            "mean": 5.9208,
+            "std": 2.5971,
+            "p05": 2.5845,
+            "p25": 3.9634,
+            "p50": 5.4097,
+            "p75": 7.3691,
+            "p95": 10.9649
+          },
+          "trade_count": {
+            "mean": 15.7279,
+            "std": 3.4711,
+            "p05": 10.0,
+            "p25": 13.0,
+            "p50": 16.0,
+            "p75": 18.0,
+            "p95": 22.0
+          },
+          "win_rate_pct": {
+            "mean": 35.8646,
+            "std": 12.5382,
+            "p05": 16.6667,
+            "p25": 26.6667,
+            "p50": 35.2941,
+            "p75": 43.75,
+            "p95": 57.1805
+          }
+        }
+      },
+      "harness_git_sha": "1609a616da3dde80cbe09f8d13f9f6fa06741e95"
+    },
+    "P2_BTCUSD_ROC_H4_CENT": {
+      "priority": "P2",
+      "symbol": "BTCUSD",
+      "timeframe": "H4",
+      "profile_id": "exness-standard-cent",
+      "strategy_id": "ROC_EXITS",
+      "params": {
+        "exit_mode": "trail",
+        "mode": "long_short",
+        "roc_d": 20,
+        "stop_atr_mult": 2.0,
+        "trail_k": 2.5
+      },
+      "params_source": "modal in-sample-selected config across the development folds, research/gate3b/btc/NOMINATION_RULE.md rule 4 and results/nominations.json",
+      "protocol": "btc/post.py run_fixed_wf: fixed modal config run on each walk-forward OOS fold (350 warmup bars, state warmed causally), folds stitched; 15% annual financing. Last fold ends 2024-08-17 (an incomplete trailing fold is not formed), as in the reported result.",
+      "risk": "apexbt RiskConfig defaults (1% risk/trade, owner limits), breaker off",
+      "code": [
+        {
+          "path": "research/gate3b/btc/strategies_btc.py",
+          "git_sha": "a70475a9237c0cbc2d4f58b445be2739fefa0e04"
+        },
+        {
+          "path": "research/gate3b/btc/run_dev.py",
+          "git_sha": "a70475a9237c0cbc2d4f58b445be2739fefa0e04"
+        },
+        {
+          "path": "research/gate3b/btc/post.py",
+          "git_sha": "a70475a9237c0cbc2d4f58b445be2739fefa0e04"
+        }
+      ],
+      "oos_window": {
+        "start": "2019-08-19T00:00:00+00:00",
+        "end": "2024-08-17T00:00:00+00:00",
+        "calendar_days": 1826
+      },
+      "oos_summary": {
+        "reported_dev_oos_sharpe": 1.4109,
+        "reproduced_dev_oos_sharpe": 1.4109,
+        "reported_trades": 250,
+        "reproduced_trades": 250,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.2117,
+        "daily_total_return_pct": 144.5662,
+        "daily_max_dd_pct": 8.5516,
+        "trades_counted_on_exit_day": 250,
+        "win_rate_pct": 34.4
+      },
+      "bootstrap_seed": 20261225,
+      "horizons": {
+        "30d": {
+          "return_pct": {
+            "mean": 1.6223,
+            "std": 4.2861,
+            "p05": -3.5157,
+            "p25": -1.1703,
+            "p50": 0.5351,
+            "p75": 3.6015,
+            "p95": 10.0531
+          },
+          "max_dd_pct": {
+            "mean": 2.1239,
+            "std": 1.4422,
+            "p05": 0.3539,
+            "p25": 1.1127,
+            "p50": 1.8156,
+            "p75": 2.8179,
+            "p95": 4.8582
+          },
+          "trade_count": {
+            "mean": 4.165,
+            "std": 2.7347,
+            "p05": 1.0,
+            "p25": 2.0,
+            "p50": 4.0,
+            "p75": 6.0,
+            "p95": 9.0
+          },
+          "win_rate_pct": {
+            "mean": 38.328,
+            "std": 29.827,
+            "p05": 0.0,
+            "p25": 16.6667,
+            "p50": 33.3333,
+            "p75": 50.0,
+            "p95": 100.0
+          }
+        },
+        "60d": {
+          "return_pct": {
+            "mean": 3.0919,
+            "std": 6.0481,
+            "p05": -4.6272,
+            "p25": -1.1691,
+            "p50": 1.9757,
+            "p75": 6.4105,
+            "p95": 14.4477
+          },
+          "max_dd_pct": {
+            "mean": 3.2816,
+            "std": 1.788,
+            "p05": 1.0837,
+            "p25": 1.9623,
+            "p50": 2.9022,
+            "p75": 4.2231,
+            "p95": 6.71
+          },
+          "trade_count": {
+            "mean": 8.255,
+            "std": 3.8387,
+            "p05": 3.0,
+            "p25": 5.0,
+            "p50": 8.0,
+            "p75": 11.0,
+            "p95": 15.0
+          },
+          "win_rate_pct": {
+            "mean": 36.2084,
+            "std": 20.0469,
+            "p05": 0.0,
+            "p25": 23.0769,
+            "p50": 33.3333,
+            "p75": 50.0,
+            "p95": 71.4286
+          }
+        },
+        "90d": {
+          "return_pct": {
+            "mean": 4.7143,
+            "std": 7.5025,
+            "p05": -5.3564,
+            "p25": -0.6934,
+            "p50": 3.5519,
+            "p75": 8.988,
+            "p95": 18.6247
+          },
+          "max_dd_pct": {
+            "mean": 4.1708,
+            "std": 2.0696,
+            "p05": 1.5776,
+            "p25": 2.6348,
+            "p50": 3.7469,
+            "p75": 5.2537,
+            "p95": 8.1324
+          },
+          "trade_count": {
+            "mean": 12.3249,
+            "std": 4.6663,
+            "p05": 5.0,
+            "p25": 9.0,
+            "p50": 12.0,
+            "p75": 15.0,
+            "p95": 21.0
+          },
+          "win_rate_pct": {
+            "mean": 35.78,
+            "std": 15.1836,
+            "p05": 13.0295,
+            "p25": 25.0,
+            "p50": 33.3333,
+            "p75": 44.4444,
+            "p95": 62.5
+          }
+        }
+      },
+      "harness_git_sha": "1609a616da3dde80cbe09f8d13f9f6fa06741e95"
+    },
+    "P3_BTCUSD_VOLEXP_H4_CENT": {
+      "priority": "P3",
+      "symbol": "BTCUSD",
+      "timeframe": "H4",
+      "profile_id": "exness-standard-cent",
+      "strategy_id": "VOLEXP_EXITS",
+      "params": {
+        "exit_mode": "time",
+        "k": 1.0,
+        "mode": "long_short",
+        "stop_atr_mult": 2.0,
+        "time_bars": 120
+      },
+      "params_source": "modal in-sample-selected config across the development folds, research/gate3b/btc/NOMINATION_RULE.md rule 4 and results/nominations.json",
+      "protocol": "btc/post.py run_fixed_wf: fixed modal config run on each walk-forward OOS fold (350 warmup bars, state warmed causally), folds stitched; 15% annual financing. Last fold ends 2024-08-17 (an incomplete trailing fold is not formed), as in the reported result.",
+      "risk": "apexbt RiskConfig defaults (1% risk/trade, owner limits), breaker off",
+      "code": [
+        {
+          "path": "research/gate3b/btc/strategies_btc.py",
+          "git_sha": "a70475a9237c0cbc2d4f58b445be2739fefa0e04"
+        },
+        {
+          "path": "research/gate3b/btc/run_dev.py",
+          "git_sha": "a70475a9237c0cbc2d4f58b445be2739fefa0e04"
+        },
+        {
+          "path": "research/gate3b/btc/post.py",
+          "git_sha": "a70475a9237c0cbc2d4f58b445be2739fefa0e04"
+        }
+      ],
+      "oos_window": {
+        "start": "2019-08-19T00:00:00+00:00",
+        "end": "2024-08-17T00:00:00+00:00",
+        "calendar_days": 1826
+      },
+      "oos_summary": {
+        "reported_dev_oos_sharpe": 1.8242,
+        "reproduced_dev_oos_sharpe": 1.8242,
+        "reported_trades": 65,
+        "reproduced_trades": 65,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.3997,
+        "daily_total_return_pct": 169.9446,
+        "daily_max_dd_pct": 9.5327,
+        "trades_counted_on_exit_day": 65,
+        "win_rate_pct": 40.0
+      },
+      "bootstrap_seed": 20261225,
+      "horizons": {
+        "30d": {
+          "return_pct": {
+            "mean": 1.7853,
+            "std": 3.5604,
+            "p05": -2.6911,
+            "p25": -0.5142,
+            "p50": 0.992,
+            "p75": 3.4773,
+            "p95": 8.6188
+          },
+          "max_dd_pct": {
+            "mean": 1.7169,
+            "std": 1.241,
+            "p05": 0.1994,
+            "p25": 0.854,
+            "p50": 1.3747,
+            "p75": 2.4342,
+            "p95": 4.1007
+          },
+          "trade_count": {
+            "mean": 1.0684,
+            "std": 1.141,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 1.0,
+            "p75": 2.0,
+            "p95": 3.0
+          },
+          "win_rate_pct": {
+            "mean": 46.0605,
+            "std": 44.9662,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 50.0,
+            "p75": 100.0,
+            "p95": 100.0
+          }
+        },
+        "60d": {
+          "return_pct": {
+            "mean": 3.4169,
+            "std": 4.9349,
+            "p05": -3.2556,
+            "p25": -0.0114,
+            "p50": 2.6699,
+            "p75": 6.1489,
+            "p95": 12.5682
+          },
+          "max_dd_pct": {
+            "mean": 2.624,
+            "std": 1.4686,
+            "p05": 0.8483,
+            "p25": 1.4803,
+            "p50": 2.3657,
+            "p75": 3.4794,
+            "p95": 5.4022
+          },
+          "trade_count": {
+            "mean": 2.1264,
+            "std": 1.616,
+            "p05": 0.0,
+            "p25": 1.0,
+            "p50": 2.0,
+            "p75": 3.0,
+            "p95": 5.0
+          },
+          "win_rate_pct": {
+            "mean": 44.2139,
+            "std": 39.0939,
+            "p05": 0.0,
+            "p25": 0.0,
+            "p50": 50.0,
+            "p75": 100.0,
+            "p95": 100.0
+          }
+        },
+        "90d": {
+          "return_pct": {
+            "mean": 5.2401,
+            "std": 6.2981,
+            "p05": -3.4631,
+            "p25": 0.7671,
+            "p50": 4.3125,
+            "p75": 8.8201,
+            "p95": 16.8625
+          },
+          "max_dd_pct": {
+            "mean": 3.2742,
+            "std": 1.6489,
+            "p05": 1.1663,
+            "p25": 2.0236,
+            "p50": 3.0286,
+            "p75": 4.1362,
+            "p95": 6.3731
+          },
+          "trade_count": {
+            "mean": 3.2036,
+            "std": 1.9695,
+            "p05": 1.0,
+            "p25": 2.0,
+            "p50": 3.0,
+            "p75": 4.0,
+            "p95": 7.0
+          },
+          "win_rate_pct": {
+            "mean": 44.193,
+            "std": 34.2264,
+            "p05": 0.0,
+            "p25": 16.6667,
+            "p50": 42.8571,
+            "p75": 66.6667,
+            "p95": 100.0
+          }
+        }
+      },
+      "harness_git_sha": "1609a616da3dde80cbe09f8d13f9f6fa06741e95"
+    },
+    "P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20": {
+      "priority": "P3",
+      "symbol": "USDJPY",
+      "timeframe": "M15",
+      "profile_id": "exness-standard-cent",
+      "strategy_id": "ORBLON_7_8_time_stop",
+      "strategy_version": "DST-fixed (fixes/fx-majors/strategies.py)",
+      "params": {
+        "session_name": "ORB_LONDON",
+        "range_start_h": 7,
+        "range_end_h": 8,
+        "entry_end_h": 12,
+        "flat_h": 17,
+        "exit_mode": "time_stop",
+        "session_clock": "Europe/London",
+        "local_range": "08:00-09:00 London"
+      },
+      "protocol": "fixes/rerun_dev.py run_fx: continuous run from 300 M15 bars before the OOS start 2021-12-10, metrics on bars >= 2021-12-10 through 2024-12-31.",
+      "risk": "apexbt RiskConfig defaults plus rolling 20-day 6% drawdown breaker (rolling_dd_breaker_enabled=True, windows=((20, 0.06),), halt entries only)",
+      "code": [
+        {
+          "path": "research/gate3b/fixes/fx-majors/strategies.py",
+          "git_sha": "ba7bc5eed74cfa619658200b1c4167b54a6381c8"
+        },
+        {
+          "path": "research/gate3b/fixes/rerun_dev.py",
+          "git_sha": "ba7bc5eed74cfa619658200b1c4167b54a6381c8"
+        },
+        {
+          "path": "research/gate3b/fx-majors/code/data_loader.py",
+          "git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3"
+        }
+      ],
+      "oos_window": {
+        "start": "2021-12-10T00:00:00+00:00",
+        "end": "2024-12-31T00:00:00+00:00",
+        "calendar_days": 1118
+      },
+      "oos_summary": {
+        "reported_dev_oos_sharpe": 1.48,
+        "reproduced_dev_oos_sharpe": 1.4791,
+        "reported_trades": 557,
+        "reproduced_trades": 557,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10",
+        "daily_total_return_pct": 176.6257,
+        "daily_max_dd_pct": 19.2086,
+        "trades_counted_on_exit_day": 557,
+        "win_rate_pct": 38.5996
+      },
+      "bootstrap_seed": 20261225,
+      "horizons": {
+        "30d": {
+          "return_pct": {
+            "mean": 2.9092,
+            "std": 7.6291,
+            "p05": -6.6324,
+            "p25": -2.2246,
+            "p50": 1.6045,
+            "p75": 6.3253,
+            "p95": 17.883
+          },
+          "max_dd_pct": {
+            "mean": 4.4609,
+            "std": 2.0398,
+            "p05": 1.9154,
+            "p25": 2.8896,
+            "p50": 4.0277,
+            "p75": 5.6604,
+            "p95": 8.3396
+          },
+          "trade_count": {
+            "mean": 14.9868,
+            "std": 3.2996,
+            "p05": 9.0,
+            "p25": 13.0,
+            "p50": 15.0,
+            "p75": 17.0,
+            "p95": 20.0
+          },
+          "win_rate_pct": {
+            "mean": 38.4438,
+            "std": 12.5204,
+            "p05": 18.1818,
+            "p25": 30.0,
+            "p50": 38.4615,
+            "p75": 46.6667,
+            "p95": 58.8235
+          }
+        },
+        "60d": {
+          "return_pct": {
+            "mean": 5.8713,
+            "std": 11.1636,
+            "p05": -8.6272,
+            "p25": -1.9129,
+            "p50": 4.1127,
+            "p75": 11.3818,
+            "p95": 26.5862
+          },
+          "max_dd_pct": {
+            "mean": 6.5317,
+            "std": 2.7912,
+            "p05": 2.8942,
+            "p25": 4.4762,
+            "p50": 5.9878,
+            "p75": 8.1127,
+            "p95": 11.8088
+          },
+          "trade_count": {
+            "mean": 29.8835,
+            "std": 4.6029,
+            "p05": 22.0,
+            "p25": 27.0,
+            "p50": 30.0,
+            "p75": 33.0,
+            "p95": 37.0
+          },
+          "win_rate_pct": {
+            "mean": 38.3416,
+            "std": 8.8342,
+            "p05": 24.0,
+            "p25": 32.2581,
+            "p50": 38.2353,
+            "p75": 44.4444,
+            "p95": 53.3333
+          }
+        },
+        "90d": {
+          "return_pct": {
+            "mean": 9.2358,
+            "std": 13.9577,
+            "p05": -9.3497,
+            "p25": -0.6655,
+            "p50": 7.0951,
+            "p75": 16.6907,
+            "p95": 34.9315
+          },
+          "max_dd_pct": {
+            "mean": 7.9195,
+            "std": 3.1933,
+            "p05": 3.8254,
+            "p25": 5.5607,
+            "p50": 7.3262,
+            "p75": 9.7039,
+            "p95": 13.9295
+          },
+          "trade_count": {
+            "mean": 44.8505,
+            "std": 5.7959,
+            "p05": 35.0,
+            "p25": 41.0,
+            "p50": 45.0,
+            "p75": 49.0,
+            "p95": 54.0
+          },
+          "win_rate_pct": {
+            "mean": 38.5657,
+            "std": 7.0948,
+            "p05": 26.8293,
+            "p25": 33.3333,
+            "p50": 38.6364,
+            "p75": 43.3962,
+            "p95": 50.0
+          }
+        }
+      },
+      "harness_git_sha": "1609a616da3dde80cbe09f8d13f9f6fa06741e95"
+    },
+    "P3_USDJPY_ORBASIA_M15_STD": {
+      "priority": "P3",
+      "symbol": "USDJPY",
+      "timeframe": "M15",
+      "profile_id": "exness-standard",
+      "strategy_id": "ORBASIA_0_6_time_stop",
+      "strategy_version": "DST-fixed copy (identical to the original for the Asian range, which is on UTC)",
+      "params": {
+        "session_name": "ORB_ASIAN",
+        "range_start_h": 0,
+        "range_end_h": 6,
+        "entry_end_h": 11,
+        "flat_h": 17,
+        "exit_mode": "time_stop",
+        "session_clock": "UTC"
+      },
+      "protocol": "fixes/rerun_dev.py run_fx: continuous run from 300 M15 bars before the OOS start 2021-12-10, metrics on bars >= 2021-12-10 through 2024-12-31.",
+      "risk": "apexbt RiskConfig defaults (1% risk/trade, owner limits), breaker off",
+      "code": [
+        {
+          "path": "research/gate3b/fixes/fx-majors/strategies.py",
+          "git_sha": "ba7bc5eed74cfa619658200b1c4167b54a6381c8"
+        },
+        {
+          "path": "research/gate3b/fixes/rerun_dev.py",
+          "git_sha": "ba7bc5eed74cfa619658200b1c4167b54a6381c8"
+        },
+        {
+          "path": "research/gate3b/fx-majors/code/data_loader.py",
+          "git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3"
+        }
+      ],
+      "oos_window": {
+        "start": "2021-12-10T00:00:00+00:00",
+        "end": "2024-12-31T00:00:00+00:00",
+        "calendar_days": 1118
+      },
+      "oos_summary": {
+        "reported_dev_oos_sharpe": 0.71,
+        "reproduced_dev_oos_sharpe": 0.707,
+        "reported_trades": 464,
+        "reproduced_trades": 464,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10",
+        "daily_total_return_pct": 27.0105,
+        "daily_max_dd_pct": 11.3539,
+        "trades_counted_on_exit_day": 464,
+        "win_rate_pct": 43.1034
+      },
+      "bootstrap_seed": 20261225,
+      "horizons": {
+        "30d": {
+          "return_pct": {
+            "mean": 0.7518,
+            "std": 3.2858,
+            "p05": -4.2484,
+            "p25": -1.5174,
+            "p50": 0.5699,
+            "p75": 2.8147,
+            "p95": 6.4595
+          },
+          "max_dd_pct": {
+            "mean": 2.6503,
+            "std": 1.3347,
+            "p05": 0.9234,
+            "p25": 1.6663,
+            "p50": 2.3977,
+            "p75": 3.3767,
+            "p95": 5.2396
+          },
+          "trade_count": {
+            "mean": 12.4593,
+            "std": 2.8213,
+            "p05": 8.0,
+            "p25": 11.0,
+            "p50": 12.0,
+            "p75": 14.0,
+            "p95": 17.0
+          },
+          "win_rate_pct": {
+            "mean": 43.4153,
+            "std": 13.7509,
+            "p05": 21.4286,
+            "p25": 33.3333,
+            "p50": 42.8571,
+            "p75": 52.9412,
+            "p95": 66.6667
+          }
+        },
+        "60d": {
+          "return_pct": {
+            "mean": 1.5082,
+            "std": 4.6866,
+            "p05": -5.6387,
+            "p25": -1.8017,
+            "p50": 1.1717,
+            "p75": 4.4967,
+            "p95": 9.7259
+          },
+          "max_dd_pct": {
+            "mean": 3.9589,
+            "std": 1.809,
+            "p05": 1.6734,
+            "p25": 2.6139,
+            "p50": 3.611,
+            "p75": 4.9538,
+            "p95": 7.4533
+          },
+          "trade_count": {
+            "mean": 24.87,
+            "std": 4.0113,
+            "p05": 18.0,
+            "p25": 22.0,
+            "p50": 25.0,
+            "p75": 28.0,
+            "p95": 32.0
+          },
+          "win_rate_pct": {
+            "mean": 43.385,
+            "std": 9.6914,
+            "p05": 27.7778,
+            "p25": 36.8421,
+            "p50": 43.3333,
+            "p75": 50.0,
+            "p95": 59.2593
+          }
+        },
+        "90d": {
+          "return_pct": {
+            "mean": 2.2209,
+            "std": 5.7922,
+            "p05": -6.6418,
+            "p25": -1.8549,
+            "p50": 1.9178,
+            "p75": 5.9037,
+            "p95": 12.271
+          },
+          "max_dd_pct": {
+            "mean": 4.9252,
+            "std": 2.1846,
+            "p05": 2.2009,
+            "p25": 3.278,
+            "p50": 4.4977,
+            "p75": 6.1224,
+            "p95": 9.1257
+          },
+          "trade_count": {
+            "mean": 37.2387,
+            "std": 4.9026,
+            "p05": 29.0,
+            "p25": 34.0,
+            "p50": 37.0,
+            "p75": 41.0,
+            "p95": 45.0
+          },
+          "win_rate_pct": {
+            "mean": 43.2988,
+            "std": 7.869,
+            "p05": 30.303,
+            "p25": 37.8378,
+            "p50": 43.2432,
+            "p75": 48.6486,
+            "p95": 56.25
+          }
+        }
+      },
+      "harness_git_sha": "1609a616da3dde80cbe09f8d13f9f6fa06741e95"
+    },
+    "PORTFOLIO_EQW_M6": {
+      "priority": "PORTFOLIO",
+      "symbol": "PORTFOLIO",
+      "timeframe": "H4",
+      "profile_id": "mixed: cent slots + NZDJPY on exness-standard (USD)",
+      "strategy_id": "M6_EQUAL_WEIGHT",
+      "members": {
+        "BTC_T09_H4": {
+          "profile": "exness-standard-cent",
+          "params": {
+            "channels": [
+              20,
+              40,
+              80,
+              160
+            ],
+            "stop_atr_mult": 3.0,
+            "mode": "long_short"
+          },
+          "note": "stop 3.0 = the live shadow registry config T09_BTC_H4_CENT; the Gate 3C component used the BTC replica with stop 2.0 (see sensitivity)."
+        },
+        "XAU_T09_H4": {
+          "profile": "exness-standard-cent",
+          "params": {
+            "channels": [
+              [
+                20,
+                10
+              ]
+            ],
+            "exit_mode": "atr_trail",
+            "stop_atr_mult": 2.0
+          }
+        },
+        "NZDJPY_SQZ_H4": {
+          "profile": "exness-standard",
+          "params": {
+            "pct_win": 60,
+            "bo_n": 10,
+            "exit_mode": "fixed_2p5r",
+            "stop_atr_mult": 1.5
+          },
+          "note": "Standard profile; PnL in USD via USDJPY conversion."
+        },
+        "BTC_ROC_EXITS_H4": {
+          "profile": "exness-standard-cent",
+          "params": {
+            "roc_d": 20,
+            "exit_mode": "trail",
+            "trail_k": 2.5,
+            "stop_atr_mult": 2.0,
+            "mode": "long_short"
+          }
+        }
+      },
+      "protocol": "gate3c/selection stage1 component generation (continuous standalone runs at 1% risk, BTC financing 15%) + stage2 M6 equal-weight portfolio simulation: quarterly equal weights, 0.5% slot risk per trade, owner limits (1% max per trade, 4 concurrent positions, 2% aggregate open risk, 2.5% daily halt), rolling 5d 4% / 20d 6% breaker halting new entries. Dev 2019-01-01 to 2024-12-31; only component dates <= 2024-12-31 are used.",
+      "risk": "0.5% slot risk; owner limits; rolling 5d 4% / 20d 6% breaker on (proposed defaults pending owner approval)",
+      "code": [
+        {
+          "path": "research/gate3c/selection/stage1_generate_components.py",
+          "git_sha": "3727bff0a4e6877d5b2e98479b8ecc22e1698187"
+        },
+        {
+          "path": "research/gate3c/selection/stage2_selection_engine.py",
+          "git_sha": "3727bff0a4e6877d5b2e98479b8ecc22e1698187"
+        },
+        {
+          "path": "research/gate3b/btc/strategies_btc.py",
+          "git_sha": "a70475a9237c0cbc2d4f58b445be2739fefa0e04"
+        },
+        {
+          "path": "research/gate3b/fixes/metals/strategies.py",
+          "git_sha": "ba7bc5eed74cfa619658200b1c4167b54a6381c8"
+        },
+        {
+          "path": "research/gate3b/fx-crosses/strategies.py",
+          "git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3"
+        }
+      ],
+      "oos_window": {
+        "start": "2019-01-01T00:00:00+00:00",
+        "end": "2024-12-31T00:00:00+00:00",
+        "calendar_days": 2192
+      },
+      "oos_summary": {
+        "dev_oos_sharpe": 1.0655,
+        "dev_oos_total_return_pct": 161.068,
+        "dev_oos_max_dd_pct": 20.0263,
+        "dev_oos_trades_by_entry": 1050,
+        "skipped_by_risk_limits": 72,
+        "slots": {
+          "BTC_T09_H4_STOP3": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "channels": [
+                20,
+                40,
+                80,
+                160
+              ],
+              "stop_atr_mult": 3.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 0.317478,
+              "cagr": 0.032205,
+              "sharpe": 0.7024,
+              "max_dd": 0.061077
+            }
+          },
+          "XAU_T09_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "target_symbol": "XAUUSD",
+              "channels": [
+                [
+                  20,
+                  10
+                ]
+              ],
+              "exit_mode": "atr_trail",
+              "stop_atr_mult": 2.0
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1860,
+              "total_return": 0.455671,
+              "cagr": 0.052186,
+              "sharpe": 0.4961,
+              "max_dd": 0.172693
+            }
+          },
+          "NZDJPY_SQZ_H4": {
+            "profile": "exness-standard",
+            "params": {
+              "pct_win": 60,
+              "bo_n": 10,
+              "exit_mode": "fixed_2p5r",
+              "stop_atr_mult": 1.5
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1876,
+              "total_return": 0.230191,
+              "cagr": 0.02822,
+              "sharpe": 0.6227,
+              "max_dd": 0.067196
+            }
+          },
+          "BTC_ROC_EXITS_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "roc_d": 20,
+              "exit_mode": "trail",
+              "trail_k": 2.5,
+              "stop_atr_mult": 2.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 1.620996,
+              "cagr": 0.117142,
+              "sharpe": 1.0461,
+              "max_dd": 0.132328
+            }
+          }
+        },
+        "btc_t09_stop_atr_mult": 3.0,
+        "sharpe_basis": "daily returns, annualised sqrt(252), as in gate3c stage2",
+        "daily_total_return_pct": 161.068,
+        "daily_max_dd_pct": 20.0263,
+        "trades_counted_on_exit_day": 1050,
+        "win_rate_pct": 31.8095
+      },
+      "bootstrap_seed": 20261225,
+      "horizons": {
+        "30d": {
+          "return_pct": {
+            "mean": 1.4202,
+            "std": 4.1579,
+            "p05": -4.6,
+            "p25": -1.4723,
+            "p50": 0.9995,
+            "p75": 3.881,
+            "p95": 8.8367
+          },
+          "max_dd_pct": {
+            "mean": 2.9321,
+            "std": 1.562,
+            "p05": 0.9423,
+            "p25": 1.7616,
+            "p50": 2.6396,
+            "p75": 3.7965,
+            "p95": 5.903
+          },
+          "trade_count": {
+            "mean": 14.3236,
+            "std": 4.0966,
+            "p05": 8.0,
+            "p25": 11.0,
+            "p50": 14.0,
+            "p75": 17.0,
+            "p95": 21.0
+          },
+          "win_rate_pct": {
+            "mean": 32.8594,
+            "std": 13.4161,
+            "p05": 12.5,
+            "p25": 23.0769,
+            "p50": 31.8182,
+            "p75": 41.1765,
+            "p95": 57.1429
+          }
+        },
+        "60d": {
+          "return_pct": {
+            "mean": 2.9161,
+            "std": 6.0027,
+            "p05": -5.9901,
+            "p25": -1.2602,
+            "p50": 2.3591,
+            "p75": 6.534,
+            "p95": 13.7016
+          },
+          "max_dd_pct": {
+            "mean": 4.3021,
+            "std": 2.0807,
+            "p05": 1.6638,
+            "p25": 2.7686,
+            "p50": 3.8748,
+            "p75": 5.4747,
+            "p95": 8.2309
+          },
+          "trade_count": {
+            "mean": 28.7186,
+            "std": 5.8028,
+            "p05": 20.0,
+            "p25": 25.0,
+            "p50": 29.0,
+            "p75": 33.0,
+            "p95": 39.0
+          },
+          "win_rate_pct": {
+            "mean": 32.2758,
+            "std": 9.3017,
+            "p05": 17.9487,
+            "p25": 25.8065,
+            "p50": 31.8182,
+            "p75": 38.0952,
+            "p95": 48.1481
+          }
+        },
+        "90d": {
+          "return_pct": {
+            "mean": 4.3446,
+            "std": 7.4406,
+            "p05": -6.7958,
+            "p25": -0.8391,
+            "p50": 3.7558,
+            "p75": 8.8834,
+            "p95": 17.4914
+          },
+          "max_dd_pct": {
+            "mean": 5.3291,
+            "std": 2.4291,
+            "p05": 2.2638,
+            "p25": 3.5333,
+            "p50": 4.8682,
+            "p75": 6.642,
+            "p95": 10.0037
+          },
+          "trade_count": {
+            "mean": 43.0561,
+            "std": 7.2646,
+            "p05": 31.0,
+            "p25": 38.0,
+            "p50": 43.0,
+            "p75": 48.0,
+            "p95": 55.0
+          },
+          "win_rate_pct": {
+            "mean": 32.2304,
+            "std": 7.6525,
+            "p05": 20.3704,
+            "p25": 26.9231,
+            "p50": 31.8182,
+            "p75": 37.1429,
+            "p95": 45.4545
+          }
+        }
+      },
+      "harness_git_sha": "1609a616da3dde80cbe09f8d13f9f6fa06741e95"
+    }
+  },
+  "sensitivity_not_registered": {
+    "PORTFOLIO_EQW_M6_BTC_T09_STOP2": {
+      "note": "Same portfolio but BTC T09 H4 with stop_atr_mult 2.0, the Gate 3C selection-study component. Informational only; not a registered band.",
+      "oos_summary": {
+        "dev_oos_sharpe": 1.174,
+        "dev_oos_total_return_pct": 202.1865,
+        "dev_oos_max_dd_pct": 19.9072,
+        "dev_oos_trades_by_entry": 1084,
+        "skipped_by_risk_limits": 82,
+        "slots": {
+          "BTC_T09_H4_STOP3": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "channels": [
+                20,
+                40,
+                80,
+                160
+              ],
+              "stop_atr_mult": 2.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 0.483777,
+              "cagr": 0.046408,
+              "sharpe": 0.7127,
+              "max_dd": 0.084486
+            }
+          },
+          "XAU_T09_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "target_symbol": "XAUUSD",
+              "channels": [
+                [
+                  20,
+                  10
+                ]
+              ],
+              "exit_mode": "atr_trail",
+              "stop_atr_mult": 2.0
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1860,
+              "total_return": 0.455671,
+              "cagr": 0.052186,
+              "sharpe": 0.4961,
+              "max_dd": 0.172693
+            }
+          },
+          "NZDJPY_SQZ_H4": {
+            "profile": "exness-standard",
+            "params": {
+              "pct_win": 60,
+              "bo_n": 10,
+              "exit_mode": "fixed_2p5r",
+              "stop_atr_mult": 1.5
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1876,
+              "total_return": 0.230191,
+              "cagr": 0.02822,
+              "sharpe": 0.6227,
+              "max_dd": 0.067196
+            }
+          },
+          "BTC_ROC_EXITS_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "roc_d": 20,
+              "exit_mode": "trail",
+              "trail_k": 2.5,
+              "stop_atr_mult": 2.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 1.620996,
+              "cagr": 0.117142,
+              "sharpe": 1.0461,
+              "max_dd": 0.132328
+            }
+          }
+        },
+        "btc_t09_stop_atr_mult": 2.0,
+        "sharpe_basis": "daily returns, annualised sqrt(252), as in gate3c stage2",
+        "daily_total_return_pct": 202.1865,
+        "daily_max_dd_pct": 19.9072,
+        "trades_counted_on_exit_day": 1084,
+        "win_rate_pct": 31.2731
+      },
+      "horizons": {
+        "30d": {
+          "return_pct": {
+            "mean": 1.6312,
+            "std": 4.376,
+            "p05": -4.6539,
+            "p25": -1.4561,
+            "p50": 1.1731,
+            "p75": 4.1773,
+            "p95": 9.4638
+          },
+          "max_dd_pct": {
+            "mean": 2.9963,
+            "std": 1.5789,
+            "p05": 0.971,
+            "p25": 1.799,
+            "p50": 2.6955,
+            "p75": 3.8714,
+            "p95": 6.0052
+          },
+          "trade_count": {
+            "mean": 14.7885,
+            "std": 4.2676,
+            "p05": 8.0,
+            "p25": 12.0,
+            "p50": 15.0,
+            "p75": 18.0,
+            "p95": 22.0
+          },
+          "win_rate_pct": {
+            "mean": 32.3655,
+            "std": 13.1303,
+            "p05": 12.5,
+            "p25": 23.0769,
+            "p50": 31.25,
+            "p75": 40.0,
+            "p95": 55.5556
+          }
+        },
+        "60d": {
+          "return_pct": {
+            "mean": 3.335,
+            "std": 6.3403,
+            "p05": -5.9307,
+            "p25": -1.1042,
+            "p50": 2.6944,
+            "p75": 7.2046,
+            "p95": 14.7162
+          },
+          "max_dd_pct": {
+            "mean": 4.3866,
+            "std": 2.1021,
+            "p05": 1.7474,
+            "p25": 2.8463,
+            "p50": 3.941,
+            "p75": 5.5521,
+            "p95": 8.4256
+          },
+          "trade_count": {
+            "mean": 29.6314,
+            "std": 6.0412,
+            "p05": 20.0,
+            "p25": 25.0,
+            "p50": 29.0,
+            "p75": 34.0,
+            "p95": 40.0
+          },
+          "win_rate_pct": {
+            "mean": 31.7922,
+            "std": 9.0985,
+            "p05": 17.8571,
+            "p25": 25.5814,
+            "p50": 31.25,
+            "p75": 37.5,
+            "p95": 47.619
+          }
+        },
+        "90d": {
+          "return_pct": {
+            "mean": 5.0076,
+            "std": 7.8584,
+            "p05": -6.6867,
+            "p25": -0.5079,
+            "p50": 4.3531,
+            "p75": 9.8345,
+            "p95": 18.7861
+          },
+          "max_dd_pct": {
+            "mean": 5.4014,
+            "std": 2.4409,
+            "p05": 2.3243,
+            "p25": 3.5986,
+            "p50": 4.9117,
+            "p75": 6.7228,
+            "p95": 10.0955
+          },
+          "trade_count": {
+            "mean": 44.4465,
+            "std": 7.5454,
+            "p05": 33.0,
+            "p25": 39.0,
+            "p50": 44.0,
+            "p75": 49.0,
+            "p95": 57.0
+          },
+          "win_rate_pct": {
+            "mean": 31.7189,
+            "std": 7.4516,
+            "p05": 20.0,
+            "p25": 26.6667,
+            "p50": 31.3725,
+            "p75": 36.3636,
+            "p95": 44.6429
+          }
+        }
+      }
+    }
+  },
+  "disable_conditions": {
+    "horizon_selection": "Compare against the 30d bands while < 45 days have elapsed, the 60d bands from 45 to < 75 days, and the 90d bands from 75 days (same rule as apexlive.monitor).",
+    "rules": [
+      {
+        "code": "DRAWDOWN_BREACH",
+        "severity": "CRITICAL",
+        "condition": "Realised max drawdown since shadow start exceeds the horizon max_dd p95.",
+        "action": "Disable new entries for this candidate/portfolio pending review."
+      },
+      {
+        "code": "RETURN_DEGRADATION",
+        "severity": "WARN",
+        "condition": "After >= 30 elapsed days, realised return is below the horizon return p05.",
+        "action": "Flag. If still below p05 at the next horizon check (60d/90d), disable the candidate pending review."
+      },
+      {
+        "code": "TRADE_FREQ_ANOMALY",
+        "severity": "WARN",
+        "condition": "After >= 30 elapsed days, realised closed-trade count is outside the horizon trade_count [p05, p95].",
+        "action": "Flag and check the live implementation matches the registered code/params; disable if the mismatch is caused by an implementation or feed difference."
+      },
+      {
+        "code": "WIN_RATE_ANOMALY",
+        "severity": "INFO",
+        "condition": "After >= 30 elapsed days and >= 10 closed trades, realised win rate is outside the horizon win_rate [p05, p95].",
+        "action": "Record only; not a disable trigger on its own."
+      },
+      {
+        "code": "ROLLING_DD_BREAKER",
+        "severity": "RISK",
+        "condition": "Portfolio (or any candidate run with the breaker) loses >= 4% over 5 calendar days or >= 6% over 20 calendar days.",
+        "action": "Halt new entries until the rolling drawdown recovers (proposed defaults)."
+      },
+      {
+        "code": "OWNER_DAILY_LIMIT",
+        "severity": "RISK",
+        "condition": "Equity falls >= 2.5% from the day's starting equity (22:00 UTC reset).",
+        "action": "Halt new entries for the rest of the trading day (owner limit)."
+      },
+      {
+        "code": "FEED_STALENESS",
+        "severity": "CRITICAL",
+        "condition": "No closed bar received within 2.5x the timeframe bar duration.",
+        "action": "Suspend decisions for the affected feed until it recovers."
+      },
+      {
+        "code": "LEDGER_INVALID",
+        "severity": "CRITICAL",
+        "condition": "Hash-chain verification of the shadow ledger fails.",
+        "action": "Stop the shadow run for that ledger and investigate."
+      }
+    ]
+  }
+}
