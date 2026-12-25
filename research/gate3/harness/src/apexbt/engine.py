@@ -5,9 +5,9 @@ from __future__ import annotations
 import copy
 import math
 import uuid
-from typing import Any
 from collections.abc import Callable
 from datetime import datetime
+from typing import Any
 
 import numpy as np
 import pandas as pd
