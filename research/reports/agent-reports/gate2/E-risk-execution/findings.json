@@ -1,0 +1,425 @@
+[
+ {
+  "id": "P01",
+  "name": "Volatility targeting",
+  "recommendation": "ADVANCE",
+  "verification_status": "VERIFIED",
+  "checked": "Primary published PDF: Harvey, Hoyle, Korgaonkar, Rattray, Sargaison & Van Hemert, 'The Impact of Volatility Targeting', JPM 45(1) 14-33 (2018), hosted on Harvey's Duke page (people.duke.edu/~charvey/Research/Published_Papers/P135_The_impact_of.pdf), 21 pp. Read introduction, futures/forwards section and concluding remarks. Man Group summary page cross-checked.",
+  "verified_metrics": [
+   "Intro (p.15): 'we investigate the impact of volatility targeting across more than 60 assets, with daily data beginning as early as 1926.' Sharpe higher for risk assets (equities and credit) and portfolios with substantial allocation to them.",
+   "Intro (p.15): 'For other assets, such as bonds, currencies, and commodities, volatility scaling has a negligible effect on realized Sharpe ratios.'",
+   "p.25, futures/forwards: 'The Sharpe ratio improves slightly for equity indexes and credit when using volatility scaling, but it is similar for other assets.' 'The vol of vol and mean shortfall improve materially for almost all assets with volatility scaling.'",
+   "Conclusion (p.31): 'it is a mistake to extrapolate this effect to other assets ... for other assets, such as fixed income, currencies, and commodities, the effect of a simple volatility scaling on the Sharpe ratio is negligible.' And: volatility scaling 'reduces the likelihood of extreme returns (and the volatility of volatility)' — 'one unambiguous effect across assets and asset classes'.",
+   "Intro: 'Volatility targeting reduces the maximum drawdowns for both the balanced and risk parity portfolio.' (numbers are in an online supplement, not checked)."
+  ],
+  "contrary_evidence": "No Sharpe improvement for our asset classes (FX, commodities) is the authors' own finding, so the case for APEX rests on tail/drawdown reduction, not return. See P02 for the real-time critique of volatility-managed factor portfolios (Cederburg et al. 2020; Liu, Tang & Zhou 2019).",
+  "robustness_flags": [
+   "Scaling constant set on full sample (level look-ahead; does not change Sharpe) — noted by a secondary review, not re-checked in tables",
+   "Authors note US is 'an ex post winner'",
+   "Five of six authors are at Man Group, which runs volatility-targeted funds",
+   "Vol estimate lags sudden shocks; low-vol periods imply leverage"
+  ],
+  "market_suitability": "Applies to all instruments as a risk overlay on daily volatility estimates. Not an entry signal.",
+  "constraint_executability": "On $500 with minimum lots, position size is quantised to 0.01-lot steps (or skipped). Continuous inverse-vol scaling collapses to coarse steps or a trade/no-trade decision. Works properly only if minimum trade size is small relative to target risk (cent account) or capital is larger.",
+  "rescore": {
+   "evidence": 17,
+   "robustness_oos": 14,
+   "risk_adjusted": 8,
+   "cross_market": 8,
+   "cost_resilience": 7,
+   "regime_adaptability": 8,
+   "feasibility": 5,
+   "simplicity": 5,
+   "total": 72
+  },
+  "rationale": "Best-documented risk overlay in scope; robust tail reduction across 60+ assets. Advance as a risk-engine component, not as alpha. Granularity at $500 is the main implementation limit."
+ },
+ {
+  "id": "P02",
+  "name": "Volatility-managed portfolios (Moreira-Muir)",
+  "recommendation": "CONDITIONAL",
+  "verification_status": "VERIFIED",
+  "checked": "Primary published PDF: Moreira & Muir, 'Volatility-Managed Portfolios', Journal of Finance, DOI 10.1111/jofi.12513 (author-hosted published version). Cederburg, O'Doherty, Wang & Yan (2020, JFE) ScienceDirect abstract and introduction snippets. Liu, Tang & Zhou (2019, JPM) abstract via Semantic Scholar. Hofer replication page (not peer-reviewed).",
+  "verified_metrics": [
+   "Abstract: managed portfolios 'produce large alphas, increase Sharpe ratios, and produce large utility gains' for market, value, momentum, profitability, ROE, investment, BAB 'as well as the currency carry trade'.",
+   "Table I Panel A: annualised alpha Mkt 4.86% (1.56), Mom 12.51% (1.71), FX carry 2.78% (1.49); SMB -0.58, CMA 0.38 not significant.",
+   "Table IV (market): alpha 4.86% before costs, 3.98% at 10 bps, 3.63% at 14 bps; break-even 56 bps (inverse variance) and 84 bps (inverse vol). Monthly average absolute weight change 0.73.",
+   "Section on common volatility timing: 'the alpha for the currency carry trade disappears' when timed with a common (mostly equity) volatility factor.",
+   "Cederburg et al. abstract: 'Volatility-managed portfolios do not systematically outperform their corresponding unmanaged portfolios in direct comparisons.' Spanning alphas exist but implied strategies 'are not implementable in real time, and reasonable out-of-sample versions generally earn lower certainty equivalent returns and Sharpe ratios'. Introduction snippet: managed versions outperform in 53 of 103 strategies vs 50; 'only eight strategies ... yield statistically significant Sharpe ratio differences in favor of volatility management ... concentrated among momentum-related strategies'.",
+   "Liu, Tang & Zhou abstract: typical market-level volatility timing 'suffers from look-ahead bias'; after correction 'maximum drawdown is 68%-93% in almost all cases' and it 'outperforms the market only during the financial crisis period'.",
+   "Hofer (not peer-reviewed): momentum scaled-vs-original Sharpe difference +0.51 (95% CI 0.07 to 0.96), significant alone, not after Holm correction across six factors; MM Table I replicated 6/6."
+  ],
+  "contrary_evidence": "Cederburg et al. (2020); Liu, Tang & Zhou (2019); Barroso & Detzel (2021, JFE) abstract snippet: after transaction costs, volatility management of factors besides the market 'generally produces zero abnormal returns and significantly reduces Sharpe ratios'.",
+  "robustness_flags": [
+   "Real-time implementability of spanning combination",
+   "Leverage in low-vol periods",
+   "Monthly equity-factor evidence; not tested on intraday FX/commodity trading",
+   "Overlaps P01"
+  ],
+  "market_suitability": "Evidence is equity factors plus FX carry; momentum-related strategies are where benefits concentrate.",
+  "constraint_executability": "Same min-lot granularity issue as P01. Inverse-variance scaling is more aggressive than inverse-vol scaling.",
+  "rescore": {
+   "evidence": 15,
+   "robustness_oos": 8,
+   "risk_adjusted": 7,
+   "cross_market": 5,
+   "cost_resilience": 6,
+   "regime_adaptability": 6,
+   "feasibility": 5,
+   "simplicity": 4,
+   "total": 56
+  },
+  "rationale": "Original claims verified, but independent critiques show the return benefit largely fails real-time/OOS tests except momentum. Keep only as a variant of the P01 overlay, not a separate survivor."
+ },
+ {
+  "id": "P03",
+  "name": "Equal risk contribution / risk parity; inverse volatility",
+  "recommendation": "CONDITIONAL",
+  "verification_status": "VERIFIED",
+  "checked": "Author working paper: Maillard, Roncalli & Teiletche, 'On the properties of equally-weighted risk contributions portfolios', May 2009 version (thierry-roncalli.com/download/erc.pdf), 23 pp. JPM 2010 version not opened.",
+  "verified_metrics": [
+   "Abstract: ERC volatility 'is located between those of minimum variance and equally-weighted portfolios'.",
+   "Table 2 (US equity sectors) Sharpe: 1/n 0.62, MV 0.77, ERC 0.65.",
+   "Table 4 (agricultural commodities) Sharpe: 1/n 0.27, MV 0.74, ERC 0.49.",
+   "Table 6 (global diversified) Sharpe: 1/n 0.27, MV 0.49, ERC 0.67.",
+   "Conclusion: MV 'might achieve higher Sharpe ratios due to lower volatility but they can expose to higher drawdowns in the short run' and are more concentrated."
+  ],
+  "contrary_evidence": "In two of three illustrations minimum variance had a higher Sharpe than ERC. No claim of superior returns is general.",
+  "robustness_flags": [
+   "Correlation spikes make equal-risk allocations concentrated in risk",
+   "Illustrations are asset-class portfolios, not trade-level FX/commodity positions",
+   "Inverse-vol is ERC only when correlations are equal"
+  ],
+  "market_suitability": "Useful for splitting a fixed risk budget across simultaneous positions/strategies.",
+  "constraint_executability": "With at most 2 full-risk positions (2% aggregate cap) and min-lot steps, risk-budget weights cannot be realised finely. Inverse-vol weighting of the risk budget is the simplest usable form.",
+  "rescore": {
+   "evidence": 13,
+   "robustness_oos": 10,
+   "risk_adjusted": 7,
+   "cross_market": 8,
+   "cost_resilience": 8,
+   "regime_adaptability": 6,
+   "feasibility": 4,
+   "simplicity": 4,
+   "total": 60
+  },
+  "rationale": "Sound diversification heuristic, verified, but at 2-4 positions it is a budgeting rule rather than a performance source. Conditional on the portfolio holding more than one position."
+ },
+ {
+  "id": "P04",
+  "name": "Hierarchical Risk Parity",
+  "recommendation": "ELIMINATE",
+  "verification_status": "PARTIALLY VERIFIED",
+  "checked": "Bibliographic record confirmed (JPM 42(4) 59, 2016, doi 10.3905/jpm.2016.42.4.059). Primary PDF not accessible (SSRN 403). Claims read only via Wikipedia summary (secondary).",
+  "verified_metrics": [
+   "Secondary (Wikipedia): Monte Carlo simulations indicate HRP achieves lower out-of-sample variance than CLA. Not checked against the paper."
+  ],
+  "contrary_evidence": "None reviewed.",
+  "robustness_flags": [
+   "Needs a cross-section of assets; clustering is meaningless with 2-4 positions",
+   "Primary not read"
+  ],
+  "market_suitability": "Portfolio construction across many assets; not suited to max 4 positions.",
+  "constraint_executability": "Not executable meaningfully under max 4 positions and min lots.",
+  "rescore": {
+   "evidence": 9,
+   "robustness_oos": 8,
+   "risk_adjusted": 6,
+   "cross_market": 6,
+   "cost_resilience": 7,
+   "regime_adaptability": 5,
+   "feasibility": 1,
+   "simplicity": 2,
+   "total": 44
+  },
+  "rationale": "Unnecessary at this portfolio size; simpler inverse-vol/ERC budgeting covers the same need."
+ },
+ {
+  "id": "P05",
+  "name": "Fractional Kelly sizing",
+  "recommendation": "ELIMINATE",
+  "verification_status": "CITATION PROBLEM",
+  "checked": "Catalogue URL for P05 points to Maillard-Roncalli-Teiletche ERC paper (JPM 36(4)), not a Kelly source. Checked instead: Thorp (2006), 'The Kelly Criterion in Blackjack, Sports Betting, and the Stock Market', handbook chapter (gwern.net copy of the published chapter).",
+  "verified_metrics": [
+   "Section 3.2: for Kelly fraction f*, probability of ever being reduced to fraction x of bankroll equals x; 'most cautious gamblers or investors who use Kelly find the frequency of substantial bankroll reduction to be uncomfortably large.'",
+   "Section 7.3: 'choosing f in the range .5fe* <= f < fe* offers protection against g <= 0 with a reduction of g that is likely to be no more than 25%.' Estimates of excess return 'are more likely to be too high than too low'.",
+   "Section 6: 'overbetting is much more severely penalized than using too small an f*'."
+  ],
+  "contrary_evidence": "Kelly requires reliable edge and odds estimates; Thorp stresses estimation error and non-stationarity.",
+  "robustness_flags": [
+   "Edge estimation error leads to overbetting",
+   "Full Kelly drawdowns large"
+  ],
+  "market_suitability": "Sizing concept only.",
+  "constraint_executability": "Owner's fixed 1% risk per trade overrides Kelly sizing. Kelly fraction cannot be expressed below the minimum lot on several instruments.",
+  "rescore": {
+   "evidence": 12,
+   "robustness_oos": 8,
+   "risk_adjusted": 5,
+   "cross_market": 7,
+   "cost_resilience": 7,
+   "regime_adaptability": 5,
+   "feasibility": 2,
+   "simplicity": 3,
+   "total": 49
+  },
+  "rationale": "Fractional Kelly is a reasonable caution about overbetting, but it conflicts with the fixed-risk rule and adds estimation risk. Do not use unless the owner approves replacing fixed 1% sizing."
+ },
+ {
+  "id": "P06",
+  "name": "Drawdown control (exposure cut on drawdown)",
+  "recommendation": "CONDITIONAL",
+  "verification_status": "PARTIALLY VERIFIED",
+  "checked": "Kaminski & Lo, 'When do stop-loss rules stop losses?', Journal of Financial Markets 18 (2014) 234-254: ScienceDirect abstract, highlights and introduction. Catalogue URL points to the Man volatility-targeting page, which is not a drawdown-control source.",
+  "verified_metrics": [
+   "Highlights: 'If prices follow random walks, stop-loss rules always decrease expected returns.' 'If prices exhibit momentum, such rules can add value by reducing losses.'",
+   "Introduction: stopping premium 'is always negative' for random-walk portfolios; for momentum/positive serial correlation it 'can be positive and is directly proportional to the magnitude of return persistence'.",
+   "Abstract: 'At longer sampling frequencies, certain stop-loss policies can increase expected return while substantially reducing volatility' (index futures, buy-and-hold)."
+  ],
+  "contrary_evidence": "Random-walk case: stop rules reduce expected return. Whipsaw risk if re-entry rules are poor.",
+  "robustness_flags": [
+   "Depends on return persistence of the underlying strategy",
+   "Threshold and re-entry parameters can be overfit",
+   "Studied on equity index futures"
+  ],
+  "market_suitability": "Relevant as a portfolio-level overlay if the underlying strategies are trend/momentum.",
+  "constraint_executability": "Owner already imposes 2.5% daily drawdown ($12.50). A drawdown-control overlay must sit inside that hard limit, not replace it. Exposure cuts are coarse at min lot.",
+  "rescore": {
+   "evidence": 11,
+   "robustness_oos": 8,
+   "risk_adjusted": 7,
+   "cross_market": 6,
+   "cost_resilience": 6,
+   "regime_adaptability": 7,
+   "feasibility": 5,
+   "simplicity": 4,
+   "total": 54
+  },
+  "rationale": "Evidence supports loss-triggered de-risking only when returns are persistent. Conditional: test only as an overlay on trend strategies, subordinate to the hard daily limit."
+ },
+ {
+  "id": "P07",
+  "name": "Fixed-fractional risk per trade with ATR stops",
+  "recommendation": "ADVANCE",
+  "verification_status": "PARTIALLY VERIFIED",
+  "checked": "No academic primary source exists for this practitioner rule. Re-derived the sizing arithmetic from Gate 1 data (feasibility_recheck.json) and checked broker contract specifications (IC Markets commodity and crypto specification sheets).",
+  "verified_metrics": [
+   "Arithmetic, not empirical: lots = risk_amount / (stop_distance x value_per_price_unit), rounded DOWN to lot step; skip trade if result < minimum lot.",
+   "Recomputed Gate 1 losses at min lot match feasibility.json exactly for all 12 instruments under Gate 1 contract assumptions."
+  ],
+  "contrary_evidence": "None; the issue is feasibility, not evidence.",
+  "robustness_flags": [
+   "Rounding UP to minimum lot breaches the 1% rule",
+   "Contract size and minimum lot vary by broker (see feasibility section)",
+   "Costs and gaps make realised loss exceed stop-distance loss"
+  ],
+  "market_suitability": "All instruments.",
+  "constraint_executability": "This is the owner's sizing rule. Feasible only where min-lot loss at stop <= $5.",
+  "rescore": {
+   "evidence": 8,
+   "robustness_oos": 10,
+   "risk_adjusted": 10,
+   "cross_market": 9,
+   "cost_resilience": 7,
+   "regime_adaptability": 7,
+   "feasibility": 6,
+   "simplicity": 5,
+   "total": 62
+  },
+  "rationale": "Not a strategy but the required sizing mechanism for the risk engine. Advance as the baseline sizing rule, with skip-if-below-min-lot and costs included in the risk amount."
+ },
+ {
+  "id": "P08",
+  "name": "Correlation-aware exposure limits",
+  "recommendation": "CONDITIONAL",
+  "verification_status": "UNVERIFIED",
+  "checked": "Catalogue cites SSRN 2140091. Crossref/Semantic Scholar show that id corresponds to Baltas & Kosowski, 'Demystifying Time-Series Momentum Strategies: Volatility Estimators, Trading Rules and Pairwise Correlations' (later published as a book chapter). Paper itself not opened.",
+  "verified_metrics": [],
+  "contrary_evidence": "Not reviewed.",
+  "robustness_flags": [
+   "Correlations rise in stress, so diversification assumed from calm-period correlations fails",
+   "Source not read"
+  ],
+  "market_suitability": "Relevant because FX majors share USD exposure; two USD positions can be one bet.",
+  "constraint_executability": "Supports the 2% aggregate cap: correlated positions should be counted together. Simple currency-exposure caps are feasible.",
+  "rescore": {
+   "evidence": 6,
+   "robustness_oos": 7,
+   "risk_adjusted": 7,
+   "cross_market": 7,
+   "cost_resilience": 8,
+   "regime_adaptability": 6,
+   "feasibility": 7,
+   "simplicity": 4,
+   "total": 52
+  },
+  "rationale": "Sensible risk-engine rule but evidence not verified. Conditional pending source check; implement as simple currency concentration limits rather than estimated correlation optimisation."
+ },
+ {
+  "id": "X01",
+  "name": "Almgren-Chriss optimal execution",
+  "recommendation": "ELIMINATE",
+  "verification_status": "UNVERIFIED",
+  "checked": "Bibliographic record only (Journal of Risk 3(2), 2001, doi 10.21314/jor.2001.041). Paper not opened.",
+  "verified_metrics": [],
+  "contrary_evidence": "Not reviewed.",
+  "robustness_flags": [
+   "Designed for large orders with market impact"
+  ],
+  "market_suitability": "Institutional order slicing.",
+  "constraint_executability": "At $500 and 0.01 lots, market impact is negligible; irrelevant.",
+  "rescore": {
+   "evidence": 10,
+   "robustness_oos": 8,
+   "risk_adjusted": 3,
+   "cross_market": 5,
+   "cost_resilience": 5,
+   "regime_adaptability": 3,
+   "feasibility": 1,
+   "simplicity": 2,
+   "total": 37
+  },
+  "rationale": "Not relevant at retail minimum size."
+ },
+ {
+  "id": "X02",
+  "name": "Avellaneda-Stoikov market making",
+  "recommendation": "ELIMINATE",
+  "verification_status": "UNVERIFIED",
+  "checked": "Bibliographic record only (Quantitative Finance 8(3), 2008, doi 10.1080/14697680701381228). Paper not opened.",
+  "verified_metrics": [],
+  "contrary_evidence": "Not reviewed.",
+  "robustness_flags": [
+   "Requires quoting in a limit order book and inventory control"
+  ],
+  "market_suitability": "Market making, not directional systematic trading.",
+  "constraint_executability": "Retail MT5 CFD clients are price takers against broker quotes; not executable.",
+  "rescore": {
+   "evidence": 10,
+   "robustness_oos": 7,
+   "risk_adjusted": 3,
+   "cross_market": 3,
+   "cost_resilience": 3,
+   "regime_adaptability": 3,
+   "feasibility": 0,
+   "simplicity": 1,
+   "total": 30
+  },
+  "rationale": "Out of scope for a retail MT5 taker."
+ },
+ {
+  "id": "X03",
+  "name": "FX liquidity measurement and cost modelling",
+  "recommendation": "CONDITIONAL",
+  "verification_status": "PARTIALLY VERIFIED",
+  "checked": "Working paper version: Karnaukh, Ranaldo & Söderlind, 'Understanding FX Liquidity', S/BF-HSG WP 2013/15, April 2015, forthcoming RFS (ux-tauri.unisg.ch). Abstract and selected passages.",
+  "verified_metrics": [
+   "Abstract: 'FX liquidity can be accurately measured with daily and readily-available data.' 'FX liquidity declines with funding constraints and global risk.' Liquidity co-moves more 'when funding is constrained, volatility is high, and FX speculators incur losses.'",
+   "Effective cost measures are in basis points and scaled to half the bid-ask spread (table note)."
+  ],
+  "contrary_evidence": "None reviewed.",
+  "robustness_flags": [
+   "Interbank/institutional measures; retail broker spreads are wider and broker-specific"
+  ],
+  "market_suitability": "FX cost modelling; spread widening in stress and at rollover.",
+  "constraint_executability": "Use as qualitative guidance: model costs as state-dependent (wider at rollover, news, stress), calibrated to broker data.",
+  "rescore": {
+   "evidence": 14,
+   "robustness_oos": 11,
+   "risk_adjusted": 4,
+   "cross_market": 6,
+   "cost_resilience": 9,
+   "regime_adaptability": 6,
+   "feasibility": 8,
+   "simplicity": 3,
+   "total": 61
+  },
+  "rationale": "Not a strategy; input to Gate 3 cost model. Conditional as a modelling reference."
+ },
+ {
+  "id": "X04",
+  "name": "Empirical trading cost estimates (Frazzini, Israel & Moskowitz)",
+  "recommendation": "ELIMINATE",
+  "verification_status": "PARTIALLY VERIFIED",
+  "checked": "AQR abstract page for 'Trading Costs' (Frazzini, Israel & Moskowitz, 2018).",
+  "verified_metrics": [
+   "Abstract: '$1.7 trillion of live trade execution data from a large institutional money manager across 21 developed equity markets over a 19-year period'. 'actual trading costs to be an order of magnitude smaller than previous studies suggest'."
+  ],
+  "contrary_evidence": "Not reviewed.",
+  "robustness_flags": [
+   "Institutional equity execution; not transferable to retail FX/CFD spreads"
+  ],
+  "market_suitability": "Low for retail MT5.",
+  "constraint_executability": "Not usable as a retail cost estimate.",
+  "rescore": {
+   "evidence": 13,
+   "robustness_oos": 10,
+   "risk_adjusted": 3,
+   "cross_market": 3,
+   "cost_resilience": 6,
+   "regime_adaptability": 3,
+   "feasibility": 2,
+   "simplicity": 3,
+   "total": 43
+  },
+  "rationale": "Institutional equity costs do not represent retail CFD costs; broker documentation is the right source."
+ },
+ {
+  "id": "X05",
+  "name": "Anomalies net of trading costs",
+  "recommendation": "ADVANCE",
+  "verification_status": "VERIFIED",
+  "checked": "Author PDF: Novy-Marx & Velikov, 'A Taxonomy of Anomalies and their Trading Costs', August 2015 (simon.rochester.edu/novy-marx/research/ToAatTC.pdf). Abstract and introduction.",
+  "verified_metrics": [
+   "Abstract: buy/hold spread 'is the most effective cost mitigation technique.' 'Most anomalies with turnover less than 50% per month generate significant net spreads when designed to mitigate transaction costs; few with higher turnover do.' 'Transaction costs always reduce strategy profitability, increasing data snooping concerns.'",
+   "Introduction: equal-weighted transaction costs 'generally two to three times higher'; 'only two of the strategies that have more than 50% one-sided monthly turnover' remain significantly profitable."
+  ],
+  "contrary_evidence": "None reviewed.",
+  "robustness_flags": [
+   "US equities evidence; turnover thresholds not calibrated for FX/CFDs"
+  ],
+  "market_suitability": "Principle transfers: evaluate every candidate net of costs and prefer lower turnover.",
+  "constraint_executability": "Directly usable as a Gate 3 acceptance rule.",
+  "rescore": {
+   "evidence": 16,
+   "robustness_oos": 12,
+   "risk_adjusted": 5,
+   "cross_market": 6,
+   "cost_resilience": 9,
+   "regime_adaptability": 4,
+   "feasibility": 8,
+   "simplicity": 4,
+   "total": 64
+  },
+  "rationale": "Strong methodological basis for cost-aware evaluation and turnover control in Gate 3."
+ },
+ {
+  "id": "X06",
+  "name": "Turnover buffering / rebalance thresholds",
+  "recommendation": "CONDITIONAL",
+  "verification_status": "PARTIALLY VERIFIED",
+  "checked": "pysystemtrade source systems/buffering.py (github robcarver17): confirms a buffer (no-trade band) around target position with 'forecast' and 'position' methods. No performance evidence.",
+  "verified_metrics": [
+   "Code defines top/bottom position = position +/- buffer; methods 'forecast', 'position', 'none'."
+  ],
+  "contrary_evidence": "None.",
+  "robustness_flags": [
+   "Practitioner implementation, no published performance",
+   "Drift from target"
+  ],
+  "market_suitability": "Continuous position sizing systems.",
+  "constraint_executability": "Mostly moot at $500 where positions are 0 or minimum lot; relevant for cent accounts or larger capital.",
+  "rescore": {
+   "evidence": 5,
+   "robustness_oos": 5,
+   "risk_adjusted": 4,
+   "cross_market": 8,
+   "cost_resilience": 8,
+   "regime_adaptability": 5,
+   "feasibility": 4,
+   "simplicity": 5,
+   "total": 44
+  },
+  "rationale": "Compatible with X05 turnover reduction but low standalone evidence and limited use at min-lot granularity."
+ }
+]

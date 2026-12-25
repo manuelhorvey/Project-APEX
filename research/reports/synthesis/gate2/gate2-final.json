@@ -1,0 +1,5005 @@
+{
+ "report": "Project APEX — Gate 2 Evidence & Elimination (Director integration, protocol Stage D/E)",
+ "generated": "25 Dec 2026 (GMT)",
+ "status": "Research only. Submitted for owner review; not owner-accepted. No backtests, repo changes, git operations or trades.",
+ "inputs": [
+  "gate2/A-trend-breakout",
+  "gate2/B-momentum-carry-macro",
+  "gate2/C-meanrev-structure",
+  "gate2/D-quant-ml",
+  "gate2/E-risk-execution",
+  "gate2/Z-audit",
+  "gate2/F-broker-profiles",
+  "gate1-catalogue.json",
+  "protocols/multi-agent-orchestration-protocol.md"
+ ],
+ "director_decisions_applied": {
+  "A": "Three classes separated; only class 1 counts toward the 10-15 target. 11 class-1 candidates, all CONDITIONAL.",
+  "B": "Feasibility from broker-agnostic model (Exness Standard, Exness Standard Cent, IC Markets Standard) at 0.5x/1x/1.5x D1 ATR14; owner decisions open; no control loosened.",
+  "C": "Six citation mismatches plus Hutchinson volume fix listed in corrections log; Gate 1 files not edited."
+ },
+ "constraints_unchanged": {
+  "equity_usd": 500,
+  "risk_per_trade": "1% = $5",
+  "min_lot": "broker profile (0.01 typical)",
+  "reward_risk": "1:2.5",
+  "max_positions": 4,
+  "max_aggregate_open_risk": "2% = $10",
+  "daily_drawdown_limit": "2.5% = $12.50"
+ },
+ "summary": "Of 77 catalogue entries, 11 strategy/signal candidates (12 entries; S01/S02 counted once) advance to Gate 3, all conditional. Nine catalogue entries plus the broker feasibility gate form the risk and evaluation framework (class 2); three entries are diagnostics/benchmarks (class 3). 53 entries are eliminated, including all 7 ML entries (parked as a later track). Feasibility depends on the broker profile: only Exness Standard Cent makes the full offered universe executable at D1-scale stops.",
+ "report_b_class1_candidates": [
+  {
+   "id": "T02",
+   "name": "Century-long trend-following (1/3/12-month blend)",
+   "family": "Trend-following",
+   "class": 1,
+   "disposition": "ADVANCE TO GATE 3 — CONDITIONAL",
+   "label": "Trend reference, conditional",
+   "role": "Trend engine reference specification",
+   "specialist": "A",
+   "specialist_recommendation": {
+    "T02": "ADVANCE"
+   },
+   "evidence_status": {
+    "T02": "VERIFIED"
+   },
+   "gate1_score": {
+    "T02": 76
+   },
+   "gate2_rescore": {
+    "T02": 72
+   },
+   "audit_verdict": {
+    "T02": "CHALLENGE"
+   },
+   "audit_issues": {
+    "T02": [
+     "Quoted HOP figures are accurate (Exh 1 net-of-fees-and-costs Sharpe 0.76 for 1880-2016 and 0.41 for 2010-2016; Exh 2 horizon figures match).",
+     "The 0.76 is a ~67-market portfolio result; HOP puts the average per-market Sharpe at ~0.4. With at most 2 full-risk positions the diversification that produces 0.76 is unavailable.",
+     "HLWZ 2020: asset-level TSM predictability is weak, and the TSM strategy performs about the same as a historical-mean (TSH) strategy. Specialist A records this but still labels T02 ADVANCE.",
+     "Single-asset TSM Sharpe on our instruments is ~0-0.14 (HLWZ Table 9).",
+     "On Exness Standard, D1-scale stops at 0.01 lot exceed $5 on every instrument except USDJPY and EURGBP at 1x ATR; oil fails on Exness (1000 bbl contract).",
+     "Recommendation: relabel T02 'ADVANCE TO GATE 3 AS TREND REFERENCE SPECIFICATION, CONDITIONAL'. It should not be read as validated for APEX's universe or constraints. Gate 3 must benchmark it against the TSH/historical-mean rule and a long-only tilt."
+    ]
+   },
+   "conditions": [
+    "Portfolio-level evidence only: HOP 2017 net Sharpe 0.76 (1880-2016) comes from ~67 markets, average per-market Sharpe ~0.4; 2010-2016 net Sharpe 0.41.",
+    "Weak single-asset evidence on APEX instruments: HLWZ 2020 TSM Sharpe EUR/USD 0.03, GBP/USD 0.00, Gold 0.12.",
+    "Must beat the T03 historical-mean (TSH) benchmark and buy-and-hold on timing value, not raw profit.",
+    "Must be positive net of spread, commission, swaps and slippage on instruments that pass the broker feasibility gate at the stop used.",
+    "Diversification is limited to at most 2 full-risk positions (2% aggregate open-risk cap)."
+   ],
+   "universe": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "AUDUSD",
+    "NZDUSD",
+    "USDCAD",
+    "EURGBP",
+    "GBPJPY",
+    "EURJPY",
+    "AUDJPY",
+    "AUDCAD",
+    "GBPCHF",
+    "CHFJPY",
+    "NZDJPY",
+    "XAUUSD",
+    "XAGUSD",
+    "WTI",
+    "BRENT",
+    "NATGAS",
+    "BTCUSD"
+   ],
+   "universe_note": "All 21 instruments (trend evidence is cross-asset); natural gas not offered on Exness Standard Cent",
+   "feasibility": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     },
+     "1.0x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     },
+     "1.5x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 21,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 21,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 21,
+      "instruments": []
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 21,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 21,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 21,
+      "instruments": []
+     }
+    }
+   },
+   "feasibility_summary_pass_counts_0.5x/1x/1.5x": "Exness Standard Cent: 20/20/20; Exness Standard: 15/5/0; IC Markets Standard: 15/5/0",
+   "overlap": "Same trend exposure as T01 (baseline), T04/T05/T08/T10/T11/B05 variants and ML trend L02/L03/L06. Count one trend exposure.",
+   "complementarity": "Carry (M03) is historically low/negatively correlated with momentum in FX; mean reversion (R09) is the opposite exposure. T12 trend+carry is a combination hypothesis, not a candidate."
+  },
+  {
+   "id": "T01",
+   "name": "Time-series momentum (12-month sign, vol-scaled)",
+   "family": "Trend-following",
+   "class": 1,
+   "disposition": "ADVANCE TO GATE 3 — CONDITIONAL",
+   "label": "Gate 3 baseline",
+   "role": "Single-lookback (12-month sign) TSMOM baseline",
+   "specialist": "A",
+   "specialist_recommendation": {
+    "T01": "CONDITIONAL"
+   },
+   "evidence_status": {
+    "T01": "VERIFIED"
+   },
+   "gate1_score": {
+    "T01": 77
+   },
+   "gate2_rescore": {
+    "T01": 64
+   },
+   "audit_verdict": {
+    "T01": "CONFIRM"
+   },
+   "audit_issues": {
+    "T01": [
+     "Correctly kept as Gate 3 baseline rather than a separate survivor.",
+     "Per-asset HLWZ Sharpe figures re-checked: EUR/USD 0.03, GBP/USD 0.00, Gold 0.12 (Table 9, 1986-2015)."
+    ]
+   },
+   "conditions": [
+    "Kept as the Gate 3 baseline/benchmark, not a separate survivor.",
+    "Single lookback dominated by the multi-horizon blend (T02), especially post-2010 (1-month signal gross Sharpe 0.06 in 2010-2016).",
+    "Weak per-asset FX/commodity predictability (HLWZ 2020)."
+   ],
+   "universe": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "AUDUSD",
+    "NZDUSD",
+    "USDCAD",
+    "EURGBP",
+    "GBPJPY",
+    "EURJPY",
+    "AUDJPY",
+    "AUDCAD",
+    "GBPCHF",
+    "CHFJPY",
+    "NZDJPY",
+    "XAUUSD",
+    "XAGUSD",
+    "WTI",
+    "BRENT",
+    "NATGAS",
+    "BTCUSD"
+   ],
+   "universe_note": "All 21 instruments; natural gas not offered on Exness Standard Cent",
+   "feasibility": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     },
+     "1.0x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     },
+     "1.5x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 21,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 21,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 21,
+      "instruments": []
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 21,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 21,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 21,
+      "instruments": []
+     }
+    }
+   },
+   "feasibility_summary_pass_counts_0.5x/1x/1.5x": "Exness Standard Cent: 20/20/20; Exness Standard: 15/5/0; IC Markets Standard: 15/5/0",
+   "overlap": "Subset of the T02 trend exposure; benchmark role alongside T03 and buy-and-hold.",
+   "complementarity": "Reference point for judging T02, T09 and regime filters."
+  },
+  {
+   "id": "T09",
+   "name": "Donchian ensemble trend model for Bitcoin and crypto (Zarattini, Pagani & Barbon 2025)",
+   "family": "Trend-following / breakout",
+   "class": 1,
+   "disposition": "ADVANCE TO GATE 3 — CONDITIONAL",
+   "label": "Conditional; cent/MT5 profiles only",
+   "role": "BTC Donchian ensemble trend",
+   "specialist": "A",
+   "specialist_recommendation": {
+    "T09": "CONDITIONAL"
+   },
+   "evidence_status": {
+    "T09": "PARTIALLY VERIFIED"
+   },
+   "gate1_score": {
+    "T09": 54
+   },
+   "gate2_rescore": {
+    "T09": 41
+   },
+   "audit_verdict": {
+    "T09": "CHALLENGE"
+   },
+   "audit_issues": {
+    "T09": [
+     "Abstract only; 20-coin portfolio, not BTC alone.",
+     "BTC infeasible on Exness Standard ($22.69 at 1x D1 ATR). Only testable on a cent account. Treat as parked, not conditional-active."
+    ]
+   },
+   "conditions": [
+    "Only feasible on cent profiles (BTC 1x D1 ATR at min lot: $0.23 cent vs $22.69 standard).",
+    "Evidence is abstract-only and from a top-20 crypto rotation, not BTC alone.",
+    "Must beat BTC buy-and-hold and T01 net of costs; survivorship concern in multi-coin samples."
+   ],
+   "universe": [
+    "BTCUSD"
+   ],
+   "universe_note": "BTCUSD only; BTCUSDc is MT5-only on Exness Standard Cent and unavailable to some entities (e.g. Kenya)",
+   "feasibility": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "pass": 1,
+      "of_offered": 1,
+      "instruments": [
+       "BTCUSD"
+      ]
+     },
+     "1.0x": {
+      "pass": 1,
+      "of_offered": 1,
+      "instruments": [
+       "BTCUSD"
+      ]
+     },
+     "1.5x": {
+      "pass": 1,
+      "of_offered": 1,
+      "instruments": [
+       "BTCUSD"
+      ]
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "pass": 0,
+      "of_offered": 1,
+      "instruments": []
+     },
+     "1.0x": {
+      "pass": 0,
+      "of_offered": 1,
+      "instruments": []
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 1,
+      "instruments": []
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "pass": 0,
+      "of_offered": 1,
+      "instruments": []
+     },
+     "1.0x": {
+      "pass": 0,
+      "of_offered": 1,
+      "instruments": []
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 1,
+      "instruments": []
+     }
+    }
+   },
+   "feasibility_summary_pass_counts_0.5x/1x/1.5x": "Exness Standard Cent: 1/1/1; Exness Standard: 0/0/0; IC Markets Standard: 0/0/0",
+   "overlap": "Crypto expression of the same trend/Donchian exposure (T08/B05).",
+   "complementarity": "Different asset class from FX trend; correlation with FX trend to be measured in Gate 3."
+  },
+  {
+   "id": "M03",
+   "name": "FX carry (dollar and carry factors)",
+   "family": "Momentum / carry",
+   "class": 1,
+   "disposition": "ADVANCE TO GATE 3 — CONDITIONAL",
+   "label": "Conditional",
+   "role": "FX carry as tilt/filter or single cross",
+   "specialist": "B",
+   "specialist_recommendation": {
+    "M03": "CONDITIONAL"
+   },
+   "evidence_status": {
+    "M03": "PARTIALLY VERIFIED"
+   },
+   "gate1_score": {
+    "M03": 62
+   },
+   "gate2_rescore": {
+    "M03": 54
+   },
+   "audit_verdict": {
+    "M03": "CONFIRM"
+   },
+   "audit_issues": {
+    "M03": [
+     "LRV figures re-checked in NBER WP 14082 Table 1: HML net of bid-ask 4.83%, SR 0.54 (all countries); developed 3.46%, SR 0.40.",
+     "Working-paper version; published RFS 2011 not checked.",
+     "Conditions (broker swaps, crash risk, post-2008 decay, horizon vs stop) are appropriate. Single-cross carry is one concentrated bet."
+    ]
+   },
+   "conditions": [
+    "Use only as a carry tilt/filter on trades entered for other reasons, or as a single-cross expression.",
+    "Needs the broker's live MT5 swap long/short values (swaps can be negative on both sides).",
+    "Crash risk: carry is negatively skewed and crashes are not diversified away in a 1-2 position book (M07 stress test required).",
+    "Post-2008 decay reported (Fan et al. 2022; Hutchinson et al. 2022 IRFA, abstract).",
+    "Monthly carry horizons conflict with tight stops; holding horizon is an open owner decision."
+   ],
+   "universe": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "AUDUSD",
+    "NZDUSD",
+    "USDCAD",
+    "EURGBP",
+    "GBPJPY",
+    "EURJPY",
+    "AUDJPY",
+    "AUDCAD",
+    "GBPCHF",
+    "CHFJPY",
+    "NZDJPY"
+   ],
+   "universe_note": "15 FX pairs",
+   "feasibility": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 15,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 15,
+      "instruments": []
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 15,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 15,
+      "instruments": []
+     }
+    }
+   },
+   "feasibility_summary_pass_counts_0.5x/1x/1.5x": "Exness Standard Cent: 15/15/15; Exness Standard: 15/5/0; IC Markets Standard: 15/5/0",
+   "overlap": "Shares the carry concept with M09; T12 = T02 + M03 combination hypothesis.",
+   "complementarity": "Historically low correlation with FX momentum; potential diversifier to trend if swaps allow."
+  },
+  {
+   "id": "M09",
+   "name": "Commodity futures risk premia (basis, momentum)",
+   "family": "Momentum / carry",
+   "class": 1,
+   "disposition": "ADVANCE TO GATE 3 — CONDITIONAL",
+   "label": "Conditional; Exness Standard Cent only",
+   "role": "Commodity carry/basis (time-series) on WTI/Brent",
+   "specialist": "B",
+   "specialist_recommendation": {
+    "M09": "CONDITIONAL"
+   },
+   "evidence_status": {
+    "M09": "PARTIALLY VERIFIED"
+   },
+   "gate1_score": {
+    "M09": 56
+   },
+   "gate2_rescore": {
+    "M09": 50
+   },
+   "audit_verdict": {
+    "M09": "CHALLENGE"
+   },
+   "audit_issues": {
+    "M09": [
+     "Condition rests on 'WTI/Brent pass the min-lot check (100-barrel assumption)'. Exness Help Center: USOIL and UKOIL contract size 1000 BBL, min 0.01 lot, so 0.01 lot = 10 bbl; 1x D1 ATR loss about $27.8 (USOIL) / $29.2 (UKOIL) on Exness Standard.",
+     "Exness: oil CFDs have no expiry; curve/roll pass-through is broker-specific.",
+     "Szymanowska full text not checked by B.",
+     "NatGas not offered on Exness Standard Cent.",
+     "Conditional status survives only if the owner uses a cent account (USOILc/UKOILc listed) or changes capital."
+    ]
+   },
+   "conditions": [
+    "Feasible only on Exness Standard Cent per F (oil 1x ATR min-lot risk: $0.28/$0.29 cent vs $27.78/$29.21 Exness Standard, $138.89/$146.04 IC Markets).",
+    "Needs futures term-structure (curve) data; Exness oil CFDs have no expiry, so roll/curve pass-through is broker-specific.",
+    "Szymanowska et al. full text not yet checked (abstract only)."
+   ],
+   "universe": [
+    "WTI",
+    "BRENT"
+   ],
+   "universe_note": "WTI (USOIL) and Brent (UKOIL)",
+   "feasibility": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "pass": 2,
+      "of_offered": 2,
+      "instruments": [
+       "WTI",
+       "BRENT"
+      ]
+     },
+     "1.0x": {
+      "pass": 2,
+      "of_offered": 2,
+      "instruments": [
+       "WTI",
+       "BRENT"
+      ]
+     },
+     "1.5x": {
+      "pass": 2,
+      "of_offered": 2,
+      "instruments": [
+       "WTI",
+       "BRENT"
+      ]
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "pass": 0,
+      "of_offered": 2,
+      "instruments": []
+     },
+     "1.0x": {
+      "pass": 0,
+      "of_offered": 2,
+      "instruments": []
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 2,
+      "instruments": []
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "pass": 0,
+      "of_offered": 2,
+      "instruments": []
+     },
+     "1.0x": {
+      "pass": 0,
+      "of_offered": 2,
+      "instruments": []
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 2,
+      "instruments": []
+     }
+    }
+   },
+   "feasibility_summary_pass_counts_0.5x/1x/1.5x": "Exness Standard Cent: 2/2/2; Exness Standard: 0/0/0; IC Markets Standard: 0/0/0",
+   "overlap": "Carry concept shared with M03.",
+   "complementarity": "Commodity exposure distinct from FX; only testable on cent profile."
+  },
+  {
+   "id": "R04",
+   "name": "Cointegration pairs",
+   "family": "Mean reversion / pairs",
+   "class": 1,
+   "disposition": "ADVANCE TO GATE 3 — CONDITIONAL",
+   "label": "Conditional, low priority",
+   "role": "FX cointegration pairs",
+   "specialist": "C",
+   "specialist_recommendation": {
+    "R04": "CONDITIONAL"
+   },
+   "evidence_status": {
+    "R04": "VERIFIED"
+   },
+   "gate1_score": {
+    "R04": 49
+   },
+   "gate2_rescore": {
+    "R04": 49
+   },
+   "audit_verdict": {
+    "R04": "CHALLENGE"
+   },
+   "audit_issues": {
+    "R04": [
+     "Only supporting FX evidence is a non-peer-reviewed SSRN working paper (Lemishko et al.), ~0.49%/yr unlevered, swaps excluded, no multiple-testing adjustment.",
+     "Two legs use 2 of 4 position slots and double min-lot exposure; hedge ratios not matchable at 0.01 lot.",
+     "Weak conditional; acceptable only as a low-priority Gate 3 hypothesis."
+    ]
+   },
+   "conditions": [
+    "Only supporting FX evidence is a non-peer-reviewed SSRN working paper (Lemishko et al.): Sharpe 0.55, ~0.49%/yr unlevered, swaps excluded, no multiple-testing adjustment.",
+    "Two legs occupy 2 of 4 position slots and double min-lot exposure; hedge ratios cannot be matched exactly at minimum lot.",
+    "Gate 3 test must include costs and swaps on both legs and a multiple-testing adjustment."
+   ],
+   "universe": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "AUDUSD",
+    "NZDUSD",
+    "USDCAD",
+    "EURGBP",
+    "GBPJPY",
+    "EURJPY",
+    "AUDJPY",
+    "AUDCAD",
+    "GBPCHF",
+    "CHFJPY",
+    "NZDJPY"
+   ],
+   "universe_note": "Two FX legs per trade",
+   "feasibility": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 15,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 15,
+      "instruments": []
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 15,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 15,
+      "instruments": []
+     }
+    }
+   },
+   "feasibility_summary_pass_counts_0.5x/1x/1.5x": "Exness Standard Cent: 15/15/15; Exness Standard: 15/5/0; IC Markets Standard: 15/5/0",
+   "overlap": "Pairs family otherwise eliminated (R01-R03, R05-R07) for decay.",
+   "complementarity": "Market-neutral relative-value exposure, potentially complementary to directional trend, but weak evidence.",
+   "two_leg_aggregate_check": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "legs_individually_passing": 15,
+      "worst_two_leg_min_lot_risk_usd": 0.08,
+      "two_legs_within_10usd_aggregate": true
+     },
+     "1.0x": {
+      "legs_individually_passing": 15,
+      "worst_two_leg_min_lot_risk_usd": 0.16,
+      "two_legs_within_10usd_aggregate": true
+     },
+     "1.5x": {
+      "legs_individually_passing": 15,
+      "worst_two_leg_min_lot_risk_usd": 0.24,
+      "two_legs_within_10usd_aggregate": true
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "legs_individually_passing": 15,
+      "worst_two_leg_min_lot_risk_usd": 8.1,
+      "two_legs_within_10usd_aggregate": true
+     },
+     "1.0x": {
+      "legs_individually_passing": 5,
+      "worst_two_leg_min_lot_risk_usd": 8.77,
+      "two_legs_within_10usd_aggregate": true
+     },
+     "1.5x": {
+      "legs_individually_passing": 0,
+      "worst_two_leg_min_lot_risk_usd": null,
+      "two_legs_within_10usd_aggregate": null,
+      "note": "fewer than two legs pass individually"
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "legs_individually_passing": 15,
+      "worst_two_leg_min_lot_risk_usd": 8.1,
+      "two_legs_within_10usd_aggregate": true
+     },
+     "1.0x": {
+      "legs_individually_passing": 5,
+      "worst_two_leg_min_lot_risk_usd": 8.77,
+      "two_legs_within_10usd_aggregate": true
+     },
+     "1.5x": {
+      "legs_individually_passing": 0,
+      "worst_two_leg_min_lot_risk_usd": null,
+      "two_legs_within_10usd_aggregate": null,
+      "note": "fewer than two legs pass individually"
+     }
+    }
+   },
+   "two_leg_note": "Each leg at minimum lot; combined minimum-lot stop risk must stay within the 2% aggregate open-risk cap ($10). Hedge ratios other than 1:1 may need a larger leg, which can breach the cap."
+  },
+  {
+   "id": "R09",
+   "name": "Bollinger-band / z-score single-asset reversion",
+   "family": "Mean reversion",
+   "class": 1,
+   "disposition": "ADVANCE TO GATE 3 — CONDITIONAL",
+   "label": "Conditional",
+   "role": "Bollinger-band / z-score FX reversion",
+   "specialist": "C",
+   "specialist_recommendation": {
+    "R09": "CONDITIONAL"
+   },
+   "evidence_status": {
+    "R09": "PARTIALLY VERIFIED"
+   },
+   "gate1_score": {
+    "R09": 38
+   },
+   "gate2_rescore": {
+    "R09": 51
+   },
+   "audit_verdict": {
+    "R09": "CHALLENGE"
+   },
+   "audit_issues": {
+    "R09": [
+     "Coakley et al. 2016 re-checked: BB rules are contrarian (buy on crossing lower band); abstract says BB and RSI rules remain robustly profitable in 2006-2015.",
+     "Coakley text: 'we do not use transaction costs'. Evidence is gross.",
+     "Coakley RSI rule is continuation, not reversal (supports R10 elimination).",
+     "Sample period differs within the paper: abstract 1996:10-2015:06, introduction 1997:10-2015:06. Minor.",
+     "Mean-reversion exits often target < 2.5R, conflicting with the min 1:2.5 R:R rule (C flags this). Keep conditional only with cost- and R:R-inclusive Gate 3 test."
+    ]
+   },
+   "conditions": [
+    "Must meet the minimum 1:2.5 reward:risk after costs; mean-reversion exits often target less than 2.5R.",
+    "Coakley et al. 2016 evidence is gross of costs ('we do not use transaction costs') and robust to snooping only before costs.",
+    "Short-horizon FX shows momentum rather than reversal in some studies (R08 evidence)."
+   ],
+   "universe": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "AUDUSD",
+    "NZDUSD",
+    "USDCAD",
+    "EURGBP",
+    "GBPJPY",
+    "EURJPY",
+    "AUDJPY",
+    "AUDCAD",
+    "GBPCHF",
+    "CHFJPY",
+    "NZDJPY"
+   ],
+   "universe_note": "15 FX pairs",
+   "feasibility": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 15,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 15,
+      "instruments": []
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 15,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 15,
+      "instruments": []
+     }
+    }
+   },
+   "feasibility_summary_pass_counts_0.5x/1x/1.5x": "Exness Standard Cent: 15/15/15; Exness Standard: 15/5/0; IC Markets Standard: 15/5/0",
+   "overlap": "Opposite exposure to trend; regime filters (Q07/Q01/Q02) may decide when reversion is allowed.",
+   "complementarity": "Potential diversifier to trend in ranging regimes; untested."
+  },
+  {
+   "id": "Q07",
+   "name": "Trend/volatility regime classification (ADX, vol percentile)",
+   "family": "Statistical model / regime",
+   "class": 1,
+   "disposition": "ADVANCE TO GATE 3 — CONDITIONAL",
+   "label": "Conditional baseline",
+   "role": "Simple trend/volatility regime filter (ADX, vol percentile)",
+   "specialist": "D",
+   "specialist_recommendation": {
+    "Q07": "CONDITIONAL"
+   },
+   "evidence_status": {
+    "Q07": "UNVERIFIED"
+   },
+   "gate1_score": {
+    "Q07": 49
+   },
+   "gate2_rescore": {
+    "Q07": 47
+   },
+   "audit_verdict": {
+    "Q07": "CONFIRM"
+   },
+   "audit_issues": {
+    "Q07": [
+     "Unverified but correctly framed as the baseline complex models must beat."
+    ]
+   },
+   "conditions": [
+    "No primary evidence (UNVERIFIED); included as the simple baseline that Q01/Q02 must beat.",
+    "Evaluated only as a filter on a host strategy (trend or reversion), net of costs, OOS."
+   ],
+   "universe": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "AUDUSD",
+    "NZDUSD",
+    "USDCAD",
+    "EURGBP",
+    "GBPJPY",
+    "EURJPY",
+    "AUDJPY",
+    "AUDCAD",
+    "GBPCHF",
+    "CHFJPY",
+    "NZDJPY",
+    "XAUUSD",
+    "XAGUSD",
+    "WTI",
+    "BRENT",
+    "NATGAS",
+    "BTCUSD"
+   ],
+   "universe_note": "Filter applied to host strategy instruments",
+   "feasibility": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     },
+     "1.0x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     },
+     "1.5x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 21,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 21,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 21,
+      "instruments": []
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 21,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 21,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 21,
+      "instruments": []
+     }
+    }
+   },
+   "feasibility_summary_pass_counts_0.5x/1x/1.5x": "Exness Standard Cent: 20/20/20; Exness Standard: 15/5/0; IC Markets Standard: 15/5/0",
+   "overlap": "Overlaps Q01/Q02 (same regime information) and volatility targeting in the risk engine.",
+   "complementarity": "Component, not standalone; adds value only if it improves a host strategy OOS after costs."
+  },
+  {
+   "id": "Q01",
+   "name": "Markov regime-switching (HMM)",
+   "family": "Statistical model / regime",
+   "class": 1,
+   "disposition": "ADVANCE TO GATE 3 — CONDITIONAL",
+   "label": "Conditional challenger vs Q07",
+   "role": "HMM regime filter",
+   "specialist": "D",
+   "specialist_recommendation": {
+    "Q01": "CONDITIONAL"
+   },
+   "evidence_status": {
+    "Q01": "PARTIALLY VERIFIED"
+   },
+   "gate1_score": {
+    "Q01": 60
+   },
+   "gate2_rescore": {
+    "Q01": 55
+   },
+   "audit_verdict": {
+    "Q01": "CONFIRM"
+   },
+   "audit_issues": {
+    "Q01": [
+     "Equity-index evidence only; challenger to simple filters."
+    ]
+   },
+   "conditions": [
+    "Evidence is equity-index exposure switching vs buy-and-hold (Bulla et al. 2010); gains mostly lower volatility.",
+    "Must beat Q07 simple filters OOS after costs on APEX instruments and host strategies."
+   ],
+   "universe": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "AUDUSD",
+    "NZDUSD",
+    "USDCAD",
+    "EURGBP",
+    "GBPJPY",
+    "EURJPY",
+    "AUDJPY",
+    "AUDCAD",
+    "GBPCHF",
+    "CHFJPY",
+    "NZDJPY",
+    "XAUUSD",
+    "XAGUSD",
+    "WTI",
+    "BRENT",
+    "NATGAS",
+    "BTCUSD"
+   ],
+   "universe_note": "Filter applied to host strategy instruments",
+   "feasibility": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     },
+     "1.0x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     },
+     "1.5x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 21,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 21,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 21,
+      "instruments": []
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 21,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 21,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 21,
+      "instruments": []
+     }
+    }
+   },
+   "feasibility_summary_pass_counts_0.5x/1x/1.5x": "Exness Standard Cent: 20/20/20; Exness Standard: 15/5/0; IC Markets Standard: 15/5/0",
+   "overlap": "Same regime information as Q02 and Q07.",
+   "complementarity": "Component only."
+  },
+  {
+   "id": "Q02",
+   "name": "Statistical jump models for regimes",
+   "family": "Statistical model / regime",
+   "class": 1,
+   "disposition": "ADVANCE TO GATE 3 — CONDITIONAL",
+   "label": "Conditional challenger vs Q07",
+   "role": "Statistical jump-model regime filter",
+   "specialist": "D",
+   "specialist_recommendation": {
+    "Q02": "CONDITIONAL"
+   },
+   "evidence_status": {
+    "Q02": "VERIFIED"
+   },
+   "gate1_score": {
+    "Q02": 54
+   },
+   "gate2_rescore": {
+    "Q02": 59
+   },
+   "audit_verdict": {
+    "Q02": "CONFIRM"
+   },
+   "audit_issues": {
+    "Q02": [
+     "Equity indices only."
+    ]
+   },
+   "conditions": [
+    "Best-documented regime model, but equity indices only (Shu et al.: S&P 500 Sharpe 0.68 vs B&H 0.48 vs HMM 0.54), never compared with simple filters.",
+    "Must beat Q07 simple filters OOS after costs on APEX instruments and host strategies."
+   ],
+   "universe": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "AUDUSD",
+    "NZDUSD",
+    "USDCAD",
+    "EURGBP",
+    "GBPJPY",
+    "EURJPY",
+    "AUDJPY",
+    "AUDCAD",
+    "GBPCHF",
+    "CHFJPY",
+    "NZDJPY",
+    "XAUUSD",
+    "XAGUSD",
+    "WTI",
+    "BRENT",
+    "NATGAS",
+    "BTCUSD"
+   ],
+   "universe_note": "Filter applied to host strategy instruments",
+   "feasibility": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     },
+     "1.0x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     },
+     "1.5x": {
+      "pass": 20,
+      "of_offered": 20,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY",
+       "XAUUSD",
+       "XAGUSD",
+       "WTI",
+       "BRENT",
+       "BTCUSD"
+      ]
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 21,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 21,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 21,
+      "instruments": []
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 21,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 21,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 21,
+      "instruments": []
+     }
+    }
+   },
+   "feasibility_summary_pass_counts_0.5x/1x/1.5x": "Exness Standard Cent: 20/20/20; Exness Standard: 15/5/0; IC Markets Standard: 15/5/0",
+   "overlap": "Same regime information as Q01 and Q07.",
+   "complementarity": "Component only."
+  },
+  {
+   "id": "S01/S02",
+   "name": "Round-number support/resistance (S01 S/R levels + S02 order clustering)",
+   "family": "Market structure / price action",
+   "class": 1,
+   "disposition": "ADVANCE TO GATE 3 — CONDITIONAL",
+   "label": "Conditional filter component",
+   "role": "Objective round-number support/resistance (one component)",
+   "specialist": "C",
+   "specialist_recommendation": {
+    "S01": "CONDITIONAL",
+    "S02": "CONDITIONAL"
+   },
+   "evidence_status": {
+    "S01": "VERIFIED",
+    "S02": "PARTIALLY VERIFIED"
+   },
+   "gate1_score": {
+    "S01": 51,
+    "S02": 53
+   },
+   "gate2_rescore": {
+    "S01": 49,
+    "S02": 50
+   },
+   "audit_verdict": {
+    "S01": "CONFIRM",
+    "S02": "CONFIRM"
+   },
+   "audit_issues": {
+    "S01": [
+     "Osler 2000 re-checked: 60.8% vs 56.2% (Table 8). Informational effect only; filter use is appropriate.",
+     "DEM/JPY/GBP sample from the 1990s; not re-tested on current majors."
+    ],
+    "S02": [
+     "Mechanism for S01; same author; count once."
+    ]
+   },
+   "conditions": [
+    "Informational effect only: bounce frequency 60.8% vs 56.2% at artificial levels (Osler 2000, Table 8); not shown profitable.",
+    "Use only as a filter/level input to another candidate; must add value net of costs in Gate 3.",
+    "S01 and S02 share author and mechanism; counted once."
+   ],
+   "universe": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "AUDUSD",
+    "NZDUSD",
+    "USDCAD",
+    "EURGBP",
+    "GBPJPY",
+    "EURJPY",
+    "AUDJPY",
+    "AUDCAD",
+    "GBPCHF",
+    "CHFJPY",
+    "NZDJPY"
+   ],
+   "universe_note": "FX pairs (Osler sample: DEM, JPY, GBP in the 1990s)",
+   "feasibility": {
+    "exness-standard-cent": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     }
+    },
+    "exness-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 15,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 15,
+      "instruments": []
+     }
+    },
+    "icmarkets-standard": {
+     "0.5x": {
+      "pass": 15,
+      "of_offered": 15,
+      "instruments": [
+       "EURUSD",
+       "GBPUSD",
+       "USDJPY",
+       "USDCHF",
+       "AUDUSD",
+       "NZDUSD",
+       "USDCAD",
+       "EURGBP",
+       "GBPJPY",
+       "EURJPY",
+       "AUDJPY",
+       "AUDCAD",
+       "GBPCHF",
+       "CHFJPY",
+       "NZDJPY"
+      ]
+     },
+     "1.0x": {
+      "pass": 5,
+      "of_offered": 15,
+      "instruments": [
+       "USDJPY",
+       "NZDUSD",
+       "EURGBP",
+       "AUDCAD",
+       "NZDJPY"
+      ]
+     },
+     "1.5x": {
+      "pass": 0,
+      "of_offered": 15,
+      "instruments": []
+     }
+    }
+   },
+   "feasibility_summary_pass_counts_0.5x/1x/1.5x": "Exness Standard Cent: 15/15/15; Exness Standard: 15/5/0; IC Markets Standard: 15/5/0",
+   "overlap": "S01 and S02 are one component.",
+   "complementarity": "Possible entry/exit filter for trend or reversion candidates."
+  }
+ ],
+ "class2_rules_overlays": [
+  {
+   "ids": [
+    "P07"
+   ],
+   "name": "Fixed-fractional ATR position sizing (round down to lot step; skip if below minimum lot)",
+   "role": "Baseline sizing rule of the risk engine",
+   "conditions": [
+    "Risk per trade fixed at 1% ($5); include spread/commission/expected slippage in the risk amount.",
+    "Round the computed volume DOWN to the broker's volume step; skip the trade if the result is below volume_min or if minimum-lot risk exceeds $5.",
+    "Owner-mandated rule; not a strategy and not counted toward the 10-15 target."
+   ],
+   "entries": [
+    {
+     "id": "P07",
+     "name": "Fixed-fractional risk per trade with ATR stops",
+     "family": "Portfolio / risk",
+     "specialist": "E",
+     "specialist_recommendation": "ADVANCE",
+     "evidence_status": "PARTIALLY VERIFIED",
+     "gate1_score": 52,
+     "gate2_rescore": 62,
+     "audit_verdict": "CONFIRM",
+     "audit_issues": [
+      "Not an empirical strategy; it is the owner's mandated sizing rule. Advancing it as the baseline sizing mechanism is appropriate, but it must not be counted as one of the 10-15 strategy survivors.",
+      "Evidence score 8/20; practitioner basis. Skip-if-below-min-lot and cost-inclusive risk are necessary additions."
+     ],
+     "specialist_rationale": "Not a strategy but the required sizing mechanism for the risk engine. Advance as the baseline sizing rule, with skip-if-below-min-lot and costs included in the risk amount."
+    }
+   ]
+  },
+  {
+   "ids": [
+    "P01",
+    "P02",
+    "M08"
+   ],
+   "name": "Volatility scaling / volatility targeting (ONE Gate 3 question)",
+   "role": "Risk overlay question",
+   "conditions": [
+    "Merged: P01 volatility targeting, P02 volatility-managed portfolios, M08 volatility-scaled momentum, plus the vol-scaling embedded in T01/T02.",
+    "Harvey et al. 2018: Sharpe effect negligible for fixed income, currencies and commodities; tail-risk reduction is the 'one unambiguous effect'. Kim et al. 2016 (via HLWZ) attribute TSM profits partly to volatility scaling.",
+    "Cederburg et al. 2020 and Barroso & Detzel 2021: real-time, cost-adjusted benefits often fail. M08 evidence is US equity momentum.",
+    "On standard accounts at 0.01 lot, scaling collapses to trade / no-trade; works as designed only on cent sizing or larger capital.",
+    "Gate 3 tests scaled vs unscaled versions of the same signals on APEX instruments, per broker profile."
+   ],
+   "entries": [
+    {
+     "id": "P01",
+     "name": "Volatility targeting",
+     "family": "Portfolio / risk",
+     "specialist": "E",
+     "specialist_recommendation": "ADVANCE",
+     "evidence_status": "VERIFIED",
+     "gate1_score": 73,
+     "gate2_rescore": 72,
+     "audit_verdict": "CHALLENGE",
+     "audit_issues": [
+      "Harvey et al. 2018 quotes re-checked: negligible Sharpe effect for 'bonds, currencies, and commodities' (intro) and 'fixed income, currencies, and commodities' (conclusion); reduces likelihood of extreme returns, 'one unambiguous effect'.",
+      "As an alpha claim it fails for APEX markets; as a tail-risk overlay it is plausible but untested on a 1-2 position retail book.",
+      "On standard accounts at 0.01 lot, inverse-vol scaling collapses to trade/no-trade; works as designed only on cent sizing or larger capital.",
+      "Overlaps M08 and P02 and the vol-scaling inside T01/T02 (TSMOM positions are already vol-scaled). HLWZ note Kim et al. (2016) attribute TSM profits partly to volatility scaling, which sits uneasily with Harvey's negligible Sharpe effect for FX/commodities.",
+      "Five of six authors at Man Group (vendor).",
+      "Recommendation: keep as a risk-overlay candidate for Gate 3 testing, labelled CONDITIONAL overlay, and count it once with M08/P02."
+     ],
+     "specialist_rationale": "Best-documented risk overlay in scope; robust tail reduction across 60+ assets. Advance as a risk-engine component, not as alpha. Granularity at $500 is the main implementation limit."
+    },
+    {
+     "id": "P02",
+     "name": "Volatility-managed portfolios (Moreira-Muir)",
+     "family": "Portfolio / risk",
+     "specialist": "E",
+     "specialist_recommendation": "CONDITIONAL",
+     "evidence_status": "VERIFIED",
+     "gate1_score": 64,
+     "gate2_rescore": 56,
+     "audit_verdict": "CONFIRM",
+     "audit_issues": [
+      "Correctly conditional; contrary real-time evidence recorded."
+     ],
+     "specialist_rationale": "Original claims verified, but independent critiques show the return benefit largely fails real-time/OOS tests except momentum. Keep only as a variant of the P01 overlay, not a separate survivor."
+    },
+    {
+     "id": "M08",
+     "name": "Volatility-scaled momentum ('Momentum has its moments')",
+     "family": "Momentum / risk",
+     "specialist": "B",
+     "specialist_recommendation": "CONDITIONAL",
+     "evidence_status": "VERIFIED",
+     "gate1_score": 66,
+     "gate2_rescore": 65,
+     "audit_verdict": "CHALLENGE",
+     "audit_issues": [
+      "Evidence is US equity cross-sectional momentum (Barroso & Santa-Clara 2015), transferred to FX/commodity time-series trend without direct evidence.",
+      "Overlaps P01/P02 volatility scaling. E reports contrary evidence (Cederburg et al. 2020; Barroso & Detzel 2021) that B did not check.",
+      "At 0.01-lot granularity on a standard account, scaling collapses to trade/no-trade. Treat as part of the P01 overlay question, not a separate conditional."
+     ],
+     "specialist_rationale": "Verified and strong for equity momentum, but it is a sizing overlay owned by Specialist E (Gate 1 grouped M08 with P01/P02 overlays). Hand to E; do not count as a separate momentum survivor."
+    }
+   ]
+  },
+  {
+   "ids": [
+    "P03"
+   ],
+   "name": "Risk-budget split (equal risk contribution / inverse volatility)",
+   "role": "Portfolio budgeting rule",
+   "conditions": [
+    "Only relevant when more than one position is open; at 2-4 positions it is a budgeting rule, not a performance source.",
+    "Must respect the 2% aggregate open-risk cap and 1% per trade."
+   ],
+   "entries": [
+    {
+     "id": "P03",
+     "name": "Equal risk contribution / risk parity; inverse volatility",
+     "family": "Portfolio / risk",
+     "specialist": "E",
+     "specialist_recommendation": "CONDITIONAL",
+     "evidence_status": "VERIFIED",
+     "gate1_score": 59,
+     "gate2_rescore": 60,
+     "audit_verdict": "CONFIRM",
+     "audit_issues": [
+      "Only relevant with more than one position."
+     ],
+     "specialist_rationale": "Sound diversification heuristic, verified, but at 2-4 positions it is a budgeting rule rather than a performance source. Conditional on the portfolio holding more than one position."
+    }
+   ]
+  },
+  {
+   "ids": [
+    "P06"
+   ],
+   "name": "Drawdown control (exposure cut on drawdown)",
+   "role": "Risk overlay",
+   "conditions": [
+    "Evidence (Kaminski & Lo 2014) supports loss-triggered de-risking only when returns are persistent; test only as an overlay on trend strategies.",
+    "Always subordinate to the hard 2.5% daily drawdown limit ($12.50); cannot loosen it.",
+    "Gate 1 citation mismatch: catalogue URL is the Man volatility-targeting page (see corrections log)."
+   ],
+   "entries": [
+    {
+     "id": "P06",
+     "name": "Drawdown control (exposure cut on drawdown)",
+     "family": "Portfolio / risk",
+     "specialist": "E",
+     "specialist_recommendation": "CONDITIONAL",
+     "evidence_status": "PARTIALLY VERIFIED",
+     "gate1_score": 46,
+     "gate2_rescore": 54,
+     "audit_verdict": "CONFIRM",
+     "audit_issues": [
+      "Citation mismatch confirmed by URL: Gate 1 URL is the Man volatility-targeting article. Evidence is Kaminski & Lo stop-loss paper, abstract-level."
+     ],
+     "specialist_rationale": "Evidence supports loss-triggered de-risking only when returns are persistent. Conditional: test only as an overlay on trend strategies, subordinate to the hard daily limit."
+    }
+   ]
+  },
+  {
+   "ids": [
+    "Q04"
+   ],
+   "name": "EWMA default volatility estimator (GARCH as challenger)",
+   "role": "Volatility estimator for sizing/stops",
+   "conditions": [
+    "EWMA is the default; no evidence GARCH improves trading outcomes over EWMA (Chincarini 2007; Romero & Opschoor 2026).",
+    "GARCH tested only as a Gate 3 challenger for the risk engine."
+   ],
+   "entries": [
+    {
+     "id": "Q04",
+     "name": "GARCH volatility forecasting",
+     "family": "Statistical model / volatility",
+     "specialist": "D",
+     "specialist_recommendation": "CONDITIONAL",
+     "evidence_status": "PARTIALLY VERIFIED",
+     "gate1_score": 67,
+     "gate2_rescore": 62,
+     "audit_verdict": "CONFIRM",
+     "audit_issues": [
+      "Estimator choice, not a strategy; EWMA default reasonable."
+     ],
+     "specialist_rationale": "Sound forecasting model, but no evidence it improves trading outcomes over EWMA. Use EWMA as the default volatility estimator; test GARCH only as a Gate 3 challenger for the risk engine."
+    }
+   ]
+  },
+  {
+   "ids": [
+    "X05"
+   ],
+   "name": "Novy-Marx & Velikov cost discipline",
+   "role": "Gate 3 evaluation rule",
+   "conditions": [
+    "Evaluate every candidate net of costs and turnover; prefer low-turnover implementations and buy/hold spreads.",
+    "Evaluation rule, not a strategy."
+   ],
+   "entries": [
+    {
+     "id": "X05",
+     "name": "Anomalies net of trading costs",
+     "family": "Execution / costs",
+     "specialist": "E",
+     "specialist_recommendation": "ADVANCE",
+     "evidence_status": "VERIFIED",
+     "gate1_score": 61,
+     "gate2_rescore": 64,
+     "audit_verdict": "CONFIRM",
+     "audit_issues": [
+      "Novy-Marx & Velikov text re-checked: buy/hold spread most effective mitigation; 'only two of the strategies that have more than 50% one-sided monthly turnover' remain significant; equal-weighted costs 'generally two to three times higher'.",
+      "US equity anomalies; transfer as an evaluation principle is reasonable.",
+      "It is a Gate 3 evaluation rule, not a strategy; do not count it among strategy survivors."
+     ],
+     "specialist_rationale": "Strong methodological basis for cost-aware evaluation and turnover control in Gate 3."
+    }
+   ]
+  },
+  {
+   "ids": [
+    "X03"
+   ],
+   "name": "FX liquidity and cost-model reference (Karnaukh, Ranaldo & Soderlind)",
+   "role": "Cost-model reference",
+   "conditions": [
+    "Input to the Gate 3 cost model (spreads widen in stress, at rollover and news); replace with broker-measured spreads when available."
+   ],
+   "entries": [
+    {
+     "id": "X03",
+     "name": "FX liquidity measurement and cost modelling",
+     "family": "Execution / costs",
+     "specialist": "E",
+     "specialist_recommendation": "CONDITIONAL",
+     "evidence_status": "PARTIALLY VERIFIED",
+     "gate1_score": 57,
+     "gate2_rescore": 61,
+     "audit_verdict": "CONFIRM",
+     "audit_issues": [],
+     "specialist_rationale": "Not a strategy; input to Gate 3 cost model. Conditional as a modelling reference."
+    }
+   ]
+  },
+  {
+   "ids": [
+    "F-broker-profiles"
+   ],
+   "name": "Broker feasibility gate (broker-agnostic profile)",
+   "role": "Pre-trade feasibility gate",
+   "conditions": [
+    "Reads contract size, min lot, lot step, tick value, stops level, swaps and trading hours live from MT5 symbol info into a broker profile.",
+    "Order: offered -> min-lot risk + round-trip cost <= $5 budget -> stop >= stops level -> size floored to volume step -> skip if below volume_min.",
+    "Fail closed: missing sizing fields block the instrument; no defaults.",
+    "Profiles evaluated in Gate 2: Exness Standard Cent, Exness Standard, IC Markets Standard (documentation-based, non-authoritative until reconciled with a live MT5 snapshot).",
+    "Proposed as a future ADR; no repository change made."
+   ],
+   "entries": []
+  }
+ ],
+ "class3_diagnostics_benchmarks": [
+  {
+   "id": "T03",
+   "name": "TSMOM critique: predictability vs historical mean (Huang, Li, Wang & Zhou 2020)",
+   "family": "Trend-following (evidence check)",
+   "specialist": "A",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 64,
+   "gate2_rescore": 60,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Correctly eliminated as a candidate and retained as a mandatory Gate 3 benchmark.",
+    "47/55 t<1.65, pooled t 4.34 vs 12.53/4.83 re-checked."
+   ],
+   "specialist_rationale": "Not a tradable strategy; eliminate as a candidate but retain as a mandatory Gate 3 control: any trend survivor must beat a static historical-mean benchmark and be judged on timing value, not raw profit.",
+   "label": "Huang-Li-Wang-Zhou historical-mean (TSH) benchmark",
+   "role": "Mandatory benchmark: any trend candidate must beat a static historical-mean rule and be judged on timing value."
+  },
+  {
+   "id": "T07",
+   "name": "Data-snooping-adjusted technical rules (Sullivan, Timmermann & White 1999)",
+   "family": "Trend-following (evidence check)",
+   "specialist": "A",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 59,
+   "gate2_rescore": 46,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Methodology, not a strategy; retain for multiple-testing control."
+   ],
+   "specialist_rationale": "Not a strategy. Eliminate as candidate; retain as Gate 3 methodology (Reality Check / data-snooping control).",
+   "label": "Sullivan-Timmermann-White Reality Check / data-snooping control",
+   "role": "Gate 3 multiple-testing control, together with deflated Sharpe ratio and logged trial counts."
+  },
+  {
+   "id": "M07",
+   "name": "Momentum crashes and crash risk",
+   "family": "Momentum (risk)",
+   "specialist": "B",
+   "specialist_recommendation": "CONDITIONAL",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 66,
+   "gate2_rescore": 70,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Risk diagnostic, not a strategy. Score 70 reflects evidence quality, not tradability. Keep as a Gate 3 stress-test requirement."
+   ],
+   "specialist_rationale": "Not a standalone strategy; retain as a risk requirement: any momentum/carry component must be stress-tested for panic-state crashes, and carry crash risk cannot be diversified away in a 1-2 position book. Dynamic weighting itself is a sizing overlay for Specialist E.",
+   "label": "Momentum/carry crash stress test",
+   "role": "Gate 3 risk requirement: momentum and carry components must be stress-tested for panic-state crashes; crash risk cannot be diversified away in a 1-2 position book."
+  }
+ ],
+ "combination_hypotheses": [
+  {
+   "id": "T12",
+   "hypothesis": "T02 + M03 trend and carry combination; test only if both pass individually."
+  }
+ ],
+ "report_c_eliminations": [
+  {
+   "id": "T04",
+   "name": "Volatility-estimator and trading-rule variants of TSMOM (Baltas & Kosowski)",
+   "family": "Trend-following",
+   "specialist": "A",
+   "specialist_recommendation": "CONDITIONAL",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 64,
+   "gate2_rescore": 54,
+   "reason": "Useful design guidance (prefer lower-turnover trend rules; efficient vol estimators) but not a separate strategy. Fold into the T02 trend engine as an implementation option.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Duplicate / variant / combination, not a separate candidate",
+   "director_note": "Design guidance only (lower-turnover rules, vol estimators); may inform the T02 implementation and the Q04 estimator choice.",
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Design guidance only; abstract-level. Fold into T02 as A proposes.",
+    "Same paper is P08's source (Baltas & Kosowski); count once."
+   ],
+   "evidence_checked": "Abstract via Semantic Scholar (DOI 10.1002/9781119599364.ch3). Full text/SSRN PDF not accessible (SSRN Cloudflare challenge)."
+  },
+  {
+   "id": "T05",
+   "name": "EWMAC multi-speed trend (Carver)",
+   "family": "Trend-following",
+   "specialist": "A",
+   "specialist_recommendation": "CONDITIONAL",
+   "evidence_status": "UNVERIFIED",
+   "gate1_score": 62,
+   "gate2_rescore": 52,
+   "reason": "Same exposure as T02 with a different filter; treat as an alternative signal implementation inside the trend engine, restricted to slow speeds. Not an independent survivor.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Duplicate / variant / combination, not a separate candidate",
+   "director_note": "EWMAC is an alternative signal implementation of the same trend exposure; slow speeds only.",
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Practitioner source, unverified; acceptable only as a signal variant inside the trend engine, not a survivor."
+   ],
+   "evidence_checked": "Carver blog post on EWMAC forecast scalars (practitioner, no performance tables). Man AHL 'Need for Speed' (MAC models used at Man AHL ~three decades) read for institutional context."
+  },
+  {
+   "id": "T06",
+   "name": "Moving-average and trading-range break rules (Brock, Lakonishok & LeBaron 1992)",
+   "family": "Trend-following",
+   "specialist": "A",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 59,
+   "gate2_rescore": 39,
+   "reason": "Equity-index evidence that did not survive out-of-sample; superseded by T02/T05 as trend implementations.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Decayed / failed out of sample",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Equity DJIA evidence; OOS failure documented by STW."
+   ],
+   "evidence_checked": "BLL 1992 original not opened (closed access). Read STW 1999 (LSE DP303 PDF), which re-examines BLL on the same data and out of sample."
+  },
+  {
+   "id": "T08",
+   "name": "Donchian channel breakout (Turtle-style)",
+   "family": "Trend-following / breakout",
+   "specialist": "A",
+   "specialist_recommendation": "CONDITIONAL",
+   "evidence_status": "UNVERIFIED",
+   "gate1_score": 60,
+   "gate2_rescore": 44,
+   "reason": "Plausible breakout expression of trend but no verified standalone evidence; test in Gate 3 only as an alternative signal within the trend engine, benchmarked against T02.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Duplicate / variant / combination, not a separate candidate",
+   "director_note": "Audit challenge: record as one trend-signal variant together with B05, not a conditional survivor.",
+   "parked_later_track": false,
+   "audit_verdict": "CHALLENGE",
+   "audit_issues": [
+    "No verified standalone evidence, and channel-breakout rules sit inside FX technical-rule sets whose performance decayed (HSZ 2016; Hutchinson et al. 2022 RIBAF).",
+    "Inconsistent with B05, the same channel-breakout idea, which A eliminated as a duplicate of T08. Both should be recorded as one trend-signal variant, not as a conditional survivor."
+   ],
+   "evidence_checked": "No primary Turtle/Donchian performance source located or opened. Related: ZPB 2025 crypto Donchian ensemble abstract (RePEc); HSZ 2016 includes 3,000 channel-breakout rules in FX."
+  },
+  {
+   "id": "T10",
+   "name": "Multi-speed trend with volatility scaling (institutional CTA style)",
+   "family": "Trend-following",
+   "specialist": "A",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 60,
+   "gate2_rescore": 53,
+   "reason": "Not a distinct strategy; duplicates T02/T05. Eliminate as separate candidate, use Man findings as cost/speed context.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Duplicate / variant / combination, not a separate candidate",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Duplicate of T02/T05.",
+    "Citation mismatch confirmed: Gate 1 URL is Man 'The impact of volatility targeting', not a multi-speed trend source. A flagged it."
+   ],
+   "evidence_checked": "Man AHL 'The Need for Speed in Trend-Following Strategies' (man.com) text; Man 'Trend Following Deep Dive' intro. Gate 1 URL pointed to a vol-targeting piece."
+  },
+  {
+   "id": "T11",
+   "name": "Dual moving-average crossover (single market)",
+   "family": "Trend-following",
+   "specialist": "A",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "UNVERIFIED",
+   "gate1_score": 57,
+   "gate2_rescore": 38,
+   "reason": "Duplicate, no independent evidence; subsumed by multi-speed trend.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Duplicate / variant / combination, not a separate candidate",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Duplicate single-market MA crossover."
+   ],
+   "evidence_checked": "No independent source; covered by BLL 1992 / STW 1999 (equity) and HSZ 2016 (FX MA rules)."
+  },
+  {
+   "id": "T12",
+   "name": "Trend + carry combination",
+   "family": "Trend-following / carry",
+   "specialist": "A",
+   "specialist_recommendation": "CONDITIONAL",
+   "evidence_status": "UNVERIFIED",
+   "gate1_score": 55,
+   "gate2_rescore": 41,
+   "reason": "Defer to Specialist B for carry evidence; do not count as a trend survivor.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Duplicate / variant / combination, not a separate candidate",
+   "director_note": "Audit challenge: record as a Gate 3 combination hypothesis (T02 + M03), not a candidate in its own right.",
+   "parked_later_track": false,
+   "audit_verdict": "CHALLENGE",
+   "audit_issues": [
+    "Unverified by A and deferred to B. B did not assess a trend+carry combination directly.",
+    "Should be recorded as a Gate 3 combination hypothesis of T02 + M03, not as a conditional survivor in its own right."
+   ],
+   "evidence_checked": "No dedicated trend+carry primary source opened in this lane (carry is Specialist B scope)."
+  },
+  {
+   "id": "M01",
+   "name": "Cross-sectional equity momentum",
+   "family": "Momentum",
+   "specialist": "B",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "CITATION PROBLEM",
+   "gate1_score": 60,
+   "gate2_rescore": 54,
+   "reason": "Foundational evidence for momentum, but it is an equity strategy outside the APEX universe and needs a wide cross-section. Keep as background literature only.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Outside APEX universe / not transferable",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Equity cross-section outside universe.",
+    "Citation mismatch confirmed: DOI 10.1111/jofi.12021 is Asness-Moskowitz-Pedersen 2013 'Value and Momentum Everywhere', not Jegadeesh-Titman 1993."
+   ],
+   "evidence_checked": "Opened Jegadeesh & Titman (1993), Journal of Finance 48(1), 65-91, JSTOR copy (bauer.uh.edu mirror via Wayback). Catalogue URL https://doi.org/10.1111/jofi.12021 resolves to Asness, Moskowitz & Pedersen (2013) 'Value and Momentum Everywhere', not to Jegadeesh-Titman; the correct JT DOI is 10.1111/j.1540-6261.1993.tb04702.x."
+  },
+  {
+   "id": "M02",
+   "name": "Currency cross-sectional momentum",
+   "family": "Momentum",
+   "specialist": "B",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 58,
+   "gate2_rescore": 45,
+   "reason": "Eliminated as a standalone cross-sectional strategy (needs many currencies; not capturable with 2-4 small positions). CORRECTION: the specialist's statement that developed-currency momentum is 'basically non-existent' after costs overstates the source. BIS WP 366 Table A.13 (15 developed countries, after costs): MOM(3,1) 3.32% p.a. [t 2.05], significant, alongside MOM(1,1) 0.79% [t 0.44]. Kept visible as a minority finding; its time-series analogue overlaps T01/T02.",
+   "reason_corrected_by_audit": true,
+   "specialist_reason_original": "Headline ~10% p.a. comes from broad samples incl. emerging currencies and before costs; in developed currencies net returns are near zero. Not capturable with 2-4 small positions. Its near-zero correlation with carry is noted for completeness but does not rescue executability.",
+   "reason_category": "Needs broad cross-section; reason corrected by audit",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CHALLENGE",
+   "audit_issues": [
+    "Elimination as a standalone cross-sectional strategy is reasonable (needs many currencies).",
+    "But the stated reason overstates: BIS WP 366 Table A.13 (15 developed countries, after costs) shows MOM(3,1) 3.32% p.a. [t 2.05], significant, alongside MOM(1,1) 0.79% [t 0.44]. B quotes this cell but summarises the result as 'basically non-existent'.",
+    "Minority finding: 3-month formation FX momentum in developed currencies survives costs in-sample. Keep visible; the time-series analogue overlaps T01/T02."
+   ],
+   "evidence_checked": "Opened Menkhoff, Sarno, Schmeling & Schrimpf, 'Currency Momentum Strategies', BIS Working Papers No 366 (December 2011), the working-paper version of JFE 106(3) 2012. Published JFE version not opened; numbers may differ slightly."
+  },
+  {
+   "id": "M04",
+   "name": "Value and momentum everywhere",
+   "family": "Momentum / value",
+   "specialist": "B",
+   "specialist_recommendation": "CONDITIONAL",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 69,
+   "gate2_rescore": 62,
+   "reason": "Verified, high-quality cross-asset evidence, but it is a portfolio result. CONDITIONAL only as a design principle (value and momentum diversify each other) and as time-series analogues for Gate 3; not as a cross-sectional strategy. Overlaps Specialist A on time-series momentum - director should dedupe.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Duplicate / variant / combination, not a separate candidate",
+   "director_note": "Design principle only (value and momentum diversify); time-series analogues overlap trend.",
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Design principle only. Overlaps trend (A) and FX momentum. Do not count as a separate survivor.",
+    "Post-2013 decay evidence is a practitioner blog (Alpha Architect)."
+   ],
+   "evidence_checked": "Opened Asness, Moskowitz & Pedersen (2013), 'Value and Momentum Everywhere', Journal of Finance 68(3), published version (Lasse Pedersen NYU page via Wayback)."
+  },
+  {
+   "id": "M05",
+   "name": "FX value (PPP / real exchange rate reversion)",
+   "family": "Value",
+   "specialist": "B",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 58,
+   "gate2_rescore": 44,
+   "reason": "Weak standalone significance, very slow horizon incompatible with the stop/risk limits, and out-of-sample doubts. At most a slow macro context variable, not a strategy.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Weak evidence / horizon incompatible with stops",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Marginal standalone significance; multi-year horizon incompatible with stops."
+   ],
+   "evidence_checked": "Opened AMP (2013) JF published version; FX value defined there as 5-year PPP change (section A, value measures) and results in Table I Panel B. Broader FX value literature (e.g., PPP-based studies) not opened."
+  },
+  {
+   "id": "M06",
+   "name": "Cryptocurrency momentum and risk factors",
+   "family": "Momentum",
+   "specialist": "B",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 54,
+   "gate2_rescore": 43,
+   "reason": "Real cross-sectional crypto evidence, but unusable with one coin and infeasible at min lot on $500.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Outside APEX universe / not transferable",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Needs many coins; BTC min-lot infeasible on standard accounts."
+   ],
+   "evidence_checked": "Opened Liu, Tsyvinski & Wu, 'Common Risk Factors in Cryptocurrency', NBER WP 25882 (working-paper version of JF 77(2) 2022). Also opened Liu & Tsyvinski, 'Risks and Returns of Cryptocurrency', NBER WP 24877 for single-coin time-series momentum context."
+  },
+  {
+   "id": "M10",
+   "name": "Combining mean reversion and momentum in FX",
+   "family": "Momentum / mean reversion",
+   "specialist": "B",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 35,
+   "gate2_rescore": 21,
+   "reason": "Unvalidated tutorial with look-ahead in the reversal feature. Eliminate.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Unvalidated source / look-ahead",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Tutorial; look-ahead in full-sample normalisation."
+   ],
+   "evidence_checked": "Opened QuantConnect tutorial 'Combining Mean Reversion and Momentum in Forex Market' (03 Method) raw GitHub page."
+  },
+  {
+   "id": "M11",
+   "name": "Factor timing with valuation and momentum",
+   "family": "Momentum / value",
+   "specialist": "B",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 45,
+   "gate2_rescore": 38,
+   "reason": "About timing equity factor allocations; outside APEX markets. Eliminate as a strategy candidate.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Outside APEX universe / not transferable",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Equity factor timing."
+   ],
+   "evidence_checked": "Opened Research Affiliates, 'Factor Timing: Keep It Simple' (Michael Aked, April 2021), full PDF."
+  },
+  {
+   "id": "R01",
+   "name": "Distance-method pairs trading",
+   "family": "Mean reversion / pairs",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 55,
+   "gate2_rescore": 45,
+   "reason": "Historically real in US equities but decayed; no verified transfer to our markets; poor fit with min-lot constraints.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Decayed / failed out of sample",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Equity pairs decay."
+   ],
+   "evidence_checked": "GGR (2006) RFS abstract via RePEc/IDEAS; NBER WP 7032 (1999) abstract. Full text/tables not accessible (SSRN bot wall, publisher paywall)."
+  },
+  {
+   "id": "R02",
+   "name": "Pairs trading decay (Do & Faff 2010)",
+   "family": "Mean reversion / pairs (evidence check)",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 52,
+   "gate2_rescore": 44,
+   "reason": "Verified decay evidence; not a candidate strategy in its own right.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Decayed / failed out of sample",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Do & Faff 2012 abstract re-checked: ~30 bp/month for refined industry pairs after costs; largely unprofitable after 2002. Sample 1963-2009."
+   ],
+   "evidence_checked": "Do & Faff (2010) FAJ abstract via UQ eSpace (primary abstract). Do & Faff (2012) JFR abstract via UQ eSpace."
+  },
+  {
+   "id": "R03",
+   "name": "Recent sector-ETF pairs replication (Papers With Backtest)",
+   "family": "Mean reversion / pairs (evidence check)",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 33,
+   "gate2_rescore": 30,
+   "reason": "Post-2010 losses after modest costs.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Negative or decayed after costs",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Secondary replication, negative after costs."
+   ],
+   "evidence_checked": "PWB article page 'Statistical Arbitrage: What Pairs Trading Still Pays, on 27 Years of ETFs' (practitioner replication, not peer-reviewed)."
+  },
+  {
+   "id": "R05",
+   "name": "Copula pairs trading",
+   "family": "Mean reversion / pairs",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 45,
+   "gate2_rescore": 37,
+   "reason": "After costs the edge is ~5 bp/month in equities.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Negative or decayed after costs",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "Rad, Low & Faff (2016) abstract via UQ eSpace."
+  },
+  {
+   "id": "R06",
+   "name": "Ornstein-Uhlenbeck residual statistical arbitrage (Avellaneda & Lee)",
+   "family": "Mean reversion / statistical arbitrage",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 45,
+   "gate2_rescore": 42,
+   "reason": "Equity cross-sectional method, not portable to our universe or constraints.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Outside APEX universe / not transferable",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "Avellaneda & Lee (2010) Quantitative Finance published PDF (full text, abstract)."
+  },
+  {
+   "id": "R07",
+   "name": "Gold-silver long-run relationship / ratio reversion",
+   "family": "Mean reversion / pairs",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 44,
+   "gate2_rescore": 29,
+   "reason": "Unstable relationship, no costed rule evidence, and both legs infeasible under constraints.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Unstable relationship and infeasible at min lot",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Both legs infeasible on standard accounts."
+   ],
+   "evidence_checked": "Baur & Tran (2014) abstract via Springer/IDEAS. Caporale, Fons Palomares & Gil-Alana (2026) abstract via Brunel repository. Escribano & Granger (1998) abstract via OpenAlex."
+  },
+  {
+   "id": "R08",
+   "name": "Short-horizon reversal",
+   "family": "Mean reversion",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 44,
+   "gate2_rescore": 34,
+   "reason": "FX evidence points to short-horizon momentum rather than reversal, and cost-adjusted intraday reversal is negative.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Negative or decayed after costs",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "Raza, Marshall & Visaltanachoti (2014) abstract via PWB summary page. Krohn, Mueller & Whelan (2024) full paper (Nov 2022 version). Lehmann/Jegadeesh equity originals not opened."
+  },
+  {
+   "id": "R10",
+   "name": "RSI / oscillator mean reversion",
+   "family": "Mean reversion",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 35,
+   "gate2_rescore": 37,
+   "reason": "No verified evidence for contrarian RSI after costs.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "No verified evidence",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Coakley RSI implementation is continuation; verified."
+   ],
+   "evidence_checked": "Coakley, Marzano & Nankervis (2016) full text."
+  },
+  {
+   "id": "R11",
+   "name": "FX intraday seasonality around fixings",
+   "family": "Mean reversion / intraday",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 51,
+   "gate2_rescore": 53,
+   "reason": "Robust pattern but negative after costs for takers. Useful as an execution-timing/avoidance input, not a strategy.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Negative or decayed after costs",
+   "director_note": "Retain as an execution-timing note (fixing-time effects), not a strategy.",
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Negative after costs for takers; retain as execution-timing note."
+   ],
+   "evidence_checked": "Krohn, Mueller & Whelan, 'Foreign Exchange Fixings and Returns Around the Clock', full paper (Paris December 2022 version; published JF 79(1) 2024)."
+  },
+  {
+   "id": "R12",
+   "name": "VWAP mean reversion (intraday)",
+   "family": "Mean reversion",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "UNVERIFIED",
+   "gate1_score": 34,
+   "gate2_rescore": 27,
+   "reason": "No verifiable evidence.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "No verified evidence",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "Puravida Edge ICT summary page (practitioner)."
+  },
+  {
+   "id": "B01",
+   "name": "Opening range breakout (stocks in play)",
+   "family": "Breakout",
+   "specialist": "A",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 42,
+   "gate2_rescore": 39,
+   "reason": "Evidence is equity-specific and relies on cross-sectional stock selection; not transferable to our markets.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Outside APEX universe / not transferable",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "US equity 'stocks in play' ORB; not transferable."
+   ],
+   "evidence_checked": "Abstract via RePEc (SFI RP 24-98)."
+  },
+  {
+   "id": "B02",
+   "name": "Volatility-contraction breakout (squeeze)",
+   "family": "Breakout / volatility expansion",
+   "specialist": "A",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "UNVERIFIED",
+   "gate1_score": 40,
+   "gate2_rescore": 25,
+   "reason": "No verified evidence.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "No verified evidence",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "No verified evidence."
+   ],
+   "evidence_checked": "No primary evidence source found; Gate 1 source is a generic strategy library."
+  },
+  {
+   "id": "B03",
+   "name": "ATR / volatility breakout (open +/- k*ATR)",
+   "family": "Breakout / volatility expansion",
+   "specialist": "A",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "UNVERIFIED",
+   "gate1_score": 40,
+   "gate2_rescore": 25,
+   "reason": "No verified evidence; intraday cost concerns.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "No verified evidence",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "No verified evidence. Mahadzva 2026 ORB preprint (SSRN 7435081) found volatility-breakout combinations rejected after holdout/WFE checks; consistent."
+   ],
+   "evidence_checked": "No primary evidence source found."
+  },
+  {
+   "id": "B04",
+   "name": "Inside-bar / NR7 narrow-range breakout",
+   "family": "Breakout",
+   "specialist": "A",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "UNVERIFIED",
+   "gate1_score": 39,
+   "gate2_rescore": 27,
+   "reason": "No verified evidence.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "No verified evidence",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "No verified evidence."
+   ],
+   "evidence_checked": "No primary evidence source found."
+  },
+  {
+   "id": "B05",
+   "name": "Trading-range breakout (channel)",
+   "family": "Breakout",
+   "specialist": "A",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 57,
+   "gate2_rescore": 37,
+   "reason": "Duplicate of T08 with evidence of OOS decay; eliminate as separate candidate.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Duplicate / variant / combination, not a separate candidate",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Duplicate of T08. See T08 challenge on inconsistent labelling."
+   ],
+   "evidence_checked": "Via STW 1999 (BLL trading-range break rules, DJIA) and HSZ 2016 (FX channel breakout rules)."
+  },
+  {
+   "id": "S03",
+   "name": "Algorithmic chart patterns (Lo, Mamaysky & Wang 2000)",
+   "family": "Market structure / price action",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 45,
+   "gate2_rescore": 39,
+   "reason": "Shows objective pattern detection is possible, but no costed, market-relevant edge.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "No verified evidence",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "LMW (2000) abstract via MIT page; secondary summary (Tradicted) for counts."
+  },
+  {
+   "id": "S04",
+   "name": "Fair value gap (FVG) retest",
+   "family": "Market structure / SMC",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 31,
+   "gate2_rescore": 31,
+   "reason": "Independent tests: Tangirala (2026, SSRN, S&P 500 daily 2010-2026): 'none of the 44 detectors beats random entry at any horizon'; for liquidity-sweep detectors 'a true edge of 30-50 basis points cannot yet be ruled out'. Mahadzva (2026, SSRN, G10 FX H1/M15, MT5 broker feed): 'no evidence that ICT/SMC concepts work as literally taught'; every strategy Deflated Sharpe 0.00 (via SetupBook summary). Tickfloor (crypto 1h 2017-2025) negative vs long benchmark. Puravida (MNQ/gold 5m, 12 months) reports PF 1.2-1.5 but small samples.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "SMC/price action: independent tests negative or absent",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Mahadzva 2026 abstract (SSRN API): 'no evidence that ICT/SMC concepts work as literally taught'; CHoCH+FVG fade results fail DSR at every defensible trial count.",
+    "Minority: fade direction significant OOS on EURUSD H1 (p=0.0192) and AUDUSD H1 (p=0.0074) before deflation; keep visible as a hypothesis, not a survivor."
+   ],
+   "evidence_checked": "Tickfloor ICT page; Tangirala project page; Puravida Edge summary; SetupBook summary of Mahadzva (2026). SSRN PDFs blocked."
+  },
+  {
+   "id": "S05",
+   "name": "Order blocks",
+   "family": "Market structure / SMC",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 28,
+   "gate2_rescore": 30,
+   "reason": "No better than placebo candles in the controlled test.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "SMC/price action: independent tests negative or absent",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Placebo tests negative."
+   ],
+   "evidence_checked": "Trader Markus order block test page; Tickfloor; Puravida."
+  },
+  {
+   "id": "S06",
+   "name": "Liquidity sweeps (stop hunts)",
+   "family": "Market structure / SMC",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 31,
+   "gate2_rescore": 34,
+   "reason": "Textbook reversal direction not supported in FX; at best a weak, unresolved effect.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "SMC/price action: independent tests negative or absent",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Mahadzva: sweep mechanisms chose continuation in 65 of 66 fold-selections.",
+    "Minority: Tangirala (S&P 500 daily) says for the two best-measured liquidity-sweep detectors a 30-50 bp edge cannot be ruled out."
+   ],
+   "evidence_checked": "Tickfloor; Tangirala page; Puravida; SetupBook summary of Mahadzva; Osler SR125."
+  },
+  {
+   "id": "S07",
+   "name": "Break of structure / change of character",
+   "family": "Market structure / SMC",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 29,
+   "gate2_rescore": 30,
+   "reason": "Negative test; duplicates breakout logic.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "SMC/price action: independent tests negative or absent",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "Tickfloor ICT page."
+  },
+  {
+   "id": "S08",
+   "name": "ICT Silver Bullet / kill zones / OTE",
+   "family": "Market structure / SMC",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 23,
+   "gate2_rescore": 26,
+   "reason": "No verified positive evidence.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "SMC/price action: independent tests negative or absent",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "Puravida Edge summary."
+  },
+  {
+   "id": "S09",
+   "name": "SMC combined 'perfect setup'",
+   "family": "Market structure / SMC",
+   "specialist": "C",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 25,
+   "gate2_rescore": 22,
+   "reason": "Sample too small; components unsupported.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "SMC/price action: independent tests negative or absent",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Babayans 2026 abstract (SSRN API) re-checked: 'Timing contributes nothing'; net returns positive only in 2021-2026 and never significant; author developed the indicator and teaches SMC courses (conflict declared). Also: 'A trend filter alone is not a viable strategy once financing is charged' (spot gold, 1-minute), minority evidence relevant to intraday trend."
+   ],
+   "evidence_checked": "Puravida Edge summary."
+  },
+  {
+   "id": "Q03",
+   "name": "Kalman filter for dynamic hedge ratios / trend",
+   "family": "Statistical model",
+   "specialist": "D",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "CITATION PROBLEM",
+   "gate1_score": 39,
+   "gate2_rescore": 26,
+   "reason": "Citation mismatch and no verified performance evidence; pairs implementation is infeasible under min-lot constraints.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "No verified evidence (citation mismatch)",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Citation mismatch confirmed: DOI 10.1080/14697680903124632 = Avellaneda & Lee (2010) 'Statistical arbitrage in the US equities market'."
+   ],
+   "evidence_checked": "[\"Crossref DOI 10.1080/14697680903124632 (catalogue URL)\", \"Elliott, van der Hoek & Malcolm (2004) 'Pairs Trading' working paper PDF\", \"Crossref DOI 10.1080/14697688.2016.1164886\"]"
+  },
+  {
+   "id": "Q05",
+   "name": "HAR-RV realised volatility",
+   "family": "Statistical model / volatility",
+   "specialist": "D",
+   "specialist_recommendation": "CONDITIONAL",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 65,
+   "gate2_rescore": 52,
+   "reason": "Credible forecasting model but adds data requirements without demonstrated sizing benefit over EWMA. Later research track.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Estimator, no benefit over EWMA; later research track",
+   "director_note": "Later research track: needs intraday data, no demonstrated sizing benefit over EWMA.",
+   "parked_later_track": true,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Abstract only; estimator, not a strategy."
+   ],
+   "evidence_checked": "[\"Corsi (2009) 'A Simple Approximate Long-Memory Model of Realized Volatility', J. Financial Econometrics 7(2), abstract via EconPapers\"]"
+  },
+  {
+   "id": "Q06",
+   "name": "Bayesian online changepoint detection",
+   "family": "Statistical model / regime",
+   "specialist": "D",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 52,
+   "gate2_rescore": 37,
+   "reason": "Statistical detection method without trading evidence; at most a feature inside later ML research.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "No verified evidence",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "[\"Adams & MacKay (2007) 'Bayesian Online Changepoint Detection', arXiv 0710.3742 PDF\", \"Wood et al. (2022) Momentum Transformer, which uses CPD covariates (Exhibit 3)\"]"
+  },
+  {
+   "id": "L01",
+   "name": "ML asset pricing (trees, NNs)",
+   "family": "Machine learning",
+   "specialist": "D",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 53,
+   "gate2_rescore": 50,
+   "reason": "Strong evidence within US equities, but not applicable to APEX markets or constraints.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "ML: out of v1, parked as later research track",
+   "director_note": "Parked as a later research track; re-entry requires pre-registered protocol, simple baselines, cost stress, logged trials with PBO/DSR.",
+   "parked_later_track": true,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "[\"Gu, Kelly & Xiu 'Empirical Asset Pricing via Machine Learning', RFS 33(5) author-hosted PDF (dachxiu.chicagobooth.edu) and NBER w25398 abstract\"]"
+  },
+  {
+   "id": "L02",
+   "name": "Deep momentum networks",
+   "family": "Machine learning",
+   "specialist": "D",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 50,
+   "gate2_rescore": 47,
+   "reason": "Large gross gains, but cost-adjusted edge over simple TSMOM is marginal; complexity and turnover unjustified for v1.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "ML: out of v1, parked as later research track",
+   "director_note": "Parked as a later research track; re-entry requires pre-registered protocol, simple baselines, cost stress, logged trials with PBO/DSR.",
+   "parked_later_track": true,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Exhibit 8 (c = 10 bps) re-checked: LSTM+Reg Sharpe 0.912, Sgn(Returns) 0.861, LSTM -5.313."
+   ],
+   "evidence_checked": "[\"Lim, Zohren & Roberts 'Enhancing Time Series Momentum Strategies Using Deep Neural Networks', arXiv 1904.04912 PDF, Exhibits 2, 3, 8\"]"
+  },
+  {
+   "id": "L03",
+   "name": "Momentum Transformer",
+   "family": "Machine learning",
+   "specialist": "D",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 48,
+   "gate2_rescore": 45,
+   "reason": "Impressive gross diversified results, but FX legs and cost sensitivity undermine relevance for APEX.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "ML: out of v1, parked as later research track",
+   "director_note": "Parked as a later research track; re-entry requires pre-registered protocol, simple baselines, cost stress, logged trials with PBO/DSR.",
+   "parked_later_track": true,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Exhibit 10 re-checked: Decoder-Only TFT FX 0.28 at 0 bp, -0.02 at 1.5 bp, -0.32 at 3 bp; TFT CPD FX 0.24 to -0.09 at 1.5 bp."
+   ],
+   "evidence_checked": "[\"Wood, Giegerich, Roberts & Zohren 'Trading with the Momentum Transformer', arXiv 2112.08534v3 PDF, Exhibits 3 and 10\"]"
+  },
+  {
+   "id": "L04",
+   "name": "LSTM equity prediction",
+   "family": "Machine learning",
+   "specialist": "D",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 41,
+   "gate2_rescore": 28,
+   "reason": "Equity cross-sectional strategy whose edge decayed after 2010.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "ML: out of v1, parked as later research track",
+   "director_note": "Parked as a later research track; re-entry requires pre-registered protocol, simple baselines, cost stress, logged trials with PBO/DSR.",
+   "parked_later_track": true,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "[\"Fischer & Krauss (2018) EJOR 270(2), abstract via EconPapers\"]"
+  },
+  {
+   "id": "L05",
+   "name": "Trees/forests/DNN statistical arbitrage",
+   "family": "Machine learning",
+   "specialist": "D",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 40,
+   "gate2_rescore": 29,
+   "reason": "Equity stat-arb, pre-cost, declining; not applicable.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "ML: out of v1, parked as later research track",
+   "director_note": "Parked as a later research track; re-entry requires pre-registered protocol, simple baselines, cost stress, logged trials with PBO/DSR.",
+   "parked_later_track": true,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "[\"Krauss, Do & Huck (2017) EJOR 259(2), abstract via EconPapers\"]"
+  },
+  {
+   "id": "L06",
+   "name": "Deep reinforcement learning for trading",
+   "family": "Machine learning / RL",
+   "specialist": "D",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "VERIFIED",
+   "gate1_score": 42,
+   "gate2_rescore": 41,
+   "reason": "Positive in-paper results but short sample, no independent replication, high complexity.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "ML: out of v1, parked as later research track",
+   "director_note": "Parked as a later research track; re-entry requires pre-registered protocol, simple baselines, cost stress, logged trials with PBO/DSR.",
+   "parked_later_track": true,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "[\"Zhang, Zohren & Roberts 'Deep Reinforcement Learning for Trading', arXiv 1911.10107 PDF, Tables 1-2\", \"Gort et al. arXiv 2209.05559 abstract (crypto DRL backtest overfitting)\"]"
+  },
+  {
+   "id": "L07",
+   "name": "Meta-labelling",
+   "family": "Machine learning",
+   "specialist": "D",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "CITATION PROBLEM",
+   "gate1_score": 40,
+   "gate2_rescore": 28,
+   "reason": "No verified evidence; citation mismatch; later research track at most.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "ML: out of v1, parked as later research track",
+   "director_note": "Parked as a later research track; re-entry requires pre-registered protocol, simple baselines, cost stress, logged trials with PBO/DSR.",
+   "parked_later_track": true,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Citation mismatch confirmed: SSRN 2708678 = Lopez de Prado 'Building Diversified Portfolios that Outperform Out-of-Sample', not meta-labelling. Elimination for lack of evidence is acceptable, but the correct source (AFML 2018) was not checked; low priority."
+   ],
+   "evidence_checked": "[\"Crossref DOI 10.2139/ssrn.2708678 (catalogue URL)\", \"arXiv search for meta-labeling/meta-labelling: no trading-specific empirical study found\"]"
+  },
+  {
+   "id": "P04",
+   "name": "Hierarchical Risk Parity",
+   "family": "Portfolio / risk",
+   "specialist": "E",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 53,
+   "gate2_rescore": 44,
+   "reason": "Unnecessary at this portfolio size; simpler inverse-vol/ERC budgeting covers the same need.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Low value at this portfolio size / granularity",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Evidence from Wikipedia only, but elimination for <=4 positions is sound."
+   ],
+   "evidence_checked": "Bibliographic record confirmed (JPM 42(4) 59, 2016, doi 10.3905/jpm.2016.42.4.059). Primary PDF not accessible (SSRN 403). Claims read only via Wikipedia summary (secondary)."
+  },
+  {
+   "id": "P05",
+   "name": "Fractional Kelly sizing",
+   "family": "Portfolio / risk",
+   "specialist": "E",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "CITATION PROBLEM",
+   "gate1_score": 49,
+   "gate2_rescore": 49,
+   "reason": "Fractional Kelly is a reasonable caution about overbetting, but it conflicts with the fixed-risk rule and adds estimation risk. Do not use unless the owner approves replacing fixed 1% sizing.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Conflicts with fixed 1% risk rule",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Citation mismatch confirmed: pm-research JPM 36(4) 60-70 = Maillard, Roncalli & Teiletche 'The Properties of Equally Weighted Risk Contribution Portfolios'."
+   ],
+   "evidence_checked": "Catalogue URL for P05 points to Maillard-Roncalli-Teiletche ERC paper (JPM 36(4)), not a Kelly source. Checked instead: Thorp (2006), 'The Kelly Criterion in Blackjack, Sports Betting, and the Stock Market', handbook chapter (gwern.net copy of the published chapter)."
+  },
+  {
+   "id": "P08",
+   "name": "Correlation-aware exposure limits",
+   "family": "Portfolio / risk",
+   "specialist": "E",
+   "specialist_recommendation": "CONDITIONAL",
+   "evidence_status": "UNVERIFIED",
+   "gate1_score": 51,
+   "gate2_rescore": 52,
+   "reason": "Sensible risk-engine rule but evidence not verified. Conditional pending source check; implement as simple currency concentration limits rather than estimated correlation optimisation.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Duplicate / variant / combination, not a separate candidate",
+   "director_note": "Audit challenge: unverified and same source as T04 (Baltas & Kosowski); portfolio-construction note only.",
+   "parked_later_track": false,
+   "audit_verdict": "CHALLENGE",
+   "audit_issues": [
+    "Unverified: E identified the source as Baltas & Kosowski but did not open it.",
+    "Same paper as T04, which A read at abstract level and treats as trend design guidance (pairwise-correlation weighting), not an exposure-limit rule.",
+    "Keep only as a portfolio-construction note; do not count separately."
+   ],
+   "evidence_checked": "Catalogue cites SSRN 2140091. Crossref/Semantic Scholar show that id corresponds to Baltas & Kosowski, 'Demystifying Time-Series Momentum Strategies: Volatility Estimators, Trading Rules and Pairwise Correlations' (later published as a book chapter). Paper itself not opened."
+  },
+  {
+   "id": "X01",
+   "name": "Almgren-Chriss optimal execution",
+   "family": "Execution / costs",
+   "specialist": "E",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "UNVERIFIED",
+   "gate1_score": 51,
+   "gate2_rescore": 37,
+   "reason": "Not relevant at retail minimum size.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Institutional execution, not retail MT5",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "Bibliographic record only (Journal of Risk 3(2), 2001, doi 10.21314/jor.2001.041). Paper not opened."
+  },
+  {
+   "id": "X02",
+   "name": "Avellaneda-Stoikov market making",
+   "family": "Execution / costs",
+   "specialist": "E",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "UNVERIFIED",
+   "gate1_score": 43,
+   "gate2_rescore": 30,
+   "reason": "Out of scope for a retail MT5 taker.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Institutional execution, not retail MT5",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "Bibliographic record only (Quantitative Finance 8(3), 2008, doi 10.1080/14697680701381228). Paper not opened."
+  },
+  {
+   "id": "X04",
+   "name": "Empirical trading cost estimates (Frazzini, Israel & Moskowitz)",
+   "family": "Execution / costs",
+   "specialist": "E",
+   "specialist_recommendation": "ELIMINATE",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 51,
+   "gate2_rescore": 43,
+   "reason": "Institutional equity costs do not represent retail CFD costs; broker documentation is the right source.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Outside APEX universe / not transferable",
+   "director_note": null,
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [],
+   "evidence_checked": "AQR abstract page for 'Trading Costs' (Frazzini, Israel & Moskowitz, 2018)."
+  },
+  {
+   "id": "X06",
+   "name": "Turnover buffering / rebalance thresholds",
+   "family": "Execution / costs",
+   "specialist": "E",
+   "specialist_recommendation": "CONDITIONAL",
+   "evidence_status": "PARTIALLY VERIFIED",
+   "gate1_score": 48,
+   "gate2_rescore": 44,
+   "reason": "Compatible with X05 turnover reduction but low standalone evidence and limited use at min-lot granularity.",
+   "reason_corrected_by_audit": false,
+   "specialist_reason_original": null,
+   "reason_category": "Low value at this portfolio size / granularity",
+   "director_note": "Compatible with X05 turnover control but moot at minimum-lot granularity.",
+   "parked_later_track": false,
+   "audit_verdict": "CONFIRM",
+   "audit_issues": [
+    "Practitioner code, no performance evidence; moot at min lot."
+   ],
+   "evidence_checked": "pysystemtrade source systems/buffering.py (github robcarver17): confirms a buffer (no-trade band) around target position with 'forecast' and 'position' methods. No performance evidence."
+  }
+ ],
+ "unresolved_disagreement_register": [
+  {
+   "id": "DR-01",
+   "topic": "Broker feasibility basis",
+   "positions": {
+    "A, B, C": "Used Gate 1 assumptions (oil 100 bbl/lot, min 0.01).",
+    "E": "Used IC Markets specs (oil/gas min 0.5 lot; silver 1,000 oz).",
+    "Owner": "Has since named Exness."
+   },
+   "audit": "Exness: USOIL/UKOIL 1000 BBL per lot, min 0.01 (10 bbl at min lot); silver 5000 oz; gold 100 oz. On Exness Standard only USDJPY and EURGBP fit $5 at 1x ATR.",
+   "director_handling": "Feasibility now uses the broker-agnostic model in F with three profiles (Exness Standard, Exness Standard Cent, IC Markets Standard). Documentation profiles are non-authoritative until reconciled with live MT5 symbol info.",
+   "resolving_test": "Load the owner's live MT5 broker profile and recompute the feasible universe per stop multiple.",
+   "status": "Method resolved (broker-agnostic); live specs pending"
+  },
+  {
+   "id": "DR-02",
+   "topic": "Cent account coverage",
+   "positions": {
+    "E": "Cent accounts make every instrument fit.",
+    "Audit / F": "Exness Standard Cent offers XAU, XAG, oil and BTC cent symbols but not natural gas; BTCUSDc is MT5-only and entity-dependent. Silver and oil cent contract sizes are derived, not confirmed per symbol."
+   },
+   "audit": "Gold cent ~ $1.35 at 1.5x ATR (secondary spec). Cent spreads 'from 0.3 pips'.",
+   "director_handling": "Recorded as an open owner decision; no control loosened.",
+   "resolving_test": "Owner decision on account type, plus MT5 Symbol Specification check of cent contract sizes, spreads and swaps.",
+   "status": "Open — owner decision"
+  },
+  {
+   "id": "DR-03",
+   "topic": "Oil feasibility for M09 and trend",
+   "positions": {
+    "B": "WTI/Brent pass the min-lot check under the 100-bbl assumption.",
+    "A": "Oil feasibility depends on contract size.",
+    "Audit / F": "On Exness Standard oil fails (~$28-29 at 1x ATR); on IC Markets ~ $139-146."
+   },
+   "audit": "M09's feasibility premise does not hold on Exness Standard.",
+   "director_handling": "M09 kept conditional, feasible only on Exness Standard Cent.",
+   "resolving_test": "Gate 3 runs M09 only on the cent profile with curve data; standard profiles skip oil via the feasibility gate.",
+   "status": "Resolved for profiling; depends on owner account decision"
+  },
+  {
+   "id": "DR-04",
+   "topic": "Volatility scaling (P01 / P02 / M08 and vol-scaling inside T01/T02)",
+   "positions": {
+    "A": "T01/T02 are vol-scaled TSMOM.",
+    "B": "M08 vol-scaled momentum is a conditional overlay (equity evidence).",
+    "E": "P01 advances as a tail-risk overlay; P02 conditional; cites Cederburg and Barroso & Detzel critiques.",
+    "Harvey et al. 2018": "Negligible Sharpe effect for fixed income, currencies and commodities; reduces extreme returns.",
+    "Kim et al. 2016 (via HLWZ)": "TSM profits are driven partly by volatility scaling."
+   },
+   "audit": "Same mechanism counted in three places; resolve as one overlay question.",
+   "director_handling": "Merged into ONE class-2 Gate 3 question: volatility scaling.",
+   "resolving_test": "Gate 3: scaled vs unscaled versions of T02/T01 (and M03 if tested) on APEX instruments, per profile, net of costs; compare Sharpe, max drawdown, tail loss (CVaR) and skew; check lot-granularity collapse on standard profiles.",
+   "status": "Open — Gate 3 test"
+  },
+  {
+   "id": "DR-05",
+   "topic": "Trend vs momentum overlap",
+   "positions": {
+    "A": "T01/T02/T04/T05/T08 are one exposure.",
+    "B": "M04 includes time-series analogues; M02 time-series analogue overlaps A.",
+    "D": "L02/L03/L06 are ML versions of TSMOM."
+   },
+   "audit": "Count one trend exposure; do not count M04, T01, T04, T05, T08 as separate survivors.",
+   "director_handling": "T02 is the trend reference and T01 the baseline; T04, T05, T08, M04 eliminated as separate candidates (variants).",
+   "resolving_test": "Gate 3 signal-correlation check between trend variants; count one exposure in portfolio construction.",
+   "status": "Resolved by director classification"
+  },
+  {
+   "id": "DR-06",
+   "topic": "Trend + carry (T12)",
+   "positions": {
+    "A": "Conditional, unverified, deferred to B.",
+    "B": "Did not assess the combination directly."
+   },
+   "audit": "Record as a combination hypothesis for Gate 3, not a survivor.",
+   "director_handling": "T12 eliminated as a separate candidate; kept as combination hypothesis T02 + M03.",
+   "resolving_test": "Gate 3: only if T02 and M03 each pass individually, test the combination against each alone, net of swaps.",
+   "status": "Parked as combination hypothesis"
+  },
+  {
+   "id": "DR-07",
+   "topic": "P08 vs T04",
+   "positions": {
+    "E": "P08 correlation-aware exposure limits, source Baltas & Kosowski, unread.",
+    "A": "T04 same paper, trend design guidance."
+   },
+   "audit": "Same source; count once. P08 conditional unsupported as an exposure-limit rule.",
+   "director_handling": "Both eliminated as separate candidates; portfolio-construction note only.",
+   "resolving_test": "None required for Gate 3 unless currency-concentration limits are designed; then read Baltas & Kosowski in full.",
+   "status": "Resolved by director classification"
+  },
+  {
+   "id": "DR-08",
+   "topic": "Stop-loss evidence",
+   "positions": {
+    "A": "Uses Kaminski & Lo (stops help only with momentum).",
+    "E": "Uses Kaminski & Lo for P06."
+   },
+   "audit": "Consistent; same source, count once.",
+   "director_handling": "Counted once; P06 kept as class-2 overlay subordinate to the hard 2.5% daily limit.",
+   "resolving_test": "Gate 3 overlay test of P06 on trend candidates within the hard daily limit.",
+   "status": "Resolved (no conflict)"
+  },
+  {
+   "id": "DR-09",
+   "topic": "Hutchinson 2022 citations",
+   "positions": {
+    "A": "Cites RIBAF 63 'Technical trading rule profitability in currencies: It's all about momentum' (0.66 -> 0.06).",
+    "B": "Cites IRFA 'Are carry, momentum and value still there in currencies?' (+0.39 -> -0.32); cites IRFA volume 76."
+   },
+   "audit": "Two different papers by the same author team; not double counting, but not independent teams. Crossref gives IRFA volume 83.",
+   "director_handling": "Both kept as separate sources; recorded in corrections log (volume fix).",
+   "resolving_test": "None; bibliographic correction only.",
+   "status": "Resolved (citation note)"
+  },
+  {
+   "id": "DR-10",
+   "topic": "Scoring vs disposition",
+   "positions": {
+    "Specialists": "Total scores used within each family (e.g. M07 70 conditional diagnostic; P07 62 ADVANCE with evidence 8/20; T08 44 conditional vs B05 37 eliminated; R11 53 eliminated).",
+    "Audit": "Scores are not comparable across specialists as a ranking of tradability."
+   },
+   "audit": "Rank by disposition category (strategy / component / diagnostic / rule), not by total score.",
+   "director_handling": "Classification into three classes precedes any score; scores shown for information only.",
+   "resolving_test": "Gate 3 replaces judgement scores with net-of-cost OOS results.",
+   "status": "Resolved by director classification"
+  },
+  {
+   "id": "DR-11",
+   "topic": "Trend: portfolio-level vs single-asset evidence",
+   "positions": {
+    "A / HOP 2017, MOP 2012": "Diversified trend is profitable net of costs over a century (net Sharpe 0.76, 1880-2016; 0.41 in 2010-2016); positive in every decade.",
+    "HLWZ 2020": "Asset-by-asset TSM predictability is weak (47/55 assets t < 1.65); TSM performs about the same as a historical-mean strategy; single-asset Sharpe on APEX instruments ~0-0.14 (EUR/USD 0.03, GBP/USD 0.00, Gold 0.12). HLWZ concede the TSM strategy was profitable.",
+    "Constraint": "At most 2 full-risk positions, so the diversification behind 0.76 is unavailable."
+   },
+   "audit": "T02 relabelled trend reference, conditional; must beat the historical-mean benchmark and a long-only tilt.",
+   "director_handling": "T02 conditional trend reference; T01 baseline; T03 mandatory benchmark.",
+   "resolving_test": "Gate 3: T02 and T01 vs T03 historical-mean rule and buy-and-hold, per instrument and on the feasible 1-2 position portfolio, net of costs, with multiple-testing control.",
+   "status": "Open — Gate 3 test"
+  },
+  {
+   "id": "DR-12",
+   "topic": "Holding horizon vs stop size and $5 risk",
+   "positions": {
+    "A": "Verified trend evidence is daily-to-monthly; slow speeds lose less to costs; D1/H4 favoured.",
+    "Constraint": "Slow trend needs stops on the scale of D1 ATR, which exceed $5 at 0.01 lot on most instruments on standard profiles.",
+    "Shorter stops": "Intraday stops fit the $5 budget on more instruments, but intraday technical profits are largely removed by spreads (Frömmel & Lampaert 2016; Man AHL speed study)."
+   },
+   "audit": "Owner decision; no control loosened.",
+   "director_handling": "Left open for the owner; cent profile removes the conflict for offered instruments.",
+   "resolving_test": "Owner decision on account/horizon, then Gate 3 tests D1/H4 signals on feasible instruments per profile.",
+   "status": "Open — owner decision"
+  }
+ ],
+ "minority_findings": [
+  {
+   "n": 1,
+   "finding": "HLWZ 2020: TSM profit is real historically but close to a historical-mean strategy; per-asset predictability weak.",
+   "bears_on": "T02, T01, T03"
+  },
+  {
+   "n": 2,
+   "finding": "HOP 2017: 2010-2016 net Sharpe 0.41; 1-month signal gross Sharpe 0.06 in that decade.",
+   "bears_on": "T02"
+  },
+  {
+   "n": 3,
+   "finding": "BIS WP 366 Table A.13: developed-currency MOM(3,1) 3.32% p.a. [t 2.05] after costs (15 developed countries). M02 stays eliminated as a standalone cross-sectional strategy.",
+   "bears_on": "M02"
+  },
+  {
+   "n": 4,
+   "finding": "Mahadzva 2026: CHoCH+FVG fade significant OOS on EURUSD/AUDUSD H1 before deflation, but fails DSR.",
+   "bears_on": "S04, S07"
+  },
+  {
+   "n": 5,
+   "finding": "Mahadzva 2026: liquidity sweeps predict continuation, not reversal (65/66 fold selections).",
+   "bears_on": "S06"
+  },
+  {
+   "n": 6,
+   "finding": "Tangirala 2026: a 30-50 bp edge for two liquidity-sweep detectors cannot be ruled out (S&P 500 daily).",
+   "bears_on": "S06"
+  },
+  {
+   "n": 7,
+   "finding": "Puravida practitioner tests: small positive profit factors for some SMC setups, small samples.",
+   "bears_on": "S04-S09"
+  },
+  {
+   "n": 8,
+   "finding": "Babayans 2026: 'A trend filter alone is not a viable strategy once financing is charged' (gold intraday).",
+   "bears_on": "intraday trend, swaps"
+  },
+  {
+   "n": 9,
+   "finding": "Harvey et al. 2018 vs Kim et al. 2016 (via HLWZ): conflicting views on whether volatility scaling adds Sharpe for trend/FX/commodities.",
+   "bears_on": "volatility scaling (class 2)"
+  },
+  {
+   "n": 10,
+   "finding": "Cederburg et al. 2020 and Barroso & Detzel 2021: volatility-managed portfolios often fail to improve real-time, cost-adjusted performance.",
+   "bears_on": "P01, P02, M08"
+  },
+  {
+   "n": 11,
+   "finding": "Hutchinson et al. 2022 (IRFA): carry/momentum/value OOS Sharpe fell from +0.39 to -0.32 (abstract only).",
+   "bears_on": "M03, M02"
+  }
+ ],
+ "corrections_log_gate1": [
+  {
+   "id": "Q03",
+   "gate1_url": "https://www.tandfonline.com/doi/full/10.1080/14697680903124632",
+   "gate1_says": "State-space methods in pairs trading (practitioner/quant literature; no primary source retrieved in Gate 1)",
+   "url_resolves_to": "Avellaneda & Lee (2010), 'Statistical arbitrage in the US equities market', Quantitative Finance",
+   "confirmed_by": "Crossref DOI 10.1080/14697680903124632 (D, audit)",
+   "correction": "Remove the mismatched URL; correct Kalman source still to be identified (D suggests possibly de Moura, Pizzinga & Zubelli 2016). Disposition unchanged: eliminated."
+  },
+  {
+   "id": "L07",
+   "gate1_url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2708678",
+   "gate1_says": "Lopez de Prado, 'Advances in Financial Machine Learning' (2018) - not directly retrieved",
+   "url_resolves_to": "Lopez de Prado, 'Building Diversified Portfolios that Outperform Out-of-Sample' (SSRN 2708678)",
+   "confirmed_by": "Crossref / SSRN (D, audit)",
+   "correction": "Point to Advances in Financial Machine Learning (2018), meta-labelling chapter. Correct source not yet checked. Disposition unchanged: eliminated for v1, parked."
+  },
+  {
+   "id": "P05",
+   "gate1_url": "https://www.pm-research.com/content/iijpormgmt/36/4/60",
+   "gate1_says": "Kelly (1956) criterion; practitioner fractional use (Thorp) - not retrieved in Gate 1",
+   "url_resolves_to": "Maillard, Roncalli & Teiletche, 'The Properties of Equally Weighted Risk Contribution Portfolios', JPM 36(4) 60-70",
+   "confirmed_by": "Crossref (E, audit)",
+   "correction": "Point to Thorp (2006), 'The Kelly Criterion in Blackjack, Sports Betting, and the Stock Market' (read by E) or Kelly (1956). Disposition unchanged: eliminated."
+  },
+  {
+   "id": "P06",
+   "gate1_url": "https://www.man.com/insights/the-impact-of-volatility-targeting",
+   "gate1_says": "Practitioner risk management; CPPI-like rules",
+   "url_resolves_to": "Man Group, 'The impact of volatility targeting'",
+   "confirmed_by": "Catalogue URL (E, audit)",
+   "correction": "Point to Kaminski & Lo (2014), 'When do stop-loss rules stop losses?', Journal of Financial Markets 18, 234-254. Disposition: class 2 overlay."
+  },
+  {
+   "id": "T10",
+   "gate1_url": "https://www.man.com/insights/the-impact-of-volatility-targeting",
+   "gate1_says": "Man AHL / AQR trend-following research tradition (institutional)",
+   "url_resolves_to": "Man Group, 'The impact of volatility targeting' (same URL as P06)",
+   "confirmed_by": "Catalogue URL (A, audit)",
+   "correction": "Point to Man AHL, 'The Need for Speed in Trend-Following Strategies' (used by A). Disposition unchanged: eliminated as duplicate."
+  },
+  {
+   "id": "M01",
+   "gate1_url": "https://doi.org/10.1111/jofi.12021",
+   "gate1_says": "Jegadeesh & Titman (1993), Journal of Finance (canonical; not directly retrieved in Gate 1 searches)",
+   "url_resolves_to": "Asness, Moskowitz & Pedersen (2013), 'Value and Momentum Everywhere', JF 68(3)",
+   "confirmed_by": "Crossref DOI 10.1111/jofi.12021 (B, audit)",
+   "correction": "Point to Jegadeesh & Titman (1993), JF 48(1), DOI 10.1111/j.1540-6261.1993.tb04702.x. Disposition unchanged: eliminated."
+  },
+  {
+   "id": "B-Hutchinson-IRFA-volume",
+   "gate1_url": null,
+   "gate1_says": "Specialist B cites Hutchinson et al. (2022) IRFA as volume 76",
+   "url_resolves_to": "Crossref: IRFA volume 83 (Oct 2022)",
+   "confirmed_by": "Audit citation notes",
+   "correction": "Correct volume to 83. Also note DR-09: A and B cite two different Hutchinson et al. 2022 papers (RIBAF 63 and IRFA 83)."
+  }
+ ],
+ "feasibility_by_profile": {
+  "exness-standard-cent": {
+   "EURUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.03
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.07
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.1
+    }
+   },
+   "GBPUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.04
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.08
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.12
+    }
+   },
+   "USDJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.02
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.04
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.06
+    }
+   },
+   "USDCHF": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.04
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.07
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.11
+    }
+   },
+   "AUDUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.03
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.06
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.09
+    }
+   },
+   "NZDUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.02
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.04
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.07
+    }
+   },
+   "USDCAD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.03
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.05
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.08
+    }
+   },
+   "EURGBP": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.02
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.04
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.06
+    }
+   },
+   "GBPJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.04
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.08
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.12
+    }
+   },
+   "EURJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.03
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.06
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.09
+    }
+   },
+   "AUDJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.03
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.05
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.08
+    }
+   },
+   "AUDCAD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.02
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.04
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.06
+    }
+   },
+   "GBPCHF": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.04
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.07
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.11
+    }
+   },
+   "CHFJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.03
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.07
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.1
+    }
+   },
+   "NZDJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.02
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.04
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.06
+    }
+   },
+   "XAUUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.45
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.9
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 1.35
+    }
+   },
+   "XAGUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.32
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.65
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.97
+    }
+   },
+   "WTI": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.14
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.28
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.42
+    }
+   },
+   "BRENT": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.15
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.29
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.44
+    }
+   },
+   "NATGAS": {
+    "0.5": {
+     "status": "NOT_OFFERED",
+     "min_lot_risk_usd": null
+    },
+    "1.0": {
+     "status": "NOT_OFFERED",
+     "min_lot_risk_usd": null
+    },
+    "1.5": {
+     "status": "NOT_OFFERED",
+     "min_lot_risk_usd": null
+    }
+   },
+   "BTCUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.11
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.23
+    },
+    "1.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 0.34
+    }
+   }
+  },
+  "exness-standard": {
+   "EURUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 3.37
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.73
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 10.1
+    }
+   },
+   "GBPUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.03
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 8.07
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 12.1
+    }
+   },
+   "USDJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.13
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.26
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.39
+    }
+   },
+   "USDCHF": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 3.68
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 7.35
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 11.03
+    }
+   },
+   "AUDUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.95
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 5.91
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 8.86
+    }
+   },
+   "NZDUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.23
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.47
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.7
+    }
+   },
+   "USDCAD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.61
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 5.23
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 7.84
+    }
+   },
+   "EURGBP": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 1.88
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 3.77
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 5.65
+    }
+   },
+   "GBPJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.06
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 8.13
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 12.19
+    }
+   },
+   "EURJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.91
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 5.82
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 8.73
+    }
+   },
+   "AUDJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.69
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 5.38
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 8.06
+    }
+   },
+   "AUDCAD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.1
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.2
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.3
+    }
+   },
+   "GBPCHF": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 3.55
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 7.1
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 10.65
+    }
+   },
+   "CHFJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 3.4
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.79
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 10.19
+    }
+   },
+   "NZDJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.15
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.3
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.45
+    }
+   },
+   "XAUUSD": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 44.89
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 89.77
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 134.66
+    }
+   },
+   "XAGUSD": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 32.31
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 64.63
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 96.94
+    }
+   },
+   "WTI": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 13.89
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 27.78
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 41.67
+    }
+   },
+   "BRENT": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 14.6
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 29.21
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 43.81
+    }
+   },
+   "NATGAS": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 9.86
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 19.71
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 29.57
+    }
+   },
+   "BTCUSD": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 11.34
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 22.69
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 34.03
+    }
+   }
+  },
+  "icmarkets-standard": {
+   "EURUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 3.37
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.73
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 10.1
+    }
+   },
+   "GBPUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.03
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 8.07
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 12.1
+    }
+   },
+   "USDJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.13
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.26
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.39
+    }
+   },
+   "USDCHF": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 3.68
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 7.35
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 11.03
+    }
+   },
+   "AUDUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.95
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 5.91
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 8.86
+    }
+   },
+   "NZDUSD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.23
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.47
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.7
+    }
+   },
+   "USDCAD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.61
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 5.23
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 7.84
+    }
+   },
+   "EURGBP": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 1.88
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 3.77
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 5.65
+    }
+   },
+   "GBPJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.06
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 8.13
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 12.19
+    }
+   },
+   "EURJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.91
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 5.82
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 8.73
+    }
+   },
+   "AUDJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.69
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 5.38
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 8.06
+    }
+   },
+   "AUDCAD": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.1
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.2
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.3
+    }
+   },
+   "GBPCHF": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 3.55
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 7.1
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 10.65
+    }
+   },
+   "CHFJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 3.4
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.79
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 10.19
+    }
+   },
+   "NZDJPY": {
+    "0.5": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 2.15
+    },
+    "1.0": {
+     "status": "TRADEABLE",
+     "min_lot_risk_usd": 4.3
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.45
+    }
+   },
+   "XAUUSD": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 44.89
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 89.77
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 134.66
+    }
+   },
+   "XAGUSD": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 6.46
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 12.93
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 19.39
+    }
+   },
+   "WTI": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 69.45
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 138.89
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 208.34
+    }
+   },
+   "BRENT": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 73.02
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 146.04
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 219.05
+    }
+   },
+   "NATGAS": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 492.86
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 985.71
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 1478.57
+    }
+   },
+   "BTCUSD": {
+    "0.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 11.34
+    },
+    "1.0": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 22.69
+    },
+    "1.5": {
+     "status": "NOT_TRADEABLE",
+     "min_lot_risk_usd": 34.03
+    }
+   }
+  }
+ },
+ "feasibility_pass_counts": {
+  "exness-standard-cent": {
+   "offered": "20/21",
+   "0.5x": "20/20",
+   "1x": "20/20",
+   "1.5x": "20/20"
+  },
+  "exness-standard": {
+   "offered": "21/21",
+   "0.5x": "15/21",
+   "1x": "5/21",
+   "1.5x": "0/21"
+  },
+  "icmarkets-standard": {
+   "offered": "21/21",
+   "0.5x": "15/21",
+   "1x": "5/21",
+   "1.5x": "0/21"
+  }
+ },
+ "dashboard": {
+  "tasks": {
+   "total_tasks": 8,
+   "task_list": [
+    "A trend/breakout",
+    "B momentum/carry/macro",
+    "C mean reversion/structure",
+    "D quant/ML",
+    "E risk/execution",
+    "Z independent audit",
+    "F broker profiles",
+    "Director integration (this report)"
+   ],
+   "submitted": 8,
+   "independently_reviewed": 5,
+   "independently_reviewed_note": "Specialist reports A-E audited by Z (66 CONFIRM, 11 CHALLENGE, 0 OVERTURN). F broker profiles checked against the auditor's Exness spec check; director integration awaits owner review.",
+   "accepted_by_owner": 0,
+   "accepted_note": "Gate 2 integration is submitted for owner sign-off; nothing is owner-accepted yet.",
+   "in_progress": 0,
+   "blocked": 0,
+   "under_review": 1
+  },
+  "entries_reviewed": 77,
+  "verification_gate2": {
+   "VERIFIED": 28,
+   "PARTIALLY VERIFIED": 33,
+   "UNVERIFIED": 12,
+   "CITATION PROBLEM": 4
+  },
+  "verification_gate1_unverified": 66,
+  "audit_verdicts": {
+   "CONFIRM": 66,
+   "CHALLENGE": 11
+  },
+  "sources": {
+   "listed_by_specialists_A_to_E": 115,
+   "listed_breakdown": {
+    "A": 16,
+    "B": 20,
+    "C": 31,
+    "D": 21,
+    "E_research": 17,
+    "E_broker_platform_thirdparty": 10
+   },
+   "duplicates_removed": {
+    "Baltas & Kosowski (A, E)": 1,
+    "Kaminski & Lo (A, E)": 1,
+    "forecastdom vignette duplicating Hansen & Lunde 2005 (D)": 1
+   },
+   "unique_after_dedup": 112,
+   "unique_research_sources": 102,
+   "unique_broker_platform_thirdparty_pages": 10,
+   "note": "Counted from the specialists' own deduplicated source lists; internal Gate 1 feasibility files excluded; F reused E's broker pages plus IC specification sheets."
+  },
+  "disposition": {
+   "class1_strategy_candidates": 11,
+   "class1_catalogue_entries": 12,
+   "class2_rule_overlay_entries": 9,
+   "class2_plus_broker_gate": "9 catalogue entries + broker feasibility gate from F",
+   "class3_diagnostic_entries": 3,
+   "eliminated_entries": 53,
+   "eliminated_of_which_ml_parked": 7
+  },
+  "strategies_rejected": 53,
+  "evidence_gaps": 13,
+  "citation_corrections": 7
+ },
+ "evidence_gaps_list": [
+  "Live MT5 broker specs not yet read: Exness volume step, stops level, typical spreads, swap tables; cent contract sizes for silver and oil unconfirmed per symbol.",
+  "Retail slippage not measured; Gate 3 slippage cases are assumptions.",
+  "Q07 simple regime filters have no primary source (UNVERIFIED).",
+  "T09 evidence abstract-only and from a multi-coin rotation, not BTC alone.",
+  "M09: Szymanowska et al. full text not checked; futures-curve data access and broker roll pass-through unknown.",
+  "M03: LRV figures from working-paper version; published RFS 2011 not checked; broker swap markup unknown.",
+  "R04: only non-peer-reviewed FX evidence; swaps excluded; no multiple-testing adjustment.",
+  "R09: evidence gross of costs; compatibility with 1:2.5 R:R untested.",
+  "Q01/Q02: no evidence on FX, commodities or crypto, and never compared with simple filters.",
+  "S01/S02: 1990s DEM/JPY/GBP sample; not re-tested on current majors; not shown profitable.",
+  "Trend: single-asset edge on APEX instruments weak; portfolio evidence not transferable to a 1-2 position book.",
+  "Six Gate 1 citation mismatches and one volume error pending correction in the Gate 1 catalogue.",
+  "Correct primary sources for Q03 and L07 not yet identified/checked."
+ ],
+ "owner_decisions_needed": [
+  {
+   "decision": "Account type / capital / universe",
+   "options": [
+    "Exness Standard Cent: all 20 offered instruments fit $5 risk even at 1.5x D1 ATR (natural gas not offered; BTC cent MT5-only).",
+    "Add capital: on standard profiles, equity needed for 1% at 1x ATR ranges from ~$377 (EURGBP) to ~$8,977 (gold) on Exness Standard.",
+    "Narrower universe on standard account: at 1x ATR only USDJPY, NZDUSD, EURGBP, AUDCAD, NZDJPY fit; nothing fits at 1.5x ATR."
+   ],
+   "status": "Open"
+  },
+  {
+   "decision": "Holding horizon",
+   "options": [
+    "D1/H4 slow signals (best cost evidence) need D1-scale stops.",
+    "Intraday stops fit $5 on more standard-account instruments but sit where cost evidence is worst."
+   ],
+   "status": "Open"
+  },
+  {
+   "decision": "Gate 3 start and proposal",
+   "options": [
+    "Approve, amend or reject the Gate 3 proposal below."
+   ],
+   "status": "Open"
+  },
+  {
+   "decision": "Gate 1 catalogue corrections",
+   "options": [
+    "Approve a docs/research PR applying the corrections log (not done; Gate 1 files untouched)."
+   ],
+   "status": "Open"
+  },
+  {
+   "decision": "Broker-agnostic profile ADR",
+   "options": [
+    "Approve drafting the ADR proposed in F through a PR."
+   ],
+   "status": "Open"
+  }
+ ],
+ "gate3_proposal": {
+  "status": "PROPOSAL ONLY — not started; requires owner approval.",
+  "datasets_free_only": [
+   "Owner's MT5 terminal history export (primary, broker-specific OHLC and specs) once connected",
+   "Dukascopy historical tick bid/ask (FX, metals, some commodities; spread estimation)",
+   "HistData.com 1-minute FX",
+   "Yahoo Finance daily (proxy; futures proxies for CFDs need roll handling)",
+   "FRED / EIA daily WTI, Brent, Henry Hub spot; futures term-structure for M09 only if a free curve source is found (e.g. EIA/CME public settlements) — availability to be confirmed",
+   "Binance public data (data.binance.vision) for BTC",
+   "Central bank policy rates as a carry approximation until broker swaps are read"
+  ],
+  "quality_checks": [
+   "Normalise to UTC",
+   "Weekend/holiday handling",
+   "Duplicate/missing bars",
+   "Roll adjustment for commodity proxies",
+   "Compare at least two sources per instrument"
+  ],
+  "per_profile_costs": {
+   "exness-standard-cent": "Spreads not published ('from 0.3 pips'); use MT5-measured spreads when available; cent contract scaling 1/100; swaps from MT5.",
+   "exness-standard": "Spreads not published; use MT5-measured spreads; swaps from MT5 (triple swap covers weekend).",
+   "icmarkets-standard": "Published averages: FX majors Standard ~0.1 pip; raw ~0.01 pip + $7/lot round-turn commission; crosses higher (GBPJPY raw ~0.82 pip); BTC swap ~-15% p.a.",
+   "stress": "Base = spread + commission + swaps; stressed = spread x2 plus 0.5-1 pip FX slippage (assumption); stops filled at worse of stop price or gap open; weekend gaps fat-tailed."
+  },
+  "design": {
+   "walk_forward": "Rolling walk-forward: e.g. 5-year in-sample / 1-year out-of-sample windows stepped yearly (final values proposed, to be fixed before testing).",
+   "holdout": "Final untouched holdout (most recent ~2 years) opened once after selection.",
+   "pre_registration": "Candidate definitions, parameter grids and acceptance thresholds fixed before running; every trial logged.",
+   "per_profile": "Each candidate run on each broker profile's feasible universe using the broker feasibility gate; trades failing min-lot risk are skipped, never resized above 1%.",
+   "sizing": "P07 fixed-fractional ATR sizing with round-down and skip-below-min-lot; 2% aggregate cap; 2.5% daily DD hard limit; 1:2.5 minimum R:R."
+  },
+  "benchmarks": [
+   "T03 historical-mean (TSH) rule",
+   "T01 single-lookback TSMOM baseline",
+   "Buy-and-hold (and long-only tilt)",
+   "Q07 simple regime filter as baseline for Q01/Q02"
+  ],
+  "multiple_testing": "Log every trial; White's Reality Check / Sullivan-Timmermann-White snooping control; deflated Sharpe ratio; report PBO where many variants are tried.",
+  "acceptance_proposed": [
+   "Net-of-cost, net-of-swap OOS expectancy > 0 and OOS Sharpe above the relevant benchmark (T03 and buy-and-hold for trend) in walk-forward and holdout.",
+   "Deflated Sharpe / Reality Check remains significant after logged trials.",
+   "Survives stressed costs and the M07 crash stress test (momentum/carry).",
+   "Executable within $5 risk, 2% aggregate cap, 2.5% daily DD and 1:2.5 R:R on the profile under test, with a minimum trade count set before testing.",
+   "Regime challengers Q01/Q02 must beat Q07 net of costs OOS; volatility scaling must improve tails without degrading net Sharpe materially."
+  ],
+  "failure_proposed": [
+   "Net OOS result <= benchmark or <= 0 after costs",
+   "Edge disappears under stressed costs or swaps",
+   "Fails multiple-testing adjustment",
+   "Not executable on any owner-approved profile without loosening controls"
+  ]
+ }
+}

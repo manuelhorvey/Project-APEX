@@ -1,0 +1,651 @@
+{
+  "task_id": "APEX-G2-C",
+  "specialist": "C - Mean Reversion & Stat Arb + Market Structure & Price Action",
+  "entries": [
+    {
+      "id": "R01",
+      "name": "Distance-method pairs trading",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "GGR (2006) RFS abstract via RePEc/IDEAS; NBER WP 7032 (1999) abstract. Full text/tables not accessible (SSRN bot wall, publisher paywall).",
+      "verified_metrics": [
+        "GGR 2006 abstract: 'A simple trading rule yields average annualized excess returns of up to 11% for self-financing portfolios of pairs. The profits typically exceed conservative transaction-cost estimates.' (daily US stocks 1962-2002)",
+        "NBER 1999 abstract (1962-1997): 'average annualized excess returns of up to 12 percent'; 'Part of these profits may be due to market microstructure effects.'",
+        "Secondary replication (RStudio-pubs, 2021): GGR period monthly excess 0.81% committed / 1.44% fully invested (no waiting) and 0.52% / 0.90% (one-day wait) as reported by GGR; replicator obtained 0.94%/1.84% and 0.65%/1.23%."
+      ],
+      "contrary_evidence": "Do & Faff (2010, 2012): declining profitability, largely unprofitable after 2002; independent replication finds ~0 monthly excess after 2009; PWB sector-ETF replication negative after 2010.",
+      "robustness_flags": [
+        "Equity-only evidence",
+        "Post-publication and post-2002 decay",
+        "Two legs double costs; short-selling costs",
+        "One-day-wait specification cuts returns materially (microstructure/bid-ask bounce component)"
+      ],
+      "market_suitability": "Only as an analogue for FX/commodity spreads (AUD/NZD, XAU/XAG, WTI/Brent); no primary evidence for those in this entry.",
+      "constraint_executability": "Two legs at 0.01 min lot each; XAU/XAG legs infeasible at 1% risk. Two-leg spread counts toward 4-position and 2% aggregate caps.",
+      "rescore": {
+        "evidence": 14,
+        "robustness_oos": 5,
+        "risk_adjusted": 7,
+        "cross_market": 4,
+        "cost_resilience": 3,
+        "regime_adaptability": 5,
+        "feasibility": 3,
+        "simplicity": 4,
+        "total": 45
+      },
+      "rationale": "Historically real in US equities but decayed; no verified transfer to our markets; poor fit with min-lot constraints."
+    },
+    {
+      "id": "R02",
+      "name": "Pairs trading decay (Do & Faff 2010)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": "Do & Faff (2010) FAJ abstract via UQ eSpace (primary abstract). Do & Faff (2012) JFR abstract via UQ eSpace.",
+      "verified_metrics": [
+        "Do & Faff 2010 abstract: 'Extending their original analysis to June 2008, we confirm a continuation of the declining trend in profitability. However, contrary to popular belief, we find that the rise in hedge fund activity is not a plausible explanation for the decline.' Also: 'we still find more than half the selected pairs are either profitable or very profitable.'",
+        "Do & Faff 2012 abstract: 'After controlling for commissions, market impact, and short selling fees, pairs trading remains profitable, albeit at much more modest levels. Specifically, we document a risk-adjusted return of about 30 basis points per month among portfolios of well-matched pairs that are formed within refined industry groups. ... both these types of contrarian investing are largely unprofitable after 2002.'"
+      ],
+      "contrary_evidence": "A CBS master's thesis (2020) summarises Do & Faff (2012) as returns falling from 93 bps to 12 bps/month after costs; this conflicts in magnitude with the abstract's ~30 bp figure for refined pairs. Treat the thesis figure as secondary.",
+      "robustness_flags": [
+        "Diagnostic entry, not a separate strategy",
+        "Decay attributed to less reliable convergence (fundamental risk)"
+      ],
+      "market_suitability": "Evidence base for eliminating simple pairs; equity only.",
+      "constraint_executability": "n/a (diagnostic).",
+      "rescore": {
+        "evidence": 15,
+        "robustness_oos": 6,
+        "risk_adjusted": 5,
+        "cross_market": 3,
+        "cost_resilience": 3,
+        "regime_adaptability": 5,
+        "feasibility": 3,
+        "simplicity": 4,
+        "total": 44
+      },
+      "rationale": "Verified decay evidence; not a candidate strategy in its own right."
+    },
+    {
+      "id": "R03",
+      "name": "Recent sector-ETF pairs replication (Papers With Backtest)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": "PWB article page 'Statistical Arbitrage: What Pairs Trading Still Pays, on 27 Years of ETFs' (practitioner replication, not peer-reviewed).",
+      "verified_metrics": [
+        "Table: 36 sector-ETF pairs 1999-2026: 0.91%/yr, vol 6.8%, return/vol 0.13, max DD -23.9%; 2000-2009 3.63%/yr; 2010-2019 -0.50%/yr; 2020-2026 -1.31%/yr; no costs 1.84%/yr. Costs 5 bp per leg per trade."
+      ],
+      "contrary_evidence": "None found for liquid instruments post-2010.",
+      "robustness_flags": [
+        "Practitioner source",
+        "Single rule specification",
+        "Borrow fees not charged"
+      ],
+      "market_suitability": "Equity ETFs; supports decay conclusion.",
+      "constraint_executability": "n/a.",
+      "rescore": {
+        "evidence": 8,
+        "robustness_oos": 4,
+        "risk_adjusted": 2,
+        "cross_market": 3,
+        "cost_resilience": 2,
+        "regime_adaptability": 3,
+        "feasibility": 3,
+        "simplicity": 5,
+        "total": 30
+      },
+      "rationale": "Post-2010 losses after modest costs."
+    },
+    {
+      "id": "R04",
+      "name": "Cointegration pairs",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "VERIFIED",
+      "checked": "Rad, Low & Faff (2016) abstract via UQ eSpace. Lemishko, Landi & Caicedo-Llano (2024) FX cointegration abstract and PWB replication page. Landi & Lemishko (2024) walk-forward follow-up via secondary German summary only.",
+      "verified_metrics": [
+        "Rad et al. 2016 abstract (US equities 1962-2014): 'the distance, cointegration and copula methods show a mean monthly excess return of 91, 85 and 43 bps (38, 33 and 5 bps) before transaction costs (after transaction costs), respectively. In terms of continued profitability, from 2009, the frequency of trading opportunities via the distance and cointegration methods is reduced considerably'",
+        "Lemishko et al. 2024 abstract (7 USD crosses, 2007-2025, 2 bp round-trip): cointegration screen beats always-trade pairs on Sharpe/Sortino/Calmar at thresholds ±1, ±2, ±3. PWB page: at threshold 1 Sharpe 0.55 vs -0.04; annual return 0.49%; 'overnight swap costs are left for future work'; no multiple-testing adjustment."
+      ],
+      "contrary_evidence": "Rad et al.: trading opportunities for cointegration reduced considerably from 2009. FX study returns are very small unlevered and ignore swaps.",
+      "robustness_flags": [
+        "FX evidence is a non-peer-reviewed SSRN working paper",
+        "Swap/financing omitted",
+        "Low absolute return",
+        "Pairs share USD leg -> correlated exposures",
+        "Engle-Granger screen instability across windows"
+      ],
+      "market_suitability": "FX majors/crosses on D1 plausible; XAU/XAG cointegration unstable (see R07); WTI/Brent spread evidence weak OOS (Quantpedia summary).",
+      "constraint_executability": "Two FX legs at 0.01 lots: per-leg 1x D1 ATR loss ~ $6-8 on EURUSD/GBPUSD, so spread stop must be tight; hedge ratios != 1 cannot be matched at 0.01 granularity. Two positions per trade vs max 4 positions / 2 full-risk trades.",
+      "rescore": {
+        "evidence": 12,
+        "robustness_oos": 9,
+        "risk_adjusted": 6,
+        "cross_market": 5,
+        "cost_resilience": 5,
+        "regime_adaptability": 5,
+        "feasibility": 4,
+        "simplicity": 3,
+        "total": 49
+      },
+      "rationale": "Best of the pairs family for FX, but small returns, missing financing costs and min-lot granularity make it conditional on Gate 3 cost/swap-inclusive testing and owner lot-size decisions."
+    },
+    {
+      "id": "R05",
+      "name": "Copula pairs trading",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": "Rad, Low & Faff (2016) abstract via UQ eSpace.",
+      "verified_metrics": [
+        "Rad et al. 2016: copula method 43 bps/month before costs, 5 bps after; 'this frequency remains stable for the copula method'; 'the copula method shows better performance for its unconverged trades'."
+      ],
+      "contrary_evidence": "After-cost 5 bps/month is economically negligible.",
+      "robustness_flags": [
+        "Model complexity",
+        "Near-zero after-cost return",
+        "Equity only"
+      ],
+      "market_suitability": "No FX/commodity evidence found.",
+      "constraint_executability": "Two legs; same min-lot issues as R04.",
+      "rescore": {
+        "evidence": 11,
+        "robustness_oos": 8,
+        "risk_adjusted": 3,
+        "cross_market": 3,
+        "cost_resilience": 2,
+        "regime_adaptability": 5,
+        "feasibility": 3,
+        "simplicity": 2,
+        "total": 37
+      },
+      "rationale": "After costs the edge is ~5 bp/month in equities."
+    },
+    {
+      "id": "R06",
+      "name": "Ornstein-Uhlenbeck residual statistical arbitrage (Avellaneda & Lee)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": "Avellaneda & Lee (2010) Quantitative Finance published PDF (full text, abstract).",
+      "verified_metrics": [
+        "Abstract: 'After accounting for transaction costs, PCA-based strategies have an average annual Sharpe ratio of 1.44 over the period 1997 to 2007, with stronger performances prior to 2003. During 2003–2007, the average Sharpe ratio of PCA-based strategies was only 0.9. ETF-based strategies had a Sharpe ratio of 1.1 from 1997 to 2007'"
+      ],
+      "contrary_evidence": "Authors' own post-2003 degradation.",
+      "robustness_flags": [
+        "Requires broad cross-section of stocks",
+        "Degradation after 2003",
+        "Sample ends 2007"
+      ],
+      "market_suitability": "Needs many correlated instruments; our universe (~30 FX/commodity/crypto instruments) is small and heterogeneous.",
+      "constraint_executability": "Multi-leg portfolios incompatible with 4-position / 2% aggregate caps at 0.01 lots.",
+      "rescore": {
+        "evidence": 13,
+        "robustness_oos": 7,
+        "risk_adjusted": 8,
+        "cross_market": 2,
+        "cost_resilience": 5,
+        "regime_adaptability": 4,
+        "feasibility": 1,
+        "simplicity": 2,
+        "total": 42
+      },
+      "rationale": "Equity cross-sectional method, not portable to our universe or constraints."
+    },
+    {
+      "id": "R07",
+      "name": "Gold-silver long-run relationship / ratio reversion",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Baur & Tran (2014) abstract via Springer/IDEAS. Caporale, Fons Palomares & Gil-Alana (2026) abstract via Brunel repository. Escribano & Granger (1998) abstract via OpenAlex.",
+      "verified_metrics": [
+        "Baur & Tran 2014 abstract: 'We find clear evidence for a co-integration relationship between gold and silver with gold prices driving the relationship. The analysis also indicates that the results are influenced by bubble-like episodes and financial crises.'",
+        "Caporale et al. 2026 abstract (daily futures 2010-2025): 'A break is detected in late 2017. Standard cointegration tests fail to find a stable long-run equilibrium over the full sample and the prebreak subsample, while one is found in the postbreak subsample.'",
+        "Escribano & Granger 1998: cointegration only in some periods; dependence weaker out-of-sample."
+      ],
+      "contrary_evidence": "Relationship is episodic/unstable; no source found that tests a costed XAU/XAG ratio trading rule.",
+      "robustness_flags": [
+        "Structural breaks",
+        "Cointegration != tradable profit",
+        "No trading-rule evidence"
+      ],
+      "market_suitability": "XAUUSD/XAGUSD.",
+      "constraint_executability": "Infeasible: 1x D1 ATR loss at min lot XAUUSD $89.77, XAGUSD $64.63 vs $5 risk; hedge-ratio matching impossible at min lots.",
+      "rescore": {
+        "evidence": 9,
+        "robustness_oos": 5,
+        "risk_adjusted": 4,
+        "cross_market": 2,
+        "cost_resilience": 3,
+        "regime_adaptability": 3,
+        "feasibility": 0,
+        "simplicity": 3,
+        "total": 29
+      },
+      "rationale": "Unstable relationship, no costed rule evidence, and both legs infeasible under constraints."
+    },
+    {
+      "id": "R08",
+      "name": "Short-horizon reversal",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Raza, Marshall & Visaltanachoti (2014) abstract via PWB summary page. Krohn, Mueller & Whelan (2024) full paper (Nov 2022 version). Lehmann/Jegadeesh equity originals not opened.",
+      "verified_metrics": [
+        "Raza et al. abstract: 'We find, based on a broad sample of 63 emerging and developed market currencies, evidence of momentum rather than reversal. Momentum returns are as large as 9% p.a.' PWB summary: costs and turnover not reported.",
+        "Krohn et al.: intraday USD reversal around fixes exists, but 'for the trader (or liquidity demander), reversal returns turn negative once transaction costs are taken into account' (Table X, 2006-2019)."
+      ],
+      "contrary_evidence": "Weekly FX shows momentum, not reversal; intraday fix reversal not exploitable after costs.",
+      "robustness_flags": [
+        "Equity anomaly transferred without FX evidence",
+        "High turnover -> cost sensitive"
+      ],
+      "market_suitability": "FX weekly: contrary evidence. Commodities/crypto untested here.",
+      "constraint_executability": "Frequent trading raises cost share of small $5 risk budget.",
+      "rescore": {
+        "evidence": 7,
+        "robustness_oos": 5,
+        "risk_adjusted": 4,
+        "cross_market": 3,
+        "cost_resilience": 2,
+        "regime_adaptability": 4,
+        "feasibility": 5,
+        "simplicity": 4,
+        "total": 34
+      },
+      "rationale": "FX evidence points to short-horizon momentum rather than reversal, and cost-adjusted intraday reversal is negative."
+    },
+    {
+      "id": "R09",
+      "name": "Bollinger-band / z-score single-asset reversion",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Coakley, Marzano & Nankervis (2016) 'How profitable are FX technical trading rules?' full text (hosted PDF). Lubnau & Todorova (2015) abstract via EconPapers.",
+      "verified_metrics": [
+        "Coakley et al. 2016 abstract: 'rules based on new technical indicator such as Bollinger band and relative strength index rules remain robustly profitable across all currencies over the more recent sub-sample' (22 USD currencies, 1996:10-2015:06, 113,148 rules, Step-SPA). Text: 'we do not use transaction costs'. Best BB rules use 5-day window, 1 std (Table 3).",
+        "Lubnau & Todorova 2015 abstract: Bollinger-band mean reversion on energy futures calendar spreads 1992-2013 'taking transaction costs into account'; Sharpe > 2 for WTI and NatGas calendar spreads."
+      ],
+      "contrary_evidence": "Coakley et al. omit costs; Lubnau & Todorova trade calendar spreads (futures term structure), not spot CFDs and not WTI/Brent.",
+      "robustness_flags": [
+        "No transaction costs in FX study",
+        "113k-rule universe (data snooping handled by Step-SPA but selection of best rules is in-sample)",
+        "Parameter choice (window/std) matters",
+        "Single-asset reversion fails on trend days"
+      ],
+      "market_suitability": "FX D1 plausible; energy calendar spreads not available as MT5 spot CFDs.",
+      "constraint_executability": "FX only with ~50-pip stops; reversion targets often < 2.5R unless exits are widened.",
+      "rescore": {
+        "evidence": 11,
+        "robustness_oos": 9,
+        "risk_adjusted": 7,
+        "cross_market": 5,
+        "cost_resilience": 4,
+        "regime_adaptability": 4,
+        "feasibility": 6,
+        "simplicity": 5,
+        "total": 51
+      },
+      "rationale": "Some FX evidence robust to data snooping but gross of costs; needs Gate 3 cost-inclusive test with 1:2.5 exits."
+    },
+    {
+      "id": "R10",
+      "name": "RSI / oscillator mean reversion",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Coakley, Marzano & Nankervis (2016) full text.",
+      "verified_metrics": [
+        "Coakley et al.: 'The relative strength index (RSI) can be classified as a reversal or contrarian indicator'; but their rule: 'When the RSI index is b% above (below) the high (low) level, one buys (sells) the foreign currency' - i.e. implemented as continuation, not reversal. No transaction costs."
+      ],
+      "contrary_evidence": "The one FX study with RSI robustness does not test contrarian RSI.",
+      "robustness_flags": [
+        "Rule direction ambiguous",
+        "Costs omitted",
+        "No primary contrarian-RSI evidence located"
+      ],
+      "market_suitability": "Unclear.",
+      "constraint_executability": "Same as R09.",
+      "rescore": {
+        "evidence": 6,
+        "robustness_oos": 5,
+        "risk_adjusted": 4,
+        "cross_market": 4,
+        "cost_resilience": 3,
+        "regime_adaptability": 4,
+        "feasibility": 6,
+        "simplicity": 5,
+        "total": 37
+      },
+      "rationale": "No verified evidence for contrarian RSI after costs."
+    },
+    {
+      "id": "R11",
+      "name": "FX intraday seasonality around fixings",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": "Krohn, Mueller & Whelan, 'Foreign Exchange Fixings and Returns Around the Clock', full paper (Paris December 2022 version; published JF 79(1) 2024).",
+      "verified_metrics": [
+        "Abstract: 'The U.S. dollar appreciates in the run up to foreign exchange fixes and depreciates thereafter, tracing a W-shaped return pattern around the clock.' G9, Jan 1999-Dec 2019; t-statistics 4.5 to 11.7.",
+        "Intro: dollar portfolio 'depreciates by approximately two basis points in the run up to the Tokyo and European fixes and appreciates by the same magnitude during the post-fix period.'",
+        "'the unconditional return patterns cannot easily be arbitraged in the client market as transaction cost adjusted returns are significantly negative.' Table X (AUD, GBP; 2006-2019): liquidity-demander reversal returns negative, e.g. AUD pre-ECB+post-London -7.34 bp."
+      ],
+      "contrary_evidence": "Positive returns accrue to liquidity providers, not spread-paying retail traders.",
+      "robustness_flags": [
+        "Cost barrier",
+        "~2 bp gross moves vs retail spreads",
+        "Intraday execution timing"
+      ],
+      "market_suitability": "G9 FX; gold not covered.",
+      "constraint_executability": "Small gross edge vs spread; M15 execution.",
+      "rescore": {
+        "evidence": 16,
+        "robustness_oos": 12,
+        "risk_adjusted": 6,
+        "cross_market": 4,
+        "cost_resilience": 1,
+        "regime_adaptability": 5,
+        "feasibility": 5,
+        "simplicity": 4,
+        "total": 53
+      },
+      "rationale": "Robust pattern but negative after costs for takers. Useful as an execution-timing/avoidance input, not a strategy."
+    },
+    {
+      "id": "R12",
+      "name": "VWAP mean reversion (intraday)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "UNVERIFIED",
+      "checked": "Puravida Edge ICT summary page (practitioner).",
+      "verified_metrics": [
+        "Puravida table: 'VWAP mean reversion, anchored vs static ... 65-75% (standard)' win rate; 'trend days produce the few large losses'. No trade count, instrument or costs stated for this row."
+      ],
+      "contrary_evidence": "Spot FX/CFD volume is tick volume, not true traded volume.",
+      "robustness_flags": [
+        "Practitioner",
+        "No sample size",
+        "Win rate without payoff ratio is uninformative"
+      ],
+      "market_suitability": "Futures-oriented; FX tick-volume VWAP is a proxy.",
+      "constraint_executability": "Intraday stops may fit FX; gold infeasible.",
+      "rescore": {
+        "evidence": 3,
+        "robustness_oos": 3,
+        "risk_adjusted": 3,
+        "cross_market": 3,
+        "cost_resilience": 3,
+        "regime_adaptability": 3,
+        "feasibility": 5,
+        "simplicity": 4,
+        "total": 27
+      },
+      "rationale": "No verifiable evidence."
+    },
+    {
+      "id": "S01",
+      "name": "Support and resistance levels in FX (Osler 2000)",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "VERIFIED",
+      "checked": "Osler (2000) FRBNY Economic Policy Review full PDF.",
+      "verified_metrics": [
+        "Abstract: 'the levels help to predict intraday trend interruptions. However, the levels' predictive power is found to vary across the exchange rates and firms examined.'",
+        "Results: 'Exchange rates bounced off arbitrary support and resistance levels 56.2 percent of the time on average. By contrast, they bounced off the published levels 60.8 percent of the time on average (Table 8).' Significant at 5% for all but three firm-currency pairs. DEM, JPY, GBP; six firms; minute quotes 9am-4pm NY."
+      ],
+      "contrary_evidence": "Edge is ~4-5 percentage points in bounce frequency; weaker in higher-volatility half of sample; no trading-profit or cost test.",
+      "robustness_flags": [
+        "Predictive of interruption, not shown profitable",
+        "Firm-dependent levels (discretion in level generation)",
+        "1996-1998 data"
+      ],
+      "market_suitability": "FX intraday; levels cluster at round numbers.",
+      "constraint_executability": "Bounce trades have small targets; 1:2.5 R:R requirement may conflict with S/R fade logic.",
+      "rescore": {
+        "evidence": 13,
+        "robustness_oos": 9,
+        "risk_adjusted": 5,
+        "cross_market": 3,
+        "cost_resilience": 4,
+        "regime_adaptability": 5,
+        "feasibility": 6,
+        "simplicity": 4,
+        "total": 49
+      },
+      "rationale": "Real but small informational effect; candidate only as a filter/level input, pending costed test."
+    },
+    {
+      "id": "S02",
+      "name": "Order clustering explanation of S/R and breakouts (Osler 2003)",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Osler FRBNY Staff Report 125 (2001) abstract and text (working version of JF 2003 paper).",
+      "verified_metrics": [
+        "Abstract: explanation for '(1) trends tend to be reversed at predictable support and resistance levels, and (2) trends gain momentum once predictable support and resistance levels are crossed.' 'The requested execution rates of these orders are strongly clustered at round numbers'"
+      ],
+      "contrary_evidence": "Mechanism paper; no standalone costed strategy returns verified.",
+      "robustness_flags": [
+        "Explanatory, not a trading rule",
+        "Order-book data from one bank"
+      ],
+      "market_suitability": "FX; round-number levels are objective.",
+      "constraint_executability": "As S01.",
+      "rescore": {
+        "evidence": 14,
+        "robustness_oos": 9,
+        "risk_adjusted": 5,
+        "cross_market": 3,
+        "cost_resilience": 4,
+        "regime_adaptability": 5,
+        "feasibility": 6,
+        "simplicity": 4,
+        "total": 50
+      },
+      "rationale": "Supports objective round-number S/R as a component; overlaps S01 (same author/mechanism) - count once."
+    },
+    {
+      "id": "S03",
+      "name": "Algorithmic chart patterns (Lo, Mamaysky & Wang 2000)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "LMW (2000) abstract via MIT page; secondary summary (Tradicted) for counts.",
+      "verified_metrics": [
+        "Abstract: 'several technical indicators do provide incremental information and may have some practical value.' US stocks 1962-1996.",
+        "Secondary: all 10 patterns significant for Nasdaq, 5 of 10 for NYSE/AMEX (KS tests)."
+      ],
+      "contrary_evidence": "Information content is not profitability; no costs tested.",
+      "robustness_flags": [
+        "Equities only",
+        "No trading rule/costs",
+        "Pattern set differs from SMC"
+      ],
+      "market_suitability": "Not tested on FX/commodities.",
+      "constraint_executability": "n/a.",
+      "rescore": {
+        "evidence": 11,
+        "robustness_oos": 7,
+        "risk_adjusted": 4,
+        "cross_market": 3,
+        "cost_resilience": 3,
+        "regime_adaptability": 4,
+        "feasibility": 5,
+        "simplicity": 2,
+        "total": 39
+      },
+      "rationale": "Shows objective pattern detection is possible, but no costed, market-relevant edge."
+    },
+    {
+      "id": "S04",
+      "name": "Fair value gap (FVG) retest",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Tickfloor ICT page; Tangirala project page; Puravida Edge summary; SetupBook summary of Mahadzva (2026). SSRN PDFs blocked.",
+      "verified_metrics": [
+        "Tickfloor: 'Fair value gap retest −105.4 pts/yr vs the benchmark, 13,429 trades, p=1.000, corrected q=1.000' (8 crypto pairs, 1h).",
+        "Puravida: FVG entry MNQ 12 mo, 218 trades, win rate 58%, PF 1.45 (1.18-1.45 across instruments); weakest on gold.",
+        "Mahadzva (via SetupBook): computer chose to bet against textbook FVG entry in 23 of 24 picks; fade significant OOS on EURUSD (63 trades, +0.42R, p 0.019) and AUDUSD (48 trades, +0.48R, p 0.007), but DSR 0.00 for all."
+      ],
+      "contrary_evidence": "Puravida small positive PF; Mahadzva fade-FVG result (small samples, fails deflation).",
+      "robustness_flags": [
+        "Objectively definable (3-candle gap) but direction evidence contradictory",
+        "Small samples",
+        "Multiple testing",
+        "Tickfloor benchmark is long-only crypto"
+      ],
+      "market_suitability": "FX/gold evidence weak or contradictory.",
+      "constraint_executability": "Tight intraday stops can breach min-lot risk on gold.",
+      "rescore": {
+        "evidence": 6,
+        "robustness_oos": 4,
+        "risk_adjusted": 3,
+        "cross_market": 3,
+        "cost_resilience": 3,
+        "regime_adaptability": 3,
+        "feasibility": 5,
+        "simplicity": 4,
+        "total": 31
+      },
+      "rationale": "Independent tests: Tangirala (2026, SSRN, S&P 500 daily 2010-2026): 'none of the 44 detectors beats random entry at any horizon'; for liquidity-sweep detectors 'a true edge of 30-50 basis points cannot yet be ruled out'. Mahadzva (2026, SSRN, G10 FX H1/M15, MT5 broker feed): 'no evidence that ICT/SMC concepts work as literally taught'; every strategy Deflated Sharpe 0.00 (via SetupBook summary). Tickfloor (crypto 1h 2017-2025) negative vs long benchmark. Puravida (MNQ/gold 5m, 12 months) reports PF 1.2-1.5 but small samples."
+    },
+    {
+      "id": "S05",
+      "name": "Order blocks",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Trader Markus order block test page; Tickfloor; Puravida.",
+      "verified_metrics": [
+        "Markus: 2,812 order blocks (S&P 500, Bitcoin, 9 stocks, daily); largest gap vs placebo 4.4 pts, 'turned up in 29.5% of the shuffles'; bearish block shorts lost money everywhere.",
+        "Tickfloor: 'Order block retest −99.9 pts/yr vs the benchmark, 4,539 trades'.",
+        "Puravida: order block long entry MNQ, win rate 52%, PF 1.21 ('Marginal')."
+      ],
+      "contrary_evidence": "Puravida marginal PF 1.21.",
+      "robustness_flags": [
+        "Placebo-controlled tests show no difference",
+        "Definition variants (wick/body)"
+      ],
+      "market_suitability": "No positive FX evidence found.",
+      "constraint_executability": "As S04.",
+      "rescore": {
+        "evidence": 6,
+        "robustness_oos": 4,
+        "risk_adjusted": 3,
+        "cross_market": 3,
+        "cost_resilience": 3,
+        "regime_adaptability": 3,
+        "feasibility": 5,
+        "simplicity": 3,
+        "total": 30
+      },
+      "rationale": "No better than placebo candles in the controlled test."
+    },
+    {
+      "id": "S06",
+      "name": "Liquidity sweeps (stop hunts)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Tickfloor; Tangirala page; Puravida; SetupBook summary of Mahadzva; Osler SR125.",
+      "verified_metrics": [
+        "Tickfloor: 'Liquidity sweep of yesterday's high or low −134.3 pts/yr vs the benchmark, 14,402 trades'.",
+        "Puravida: sweep reversal 2,000+ trades, win rate 53%, PF 1.32.",
+        "Mahadzva (via SetupBook): sweep rules chose continuation, not textbook reversal, in 65 of 66 picks."
+      ],
+      "contrary_evidence": "Puravida PF 1.32; Tangirala cannot rule out 30-50 bp edge for sweep detectors. Osler (2003) supports stop clustering beyond round numbers, which predicts acceleration through levels rather than reversal.",
+      "robustness_flags": [
+        "Direction contested (reversal vs continuation)",
+        "Mixed practitioner results"
+      ],
+      "market_suitability": "FX evidence favours continuation after sweeps.",
+      "constraint_executability": "As S04.",
+      "rescore": {
+        "evidence": 7,
+        "robustness_oos": 5,
+        "risk_adjusted": 4,
+        "cross_market": 4,
+        "cost_resilience": 3,
+        "regime_adaptability": 3,
+        "feasibility": 5,
+        "simplicity": 3,
+        "total": 34
+      },
+      "rationale": "Textbook reversal direction not supported in FX; at best a weak, unresolved effect."
+    },
+    {
+      "id": "S07",
+      "name": "Break of structure / change of character",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Tickfloor ICT page.",
+      "verified_metrics": [
+        "Tickfloor: 'Break of structure −163.0 pts/yr vs the benchmark, 33,501 trades, p=1.000, corrected q=1.000'."
+      ],
+      "contrary_evidence": "BoS is essentially a swing breakout; trend/breakout evidence handled by Specialist A.",
+      "robustness_flags": [
+        "Crypto only",
+        "Overlaps breakout family"
+      ],
+      "market_suitability": "Not FX-tested in sources checked.",
+      "constraint_executability": "As S04.",
+      "rescore": {
+        "evidence": 5,
+        "robustness_oos": 4,
+        "risk_adjusted": 3,
+        "cross_market": 3,
+        "cost_resilience": 3,
+        "regime_adaptability": 3,
+        "feasibility": 5,
+        "simplicity": 4,
+        "total": 30
+      },
+      "rationale": "Negative test; duplicates breakout logic."
+    },
+    {
+      "id": "S08",
+      "name": "ICT Silver Bullet / kill zones / OTE",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Puravida Edge summary.",
+      "verified_metrics": [
+        "Puravida ranking (MNQ and gold, 5m, Nov 2025-Oct 2026): Optimal trade entry average prop pass 8.0%, tier F; 300/271 trades. Silver Bullet: 'no headline number published'."
+      ],
+      "contrary_evidence": "Session timing effects exist (Krohn et al.) but are cost-negative for takers.",
+      "robustness_flags": [
+        "Time windows are objective; entry rules partly discretionary",
+        "No peer-reviewed test"
+      ],
+      "market_suitability": "Gold infeasible at min lot.",
+      "constraint_executability": "As S04.",
+      "rescore": {
+        "evidence": 4,
+        "robustness_oos": 3,
+        "risk_adjusted": 3,
+        "cross_market": 3,
+        "cost_resilience": 3,
+        "regime_adaptability": 3,
+        "feasibility": 4,
+        "simplicity": 3,
+        "total": 26
+      },
+      "rationale": "No verified positive evidence."
+    },
+    {
+      "id": "S09",
+      "name": "SMC combined 'perfect setup'",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": "Puravida Edge summary.",
+      "verified_metrics": [
+        "Puravida: 'Combined \"perfect\" ICT setup | 38 trades | 64% | 1.78 | Sample too small to mean anything yet'."
+      ],
+      "contrary_evidence": "Component tests mostly negative.",
+      "robustness_flags": [
+        "38 trades",
+        "Combination multiplies researcher degrees of freedom"
+      ],
+      "market_suitability": "Insufficient.",
+      "constraint_executability": "As S04.",
+      "rescore": {
+        "evidence": 3,
+        "robustness_oos": 2,
+        "risk_adjusted": 3,
+        "cross_market": 2,
+        "cost_resilience": 3,
+        "regime_adaptability": 3,
+        "feasibility": 4,
+        "simplicity": 2,
+        "total": 22
+      },
+      "rationale": "Sample too small; components unsupported."
+    }
+  ]
+}

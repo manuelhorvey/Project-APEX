@@ -1,0 +1,502 @@
+{
+  "task_id": "APEX-G2-D",
+  "specialist": "D — Quantitative Modelling & ML (protocol Agent 06)",
+  "entries": [
+    {
+      "id": "Q01",
+      "name": "Markov regime-switching (HMM)",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": [
+        "Bulla, Mergner, Bulla, Sesboüé & Chesneau (2010/2011) 'Markov-switching asset allocation: Do profitable strategies exist?', MPRA 21154 PDF (full text, Tables 3-5)",
+        "Guidolin & Timmermann 'Asset Allocation Under Multivariate Regime Switching' — Crossref/SSRN 940652 abstract only",
+        "Shu, Yu & Mulvey (2024) arXiv 2402.05272 PDF (HMM as comparator, Table 4)",
+        "Hamilton (1989): not opened"
+      ],
+      "verified_metrics": [
+        "Bulla et al. Table 5 (out-of-sample, Viterbi-based, 10 bp per trade, median filter lag k=6): DAX index Sharpe 0.292 vs strategy 0.437; DJIA 0.417 vs 0.646; NASDAQ 0.272 vs 0.464; S&P 500 0.390 vs 0.577; Nikkei index -4.30% mean vs strategy -2.28%. Conclusion text: 'Portfolio risk is lowered by an average of 41%'.",
+        "Bulla et al. literature review: 'Bauer et al. (2004) point out that substantial parts of the excess returns disappear after accounting for transaction costs'; 'when taking transaction costs into account, CAPM strategies based on regime forecasts have no advantage w.r.t. a single-state benchmark' (Hess 2006, as cited).",
+        "Shu et al. Table 4 (1990-2023, 10 bp one-way, 1-day delay): HMM-guided 0/1 Sharpe S&P 500 0.54 (B&H 0.48), DAX 0.35 (B&H 0.30), Nikkei 0.19 (B&H 0.12); HMM turnover 141%, 246%, 290%.",
+        "Guidolin & Timmermann abstract: four regimes (crash, slow growth, bull, recovery) for stock/bond returns; 'Out-of-sample forecasting experiments confirm the economic importance of accounting for the presence of regimes' — asset allocation/welfare framing, monthly data."
+      ],
+      "contrary_evidence": "Gate 1 described Bulla et al. as raising doubts; the paper's own conclusion is supportive (profitable after costs OOS). The doubts are in its literature review (Bauer et al. 2004; Hess 2006). All evidence found is equity-index exposure switching vs buy-and-hold; no study found that tests an HMM regime filter on top of a trend or mean-reversion strategy against a simple volatility/trend filter on FX, commodities or crypto.",
+      "robustness_flags": [
+        "Regime identification lag (Shu et al. note several days of adverse returns are needed to confirm a switch)",
+        "Label switching / number of states chosen ex post",
+        "Turnover from frequent switches unless smoothed (median filter / jump penalty)",
+        "No comparison against simple filters found",
+        "Equity-index evidence only"
+      ],
+      "market_suitability": "Method applicable to FX/commodities/BTC daily returns, but no verified OOS evidence on those markets.",
+      "constraint_executability": "As a filter it adds no lot-size burden, but regime-driven exits/entries add turnover; irrelevant to min-lot feasibility, which is driven by stop distance.",
+      "rescore": {
+        "evidence": 11,
+        "robustness_oos": 9,
+        "risk_adjusted": 8,
+        "cross_market": 5,
+        "cost_resilience": 5,
+        "regime_adaptability": 8,
+        "feasibility": 7,
+        "simplicity": 2,
+        "total": 55
+      },
+      "rationale": "Real but modest OOS benefit as an equity exposure switch vs buy-and-hold; no evidence it beats simple vol/trend filters for trend/MR strategies on our markets. Keep only as a Gate 3 challenger to simple filters, not a v1 component."
+    },
+    {
+      "id": "Q02",
+      "name": "Statistical jump models for regimes",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "VERIFIED",
+      "checked": [
+        "Shu, Yu & Mulvey (2024) 'Downside Risk Reduction Using Regime-Switching Signals: A Statistical Jump Model Approach', arXiv 2402.05272v3 PDF, Tables 3-5 and Sections 4-5"
+      ],
+      "verified_metrics": [
+        "Table 4 (1990-2023, 10 bp one-way cost, one-day delay): JM 0/1 strategy Sharpe S&P 500 0.68 (B&H 0.48, HMM 0.54); DAX 0.44 (B&H 0.30, HMM 0.35); Nikkei 0.31 (B&H 0.12, HMM 0.19). MDD S&P 500 -26.6% (B&H -55.2%, HMM -28.9%). JM turnover 44%, 170%, 72% vs HMM 141%, 246%, 290%.",
+        "Table 3: average regime shifts per year, HMM 8.5 (unsmoothed) vs JM 2.7 at λ=5.0 and 1.7 at λ=15.0.",
+        "Section 4.1 delay test: 'the HMM strategy underperforms the market with a 5-day delay, whereas the JM strategy maintains a Sharpe ratio better than or comparable to the index even at the longest two-week delay' (DAX, Nikkei)."
+      ],
+      "contrary_evidence": "Tested only on three equity indices as a 0/1 exposure switch vs buy-and-hold and HMM; jump penalty tuned by time-series CV on strategy Sharpe (selection risk). Not compared with a simple moving-average or volatility-percentile filter. Later published in Journal of Asset Management (per search result), not opened.",
+      "robustness_flags": [
+        "Hyperparameter selected on strategy performance",
+        "Equity indices only",
+        "Long-only exposure reduction; benefit is mostly drawdown/vol reduction",
+        "No comparison to simple filters"
+      ],
+      "market_suitability": "Could be applied to FX/commodities/BTC daily series; unverified there.",
+      "constraint_executability": "Filter only; no direct lot impact.",
+      "rescore": {
+        "evidence": 11,
+        "robustness_oos": 11,
+        "risk_adjusted": 9,
+        "cross_market": 4,
+        "cost_resilience": 6,
+        "regime_adaptability": 8,
+        "feasibility": 7,
+        "simplicity": 3,
+        "total": 59
+      },
+      "rationale": "Best-documented regime model in scope and more persistent than HMM, but evidence is equity-index downside reduction vs buy-and-hold. Candidate Gate 3 challenger against simple filters; not v1."
+    },
+    {
+      "id": "Q03",
+      "name": "Kalman filter for dynamic hedge ratios / trend",
+      "recommendation": "ELIMINATE",
+      "verification_status": "CITATION PROBLEM",
+      "checked": [
+        "Crossref DOI 10.1080/14697680903124632 (catalogue URL)",
+        "Elliott, van der Hoek & Malcolm (2004) 'Pairs Trading' working paper PDF",
+        "Crossref DOI 10.1080/14697688.2016.1164886"
+      ],
+      "verified_metrics": [
+        "None. Elliott et al. (2004) is a methodological paper: 'Some initial experiments have also been performed with real data with a hedge fund.' Section 4 reports simulation/calibration of the EM estimator, no trading performance."
+      ],
+      "contrary_evidence": "Catalogue URL resolves (Crossref) to Avellaneda & Lee, 'Statistical arbitrage in the US equities market', Quantitative Finance 2010 — not a Kalman-filter source. The Kalman pairs-trading paper in Quantitative Finance is de Moura, Pizzinga & Zubelli (2016), DOI 10.1080/14697688.2016.1164886 (not opened).",
+      "robustness_flags": [
+        "No primary performance evidence",
+        "Pairs/stat-arb use case overlaps mean-reversion family",
+        "Noise-covariance tuning"
+      ],
+      "market_suitability": "Pairs use (e.g. gold-silver) requires two legs, doubling min-lot exposure.",
+      "constraint_executability": "Two-leg positions conflict with 0.01 min lot and 2% aggregate risk on a $500 account.",
+      "rescore": {
+        "evidence": 3,
+        "robustness_oos": 3,
+        "risk_adjusted": 4,
+        "cross_market": 4,
+        "cost_resilience": 3,
+        "regime_adaptability": 4,
+        "feasibility": 3,
+        "simplicity": 2,
+        "total": 26
+      },
+      "rationale": "Citation mismatch and no verified performance evidence; pairs implementation is infeasible under min-lot constraints."
+    },
+    {
+      "id": "Q04",
+      "name": "GARCH volatility forecasting",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": [
+        "Hansen & Lunde (2005) abstract via Crossref (SSRN 264571)",
+        "CRAN forecastdom vignette 'Replicating Hansen & Lunde (2005)'",
+        "Chincarini 'Forecasting Volatility and Asset Allocation: Are Garch-Type Models Useful?' abstract via Crossref (SSRN 995341)",
+        "Romero & Opschoor (2026) 'Revisiting EWMA in High-Frequency-Based Portfolio Optimization', J. Applied Econometrics, abstract via Crossref"
+      ],
+      "verified_metrics": [
+        "Hansen & Lunde abstract: 'We compare 330 ARCH-type models... We find no evidence that a GARCH(1,1) is outperformed by more sophisticated models in our analysis of exchange rates, whereas the GARCH(1,1) is clearly inferior to models that can accommodate a leverage effect in our analysis of IBM returns.' Data: DM-$ exchange rate and IBM.",
+        "forecastdom replication (IBM, 5-min linear-interpolation RV proxy): 'at the 5% level... nothing significantly beats GARCH(1,1)'; notes the RV proxy choice matters.",
+        "Chincarini abstract: 'The GARCH models perform as badly as the traditional equally weighted historical averages of volatility.'",
+        "Romero & Opschoor abstract: 'the EWMA model cannot consistently be outperformed by more complex HF-based volatility models at the daily and weekly forecast horizons, even delivering significant utility gains when including transaction costs' (100 US stocks, 2002-2023, GMV portfolios)."
+      ],
+      "contrary_evidence": "Hansen & Lunde compares within the ARCH family; it does not establish GARCH superiority over EWMA. Allocation-oriented studies find simple averages/EWMA competitive.",
+      "robustness_flags": [
+        "Forecast-accuracy gains do not automatically translate into sizing/economic gains",
+        "Parameter estimation instability on short windows",
+        "Not a strategy; risk-engine input (sizing is specialist E's scope)"
+      ],
+      "market_suitability": "FX evidence directly relevant (DM-$).",
+      "constraint_executability": "Volatility estimate choice does not relax min-lot constraints; on a $500 account lot granularity dominates sizing precision.",
+      "rescore": {
+        "evidence": 13,
+        "robustness_oos": 12,
+        "risk_adjusted": 7,
+        "cross_market": 7,
+        "cost_resilience": 7,
+        "regime_adaptability": 6,
+        "feasibility": 7,
+        "simplicity": 3,
+        "total": 62
+      },
+      "rationale": "Sound forecasting model, but no evidence it improves trading outcomes over EWMA. Use EWMA as the default volatility estimator; test GARCH only as a Gate 3 challenger for the risk engine."
+    },
+    {
+      "id": "Q05",
+      "name": "HAR-RV realised volatility",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": [
+        "Corsi (2009) 'A Simple Approximate Long-Memory Model of Realized Volatility', J. Financial Econometrics 7(2), abstract via EconPapers"
+      ],
+      "verified_metrics": [
+        "Abstract: 'empirical results show remarkably good forecasting performance.' No numeric comparison extracted; full text not opened."
+      ],
+      "contrary_evidence": "No evidence found that HAR-based sizing beats EWMA for strategy outcomes on FX/commodities/crypto. HAR needs intraday data to compute realized volatility.",
+      "robustness_flags": [
+        "Requires intraday (tick/minute) data; MT5 broker feeds vary in history and quality",
+        "Forecast accuracy vs economic value not established"
+      ],
+      "market_suitability": "Applicable where intraday history is available.",
+      "constraint_executability": "Same as Q04: lot granularity dominates.",
+      "rescore": {
+        "evidence": 10,
+        "robustness_oos": 10,
+        "risk_adjusted": 6,
+        "cross_market": 6,
+        "cost_resilience": 6,
+        "regime_adaptability": 6,
+        "feasibility": 5,
+        "simplicity": 3,
+        "total": 52
+      },
+      "rationale": "Credible forecasting model but adds data requirements without demonstrated sizing benefit over EWMA. Later research track."
+    },
+    {
+      "id": "Q06",
+      "name": "Bayesian online changepoint detection",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": [
+        "Adams & MacKay (2007) 'Bayesian Online Changepoint Detection', arXiv 0710.3742 PDF",
+        "Wood et al. (2022) Momentum Transformer, which uses CPD covariates (Exhibit 3)"
+      ],
+      "verified_metrics": [
+        "Adams & MacKay: methods paper illustrated on 'three different real-world data sets' (incl. Dow Jones daily returns variance changes); no trading performance.",
+        "Wood et al. Exhibit 3: Decoder-Only TFT Sharpe 2.54 vs Decoder-Only TFT CPD 2.62 (1995-2020 average); 1.71 vs 2.00 (2015-2020) — small incremental gain inside a deep model, gross of costs."
+      ],
+      "contrary_evidence": "No standalone OOS trading evidence for BOCPD as a regime filter.",
+      "robustness_flags": [
+        "Hazard-rate and prior choices",
+        "Detection lag",
+        "No benchmark comparison as a trading filter"
+      ],
+      "market_suitability": "Generic.",
+      "constraint_executability": "Filter only.",
+      "rescore": {
+        "evidence": 5,
+        "robustness_oos": 4,
+        "risk_adjusted": 4,
+        "cross_market": 5,
+        "cost_resilience": 5,
+        "regime_adaptability": 6,
+        "feasibility": 6,
+        "simplicity": 2,
+        "total": 37
+      },
+      "rationale": "Statistical detection method without trading evidence; at most a feature inside later ML research."
+    },
+    {
+      "id": "Q07",
+      "name": "Trend/volatility regime classification (ADX, vol percentile)",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "UNVERIFIED",
+      "checked": [
+        "No primary source exists in the catalogue (practitioner). Searched for studies comparing regime filters with simple filters; none rigorous found for FX/commodities/crypto."
+      ],
+      "verified_metrics": [
+        "None."
+      ],
+      "contrary_evidence": "Not assessed; absence of evidence rather than contrary evidence.",
+      "robustness_flags": [
+        "Threshold choices (e.g. ADX 20/25, vol percentiles) are free parameters → multiple-testing risk",
+        "Lag"
+      ],
+      "market_suitability": "Applicable to all APEX markets and D1/H4.",
+      "constraint_executability": "Filter only; simple to implement.",
+      "rescore": {
+        "evidence": 4,
+        "robustness_oos": 5,
+        "risk_adjusted": 5,
+        "cross_market": 7,
+        "cost_resilience": 6,
+        "regime_adaptability": 7,
+        "feasibility": 8,
+        "simplicity": 5,
+        "total": 47
+      },
+      "rationale": "Not advanced on evidence, but it is the correct simple baseline: any HMM/JM/ML regime filter must beat it OOS after costs in Gate 3 before being adopted."
+    },
+    {
+      "id": "L01",
+      "name": "ML asset pricing (trees, NNs)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": [
+        "Gu, Kelly & Xiu 'Empirical Asset Pricing via Machine Learning', RFS 33(5) author-hosted PDF (dachxiu.chicagobooth.edu) and NBER w25398 abstract"
+      ],
+      "verified_metrics": [
+        "Intro: 'A portfolio strategy that times the S&P 500 with neural network forecasts enjoys an annualized out-of-sample Sharpe ratio of 0.77 versus the 0.51 Sharpe ratio of a buy-and-hold investor.'",
+        "'a value-weighted long-short decile spread strategy that takes positions based on stock-level neural network forecasts earns an annualized out-of-sample Sharpe ratio of 1.35, more than doubling the performance of a leading regression-based strategy' (OLS benchmark 0.61 value-weighted, 0.83 equal-weighted; NN equal-weighted 2.45).",
+        "Monthly out-of-sample R²: elastic net 0.11%; PCR 0.26%; PLS 0.27%."
+      ],
+      "contrary_evidence": "Cross-sectional US equities with ~900+ predictors and thousands of stocks; not transferable to a handful of FX/commodity/crypto instruments. Long-short decile portfolios not executable on MT5 retail account.",
+      "robustness_flags": [
+        "Different asset class and cross-section",
+        "Short-selling and breadth assumptions"
+      ],
+      "market_suitability": "Low for APEX universe.",
+      "constraint_executability": "Not executable as specified.",
+      "rescore": {
+        "evidence": 14,
+        "robustness_oos": 11,
+        "risk_adjusted": 9,
+        "cross_market": 3,
+        "cost_resilience": 5,
+        "regime_adaptability": 5,
+        "feasibility": 2,
+        "simplicity": 1,
+        "total": 50
+      },
+      "rationale": "Strong evidence within US equities, but not applicable to APEX markets or constraints."
+    },
+    {
+      "id": "L02",
+      "name": "Deep momentum networks",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": [
+        "Lim, Zohren & Roberts 'Enhancing Time Series Momentum Strategies Using Deep Neural Networks', arXiv 1904.04912 PDF, Exhibits 2, 3, 8"
+      ],
+      "verified_metrics": [
+        "Exhibit 2 (raw signal, OOS 1995-2015, no costs): LSTM Sharpe-optimised Sharpe 2.804 vs Sgn(Returns) 1.192, MACD 0.976.",
+        "Exhibit 3 (rescaled to target vol): LSTM Sharpe 2.907 vs Sgn(Returns) 1.392.",
+        "Exhibit 8 (c = 10 bps): LSTM Sharpe -5.313; LSTM + turnover regularisation 0.912; Sgn(Returns) 0.861; MACD 0.719.",
+        "Text: 'we still obtain higher cost-adjusted Sharpe ratios with the Sharpe-optimised LSTM for up to 2-3 bps'.",
+        "Data: 88 continuous futures, 1990-2015."
+      ],
+      "contrary_evidence": "Advantage over simple TSMOM nearly disappears at 10 bps even with turnover regularisation (0.912 vs 0.861). Retail MT5 CFD costs (spread + commission + swaps) are typically not below 2-3 bps — cost levels not verified here.",
+      "robustness_flags": [
+        "High turnover",
+        "Cost sensitivity",
+        "Same Oxford research group as L03/L06 (not independent)",
+        "Hyperparameter search"
+      ],
+      "market_suitability": "Futures incl. FX and commodities, but portfolio of 88 contracts; single-account small universe loses diversification.",
+      "constraint_executability": "Continuous position sizing incompatible with 0.01 lot granularity.",
+      "rescore": {
+        "evidence": 11,
+        "robustness_oos": 9,
+        "risk_adjusted": 8,
+        "cross_market": 6,
+        "cost_resilience": 3,
+        "regime_adaptability": 6,
+        "feasibility": 3,
+        "simplicity": 1,
+        "total": 47
+      },
+      "rationale": "Large gross gains, but cost-adjusted edge over simple TSMOM is marginal; complexity and turnover unjustified for v1."
+    },
+    {
+      "id": "L03",
+      "name": "Momentum Transformer",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": [
+        "Wood, Giegerich, Roberts & Zohren 'Trading with the Momentum Transformer', arXiv 2112.08534v3 PDF, Exhibits 3 and 10"
+      ],
+      "verified_metrics": [
+        "Exhibit 3 (raw signal, 1995-2020 avg): TSMOM Sharpe 1.03; LSTM 1.70; Decoder-Only TFT 2.54; Decoder-Only TFT CPD 2.62. 2015-2020: TSMOM 0.24; LSTM 0.82; TFT 1.71; TFT CPD 2.00.",
+        "Exhibit 10 (2015-2020, average Sharpe of individual assets by class, cost C bps 0.0→3.0): Decoder-Only TFT FX 0.28 → -0.32; TFT CPD FX 0.24 → -0.41; TFT CPD portfolio 2.00 → -0.35; LSTM FX 0.11 → -0.46.",
+        "Data: 50 liquid continuous futures, 1990-2020."
+      ],
+      "contrary_evidence": "Per-asset FX Sharpe turns negative between 1.0 and 1.5 bps (TFT 0.08 at 1.0, -0.02 at 1.5; TFT CPD 0.02 at 1.0, -0.09 at 1.5). Headline portfolio Sharpe relies on diversification across ~50 futures.",
+      "robustness_flags": [
+        "Cost sensitivity",
+        "Diversification dependence",
+        "Seed variance ('slightly more variance in the repeats of experiments for the TFT')",
+        "Same research group as L02/L06"
+      ],
+      "market_suitability": "FX per-asset results weak after small costs; commodities better.",
+      "constraint_executability": "Not compatible with small-account lot granularity and few positions.",
+      "rescore": {
+        "evidence": 11,
+        "robustness_oos": 9,
+        "risk_adjusted": 8,
+        "cross_market": 5,
+        "cost_resilience": 2,
+        "regime_adaptability": 7,
+        "feasibility": 2,
+        "simplicity": 1,
+        "total": 45
+      },
+      "rationale": "Impressive gross diversified results, but FX legs and cost sensitivity undermine relevance for APEX."
+    },
+    {
+      "id": "L04",
+      "name": "LSTM equity prediction",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": [
+        "Fischer & Krauss (2018) EJOR 270(2), abstract via EconPapers"
+      ],
+      "verified_metrics": [
+        "Abstract: 'With daily returns of 0.46 percent and a Sharpe ratio of 5.8 prior to transaction costs... The outperformance relative to the general market is very clear from 1992 to 2009, but as of 2010, excess returns seem to have been arbitraged away with LSTM profitability fluctuating around zero after transaction costs.'"
+      ],
+      "contrary_evidence": "Authors' own post-2009 decay.",
+      "robustness_flags": [
+        "Daily cross-sectional equity stat-arb",
+        "Pre-cost figures",
+        "Decay"
+      ],
+      "market_suitability": "US equities only.",
+      "constraint_executability": "Not executable.",
+      "rescore": {
+        "evidence": 9,
+        "robustness_oos": 4,
+        "risk_adjusted": 5,
+        "cross_market": 2,
+        "cost_resilience": 2,
+        "regime_adaptability": 3,
+        "feasibility": 2,
+        "simplicity": 1,
+        "total": 28
+      },
+      "rationale": "Equity cross-sectional strategy whose edge decayed after 2010."
+    },
+    {
+      "id": "L05",
+      "name": "Trees/forests/DNN statistical arbitrage",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": [
+        "Krauss, Do & Huck (2017) EJOR 259(2), abstract via EconPapers"
+      ],
+      "verified_metrics": [
+        "Abstract: 'A simple, equal-weighted ensemble (ENS1) consisting of one deep neural network, one gradient-boosted tree, and one random forest produces out-of-sample returns exceeding 0.45 percent per day for k=10, prior to transaction costs. Irrespective of the fact that profits are declining in recent years...'"
+      ],
+      "contrary_evidence": "Declining profits noted by authors; pre-cost.",
+      "robustness_flags": [
+        "Daily equity stat-arb, high turnover",
+        "Pre-cost"
+      ],
+      "market_suitability": "US equities.",
+      "constraint_executability": "Not executable.",
+      "rescore": {
+        "evidence": 9,
+        "robustness_oos": 5,
+        "risk_adjusted": 5,
+        "cross_market": 2,
+        "cost_resilience": 2,
+        "regime_adaptability": 3,
+        "feasibility": 2,
+        "simplicity": 1,
+        "total": 29
+      },
+      "rationale": "Equity stat-arb, pre-cost, declining; not applicable."
+    },
+    {
+      "id": "L06",
+      "name": "Deep reinforcement learning for trading",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": [
+        "Zhang, Zohren & Roberts 'Deep Reinforcement Learning for Trading', arXiv 1911.10107 PDF, Tables 1-2",
+        "Gort et al. arXiv 2209.05559 abstract (crypto DRL backtest overfitting)"
+      ],
+      "verified_metrics": [
+        "Table 2 (portfolio vol targeting, 2011-2019): All contracts DQN Sharpe 1.288 vs Sign(R) 0.441, MACD 0.091. FX: DQN 0.546 vs Sign(R) -0.306. Commodity: DQN 0.723 vs Sign(R) 0.354. Equity index: Long 0.688 vs DQN 0.648.",
+        "Training cost bp = 0.0020 (Table 1). Text: 'DQN and A2C can still generate positive profits with cost rate at 25bp'.",
+        "Test window 2011-2019, 50 futures."
+      ],
+      "contrary_evidence": "Short 8-year test; same Oxford group as L02/L03; Gort et al. note existing crypto DRL works 'optimistically reported increased profits in backtesting, which may suffer from the false positive issue due to overfitting'. No independent replication found.",
+      "robustness_flags": [
+        "Hyperparameter sensitivity",
+        "Short sample",
+        "Training/evaluation protocol not independently replicated",
+        "Same-group evidence"
+      ],
+      "market_suitability": "Futures incl. FX/commodities.",
+      "constraint_executability": "Continuous/vol-scaled positions vs lot granularity.",
+      "rescore": {
+        "evidence": 8,
+        "robustness_oos": 6,
+        "risk_adjusted": 7,
+        "cross_market": 6,
+        "cost_resilience": 5,
+        "regime_adaptability": 6,
+        "feasibility": 2,
+        "simplicity": 1,
+        "total": 41
+      },
+      "rationale": "Positive in-paper results but short sample, no independent replication, high complexity."
+    },
+    {
+      "id": "L07",
+      "name": "Meta-labelling",
+      "recommendation": "ELIMINATE",
+      "verification_status": "CITATION PROBLEM",
+      "checked": [
+        "Crossref DOI 10.2139/ssrn.2708678 (catalogue URL)",
+        "arXiv search for meta-labeling/meta-labelling: no trading-specific empirical study found"
+      ],
+      "verified_metrics": [
+        "None."
+      ],
+      "contrary_evidence": "Catalogue URL resolves to López de Prado, 'Building Diversified Portfolios that Outperform Out-of-Sample' — not meta-labelling. Source is a practitioner book (AFML 2018), not retrieved.",
+      "robustness_flags": [
+        "Adds a second model → more trials, leakage risk",
+        "No verified OOS evidence vs primary signal alone"
+      ],
+      "market_suitability": "Generic.",
+      "constraint_executability": "Complexity without demonstrated benefit.",
+      "rescore": {
+        "evidence": 3,
+        "robustness_oos": 3,
+        "risk_adjusted": 4,
+        "cross_market": 5,
+        "cost_resilience": 4,
+        "regime_adaptability": 4,
+        "feasibility": 4,
+        "simplicity": 1,
+        "total": 28
+      },
+      "rationale": "No verified evidence; citation mismatch; later research track at most."
+    }
+  ],
+  "key_questions": {
+    "regime_filters": "No rigorous OOS study found showing HMM/JM/BOCPD regime filters improve trend or mean-reversion strategies beyond simple volatility/trend filters on FX, commodities or crypto. Available evidence (Bulla et al. 2010; Shu et al. 2024) is equity-index exposure switching vs buy-and-hold, where the gain is mainly lower volatility and drawdown. Gate 3 should test simple filters first and require complex filters to beat them after costs.",
+    "vol_forecasting": "Hansen & Lunde (2005): nothing in the ARCH family beats GARCH(1,1) for DM-$ exchange rates, but that is a within-family comparison. Allocation studies (Chincarini; Romero & Opschoor 2026) find simple historical averages/EWMA competitive or not consistently beaten. No evidence that GARCH/HAR sizing beats EWMA economically. Default: EWMA.",
+    "ml_oos": "On BTC hourly data (Bysik & Ślepaczuk 2026, arXiv 2606.00060), XGBoost/LSTM/iTransformer naive strategies collapse at 10 bp costs (e.g. XGBoost long-only ARC 73.50% → -64.00%, Table 4); cost-aware XGBoost SR 1.09 vs buy-and-hold 0.82, but 'None of the reported cost-aware strategies significantly outperforms buy-and-hold in Sharpe-ratio terms after Holm correction' (Table 8). DMN/Transformer/DRL gains over simple TSMOM are concentrated in diversified futures portfolios and shrink sharply with costs.",
+    "overfitting": "Bailey, Borwein, López de Prado & Zhu (2015) PBO/CSCV: hold-out methods 'tend to be unreliable and inaccurate in the context of investment backtests'. Bailey & López de Prado DSR corrects for 'Selection bias under multiple testing and non-Normally distributed returns'. ML adds many tunable choices, so trial counts must be logged.",
+    "ml_in_v1": "Recommendation: ML does not belong in APEX v1. Keep it as a later research track with pre-registered protocols, simple baselines (TSMOM, buy-and-hold, EWMA sizing, simple regime filters), cost stress, and PBO/DSR."
+  },
+  "supporting_sources_not_catalogue_entries": [
+    "BysikSlepaczuk2026",
+    "GortEtAl2023",
+    "Audit2026",
+    "BaileyEtAl2015",
+    "BaileyLopezDePrado2014",
+    "BullaEtAl2010",
+    "Chincarini2007",
+    "RomeroOpschoor2026"
+  ]
+}

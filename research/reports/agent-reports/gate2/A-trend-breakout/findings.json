@@ -1,0 +1,543 @@
+{
+  "task_id": "APEX-G2-A",
+  "specialist": "A — Trend Following & Breakout (Agents 03 + 02)",
+  "generated": "2026-12-25",
+  "scoring_dims": [
+    "evidence",
+    "robustness_oos",
+    "risk_adjusted",
+    "cross_market",
+    "cost_resilience",
+    "regime_adaptability",
+    "feasibility",
+    "simplicity"
+  ],
+  "findings": [
+    {
+      "id": "T01",
+      "name": "Time-series momentum (12-month sign, vol-scaled)",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "VERIFIED",
+      "checked": "Opened MOP 2012 JFE published PDF (pages.stern.nyu.edu/~lpederse/papers/TimeSeriesMomentum.pdf): abstract, Sec 4.2-4.3, Fig 2, Table 2 Panel E. Opened HLWZ 2020 JFE PDF. Read HOP 2017 exhibits.",
+      "verified_metrics": [
+        "MOP abstract: significant TSMOM 'for each of the 58 liquid instruments'; persistence 'for one to 12 months that partially reverses over longer horizons'.",
+        "MOP intro: diversified TSMOM portfolio 'yielding a Sharpe ratio greater than one on an annual basis'.",
+        "MOP Sec 4.2: 'All 58 futures contracts exhibit positive time series momentum returns and 52 are statistically different from zero at the 5% significance level.'",
+        "MOP Sec 4.3: 1966-1985 earlier sample 'annualized Sharpe ratio of 1.1'.",
+        "MOP Fig 2 (p.237): gross Sharpe per instrument; currencies roughly 0.1-0.55, commodities roughly 0.05-0.75 (read visually from chart).",
+        "MOP Table 2 Panel E (currencies): alpha t-stat for 12-month lookback / 1-month hold = 3.41; 1m/1m = 3.16; 3m/1m = 3.90; lookbacks of 24-48 months turn negative at longer holds.",
+        "HLWZ 2020 (contrary): '47 of the 55 assets have a t-statistic of less than 1.65'; 'only three assets deliver significant R2OS at the 10% level'; pooled t=4.34 vs bootstrap critical values 12.53 and 4.83.",
+        "HLWZ Table 9 asset-level TSM Sharpe 1986-2015: EUR/USD 0.03, GBP/USD 0.00, JPY/USD 0.14, Gold 0.12, Silver 0.04, Crude 0.11, Natural gas 0.09."
+      ],
+      "contrary_evidence": "HLWZ 2020: asset-by-asset predictability weak in and out of sample; TSMOM profit 'virtually the same' as a historical-mean strategy, i.e. driven by cross-asset differences in mean returns rather than timing. HLWZ Table 1 Panel D: among 9 currencies only JPY/USD significant; AUD/USD and GBP/USD slopes negative. HOP 2017 Exh 1: decade 2010-2016 net Sharpe 0.41 vs full-sample 0.76.",
+      "robustness_flags": [
+        "Single lookback (12m) — less diversified across horizons than 1/3/12 blend",
+        "Per-instrument edge small; portfolio Sharpe depends on breadth (~58 markets) that a 2-full-risk-position cap cannot reproduce",
+        "Gross of costs in MOP",
+        "Predictability vs static-tilt debate unresolved",
+        "Post-2010 weakening"
+      ],
+      "market_suitability": "FX and commodities were core MOP samples, but single-asset results for our specific instruments are weak (HLWZ). BTC not in sample.",
+      "constraint_executability": "Monthly 12m trend implies multi-week holds; protective stops sized to D1 ATR exceed $5 at min lot on EURUSD/GBPUSD/AUDUSD (1x D1 ATR = $5.9-$8.1) and on XAU/XAG/NatGas/BTC. Only USDJPY (1x ATR $4.26), EURGBP-like low-vol crosses and oil (contract-size dependent) plausibly fit D1-horizon stops. Signal-reversal exits do not remove the need for a hard protective stop.",
+      "rescore": {
+        "evidence": 16,
+        "robustness_oos": 11,
+        "risk_adjusted": 8,
+        "cross_market": 8,
+        "cost_resilience": 8,
+        "regime_adaptability": 5,
+        "feasibility": 3,
+        "simplicity": 5,
+        "total": 64
+      },
+      "rationale": "Core evidence is real and verified, but the single 12-month lookback is dominated by the multi-horizon blend (T02), per-asset FX/commodity predictability is weak (HLWZ), and breadth is unavailable under the position caps. Keep as the Gate 3 baseline/benchmark, not as a separate survivor."
+    },
+    {
+      "id": "T02",
+      "name": "Century-long trend-following (1/3/12-month blend)",
+      "recommendation": "ADVANCE",
+      "verification_status": "VERIFIED",
+      "checked": "Opened HOP 2017 JPM PDF (fairmodel.econ.yale.edu/ec439/hurst.pdf) and read Exhibits 1, 2, 3, 4, 5 and B1 as page images.",
+      "verified_metrics": [
+        "Exh 1, Jan 1880-Dec 2016: gross-of-fee gross-of-cost excess return 18.0%; gross-of-fee net-of-cost 11.0%; net of 2/20 and costs 7.3%; realized vol 9.7%; Sharpe net of fees and costs 0.76; correlation to US equity -0.01, to 10y bond -0.03.",
+        "Exh 1 decade Sharpe (net fees & costs): positive every decade; 1990-99 0.98; 2000-09 0.61; 2010-2016 0.41.",
+        "Exh 2 gross Sharpe full sample: 1-month 1.38 (lagged one month 0.45); 3-month 1.19 (lagged 0.64); 12-month 1.32 (lagged 1.04). Jan 2010-Dec 2016: 1-month 0.06; 3-month 0.30; 12-month 0.73.",
+        "p.5 text: positive average returns in each of 67 markets, 'average Sharpe ratio of approximately 0.4'.",
+        "Exh 3: per-asset gross Sharpe, currencies mostly ~0.1-0.6, commodities mostly ~0.1-0.6 (visual).",
+        "Exh 5 text: 'significant drawdowns, losing up to 25%, over extended time periods'.",
+        "Exh B1 one-way costs 2003-2016: currencies 0.03%, commodities 0.10% of notional traded."
+      ],
+      "contrary_evidence": "Recent-period decay inside the paper itself: 2010-2016 net Sharpe 0.41; 1-month signal gross Sharpe 0.06 in 2010-2016. HLWZ 2020 critique applies to the TSMOM family. Results are for a ~67-market diversified portfolio; per-market Sharpe ~0.4.",
+      "robustness_flags": [
+        "Portfolio-level result; 2-position aggregate-risk cap removes most diversification benefit",
+        "Costs cut gross excess return from 18.0% to 11.0% even at institutional cost levels; retail MT5 spreads/swaps likely higher",
+        "Short-horizon (1m) signal decayed most and is lag-sensitive",
+        "Drawdowns up to ~25% at ~10% vol — at small account with min-lot granularity drawdown control is coarser",
+        "AQR authorship (strategy vendor) — institutional but not independent"
+      ],
+      "market_suitability": "FX and commodities included; per-asset Sharpe modest. BTC not included.",
+      "constraint_executability": "Same stop problem as T01 for D1-horizon protective stops. Monthly rebalance keeps turnover and cost low, which suits retail spreads better than fast variants. Multi-horizon blending can be computed on D1 bars; execution on H4 does not change the signal horizon.",
+      "rescore": {
+        "evidence": 18,
+        "robustness_oos": 14,
+        "risk_adjusted": 10,
+        "cross_market": 9,
+        "cost_resilience": 8,
+        "regime_adaptability": 6,
+        "feasibility": 3,
+        "simplicity": 4,
+        "total": 72
+      },
+      "rationale": "Strongest and longest verified evidence in scope, net of simulated costs and fees, positive in every decade, and the multi-horizon blend is more robust than any single lookback (esp. post-2010). Advance as the trend-engine reference specification, conditional on Gate 3 showing a positive edge on the few instruments that pass the min-lot check with only ~2 concurrent positions."
+    },
+    {
+      "id": "T03",
+      "name": "TSMOM critique: predictability vs historical mean (Huang, Li, Wang & Zhou 2020)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": "Opened HLWZ 2020 JFE 135(3) published PDF (down.aefweb.net/WorkingPapers/w717.pdf): abstract, pp.774-776, Table 1, Table 9.",
+      "verified_metrics": [
+        "Abstract: 'asset-by-asset time series regressions reveal little evidence of TSM, both in- and out-of-sample'; pooled t-statistic 'less than the critical values of parametric and nonparametric bootstraps'; TSM strategy profitable but 'virtually the same as that of a similar strategy that is based on historical sample mean'.",
+        "p.775: 47 of 55 assets t<1.65 at 10%; only three assets significant R2OS at 10%.",
+        "Pooled t=4.34 vs critical values 12.53 (parametric) and 4.83 (nonparametric).",
+        "Table 1: #(10% significance) = 8 in-sample, 3 OOS. Panel D currencies average R2OS -0.75."
+      ],
+      "contrary_evidence": "MOP 2012 and HOP 2017 report significant TSMOM and century-long profitability; HLWZ concede the TSM strategy is profitable. Debate concerns the source of profit (timing vs static long/short tilt), not whether the trading rule made money historically.",
+      "robustness_flags": [
+        "Not a strategy — evidence check",
+        "Implies Gate 3 must benchmark trend against a static historical-mean (always-long/always-short by asset mean) rule"
+      ],
+      "market_suitability": "Covers FX and commodities in our universe.",
+      "constraint_executability": "n/a",
+      "rescore": {
+        "evidence": 17,
+        "robustness_oos": 12,
+        "risk_adjusted": 5,
+        "cross_market": 8,
+        "cost_resilience": 5,
+        "regime_adaptability": 3,
+        "feasibility": 5,
+        "simplicity": 5,
+        "total": 60
+      },
+      "rationale": "Not a tradable strategy; eliminate as a candidate but retain as a mandatory Gate 3 control: any trend survivor must beat a static historical-mean benchmark and be judged on timing value, not raw profit."
+    },
+    {
+      "id": "T04",
+      "name": "Volatility-estimator and trading-rule variants of TSMOM (Baltas & Kosowski)",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Abstract via Semantic Scholar (DOI 10.1002/9781119599364.ch3). Full text/SSRN PDF not accessible (SSRN Cloudflare challenge).",
+      "verified_metrics": [
+        "Abstract: sample 1974-2013; 'Volatility estimators with desirable theoretical properties, such as range-based estimators, improve the performance of the strategies after transaction costs.' 'Price trend-based momentum trading rules lead to the highest out-of-sample performance, because they reduce portfolio turnover significantly.' Pairwise-correlation weighting 'improves performance during the post 2008 financial crisis period.'"
+      ],
+      "contrary_evidence": "None specific found; HLWZ critique of TSMOM family applies.",
+      "robustness_flags": [
+        "Variant of T01/T02, not independent evidence",
+        "Estimator/rule choice adds parameters — overfitting risk",
+        "Tables not checked"
+      ],
+      "market_suitability": "Futures incl. FX and commodities.",
+      "constraint_executability": "Turnover reduction is directly relevant to retail spread costs. Continuous signals require gradual resizing, which min-lot granularity (0.01) largely prevents on $500.",
+      "rescore": {
+        "evidence": 11,
+        "robustness_oos": 10,
+        "risk_adjusted": 7,
+        "cross_market": 7,
+        "cost_resilience": 8,
+        "regime_adaptability": 5,
+        "feasibility": 3,
+        "simplicity": 3,
+        "total": 54
+      },
+      "rationale": "Useful design guidance (prefer lower-turnover trend rules; efficient vol estimators) but not a separate strategy. Fold into the T02 trend engine as an implementation option."
+    },
+    {
+      "id": "T05",
+      "name": "EWMAC multi-speed trend (Carver)",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "UNVERIFIED",
+      "checked": "Carver blog post on EWMAC forecast scalars (practitioner, no performance tables). Man AHL 'Need for Speed' (MAC models used at Man AHL ~three decades) read for institutional context.",
+      "verified_metrics": [
+        "No independently verified performance metrics for Carver's EWMAC.",
+        "Man AHL (institutional, related MAC family): speeds positive long-term 1995-2022 across 50 futures/FX; slower speeds higher Sharpe, faster speeds more positive skew; after costs Sharpe 'materially lower for faster speeds' (qualitative; tables are images, numbers not read)."
+      ],
+      "contrary_evidence": "Cost penalty on fast speeds (Man AHL).",
+      "robustness_flags": [
+        "Practitioner source",
+        "Multiple speeds/weights = parameter proliferation",
+        "Fast speeds cost-sensitive"
+      ],
+      "market_suitability": "Applicable to FX, commodities, BTC in principle.",
+      "constraint_executability": "EWMAC is mathematically close to TSMOM (HOP footnote 4: TSMOM 'can capture moving-average crossover signals and all other linear trend filters'). Continuous forecasts need fine position sizing not available at 0.01 lot.",
+      "rescore": {
+        "evidence": 9,
+        "robustness_oos": 10,
+        "risk_adjusted": 7,
+        "cross_market": 7,
+        "cost_resilience": 7,
+        "regime_adaptability": 6,
+        "feasibility": 3,
+        "simplicity": 3,
+        "total": 52
+      },
+      "rationale": "Same exposure as T02 with a different filter; treat as an alternative signal implementation inside the trend engine, restricted to slow speeds. Not an independent survivor."
+    },
+    {
+      "id": "T06",
+      "name": "Moving-average and trading-range break rules (Brock, Lakonishok & LeBaron 1992)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "BLL 1992 original not opened (closed access). Read STW 1999 (LSE DP303 PDF), which re-examines BLL on the same data and out of sample.",
+      "verified_metrics": [
+        "STW: during BLL sample 1897-1986 'certain trading rules did indeed outperform the benchmark, even after adjustment is made for data-snooping'.",
+        "STW OOS 1987-1996: 'the probability that the best-performing trading rule did not outperform the benchmark during this period is nearly 12 percent'; 'scant evidence that technical trading rules were of any economic value'.",
+        "STW S&P 500 futures 1984-1996: 'we find no evidence that the trading rules outperform the benchmark'."
+      ],
+      "contrary_evidence": "In-sample BLL significance survived data-snooping adjustment (STW), but failed OOS.",
+      "robustness_flags": [
+        "Equity-index origin (DJIA)",
+        "OOS failure",
+        "Daily technical rules, higher turnover"
+      ],
+      "market_suitability": "Not tested on FX/commodities/BTC in BLL; FX daily technical rules separately shown to decay (HSZ 2016, Hutchinson et al 2022).",
+      "constraint_executability": "Daily MA rules need D1-scale stops; same min-lot issue.",
+      "rescore": {
+        "evidence": 9,
+        "robustness_oos": 5,
+        "risk_adjusted": 5,
+        "cross_market": 4,
+        "cost_resilience": 5,
+        "regime_adaptability": 4,
+        "feasibility": 3,
+        "simplicity": 4,
+        "total": 39
+      },
+      "rationale": "Equity-index evidence that did not survive out-of-sample; superseded by T02/T05 as trend implementations."
+    },
+    {
+      "id": "T07",
+      "name": "Data-snooping-adjusted technical rules (Sullivan, Timmermann & White 1999)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "VERIFIED",
+      "checked": "Opened STW 1999 JF working-paper PDF (researchonline.lse.ac.uk/id/eprint/119144/1/dp303.pdf): abstract, intro, conclusion.",
+      "verified_metrics": [
+        "Universe of 'nearly 8,000 parameterizations' (appendix: 7,846) on DJIA 1897-1996.",
+        "BLL-period results robust to data-snooping; OOS 1987-1996 reversed; S&P futures no outperformance."
+      ],
+      "contrary_evidence": "n/a",
+      "robustness_flags": [
+        "Methodology, not a strategy"
+      ],
+      "market_suitability": "Equity index.",
+      "constraint_executability": "n/a",
+      "rescore": {
+        "evidence": 16,
+        "robustness_oos": 10,
+        "risk_adjusted": 3,
+        "cross_market": 3,
+        "cost_resilience": 3,
+        "regime_adaptability": 2,
+        "feasibility": 5,
+        "simplicity": 4,
+        "total": 46
+      },
+      "rationale": "Not a strategy. Eliminate as candidate; retain as Gate 3 methodology (Reality Check / data-snooping control)."
+    },
+    {
+      "id": "T08",
+      "name": "Donchian channel breakout (Turtle-style)",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "UNVERIFIED",
+      "checked": "No primary Turtle/Donchian performance source located or opened. Related: ZPB 2025 crypto Donchian ensemble abstract (RePEc); HSZ 2016 includes 3,000 channel-breakout rules in FX.",
+      "verified_metrics": [
+        "None verified for classic Turtle rules.",
+        "HSZ 2016: channel breakout rules were among >21,000 FX rules tested; developed-currency technical predictability disappeared after the 1992-1996 period."
+      ],
+      "contrary_evidence": "HSZ 2016 and Hutchinson et al 2022: FX technical-rule performance decayed and OOS did not survive modest costs.",
+      "robustness_flags": [
+        "Practitioner origin",
+        "False breakouts in ranges",
+        "Overlaps T02 trend exposure"
+      ],
+      "market_suitability": "Applicable to FX/commodities/BTC; FX evidence for channel rules is part of the decayed technical-rule set.",
+      "constraint_executability": "Channel exits are wide; protective stop still required. Breakout entries on D1 face the same D1-ATR stop problem.",
+      "rescore": {
+        "evidence": 7,
+        "robustness_oos": 7,
+        "risk_adjusted": 6,
+        "cross_market": 6,
+        "cost_resilience": 6,
+        "regime_adaptability": 5,
+        "feasibility": 3,
+        "simplicity": 4,
+        "total": 44
+      },
+      "rationale": "Plausible breakout expression of trend but no verified standalone evidence; test in Gate 3 only as an alternative signal within the trend engine, benchmarked against T02."
+    },
+    {
+      "id": "T09",
+      "name": "Donchian ensemble trend model for Bitcoin and crypto (Zarattini, Pagani & Barbon 2025)",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Abstract via RePEc (SFI RP 25-80). SSRN PDF blocked by Cloudflare. No independent replication checked.",
+      "verified_metrics": [
+        "Abstract: rotational portfolio of top 20 most liquid coins 'achieved notable net-of-fees returns, with a Sharpe ratio above 1.5 and an annualized alpha of 10.8% versus Bitcoin.' Survivorship-bias-free dataset since 2015."
+      ],
+      "contrary_evidence": "Long-biased vs buy-and-hold BTC; portfolio of 20 coins, not BTC alone; not peer reviewed.",
+      "robustness_flags": [
+        "Single working paper, author-affiliated (Concretum)",
+        "Crypto regime dependence",
+        "Portfolio breadth unavailable"
+      ],
+      "market_suitability": "BTC directly studied, but in a multi-coin portfolio.",
+      "constraint_executability": "BTCUSD 0.01 lot: 1x D1 ATR stop risks ~$22.7 (4.5% of $500); max stop for $5 is ~0.22 D1 ATR. Infeasible at 1% risk.",
+      "rescore": {
+        "evidence": 8,
+        "robustness_oos": 7,
+        "risk_adjusted": 8,
+        "cross_market": 3,
+        "cost_resilience": 6,
+        "regime_adaptability": 5,
+        "feasibility": 1,
+        "simplicity": 3,
+        "total": 41
+      },
+      "rationale": "Promising crypto trend evidence but unverified beyond abstract and not executable on BTC at $500 under current contract assumptions. Research interest only unless owner changes capital/contract constraints."
+    },
+    {
+      "id": "T10",
+      "name": "Multi-speed trend with volatility scaling (institutional CTA style)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Man AHL 'The Need for Speed in Trend-Following Strategies' (man.com) text; Man 'Trend Following Deep Dive' intro. Gate 1 URL pointed to a vol-targeting piece.",
+      "verified_metrics": [
+        "Man AHL: MAC models 'still represent the model with the greatest risk allocation in Man AHL's trend-following strategies'; 1995-2022, 50 futures/FX; after costs faster speeds materially lower Sharpe (qualitative).",
+        "Man dispersion note: SG Trend constituents typically directionally aligned; 2011 and 2018 negative for most."
+      ],
+      "contrary_evidence": "Trend droughts; dispersion across managers.",
+      "robustness_flags": [
+        "Duplicate of T02/T05",
+        "Institutional breadth (50+ markets) and risk parity not replicable at 2 full-risk positions"
+      ],
+      "market_suitability": "FX and commodities included by CTAs.",
+      "constraint_executability": "Breadth requirement conflicts with 4-position / 2% aggregate cap.",
+      "rescore": {
+        "evidence": 10,
+        "robustness_oos": 10,
+        "risk_adjusted": 7,
+        "cross_market": 8,
+        "cost_resilience": 7,
+        "regime_adaptability": 6,
+        "feasibility": 2,
+        "simplicity": 3,
+        "total": 53
+      },
+      "rationale": "Not a distinct strategy; duplicates T02/T05. Eliminate as separate candidate, use Man findings as cost/speed context."
+    },
+    {
+      "id": "T11",
+      "name": "Dual moving-average crossover (single market)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "UNVERIFIED",
+      "checked": "No independent source; covered by BLL 1992 / STW 1999 (equity) and HSZ 2016 (FX MA rules).",
+      "verified_metrics": [
+        "None specific. HSZ 2016: MA rules often best performers in FX full-sample, but developed-currency technical predictability absent since early 1990s."
+      ],
+      "contrary_evidence": "STW OOS failure on equities; FX MA rule decay.",
+      "robustness_flags": [
+        "Duplicate of T05/T06",
+        "Whipsaw"
+      ],
+      "market_suitability": "Generic.",
+      "constraint_executability": "Same as trend family.",
+      "rescore": {
+        "evidence": 6,
+        "robustness_oos": 5,
+        "risk_adjusted": 5,
+        "cross_market": 5,
+        "cost_resilience": 5,
+        "regime_adaptability": 4,
+        "feasibility": 3,
+        "simplicity": 5,
+        "total": 38
+      },
+      "rationale": "Duplicate, no independent evidence; subsumed by multi-speed trend."
+    },
+    {
+      "id": "T12",
+      "name": "Trend + carry combination",
+      "recommendation": "CONDITIONAL",
+      "verification_status": "UNVERIFIED",
+      "checked": "No dedicated trend+carry primary source opened in this lane (carry is Specialist B scope).",
+      "verified_metrics": [
+        "None verified by Specialist A."
+      ],
+      "contrary_evidence": "Not assessed.",
+      "robustness_flags": [
+        "Depends on carry evidence owned by Specialist B",
+        "MT5 CFD swaps embed financing; sign and size broker-specific"
+      ],
+      "market_suitability": "FX and commodity CFDs via swaps.",
+      "constraint_executability": "Same as trend family.",
+      "rescore": {
+        "evidence": 6,
+        "robustness_oos": 6,
+        "risk_adjusted": 6,
+        "cross_market": 6,
+        "cost_resilience": 6,
+        "regime_adaptability": 5,
+        "feasibility": 3,
+        "simplicity": 3,
+        "total": 41
+      },
+      "rationale": "Defer to Specialist B for carry evidence; do not count as a trend survivor."
+    },
+    {
+      "id": "B01",
+      "name": "Opening range breakout (stocks in play)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Abstract via RePEc (SFI RP 24-98).",
+      "verified_metrics": [
+        "Abstract: >7,000 US stocks 2016-2023; top 20 Stocks in Play portfolio 'total net performance of over 1,600%, with a Sharpe ratio of 2.81, and an annualized alpha of 36%'; S&P 500 total return 198%."
+      ],
+      "contrary_evidence": "None checked.",
+      "robustness_flags": [
+        "Equity cross-section selection (stocks in play) has no FX/commodity analogue",
+        "5-minute intraday turnover",
+        "Not peer reviewed"
+      ],
+      "market_suitability": "FX has no opening auction; BTC 24/7. Not transferable as specified.",
+      "constraint_executability": "Intraday stops could fit $5 on FX, but spread as share of small intraday moves is high.",
+      "rescore": {
+        "evidence": 8,
+        "robustness_oos": 6,
+        "risk_adjusted": 9,
+        "cross_market": 2,
+        "cost_resilience": 3,
+        "regime_adaptability": 4,
+        "feasibility": 4,
+        "simplicity": 3,
+        "total": 39
+      },
+      "rationale": "Evidence is equity-specific and relies on cross-sectional stock selection; not transferable to our markets."
+    },
+    {
+      "id": "B02",
+      "name": "Volatility-contraction breakout (squeeze)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "UNVERIFIED",
+      "checked": "No primary evidence source found; Gate 1 source is a generic strategy library.",
+      "verified_metrics": [
+        "None."
+      ],
+      "contrary_evidence": "General FX technical-rule decay (HSZ 2016; Hutchinson et al 2022).",
+      "robustness_flags": [
+        "No documented evidence",
+        "Subjective definitions"
+      ],
+      "market_suitability": "Practitioner use only.",
+      "constraint_executability": "Intraday variants cost-sensitive.",
+      "rescore": {
+        "evidence": 2,
+        "robustness_oos": 3,
+        "risk_adjusted": 3,
+        "cross_market": 3,
+        "cost_resilience": 3,
+        "regime_adaptability": 4,
+        "feasibility": 4,
+        "simplicity": 3,
+        "total": 25
+      },
+      "rationale": "No verified evidence."
+    },
+    {
+      "id": "B03",
+      "name": "ATR / volatility breakout (open +/- k*ATR)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "UNVERIFIED",
+      "checked": "No primary evidence source found.",
+      "verified_metrics": [
+        "None."
+      ],
+      "contrary_evidence": "Intraday FX technical profits largely removed by real costs (Frommel & Lampaert 2016, RUB/USD).",
+      "robustness_flags": [
+        "No documented evidence",
+        "Intraday cost sensitivity"
+      ],
+      "market_suitability": "Practitioner.",
+      "constraint_executability": "Session-open definition ambiguous for 24h FX/BTC.",
+      "rescore": {
+        "evidence": 2,
+        "robustness_oos": 3,
+        "risk_adjusted": 3,
+        "cross_market": 3,
+        "cost_resilience": 3,
+        "regime_adaptability": 4,
+        "feasibility": 4,
+        "simplicity": 3,
+        "total": 25
+      },
+      "rationale": "No verified evidence; intraday cost concerns."
+    },
+    {
+      "id": "B04",
+      "name": "Inside-bar / NR7 narrow-range breakout",
+      "recommendation": "ELIMINATE",
+      "verification_status": "UNVERIFIED",
+      "checked": "No primary evidence source found.",
+      "verified_metrics": [
+        "None."
+      ],
+      "contrary_evidence": "General technical-rule decay.",
+      "robustness_flags": [
+        "No documented evidence"
+      ],
+      "market_suitability": "Practitioner.",
+      "constraint_executability": "Short stops may fit $5 but false breaks and spread dominate.",
+      "rescore": {
+        "evidence": 2,
+        "robustness_oos": 3,
+        "risk_adjusted": 3,
+        "cross_market": 3,
+        "cost_resilience": 3,
+        "regime_adaptability": 4,
+        "feasibility": 5,
+        "simplicity": 4,
+        "total": 27
+      },
+      "rationale": "No verified evidence."
+    },
+    {
+      "id": "B05",
+      "name": "Trading-range breakout (channel)",
+      "recommendation": "ELIMINATE",
+      "verification_status": "PARTIALLY VERIFIED",
+      "checked": "Via STW 1999 (BLL trading-range break rules, DJIA) and HSZ 2016 (FX channel breakout rules).",
+      "verified_metrics": [
+        "STW: BLL rules incl. trading-range breaks robust in 1897-1986 after snooping adjustment, not OOS 1987-1996.",
+        "HSZ 2016: 3,000 channel breakout rules among FX rules tested; developed-currency predictability gone since early 1990s."
+      ],
+      "contrary_evidence": "OOS failures above; Hutchinson et al 2022 OOS Sharpe 0.06 and costs.",
+      "robustness_flags": [
+        "Duplicate of T08 Donchian",
+        "OOS decay"
+      ],
+      "market_suitability": "FX evidence decayed.",
+      "constraint_executability": "Same as T08.",
+      "rescore": {
+        "evidence": 7,
+        "robustness_oos": 4,
+        "risk_adjusted": 5,
+        "cross_market": 5,
+        "cost_resilience": 5,
+        "regime_adaptability": 4,
+        "feasibility": 3,
+        "simplicity": 4,
+        "total": 37
+      },
+      "rationale": "Duplicate of T08 with evidence of OOS decay; eliminate as separate candidate."
+    }
+  ]
+}
