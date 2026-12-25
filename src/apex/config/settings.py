@@ -1,0 +1,96 @@
+"""Pydantic v2 settings and versioned schemas for Project APEX.
+
+Secrets are accepted exclusively from environment variables or the owner's
+vault via `SecretStr` and are never persisted in YAML/JSON config files.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+__all__ = [
+    "SUPPORTED_SCHEMA_VERSION",
+    "ApexSettings",
+    "Environment",
+    "ExecutionSafetyConfig",
+    "ObservabilityConfig",
+    "RiskLimitsConfig",
+]
+
+SUPPORTED_SCHEMA_VERSION = "1.0"
+
+
+class Environment(StrEnum):
+    """Runtime environment classification."""
+
+    RESEARCH = "research"
+    SHADOW = "shadow"
+    PAPER_SIM = "paper_sim"
+    DEMO = "demo"
+
+
+class RiskLimitsConfig(BaseModel):
+    """Owner-ratified hard risk limits (see docs/project-charter.md)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    max_risk_per_trade_pct: float = Field(default=1.0, gt=0.0, le=5.0)
+    max_aggregate_risk_pct: float = Field(default=2.0, gt=0.0, le=10.0)
+    daily_drawdown_halt_pct: float = Field(default=2.5, gt=0.0, le=20.0)
+    rolling_5d_drawdown_halt_pct: float = Field(default=4.0, gt=0.0, le=25.0)
+    rolling_20d_drawdown_halt_pct: float = Field(default=6.0, gt=0.0, le=30.0)
+    min_reward_to_risk: float = Field(default=2.5, ge=1.0)
+    max_concurrent_positions: int = Field(default=4, ge=1)
+
+
+class ExecutionSafetyConfig(BaseModel):
+    """Hard safety interlock settings for order execution."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    live_broker_enabled: bool = Field(
+        default=False,
+        description="Must remain False unless owner explicitly authorizes demo/live.",
+    )
+    owner_authorization_token: str = Field(
+        default="",
+        description="Explicit authorization reference (e.g. ADR/PR/owner sign-off).",
+    )
+    require_read_only_broker_in_shadow: bool = Field(default=True)
+
+
+class ObservabilityConfig(BaseModel):
+    """Structured logging, metrics, and alert settings."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    log_level: str = Field(default="INFO")
+    json_logs: bool = Field(default=True)
+    service_name: str = Field(default="apex")
+
+
+class ApexSettings(BaseSettings):
+    """Top-level typed runtime configuration for Project APEX."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="APEX_",
+        env_nested_delimiter="__",
+        extra="forbid",
+        frozen=True,
+    )
+
+    schema_version: str = Field(default=SUPPORTED_SCHEMA_VERSION)
+    environment: Environment = Field(default=Environment.SHADOW)
+    broker_profile: str = Field(default="exness-standard-cent")
+    risk: RiskLimitsConfig = Field(default_factory=RiskLimitsConfig)
+    execution_safety: ExecutionSafetyConfig = Field(
+        default_factory=ExecutionSafetyConfig
+    )
+    observability: ObservabilityConfig = Field(default_factory=ObservabilityConfig)
+
+    # Secrets loaded exclusively from environment / vault (never config files).
+    mt5_investor_password: SecretStr | None = Field(default=None)
+    mt5_trading_password: SecretStr | None = Field(default=None)
