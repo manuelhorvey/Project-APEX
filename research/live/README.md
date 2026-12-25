@@ -74,3 +74,36 @@ uv run --no-sync python scripts/verify_btc_parity.py
 1. **Feed vs broker quote basis:** The public data feed uses Binance `BTCUSDT` spot klines (`data-api.binance.vision` primary, `api.binance.com` fallback). Exness `BTCUSDc` CFD quotes can differ slightly due to USDT/USD peg basis, broker spread widening during volatility spikes, and liquidity differences.
 2. **Modelled execution costs:** Spread, slippage, and symmetric 5% annual BTC swap drag are modelled from `exness-standard-cent.json` rather than observed live broker ticks. Live broker spread/swap verification requires connecting an MT5 demo feed in a later phase.
 3. **No order routing:** Engine 02 never places, modifies, or cancels broker orders. Virtual fills assume bar-open execution with modelled spread + slippage.
+
+## MT5 read-only feed
+
+`apexlive.mt5_feed.Mt5BridgeAdapter` implements `DataFeedAdapter` against the
+read-only bridge on `127.0.0.1:18812`. It backfills and polls closed M15, H1,
+H4 and D1 bars, converts broker server time to UTC (Exness-MT5Trial9 is UTC),
+drops the forming bar, removes duplicate timestamps, reports gaps, captures the
+bar spread in price units, and reconnects if the bridge drops. It never calls
+`order_send`, `order_check` or any other trading function.
+
+### Wine terminal and bridge supervisor
+
+Runtime files stay in `/workspace/mt5` (see `/workspace/mt5/README.md`). The
+supervisor only restarts the terminal or the bridge when they are down. Stopping
+the supervisor leaves both running.
+
+```bash
+cd /workspace/Project-APEX/research/live
+
+# Start the supervisor loop (checks every 30s)
+./scripts/mt5_supervisor.sh start
+
+# One-shot repair if the terminal or bridge is down
+./scripts/mt5_supervisor.sh ensure
+
+./scripts/mt5_supervisor.sh status
+
+# Stop only the supervisor loop
+./scripts/mt5_supervisor.sh stop
+```
+
+Existing start/stop scripts remain `/workspace/mt5/bridge/start_terminal.sh`,
+`start_bridge.sh`, `status.sh`, `stop_bridge.sh` and `stop_terminal.sh`.
