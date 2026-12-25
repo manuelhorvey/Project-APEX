@@ -17,6 +17,7 @@ from apexlive.engine import ShadowDecisionLoop
 from apexlive.feed import BarStore, DataFeedAdapter, FeedBar, validate_bars
 from apexlive.ledger import HashChainLedger
 from apexlive.monitor import evaluate_shadow_dir, render_daily_summary_markdown
+from apexlive.monitor_candidates import evaluate_all
 from apexlive.registry import (
     StrategyRegistry,
     StrategySpec,
@@ -337,11 +338,17 @@ class ShadowService:
                 LOGGER.exception("Challenger logging error: %s", exc)
                 errors["CHALLENGERS_M3_M4"] = str(exc)
 
-        summary = evaluate_shadow_dir(
-            shadow_dir=self.output_dir,
-            forecast_path=self.forecast_path,
-            config_ids=list(self.runtimes.keys()),
-        )
+        ids = list(self.runtimes.keys())
+        if self.portfolio is not None:
+            ids.append("PORTFOLIO_EQW_M6")
+        if any(not cid.startswith("T09_BTC_") for cid in ids):
+            summary = evaluate_all(self.output_dir, config_ids=ids)
+        else:
+            summary = evaluate_shadow_dir(
+                shadow_dir=self.output_dir,
+                forecast_path=self.forecast_path,
+                config_ids=ids,
+            )
         (self.output_dir / "reports" / "latest_summary.json").write_text(
             json.dumps(summary, indent=2) + "\n", encoding="utf-8"
         )
