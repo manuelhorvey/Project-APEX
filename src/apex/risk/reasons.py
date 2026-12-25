@@ -1,0 +1,50 @@
+"""Canonical reason codes for independent risk-authority decisions."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+__all__ = ["RiskReasonCode"]
+
+
+class RiskReasonCode(StrEnum):
+    """Machine-readable reason codes attached to every `RiskDecision`."""
+
+    # Approvals
+    APPROVED = "APPROVED"
+    APPROVED_RESIZED = "APPROVED_RESIZED"
+
+    # Operational & integrity halts (RiskVerdict.HALTED)
+    KILL_SWITCH_GLOBAL = "KILL_SWITCH_GLOBAL"
+    STATE_CORRUPTED_HALT = "STATE_CORRUPTED_HALT"
+    CLOCK_ANOMALY_HALT = "CLOCK_ANOMALY_HALT"
+    DAILY_DD_HALT = "DAILY_DD_HALT"
+    ROLLING_5D_DD_HALT = "ROLLING_5D_DD_HALT"
+    ROLLING_20D_DD_HALT = "ROLLING_20D_DD_HALT"
+    ROLLING_DD_HALT = "ROLLING_DD_HALT"
+
+    # Per-strategy operational suspension
+    STRATEGY_SUSPENDED = "STRATEGY_SUSPENDED"
+
+    # Owner risk limits (parity with apexbt.risk)
+    INSUFFICIENT_EQUITY = "INSUFFICIENT_EQUITY"
+    MAX_POSITIONS_REACHED = "MAX_POSITIONS_REACHED"
+    SYMBOL_NOT_OFFERED = "SYMBOL_NOT_OFFERED"
+    MISSING_SIZING_SPEC = "MISSING_SIZING_SPEC"
+    MISSING_FX_RATE = "MISSING_FX_RATE"
+    INVALID_STOP = "INVALID_STOP"
+    STOPS_LEVEL_VIOLATION = "STOPS_LEVEL_VIOLATION"
+    MIN_RR_VIOLATION = "MIN_RR_VIOLATION"
+    ZERO_SCALING = "ZERO_SCALING"
+    AGGREGATE_RISK_CAP = "AGGREGATE_RISK_CAP"
+    MIN_LOT_EXCEEDS_BUDGET = "MIN_LOT_EXCEEDS_BUDGET"
+    BELOW_MIN_LOT = "BELOW_MIN_LOT"
+
+    # Audit-requested portfolio & broker limits (CODE-14)
+    CURRENCY_EXPOSURE_CAP = "CURRENCY_EXPOSURE_CAP"
+    CORRELATION_CONCENTRATION_CAP = "CORRELATION_CONCENTRATION_CAP"
+    MARGIN_INSUFFICIENT = "MARGIN_INSUFFICIENT"
+    LEVERAGE_EXCEEDED = "LEVERAGE_EXCEEDED"
+
+    # Input validation / fail-closed
+    INVALID_INTENT = "INVALID_INTENT"
