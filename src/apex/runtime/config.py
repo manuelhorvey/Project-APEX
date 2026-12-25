@@ -105,6 +105,13 @@ class RuntimeConfig(BaseModel):
     broker_profiles_dir: str | None = Field(default=None)
     max_concurrent_positions: int = Field(default=4, ge=1)
     challengers_enabled: bool = Field(default=True)
+    trade_management_enabled: bool = Field(
+        default=False,
+        description=(
+            "Wire apex.trade_management into ApexPipeline. Defaults to False so "
+            "shadow/replay behaviour stays identical until explicitly enabled."
+        ),
+    )
     execution_safety: ExecutionSafetyConfig = Field(
         default_factory=ExecutionSafetyConfig
     )

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -199,6 +200,9 @@ class DefaultReconciler:
         broker_positions: Sequence[Position],
         out: list[ReconciliationDiscrepancy],
     ) -> None:
+        self._flag_unprotected_positions(local_positions, source="local", out=out)
+        self._flag_unprotected_positions(broker_positions, source="broker", out=out)
+
         local_by_sym = _aggregate_positions_by_symbol(local_positions)
         broker_by_sym = _aggregate_positions_by_symbol(broker_positions)
         all_symbols = sorted(set(local_by_sym) | set(broker_by_sym))
@@ -281,8 +285,8 @@ class DefaultReconciler:
                     )
 
             if (
-                lpos.stop_price > 0.0
-                and bpos.stop_price > 0.0
+                _is_valid_protective_stop(lpos.stop_price)
+                and _is_valid_protective_stop(bpos.stop_price)
                 and abs(lpos.stop_price - bpos.stop_price)
                 / max(lpos.stop_price, bpos.stop_price)
                 * 100.0
@@ -300,6 +304,35 @@ class DefaultReconciler:
                         ),
                     )
                 )
+
+    def _flag_unprotected_positions(
+        self,
+        positions: Sequence[Position],
+        *,
+        source: str,
+        out: list[ReconciliationDiscrepancy],
+    ) -> None:
+        """Flag any open position whose protective stop is missing or non-positive."""
+        for pos in positions:
+            if pos.lots <= self._thresholds.lot_tolerance:
+                continue
+            raw_stop: object = pos.stop_price
+            stop_value = float(raw_stop) if isinstance(raw_stop, (int, float)) else None
+            if _is_valid_protective_stop(stop_value):
+                continue
+            stop_repr = "None" if raw_stop is None else str(raw_stop)
+            out.append(
+                ReconciliationDiscrepancy(
+                    code="UNPROTECTED_POSITION",
+                    severity=DiscrepancySeverity.CRITICAL,
+                    symbol=pos.symbol,
+                    description=(
+                        f"{source} open {pos.side.value} {pos.lots:.4f} lots on "
+                        f"{pos.symbol} has no valid protective stop "
+                        f"(stop_price={stop_repr})"
+                    ),
+                )
+            )
 
     def _compare_orders(
         self,
@@ -468,6 +501,17 @@ class DefaultReconciler:
             },
         )
         return self._alerts.emit(event)
+
+
+def _is_valid_protective_stop(stop_price: float | None) -> bool:
+    """Return True only when `stop_price` is a finite, strictly positive stop."""
+    if stop_price is None:
+        return False
+    try:
+        value = float(stop_price)
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(value) and value > 0.0
 
 
 def _aggregate_positions_by_symbol(
