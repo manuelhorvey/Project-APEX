@@ -25,7 +25,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) with the types 
 
 ## 3. Versioning
 
-The project follows [Semantic Versioning](https://semver.org/). Before the first ratified release the version stays below 1.0.0 (currently 0.0.0). Releases are tagged on `main` as `vMAJOR.MINOR.PATCH` and recorded in [CHANGELOG.md](../../CHANGELOG.md).
+The project follows [Semantic Versioning](https://semver.org/). Before the first ratified release the version stays below 1.0.0 (currently 0.1.0 in `pyproject.toml`). Releases are tagged on `main` as `vMAJOR.MINOR.PATCH` and recorded in [CHANGELOG.md](../../CHANGELOG.md). Wave 2 production work is integrated on `develop`; `main` remains the foundation baseline until the owner approves promotion.
 
 ## 4. Pull requests
 
