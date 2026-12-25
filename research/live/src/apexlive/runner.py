@@ -6,7 +6,7 @@ import json
 import logging
 import signal
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -19,11 +19,22 @@ from apexlive.ledger import HashChainLedger
 from apexlive.monitor import evaluate_shadow_dir, render_daily_summary_markdown
 from apexlive.registry import (
     StrategyRegistry,
-    build_btc_cent_backtest_config,
+    StrategySpec,
+    build_config_backtest_config,
     default_registry,
 )
 
 LOGGER = logging.getLogger("apexlive.runner")
+
+
+PROFILES_DIR = Path(__file__).resolve().parents[3] / "research" / "brokers" / "profiles"
+
+
+def load_profile_by_id(profile_id: str) -> BrokerProfile:
+    return load_profile(
+        PROFILES_DIR / f"{profile_id}.json",
+        overrides=ResearchOverrides(volume_step_fallback=0.01),
+    )
 
 
 class _ConfigRuntime:
@@ -44,6 +55,10 @@ class _ConfigRuntime:
         self.loop = loop
         self.ledger = ledger
         self.initialized = False
+        self.aux_symbols: tuple[str, ...] = ()
+        self.feed: DataFeedAdapter | None = None
+        self.aux_bars: dict[str, dict[datetime, FeedBar]] = {}
+        self.aux_last: dict[str, datetime] = {}
 
 
 class ShadowService:
@@ -60,6 +75,7 @@ class ShadowService:
         config_ids: list[str] | None = None,
         registry: StrategyRegistry | None = None,
         code_commit_sha: str | None = None,
+        feeds: dict[str, DataFeedAdapter] | None = None,
     ) -> None:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -71,60 +87,137 @@ class ShadowService:
         self.forecast_commit_sha = forecast_commit_sha
         self.code_commit_sha = code_commit_sha
         self.feed = feed
+        self.feeds: dict[str, DataFeedAdapter] = {"binance": feed}
+        if feeds:
+            self.feeds.update(feeds)
         self.registry = registry or default_registry()
         self.store = BarStore(self.output_dir / "bars")
         self.profile: BrokerProfile = load_profile(
             self.profile_path,
             overrides=ResearchOverrides(volume_step_fallback=0.01),
         )
+        self._profiles: dict[str, BrokerProfile] = {}
 
         selected = config_ids or [s.config_id for s in self.registry.list_specs()]
         self.runtimes: dict[str, _ConfigRuntime] = {}
         for cid in selected:
             spec = self.registry.get(cid)
-            bt_cfg = build_btc_cent_backtest_config(spec.timeframe)
-            ledger = HashChainLedger(self.output_dir / "ledgers" / f"{cid}.jsonl")
-            ledger.write_header(
-                config_id=spec.config_id,
-                strategy_name=spec.strategy_id,
-                profile_id=self.profile.profile_id,
-                symbol=spec.symbol,
-                timeframe=spec.timeframe,
-                params=spec.params,
-                initial_equity_usd=bt_cfg.risk.initial_equity_usd,
-                forecast_commit_sha=self.forecast_commit_sha,
-                code_commit_sha=self.code_commit_sha,
-                extra={"feed_source": self.feed.source_name},
-            )
-            loop = ShadowDecisionLoop(
-                profile=self.profile,
-                config=bt_cfg,
-                strategy=spec.builder(),
-                ledger=ledger,
-            )
-            self.runtimes[cid] = _ConfigRuntime(
-                config_id=cid,
-                symbol=spec.symbol,
-                timeframe=spec.timeframe,
-                warmup_bars=spec.warmup_bars,
-                loop=loop,
-                ledger=ledger,
-            )
+            self._add_runtime(spec)
 
         self._stop_requested = False
+
+    def _profile_for(self, spec: StrategySpec) -> BrokerProfile:
+        if spec.profile_id == self.profile.profile_id:
+            return self.profile
+        if spec.profile_id not in self._profiles:
+            self._profiles[spec.profile_id] = load_profile_by_id(spec.profile_id)
+        return self._profiles[spec.profile_id]
+
+    def _add_runtime(self, spec: StrategySpec) -> None:
+        cid = spec.config_id
+        bt_cfg = build_config_backtest_config(spec)
+        profile = self._profile_for(spec)
+        feed = self.feeds.get(spec.feed)
+        if feed is None:
+            raise RuntimeError(f"Config {cid} needs feed '{spec.feed}', which is not configured")
+        ledger = HashChainLedger(self.output_dir / "ledgers" / f"{cid}.jsonl")
+        extra: dict[str, Any] = {"feed_source": feed.source_name}
+        if spec.forecast_commit_sha is not None:
+            extra.update(
+                {
+                    "forecast_id": spec.forecast_config_id or cid,
+                    "forecast_file": f"research/live/forecasts/{spec.forecast_file}",
+                    "price_source": spec.price_source,
+                    "sizing_profile_id": spec.profile_id,
+                    "risk_per_trade_pct": spec.risk_per_trade_pct,
+                    "rolling_dd_breaker": (
+                        [list(w) for w in spec.rolling_dd_windows]
+                        if spec.rolling_dd_windows is not None
+                        else "off"
+                    ),
+                    "aux_symbols": list(spec.aux_symbols),
+                    "orders": "none (paper shadow only)",
+                }
+            )
+        ledger.write_header(
+            config_id=spec.config_id,
+            strategy_name=spec.strategy_id,
+            profile_id=profile.profile_id,
+            symbol=spec.symbol,
+            timeframe=spec.timeframe,
+            params=spec.params,
+            initial_equity_usd=bt_cfg.risk.initial_equity_usd,
+            forecast_commit_sha=spec.forecast_commit_sha or self.forecast_commit_sha,
+            code_commit_sha=self.code_commit_sha,
+            extra=extra,
+        )
+        loop = ShadowDecisionLoop(
+            profile=profile,
+            config=bt_cfg,
+            strategy=spec.builder(),
+            ledger=ledger,
+        )
+        rt = _ConfigRuntime(
+            config_id=cid,
+            symbol=spec.symbol,
+            timeframe=spec.timeframe,
+            warmup_bars=spec.warmup_bars,
+            loop=loop,
+            ledger=ledger,
+        )
+        rt.aux_symbols = tuple(spec.aux_symbols)
+        rt.feed = feed
+        self.runtimes[cid] = rt
 
     def request_stop(self) -> None:
         self._stop_requested = True
 
+    def _load_aux(self, rt: _ConfigRuntime, *, since: datetime) -> None:
+        """Fetch conversion-only series covering the primary bars since ``since``."""
+        feed = rt.feed or self.feed
+        for aux in rt.aux_symbols:
+            try:
+                bars = feed.fetch_closed_bars(
+                    aux,
+                    rt.timeframe,
+                    start_time=since - timedelta(days=7),
+                    limit=rt.warmup_bars + 60,
+                )
+            except Exception as exc:  # conversion falls back to last close / fallback rate
+                LOGGER.warning("Aux %s fetch failed for %s: %s", aux, rt.config_id, exc)
+                continue
+            store = rt.aux_bars.setdefault(aux, {})
+            for b in bars:
+                store[b.open_time] = b
+
+    def _feed_aux(self, rt: _ConfigRuntime, ts: datetime, *, include_current: bool = False) -> None:
+        """Ingest aux bars strictly before ``ts`` (warmup) or up to ``ts`` (processed bars)."""
+        for aux in rt.aux_symbols:
+            store = rt.aux_bars.get(aux, {})
+            pending = sorted(t for t in store if (t <= ts if include_current else t < ts))
+            for t in pending:
+                rt.loop.ingest_context_bar(store[t])
+
+    def _slice(self, rt: _ConfigRuntime, bar: FeedBar) -> list[FeedBar]:
+        out = [bar]
+        for aux in rt.aux_symbols:
+            b = rt.aux_bars.get(aux, {}).get(bar.open_time)
+            if b is not None:
+                out.append(b)
+        return out
+
     def _bootstrap_runtime(self, rt: _ConfigRuntime) -> int:
         """Backfill warmup bars and replay any prior ledger bars without duplicating entries."""
-        raw_bars = self.feed.fetch_closed_bars(rt.symbol, rt.timeframe, limit=rt.warmup_bars + 10)
-        skew = self.feed.measure_clock_skew_ms()
+        raw_bars = (rt.feed or self.feed).fetch_closed_bars(
+            rt.symbol, rt.timeframe, limit=rt.warmup_bars + 10
+        )
+        skew = (rt.feed or self.feed).measure_clock_skew_ms()
         cleaned, dq = validate_bars(raw_bars, rt.timeframe, clock_skew_ms=skew)
         if not cleaned:
             LOGGER.warning("No bars returned during bootstrap for %s", rt.config_id)
             return 0
         self.store.upsert_bars(cleaned, export_parquet=True)
+        self._load_aux(rt, since=cleaned[0].open_time)
         LOGGER.info(
             "Bootstrapped %s (%s %s): %d closed bars, gaps=%d, skew=%.0fms",
             rt.config_id,
@@ -145,18 +238,23 @@ class ShadowService:
         logged_now = 0
         if not existing_open_times:
             for bar in cleaned[:-1]:
+                self._feed_aux(rt, bar.open_time, include_current=True)
                 rt.loop.warmup_bar(bar)
-            rt.loop.on_closed_bar(cleaned[-1], record_to_ledger=True)
+            self._feed_aux(rt, cleaned[-1].open_time, include_current=False)
+            rt.loop.on_closed_bars(self._slice(rt, cleaned[-1]), record_to_ledger=True)
             logged_now = 1
         else:
             first_logged = min(existing_open_times)
             for bar in cleaned:
                 if bar.open_time < first_logged:
+                    self._feed_aux(rt, bar.open_time, include_current=True)
                     rt.loop.warmup_bar(bar)
                 elif bar.open_time in existing_open_times:
-                    rt.loop.on_closed_bar(bar, record_to_ledger=False)
+                    self._feed_aux(rt, bar.open_time, include_current=False)
+                    rt.loop.on_closed_bars(self._slice(rt, bar), record_to_ledger=False)
                 else:
-                    rt.loop.on_closed_bar(bar, record_to_ledger=True)
+                    self._feed_aux(rt, bar.open_time, include_current=False)
+                    rt.loop.on_closed_bars(self._slice(rt, bar), record_to_ledger=True)
                     logged_now += 1
 
         rt.initialized = True
@@ -167,7 +265,7 @@ class ShadowService:
             return self._bootstrap_runtime(rt)
 
         last_ts = rt.loop.last_processed_open_time(rt.symbol)
-        new_bars: list[FeedBar] = self.feed.poll_new_closed_bars(
+        new_bars: list[FeedBar] = (rt.feed or self.feed).poll_new_closed_bars(
             rt.symbol,
             rt.timeframe,
             last_open_time=last_ts,
@@ -175,16 +273,19 @@ class ShadowService:
         )
         if not new_bars:
             return 0
-        skew = self.feed.measure_clock_skew_ms()
+        skew = (rt.feed or self.feed).measure_clock_skew_ms()
         cleaned, dq = validate_bars(new_bars, rt.timeframe, clock_skew_ms=skew)
         if not cleaned:
             return 0
         self.store.upsert_bars(cleaned, export_parquet=True)
         count = 0
+        if rt.aux_symbols:
+            self._load_aux(rt, since=cleaned[0].open_time)
         for bar in cleaned:
             if last_ts is not None and bar.open_time <= last_ts:
                 continue
-            rt.loop.on_closed_bar(bar, record_to_ledger=True)
+            self._feed_aux(rt, bar.open_time, include_current=False)
+            rt.loop.on_closed_bars(self._slice(rt, bar), record_to_ledger=True)
             count += 1
         if count > 0:
             LOGGER.info(

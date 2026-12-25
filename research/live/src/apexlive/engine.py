@@ -24,6 +24,7 @@ from apexbt.costs import (
 from apexbt.metrics import compute_metrics
 from apexbt.risk import (
     DailyDrawdownTracker,
+    RollingDrawdownBreaker,
     compute_atr,
     compute_ewma_vol_scale,
     evaluate_and_size_order,
@@ -175,6 +176,13 @@ class ShadowDecisionLoop:
         )
         self._dd_5d = RollingDrawdownTracker(window_days=5)
         self._dd_20d = RollingDrawdownTracker(window_days=20)
+        # Same rolling multi-day breaker as apexbt.BacktestEngine (off unless configured).
+        self._rolling_breaker = RollingDrawdownBreaker(
+            windows=tuple(config.risk.rolling_dd_windows),
+            enabled=config.risk.rolling_dd_breaker_enabled,
+        )
+        self._rolling_halted = False
+        self._rolling_window: Any = None
 
         self._buffers: dict[str, _LiveSymbolBuffer] = {}
         self._last_close: dict[str, float] = {}
@@ -199,6 +207,23 @@ class ShadowDecisionLoop:
 
         views = {s: b.to_view() for s, b in self._buffers.items()}
         _ = self.strategy.generate_signals(bar.open_time, views)
+
+    def ingest_context_bar(self, bar: FeedBar) -> None:
+        """Store an auxiliary (conversion-only) bar without generating signals or trading.
+
+        Used for FX conversion series such as USDJPY alongside NZDJPY, matching backtests
+        that pass the conversion pair in the data dict (the engine never trades a symbol
+        that receives no signal).
+        """
+        sym = bar.symbol.upper()
+        prev = self._last_processed_ts.get(sym)
+        if prev is not None and bar.open_time <= prev:
+            return
+        buf = self._buffers.setdefault(sym, _LiveSymbolBuffer())
+        buf.append(bar)
+        self._last_close[sym] = float(bar.close)
+        self._prev_ts_by_sym[sym] = bar.open_time
+        self._last_processed_ts[sym] = bar.open_time
 
     def on_closed_bar(
         self,
@@ -273,6 +298,14 @@ class ShadowDecisionLoop:
         # 2. Update daily DD tracker at bar open mark-to-market
         mtm_open = self._mark_to_market(self.balance_usd, self.open_positions, fx_open)
         _, daily_halted = self._dd_tracker.update(ts_dt, mtm_open)
+        if self._rolling_breaker.enabled:
+            self._rolling_halted, self._rolling_window = self._rolling_breaker.update(
+                ts_dt, mtm_open
+            )
+            if self._rolling_halted and cfg.risk.rolling_dd_flatten and self.open_positions:
+                raise NotImplementedError(
+                    "rolling_dd_flatten is not supported by the live shadow loop"
+                )
 
         # 3. Execute pending orders from previous bar at CURRENT bar open
         remaining_pending: list[PendingOrder] = []
@@ -348,6 +381,7 @@ class ShadowDecisionLoop:
                 profile=self.profile,
                 risk_cfg=cfg.risk,
                 cost_cfg=cfg.costs,
+                rolling_halt_window=(self._rolling_window if self._rolling_halted else None),
             )
             if not decision.approved:
                 assert decision.skip_reason is not None
@@ -479,6 +513,10 @@ class ShadowDecisionLoop:
 
         equity_close = self._mark_to_market(self.balance_usd, self.open_positions, fx_close)
         daily_dd, daily_halted = self._dd_tracker.update(ts_dt, equity_close)
+        if self._rolling_breaker.enabled:
+            self._rolling_halted, self._rolling_window = self._rolling_breaker.update(
+                ts_dt, equity_close
+            )
         dd_5d = self._dd_5d.update(ts_dt, equity_close)
         dd_20d = self._dd_20d.update(ts_dt, equity_close)
 
@@ -489,7 +527,7 @@ class ShadowDecisionLoop:
             open_positions=len(self.open_positions),
             open_risk_usd=sum(p.initial_risk_usd for p in self.open_positions),
             daily_dd_pct=daily_dd,
-            halted=daily_halted,
+            halted=daily_halted or self._rolling_halted,
         )
         self.equity_curve.append(eq_pt)
 
