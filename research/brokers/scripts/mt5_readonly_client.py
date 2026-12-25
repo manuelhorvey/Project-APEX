@@ -38,7 +38,12 @@ def _plain(obj: object) -> object:
 class ReadOnlyBridgeClient:
     """Read-only subset of the MetaTrader5 API over the RPyC bridge."""
 
-    def __init__(self, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, timeout: float = DEFAULT_TIMEOUT_S) -> None:
+    def __init__(
+        self,
+        host: str = DEFAULT_HOST,
+        port: int = DEFAULT_PORT,
+        timeout: float = DEFAULT_TIMEOUT_S,
+    ) -> None:
         import rpyc  # local import: optional dependency
 
         self._conn = rpyc.connect(
