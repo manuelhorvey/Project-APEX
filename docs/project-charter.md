@@ -5,8 +5,8 @@
 | Project | Project APEX |
 | Repository | https://github.com/manuelhorvey/Project-APEX |
 | Owner and approving authority | manuelhorvey |
-| Status | Research Gates 1–3C complete and independently audited (2026-12-25). Live paper shadow running with exploratory, unvalidated candidates. No execution layer; no strategy validated; no demo or live trading authorized. |
-| Version of this charter | 0.1 (initial) |
+| Status | Research Gates 1–3C complete and independently audited (2026-12-25). Wave 2 production package (`src/apex`) closed on `develop` at `57c758f` (PRs #13–#20). Current `develop` is `8d302b2` (PRs #21–#24: runtime, drift-test fix, calendar adapter, default-OFF trade-management wiring and reconciler unprotected-stop check). `main` remains foundation-only (`375f662`). Live paper shadow is exploratory and unvalidated. Simulated execution, OMS, reconciliation, runtime, and trade management exist; live/demo broker execution stays hard-locked. No strategy validated; no demo or live trading authorized. Resume: [HANDOVER.md](../HANDOVER.md). |
+| Version of this charter | 0.2 (Wave 2 status truth-up) |
 
 ## 1. Objective
 

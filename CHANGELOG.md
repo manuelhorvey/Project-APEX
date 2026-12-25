@@ -6,8 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). Wave 1 follow-ups PRs #21–#24 are also merged (`8d302b2`). GitHub default branch `main` remains the foundation commit `375f662`. Live and demo broker execution stay hard-locked behind `apex.execution.ExecutionInterlock`. Resume notes: [HANDOVER.md](HANDOVER.md).
+
 ### Added
 
+- Handover documentation, Wave 2 truth-up, ADR index, and machine-readable task registry (`HANDOVER.md`, `docs/governance/task-registry.json`, `docs/decisions/README.md`). ADR slot `0006` is recorded as vacant; no unapproved decision was invented.
+- PR #24: trade management wired into `ApexPipeline` behind `trade_management_enabled` (default `False`); `DefaultReconciler` flags missing or non-positive stops as `UNPROTECTED_POSITION`.
+- PR #23: economic calendar adapter and safe event-risk policies (`src/apex/trade_management/calendar.py`, `docs/engineering/economic-calendar.md`). Runtime wiring and an authorized live snapshot source remain open.
+- PR #22: drift parity test passes one frozen timestamp to both `apex.monitoring` and `apexlive`.
+- PR #21: rebased `apex.runtime` pipeline, `apex run-shadow` / `apex replay`, and Exness XAUUSD/XAGUSD session schedule onto `develop`.
+- PR #20: `apex.trade_management` (ADR-0007) with composable rules, position state machine, protection verifier, emergency flatten-and-halt default, simulation harness, and `apexbt` hook default OFF. Empirical 162-run trade-management evaluation is not in Git (`0/162`).
+- PR #19: Wave 2 contract batch (kill-switch release/resume, `OrderStatus.EXPIRED`, extended risk-limit config fields, optional `parquet`/`mt5` extras, portfolio `mark_prices`).
+- PR #18: OMS, WP-10 realistic execution simulator, simulated broker adapter, hard-locked MT5 live-adapter skeleton, and `DefaultReconciler`. WP-10 report: `docs/engineering/streams/exec-simulation-report.md` (exploratory consistency check, not a validation claim).
+- PR #17: production strategies, causal regime classifier, equal-weight selector plus zero-authority challengers, and equal-weight portfolio constructor.
+- PR #16: independent risk authority, owner limits, rolling breakers, durable risk state, kill switch, and IPC.
+- PR #15: production data feeds, bar store, fail-closed data-quality gate, broker profiles, and version-controlled read-only MT5 bridge.
+- PR #14: monitoring, hash-chained ledger, anchoring, drift monitor, governance registry, operational CLI, and runbooks under `docs/runbooks/`.
+- PR #13: `src/apex` production package foundation (ADR-0005), architecture-boundary tests, and CI coverage gate.
+- PR #12: research-engine audit fixes (WP-02/07/08).
+- PR #11: live safety controls, data-quality gating, MT5 hang detection, and off-box ledger anchoring (WP-03/WP-04).
+- PR #10: governance and documentation truth-up after the independent audit, strategy registry lifecycle labels.
 - PR #6: pre-registered 30/60/90-day shadow forecast bands for the P1–P3 candidates and the equal-weight portfolio (`research/live/forecasts/shadow_candidates_p1_p3_forecast.{json,md}`) and a generic forecast band generator (`research/live/scripts/build_shadow_forecasts.py`).
 - PR #7: MT5 read-only market-data feed for the shadow engine (`apexlive.mt5_feed`), MT5 terminal and bridge supervisor, read-only MT5 client, Exness Pro broker profile built from live MT5 specs, live-versus-published spec comparison, and Exness MT5 history export (`research/brokers/`).
 - PR #9: owner approval of the rolling drawdown breakers (5-day 4% and 20-day 6%) recorded in the project charter and the harness design notes.
@@ -39,6 +57,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- README, charter, and this changelog now describe Wave 2 PRs #13–#20 and Wave 1 PRs #21–#24 on `develop`, remaining blockers, and the hard-locked live adapter. `main` is documented as foundation-only.
 - Documentation truth-up after the 2026-12-25 independent audit: README status, charter status line, ADR-0003 and ADR-0004 statuses, the live shadow README description of the read-only MT5 connection, and topic-branch naming (`feat/`).
 - Repository governance: branch protection on `main` and `develop` (pull requests required, CI checks required, no force pushes or deletions).
 

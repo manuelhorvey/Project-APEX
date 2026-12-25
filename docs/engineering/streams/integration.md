@@ -2,8 +2,11 @@
 
 ## Status
 - [x] PR A: Wave 2 contract batch (`feat(core): wave 2 contract batch`) — implemented, tested (90.28% coverage)
-- [ ] PR B: End-to-end APEX pipeline (`feat(integration): end-to-end APEX pipeline`) + dual-run parity + XAUUSD session schedule fix
+- [x] PR B (partial): End-to-end APEX pipeline, `apex run-shadow` / `apex replay`, and XAUUSD session schedule fix landed on `develop` via PR #21. Dual-run parity artefacts for 2025-to-present `apex.runtime` versus `apexbt`/`apexlive` are still missing.
 - [ ] PR C: CI research/live drift-parity job, capabilities matrix, CHANGELOG, README, runbook, ADR-0006
+  - CHANGELOG and README truth-up, plus `HANDOVER.md` and `docs/governance/task-registry.json`, are handled by the documentation stream.
+  - ADR-0006 remains unwritten. Slot `0006` is vacant; see `docs/decisions/README.md`. Do not invent an unapproved decision to fill the slot.
+  - Historical branch `feat/apex-integration` (`9ad1414`) must not be merged unrebased; PR #21 already replayed that work onto `develop`.
 
 ## PR A Contract Changes
 1. `apex.risk.KillSwitch`: added `release(reason)` and `resume_strategy(strategy_id, reason)`; added `FileKillSwitch.release`, IPC RPC handlers, `ShadowKillSwitchAdapter`, and routed CLI `kill-switch` / `suspend` / `resume` through `apex.risk.KillSwitch`.
