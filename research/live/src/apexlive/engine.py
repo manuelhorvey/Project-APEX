@@ -670,6 +670,62 @@ class ShadowDecisionLoop:
             ledger_record=ledger_rec,
         )
 
+    def flatten_open_positions(self, *, reason: str = "kill_switch_flatten") -> list[Trade]:
+        """Flatten all open paper positions at last known close prices and log to ledger."""
+        if not self.open_positions:
+            return []
+        cfg = self.config
+        now_ts = datetime.now(UTC)
+        fx_close = dict(cfg.fx_rates_fallback_to_usd)
+        fx_close.update(self._last_close)
+        closed_now: list[Trade] = []
+        for pos in list(self.open_positions):
+            px = float(self._last_close.get(pos.symbol, pos.entry_price))
+            sp = effective_spread_price(pos.symbol, None, self.profile, cfg.costs)
+            slip = slippage_per_side_price(pos.symbol, sp, cfg.costs, is_weekend_gap=False)
+            exit_px = apply_exit_fill_price(pos.side, px, sp, slip)
+            held = max(
+                1,
+                self._bar_num - self._pos_entry_bar_count.get(pos.position_id, self._bar_num),
+            )
+            trade, realized_net = self._close_position(
+                pos=pos,
+                exit_ts=now_ts,
+                exit_price=exit_px,
+                spread_price=sp,
+                slippage_price=slip,
+                exit_reason="kill_switch",
+                bars_held=held,
+                fx_to_usd=fx_close,
+            )
+            self.trades.append(trade)
+            closed_now.append(trade)
+            self.balance_usd += realized_net
+            self.open_positions.remove(pos)
+        self.pending_orders.clear()
+        if self.ledger is not None:
+            self.ledger.append_event(
+                "kill_switch_flatten",
+                {
+                    "reason": reason,
+                    "balance_usd": round(self.balance_usd, 6),
+                    "closed_trades": [
+                        {
+                            "position_id": t.position_id,
+                            "symbol": t.symbol,
+                            "side": str(t.side),
+                            "lots": t.lots,
+                            "entry_price": round(t.entry_price, 6),
+                            "exit_price": round(t.exit_price, 6),
+                            "net_pnl_usd": round(t.net_pnl_usd, 6),
+                            "exit_reason": t.exit_reason,
+                        }
+                        for t in closed_now
+                    ],
+                },
+            )
+        return closed_now
+
     def to_backtest_result(self, run_id: str = "shadow") -> BacktestResult:
         """Convert accumulated shadow history into an apexbt BacktestResult for parity checks."""
         cfg = self.config

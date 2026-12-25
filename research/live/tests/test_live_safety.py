@@ -394,3 +394,95 @@ def test_mt5_health_check_detects_hung_or_disconnected_bridge() -> None:
 
     ok_d, msg_d = check_bridge_health(connector=lambda **_: _DisconnectedClient())
     assert ok_d is False and "connected=False" in msg_d
+
+
+def test_kill_switch_halts_entries_flattens_paper_positions_and_logs_to_ledger(
+    tmp_path: Path,
+) -> None:
+    from apexlive.controls import activate_kill_switch, clear_kill_switch, read_kill_switch
+
+    bars = _make_bars(5, start=datetime(2026, 1, 1, 0, 0, tzinfo=UTC))
+    feed = _StubFeed(bars)
+    svc = ShadowService(
+        output_dir=tmp_path,
+        profile_path=PROFILE_PATH,
+        forecast_path=FORECAST_PATH,
+        forecast_commit_sha="test-sha",
+        feed=feed,
+        config_ids=["T09_BTC_D1_CENT"],
+    )
+    svc.run_once()
+
+    ks, ledgers = activate_kill_switch(tmp_path, reason="emergency drill", flatten=True)
+    assert ks.active is True
+    assert ks.flatten_paper_positions is True
+    assert "T09_BTC_D1_CENT" in ledgers
+    assert read_kill_switch(tmp_path).active is True
+
+    feed._bars.append(_make_bars(1, start=datetime(2026, 1, 6, 0, 0, tzinfo=UTC))[0])
+    svc.run_once()
+
+    ledger_path = tmp_path / "ledgers" / "T09_BTC_D1_CENT.jsonl"
+    ver = verify_ledger(ledger_path)
+    assert ver.valid is True
+    recs = HashChainLedger(ledger_path).read_records()
+    ks_events = [r for r in recs if r.get("record_type") == "kill_switch"]
+    assert len(ks_events) == 1 and ks_events[0]["action"] == "ACTIVATE"
+    decisions = [r for r in recs if r.get("record_type") == "decision"]
+    assert decisions[-1]["decision_action"] == "NO_TRADE"
+    assert "KILL_SWITCH_ACTIVE" in decisions[-1]["blocked_reason_codes"]
+
+    ks2, _ = clear_kill_switch(tmp_path, reason="drill complete")
+    assert ks2.active is False
+    assert verify_ledger(ledger_path).valid is True
+
+
+def test_per_book_suspension_and_manual_resume(tmp_path: Path) -> None:
+    from apexlive.controls import is_book_suspended, resume_book, suspend_book
+
+    bars = _make_bars(5, start=datetime(2026, 1, 1, 0, 0, tzinfo=UTC))
+    feed = _StubFeed(bars)
+    svc = ShadowService(
+        output_dir=tmp_path,
+        profile_path=PROFILE_PATH,
+        forecast_path=FORECAST_PATH,
+        forecast_commit_sha="test-sha",
+        feed=feed,
+        config_ids=["T09_BTC_D1_CENT"],
+    )
+    svc.run_once()
+
+    susp, changed = suspend_book(
+        tmp_path,
+        "T09_BTC_D1_CENT",
+        state="DISABLE",
+        reason="DRAWDOWN_BREACH",
+        alarms=["DRAWDOWN_BREACH"],
+        source="monitor",
+    )
+    assert changed is True
+    assert susp.state == "DISABLE"
+    assert is_book_suspended(tmp_path, "T09_BTC_D1_CENT") is not None
+
+    _, changed_again = suspend_book(
+        tmp_path,
+        "T09_BTC_D1_CENT",
+        state="DISABLE",
+        reason="DRAWDOWN_BREACH",
+        alarms=["DRAWDOWN_BREACH"],
+        source="monitor",
+    )
+    assert changed_again is False
+
+    feed._bars.append(_make_bars(1, start=datetime(2026, 1, 6, 0, 0, tzinfo=UTC))[0])
+    svc.run_once()
+
+    ledger_path = tmp_path / "ledgers" / "T09_BTC_D1_CENT.jsonl"
+    recs = HashChainLedger(ledger_path).read_records()
+    decisions = [r for r in recs if r.get("record_type") == "decision"]
+    assert decisions[-1]["decision_action"] == "NO_TRADE"
+    assert "BOOK_DISABLE" in decisions[-1]["blocked_reason_codes"]
+
+    assert resume_book(tmp_path, "T09_BTC_D1_CENT", reason="owner reviewed") is True
+    assert is_book_suspended(tmp_path, "T09_BTC_D1_CENT") is None
+    assert verify_ledger(ledger_path).valid is True

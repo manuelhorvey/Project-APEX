@@ -6,6 +6,7 @@ import json
 import logging
 import signal
 import time
+from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,12 @@ from typing import Any
 from apexbt.broker import BrokerProfile, load_profile
 from apexbt.config import ResearchOverrides
 
+from apexlive.controls import (
+    is_book_suspended,
+    read_kill_switch,
+    read_suspended_books,
+    suspend_book,
+)
 from apexlive.engine import ShadowDecisionLoop
 from apexlive.feed import (
     BarStore,
@@ -424,6 +431,16 @@ class ShadowService:
         if rt.aux_symbols:
             self._load_aux(rt, since=cleaned[0].open_time)
         prev_ts = last_ts
+        ks = read_kill_switch(self.output_dir)
+        susp = is_book_suspended(self.output_dir, rt.config_id)
+        control_reasons: list[str] = []
+        if ks.active:
+            control_reasons.append("KILL_SWITCH_ACTIVE")
+            if ks.flatten_paper_positions and rt.loop.open_positions:
+                rt.loop.flatten_open_positions(reason=ks.reason or "kill_switch")
+        if susp is not None:
+            control_reasons.append(f"BOOK_{susp.state}")
+
         for bar in cleaned:
             if last_ts is not None and bar.open_time <= last_ts:
                 continue
@@ -446,10 +463,11 @@ class ShadowService:
                     gate.reason_codes,
                 )
             self._feed_aux(rt, bar.open_time, include_current=False)
+            combined_blocks = tuple(control_reasons) + gate.reason_codes
             rt.loop.on_closed_bars(
                 self._slice(rt, bar),
                 record_to_ledger=True,
-                entry_block_reasons=gate.reason_codes,
+                entry_block_reasons=combined_blocks,
             )
             prev_ts = bar.open_time
             count += 1
@@ -501,8 +519,28 @@ class ShadowService:
         ids = list(self.runtimes.keys())
         if self.portfolio is not None:
             ids.append("PORTFOLIO_EQW_M6")
+        ks_now = read_kill_switch(self.output_dir)
+        if ks_now.active and ks_now.flatten_paper_positions:
+            for rt in self.runtimes.values():
+                if rt.loop.open_positions:
+                    rt.loop.flatten_open_positions(reason=ks_now.reason or "kill_switch")
+
         if any(not cid.startswith("T09_BTC_") for cid in ids):
             summary = evaluate_all(self.output_dir, config_ids=ids, feed_health=feed_health_bool)
+            for c_rep in summary.get("configs", []):
+                rec_state = str(c_rep.get("recommended_state", "ACTIVE"))
+                if rec_state in ("DISABLE", "SUSPEND"):
+                    al_codes = [str(a.get("code", "")) for a in c_rep.get("alarms", [])]
+                    suspend_book(
+                        self.output_dir,
+                        str(c_rep["config_id"]),
+                        state=rec_state,
+                        reason=(
+                            f"Monitor recommended {rec_state} due to alarms: {', '.join(al_codes)}"
+                        ),
+                        alarms=al_codes,
+                        source="monitor",
+                    )
         else:
             summary = evaluate_shadow_dir(
                 shadow_dir=self.output_dir,
@@ -521,6 +559,8 @@ class ShadowService:
             "overall_status": summary["overall_status"],
             "processed_bars": processed,
             "feed_health": feed_health,
+            "kill_switch": asdict(read_kill_switch(self.output_dir)),
+            "suspended_books": sorted(read_suspended_books(self.output_dir).keys()),
             "errors": errors,
             "forecast_commit_sha": self.forecast_commit_sha,
             "configs": list(self.runtimes.keys()),
