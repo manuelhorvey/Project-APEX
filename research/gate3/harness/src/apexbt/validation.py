@@ -18,8 +18,9 @@ from scipy.stats import norm
 from apexbt.broker import BrokerProfile
 from apexbt.config import BacktestConfig, ValidationConfig
 from apexbt.engine import BacktestEngine
-from apexbt.strategy import Strategy
-from apexbt.types import BacktestResult, Trade
+from apexbt.metrics import compute_metrics
+from apexbt.strategy import BarHistoryView, Strategy
+from apexbt.types import BacktestResult, Signal, Trade
 
 EULER_MASCHERONI = 0.5772156649015329
 
@@ -412,6 +413,126 @@ def expand_param_grid(grid: dict[str, list[Any]]) -> list[dict[str, Any]]:
     ]
 
 
+class _WarmupGatedStrategy(Strategy):
+    """Suppress order emission before ``active_from`` while letting the inner strategy warm up.
+
+    The inner strategy still receives every warmup bar (``generate_signals`` is called), so
+    stateful strategies (channel states, filters, counters) advance causally on pre-window
+    history. Its signals are discarded until ``active_from``, so no order is placed and equity
+    stays at the initial equity until the evaluated window starts.
+    """
+
+    def __init__(self, inner: Strategy, active_from: datetime) -> None:
+        self.inner = inner
+        self.name = inner.name
+        self.active_from = active_from
+
+    def params(self) -> dict[str, Any]:
+        return self.inner.params()
+
+    def generate_signals(self, ts: datetime, history: dict[str, BarHistoryView]) -> list[Signal]:
+        signals = self.inner.generate_signals(ts, history)
+        if ts < self.active_from:
+            return []
+        return signals
+
+
+_LOOKBACK_KEYS = (
+    "lookback_bars",
+    "lookback",
+    "min_history_bars",
+    "max_lookback",
+    "warmup_bars",
+)
+
+
+def declared_lookback_bars(strategy: Strategy) -> int | None:
+    """Best-effort lookback declared by a strategy, or None if it declares none."""
+    candidates: list[int] = []
+    attr = getattr(strategy, "lookback_bars", None)
+    if isinstance(attr, int) and not isinstance(attr, bool):
+        candidates.append(attr)
+    try:
+        params = strategy.params()
+    except Exception:  # pragma: no cover - defensive: a strategy with a broken params()
+        params = {}
+    for key in _LOOKBACK_KEYS:
+        val = params.get(key)
+        if isinstance(val, int) and not isinstance(val, bool):
+            candidates.append(val)
+    channels = params.get("channels")
+    if isinstance(channels, list | tuple) and channels:
+        ints = [int(c) for c in channels if isinstance(c, int) and not isinstance(c, bool)]
+        if ints:
+            candidates.append(max(ints))
+    positive = [c for c in candidates if c > 0]
+    return max(positive) if positive else None
+
+
+def _window_with_warmup(
+    data: dict[str, pd.DataFrame],
+    start_ts: pd.Timestamp,
+    end_ts: pd.Timestamp,
+    warmup_bars: int,
+) -> dict[str, pd.DataFrame]:
+    """Slice [start_ts, end_ts] and prepend up to ``warmup_bars`` bars strictly before start_ts."""
+    out: dict[str, pd.DataFrame] = {}
+    for sym, df in data.items():
+        in_win = df[df["ts"] <= end_ts]
+        active = in_win[in_win["ts"] >= start_ts]
+        if len(active) == 0:
+            continue
+        pre = in_win[in_win["ts"] < start_ts]
+        if warmup_bars > 0 and len(pre) > warmup_bars:
+            pre = pre.iloc[-warmup_bars:]
+        elif warmup_bars <= 0:
+            pre = pre.iloc[0:0]
+        out[sym] = pd.concat([pre, active], ignore_index=True)
+    return out
+
+
+def _run_window_with_warmup(
+    engine: BacktestEngine,
+    data: dict[str, pd.DataFrame],
+    strategy: Strategy,
+    start_ts: pd.Timestamp,
+    end_ts: pd.Timestamp,
+    warmup_bars: int,
+    run_id: str,
+) -> BacktestResult:
+    """Run one walk-forward window with causal pre-window warmup; count only window bars."""
+    if warmup_bars <= 0:
+        return engine.run(_slice_data_by_ts(data, start_ts, end_ts), strategy, run_id=run_id)
+
+    window_data = _window_with_warmup(data, start_ts, end_ts, warmup_bars)
+    start_dt = pd.Timestamp(start_ts).to_pydatetime()
+    gated = _WarmupGatedStrategy(strategy, start_dt)
+    full = engine.run(window_data, gated, run_id=run_id)
+
+    eq = [pt for pt in full.equity_curve if pt.ts >= start_dt]
+    trades = [t for t in full.trades if t.entry_ts >= start_dt]
+    skipped = [s for s in full.skipped if s.ts >= start_dt]
+    metrics = compute_metrics(
+        equity_curve=eq,
+        trades=trades,
+        skipped=skipped,
+        initial_equity=engine.config.risk.initial_equity_usd,
+        bars_per_year=engine.config.bars_per_year,
+    )
+    metadata = dict(full.metadata)
+    metadata["warmup_bars"] = warmup_bars
+    return replace(
+        full,
+        strategy_name=strategy.name,
+        params=strategy.params(),
+        trades=trades,
+        skipped=skipped,
+        equity_curve=eq,
+        metrics=metrics,
+        metadata=metadata,
+    )
+
+
 def run_walk_forward(
     *,
     data: dict[str, pd.DataFrame],
@@ -421,8 +542,18 @@ def run_walk_forward(
     strategy_builder: Callable[[dict[str, Any]], Strategy],
     param_grid: dict[str, list[Any]],
     ledger: TrialsLedger | None = None,
+    warmup_bars: int | None = None,
 ) -> WalkForwardReport:
-    """Rolling or anchored walk-forward with strict IS-only selection and locked holdout."""
+    """Rolling or anchored walk-forward with strict IS-only selection and locked holdout.
+
+    Each in-sample and out-of-sample window is run with up to ``warmup_bars`` strictly earlier
+    bars prepended, so strategies with a lookback can compute signals from the first bar of the
+    window. No orders are emitted during warmup and trades, skips, equity and metrics count only
+    bars inside the window. ``warmup_bars=None`` (default) uses the lookback declared by the
+    strategy (``lookback_bars`` attribute or ``lookback_bars``/``lookback``/``min_history_bars``/
+    ``channels`` in ``params()``), falling back to ``val_config.warmup_bars``. ``warmup_bars=0``
+    restores the previous behaviour of evaluating windows without pre-window history.
+    """
     all_ts = sorted(set().union(*(pd.DatetimeIndex(df["ts"]).tolist() for df in data.values())))
     holdout_excluded = 0
     if val_config.holdout_start_utc is not None:
@@ -433,6 +564,11 @@ def run_walk_forward(
         dev_ts = all_ts
 
     param_combos = expand_param_grid(param_grid)
+    if warmup_bars is None:
+        declared = declared_lookback_bars(strategy_builder(param_combos[0]))
+        warmup_bars = declared if declared is not None else val_config.warmup_bars
+    if warmup_bars < 0:
+        raise ValueError("warmup_bars must be >= 0")
     engine = BacktestEngine(profile=profile, config=bt_config)
     folds: list[WalkForwardFold] = []
     n_is_trials = 0
@@ -449,13 +585,18 @@ def run_walk_forward(
         oos_t0 = dev_ts[is_end_idx]
         oos_t1 = dev_ts[is_end_idx + val_config.oos_bars - 1]
 
-        is_data = _slice_data_by_ts(data, is_t0, is_t1)
-        oos_data = _slice_data_by_ts(data, oos_t0, oos_t1)
-
         best_params = param_combos[0]
         best_score = -float("inf")
         for p in param_combos:
-            res = engine.run(is_data, strategy_builder(p), run_id=f"wf{fold_idx}_is_{n_is_trials}")
+            res = _run_window_with_warmup(
+                engine,
+                data,
+                strategy_builder(p),
+                is_t0,
+                is_t1,
+                warmup_bars,
+                run_id=f"wf{fold_idx}_is_{n_is_trials}",
+            )
             n_is_trials += 1
             if ledger is not None:
                 ledger.record(res, split="in_sample", bars_per_year=bt_config.bars_per_year)
@@ -464,7 +605,15 @@ def run_walk_forward(
                 best_score = score
                 best_params = p
 
-        oos_res = engine.run(oos_data, strategy_builder(best_params), run_id=f"wf{fold_idx}_oos")
+        oos_res = _run_window_with_warmup(
+            engine,
+            data,
+            strategy_builder(best_params),
+            oos_t0,
+            oos_t1,
+            warmup_bars,
+            run_id=f"wf{fold_idx}_oos",
+        )
         if ledger is not None:
             ledger.record(oos_res, split="oos", bars_per_year=bt_config.bars_per_year)
 

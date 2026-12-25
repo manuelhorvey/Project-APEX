@@ -127,6 +127,7 @@ class ValidationConfig:
     oos_bars: int = 126
     step_bars: int = 126
     selection_metric: str = "sharpe"
+    warmup_bars: int = 0  # fallback pre-window warmup for walk-forward folds
     mc_iterations: int = 1000
     bootstrap_iterations: int = 1000
     stationary_bootstrap_avg_block: float = 10.0

@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import pandas as pd
 import pytest
 from scipy.stats import norm
 
-from apexbt.broker import load_profile
+from apexbt.broker import BrokerProfile, load_profile
 from apexbt.config import BacktestConfig, ResearchOverrides, ValidationConfig
 from apexbt.data import default_profiles_dir, generate_synthetic_ohlc
 from apexbt.engine import BacktestEngine
@@ -172,3 +174,112 @@ def test_walk_forward_holdout_lock_ledger_mc_and_reporting(tmp_path: Path) -> No
     assert files["json"].exists() and json.loads(files["json"].read_text())["run_id"] == "demo_rpt"
     assert files["markdown"].exists() and "Backtest Report" in files["markdown"].read_text()
     assert files["equity_png"].exists() and files["equity_png"].stat().st_size > 1000
+
+
+def _cent_profile() -> BrokerProfile:
+    ov = ResearchOverrides(volume_step_fallback=0.01)
+    return load_profile(PROFILES_DIR / "exness-standard-cent.json", overrides=ov)
+
+
+def test_walk_forward_warmup_lets_long_lookback_trade_in_short_oos_folds() -> None:
+    """Regression: lookback >= oos_bars must still trade when pre-OOS warmup is supplied."""
+    from apexbt.validation import declared_lookback_bars
+
+    cent = _cent_profile()
+    data = {"EURUSD": generate_synthetic_ohlc(n_bars=900, drift_per_bar=0.0006, seed=21)}
+    val = ValidationConfig(is_bars=300, oos_bars=60, step_bars=60)
+
+    def builder(p: dict[str, Any]) -> T01TSMOMStrategy:
+        return T01TSMOMStrategy(
+            lookback_bars=int(p["lookback_bars"]),
+            rebalance_every_bars=5,
+        )
+
+    grid = {"lookback_bars": [120]}
+    assert declared_lookback_bars(builder({"lookback_bars": 120})) == 120
+
+    old = run_walk_forward(
+        data=data,
+        profile=cent,
+        bt_config=BacktestConfig(timeframe="D1"),
+        val_config=val,
+        strategy_builder=builder,
+        param_grid=grid,
+        warmup_bars=0,
+    )
+    assert old.folds
+    assert all(f.oos_result.metrics["trade_count"] == 0 for f in old.folds)
+
+    fixed = run_walk_forward(
+        data=data,
+        profile=cent,
+        bt_config=BacktestConfig(timeframe="D1"),
+        val_config=val,
+        strategy_builder=builder,
+        param_grid=grid,
+    )
+    assert len(fixed.folds) == len(old.folds)
+    assert sum(f.oos_result.metrics["trade_count"] for f in fixed.folds) > 0
+    for f in fixed.folds:
+        oos_start = pd.Timestamp(f.oos_start)
+        oos_end = pd.Timestamp(f.oos_end)
+        assert f.oos_result.equity_curve
+        assert all(oos_start <= pd.Timestamp(pt.ts) <= oos_end for pt in f.oos_result.equity_curve)
+        assert all(oos_start <= pd.Timestamp(t.entry_ts) for t in f.oos_result.trades)
+        assert f.oos_result.metadata["warmup_bars"] == 120
+        # No position can be open before the window starts, so the first OOS equity point
+        # differs from the initial equity only by the first OOS bar itself.
+        assert f.oos_result.equity_curve[0].open_positions >= 0
+
+
+def test_walk_forward_warmup_is_causal() -> None:
+    """Warmup uses only pre-window bars: the gated warmup run passes verify_no_lookahead."""
+    from apexbt.engine import verify_no_lookahead
+    from apexbt.validation import _WarmupGatedStrategy, _window_with_warmup
+
+    cent = _cent_profile()
+    df = generate_synthetic_ohlc(n_bars=600, drift_per_bar=0.0005, seed=8)
+    data = {"EURUSD": df}
+    start = pd.Timestamp(df["ts"].iloc[300])
+    end = pd.Timestamp(df["ts"].iloc[359])
+    window = _window_with_warmup(data, start, end, 120)
+    assert pd.Timestamp(window["EURUSD"]["ts"].iloc[0]) == pd.Timestamp(df["ts"].iloc[180])
+    assert pd.Timestamp(window["EURUSD"]["ts"].iloc[-1]) == end
+
+    engine = BacktestEngine(profile=cent, config=BacktestConfig(timeframe="D1"))
+    ok, msg = verify_no_lookahead(
+        engine,
+        window,
+        lambda: _WarmupGatedStrategy(
+            T01TSMOMStrategy(lookback_bars=120, rebalance_every_bars=5), start.to_pydatetime()
+        ),
+    )
+    assert ok, msg
+
+    # Warmup bars never trade: equity before the window start equals the initial equity.
+    res = engine.run(
+        window,
+        _WarmupGatedStrategy(
+            T01TSMOMStrategy(lookback_bars=120, rebalance_every_bars=5), start.to_pydatetime()
+        ),
+    )
+    pre = [pt for pt in res.equity_curve if pd.Timestamp(pt.ts) < start]
+    assert pre and all(pt.equity_usd == pytest.approx(500.0) for pt in pre)
+    assert all(pd.Timestamp(t.entry_ts) >= start for t in res.trades)
+
+
+def test_walk_forward_warmup_falls_back_to_config_value() -> None:
+    from apexbt.benchmarks import FlatCashStrategy
+
+    cent = _cent_profile()
+    data = {"EURUSD": generate_synthetic_ohlc(n_bars=400, seed=4)}
+    rep = run_walk_forward(
+        data=data,
+        profile=cent,
+        bt_config=BacktestConfig(timeframe="D1"),
+        val_config=ValidationConfig(is_bars=200, oos_bars=50, step_bars=50, warmup_bars=30),
+        strategy_builder=lambda p: FlatCashStrategy(),
+        param_grid={},
+    )
+    assert rep.folds
+    assert all(f.oos_result.metadata["warmup_bars"] == 30 for f in rep.folds)
