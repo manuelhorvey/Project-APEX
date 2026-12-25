@@ -232,8 +232,8 @@ class EqualWeightPortfolioConstructor:
         # Group signals by resolved slot, keeping the latest signal per slot.
         sig_by_slot: dict[str, Signal] = {}
         for sig in signals:
-            slot = self._resolve_slot(sig.strategy_id)
-            if slot is None:
+            resolved_slot = self._resolve_slot(sig.strategy_id)
+            if resolved_slot is None:
                 skipped.append(
                     SkippedSignal(
                         slot_id="UNKNOWN",
@@ -244,28 +244,30 @@ class EqualWeightPortfolioConstructor:
                     )
                 )
                 continue
-            sig_by_slot[slot.slot_id] = sig
+            sig_by_slot[resolved_slot.slot_id] = sig
 
         remaining_positions: list[Position] = list(state.open_positions)
 
         # Pass 1: Process exits (flat or opposite direction) before entries.
         for slot in self._ordered_slots:
-            sig = sig_by_slot.get(slot.slot_id)
-            if sig is None:
+            exit_sig = sig_by_slot.get(slot.slot_id)
+            if exit_sig is None:
                 continue
             slot_open = [
                 p
                 for p in remaining_positions
                 if p.strategy_id in (slot.strategy_id, slot.slot_id)
-                and p.symbol == sig.symbol
+                and p.symbol == exit_sig.symbol
             ]
             for pos in slot_open:
-                want_close = (sig.direction == 0 and slot.close_on_flat_signal) or (
-                    sig.direction != 0
+                want_close = (
+                    exit_sig.direction == 0 and slot.close_on_flat_signal
+                ) or (
+                    exit_sig.direction != 0
                     and slot.close_on_opposite_signal
                     and (
-                        (pos.side is Side.LONG and sig.direction < 0)
-                        or (pos.side is Side.SHORT and sig.direction > 0)
+                        (pos.side is Side.LONG and exit_sig.direction < 0)
+                        or (pos.side is Side.SHORT and exit_sig.direction > 0)
                     )
                 )
                 if want_close:
@@ -296,8 +298,8 @@ class EqualWeightPortfolioConstructor:
         occupied = len(remaining_positions)
 
         for slot in self._ordered_slots:
-            sig = sig_by_slot.get(slot.slot_id)
-            if sig is None or sig.direction == 0:
+            entry_sig = sig_by_slot.get(slot.slot_id)
+            if entry_sig is None or entry_entry_sig.direction == 0:
                 continue
 
             w = slot_weights.get(slot.slot_id, 0.0)
@@ -306,8 +308,8 @@ class EqualWeightPortfolioConstructor:
                     SkippedSignal(
                         slot.slot_id,
                         slot.strategy_id,
-                        sig.symbol,
-                        sig.direction,
+                        entry_sig.symbol,
+                        entry_sig.direction,
                         "zero_selection_weight",
                     )
                 )
@@ -315,7 +317,7 @@ class EqualWeightPortfolioConstructor:
 
             already_open = any(
                 p.strategy_id in (slot.strategy_id, slot.slot_id)
-                and p.symbol == sig.symbol
+                and p.symbol == entry_sig.symbol
                 for p in remaining_positions
             )
             if already_open and not slot.allow_multiple_positions:
@@ -323,8 +325,8 @@ class EqualWeightPortfolioConstructor:
                     SkippedSignal(
                         slot.slot_id,
                         slot.strategy_id,
-                        sig.symbol,
-                        sig.direction,
+                        entry_sig.symbol,
+                        entry_sig.direction,
                         "position_already_open",
                     )
                 )
@@ -335,47 +337,49 @@ class EqualWeightPortfolioConstructor:
                     SkippedSignal(
                         slot.slot_id,
                         slot.strategy_id,
-                        sig.symbol,
-                        sig.direction,
+                        entry_sig.symbol,
+                        entry_sig.direction,
                         "max_concurrent_positions_reached",
                     )
                 )
                 continue
 
-            entry_px = prices.get(sig.symbol)
+            entry_px = prices.get(entry_sig.symbol)
             if entry_px is None or entry_px <= 0.0 or not math.isfinite(entry_px):
                 skipped.append(
                     SkippedSignal(
                         slot.slot_id,
                         slot.strategy_id,
-                        sig.symbol,
-                        sig.direction,
+                        entry_sig.symbol,
+                        entry_sig.direction,
                         "missing_entry_price",
                     )
                 )
                 continue
 
-            if sig.stop_distance is None or sig.stop_distance <= 0.0:
+            if entry_sig.stop_distance is None or entry_sig.stop_distance <= 0.0:
                 skipped.append(
                     SkippedSignal(
                         slot.slot_id,
                         slot.strategy_id,
-                        sig.symbol,
-                        sig.direction,
+                        entry_sig.symbol,
+                        entry_sig.direction,
                         "missing_stop_distance",
                     )
                 )
                 continue
 
-            fx = float(fx_override.get(sig.symbol, slot.fx_to_usd))
-            loss_per_lot_usd = sig.stop_distance * slot.instrument.contract_size * fx
+            fx = float(fx_override.get(entry_sig.symbol, slot.fx_to_usd))
+            loss_per_lot_usd = (
+                entry_sig.stop_distance * slot.instrument.contract_size * fx
+            )
             if loss_per_lot_usd <= 0.0 or not math.isfinite(loss_per_lot_usd):
                 skipped.append(
                     SkippedSignal(
                         slot.slot_id,
                         slot.strategy_id,
-                        sig.symbol,
-                        sig.direction,
+                        entry_sig.symbol,
+                        entry_sig.direction,
                         "invalid_loss_per_lot",
                     )
                 )
@@ -384,7 +388,7 @@ class EqualWeightPortfolioConstructor:
             # Scale slot risk by relative weight vs equal-weight (1 / n_slots).
             weight_scale = w * float(n_slots)
             effective_risk_pct = min(0.01, slot.slot_risk_pct * weight_scale)
-            risk_budget_usd = state.equity_usd * effective_risk_pct * sig.strength
+            risk_budget_usd = state.equity_usd * effective_risk_pct * entry_sig.strength
             raw_lots = risk_budget_usd / loss_per_lot_usd
             lots = floor_to_lot_step(raw_lots, slot.instrument.lot_step)
             if lots < slot.instrument.min_lot:
@@ -392,34 +396,34 @@ class EqualWeightPortfolioConstructor:
                     SkippedSignal(
                         slot.slot_id,
                         slot.strategy_id,
-                        sig.symbol,
-                        sig.direction,
+                        entry_sig.symbol,
+                        entry_sig.direction,
                         "below_min_lot",
                     )
                 )
                 continue
 
-            side = Side.LONG if sig.direction > 0 else Side.SHORT
+            side = Side.LONG if entry_sig.direction > 0 else Side.SHORT
             stop_px = (
-                entry_px - sig.stop_distance
+                entry_px - entry_sig.stop_distance
                 if side is Side.LONG
-                else entry_px + sig.stop_distance
+                else entry_px + entry_sig.stop_distance
             )
             target_px: float | None = None
-            if sig.target_distance is not None:
+            if entry_sig.target_distance is not None:
                 target_px = (
-                    entry_px + sig.target_distance
+                    entry_px + entry_sig.target_distance
                     if side is Side.LONG
-                    else entry_px - sig.target_distance
+                    else entry_px - entry_sig.target_distance
                 )
             actual_risk_usd = lots * loss_per_lot_usd
             intents.append(
                 OrderIntent(
                     intent_id=_deterministic_intent_id(
-                        slot.slot_id, sig.symbol, side, ts_iso, "open"
+                        slot.slot_id, entry_sig.symbol, side, ts_iso, "open"
                     ),
                     strategy_id=slot.strategy_id,
-                    symbol=sig.symbol,
+                    symbol=entry_sig.symbol,
                     side=side,
                     order_type=OrderType.MARKET,
                     lots=lots,
