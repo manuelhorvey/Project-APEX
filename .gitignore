@@ -1,0 +1,93 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+wheels/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+MANIFEST
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- uv ----
+# uv.lock is committed on purpose so installs are reproducible.
+.uv-cache/
+
+# ---- Tool caches and coverage ----
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# ---- Jupyter notebooks ----
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# ---- Data and datasets ----
+# Market data and derived datasets are not stored in Git. Record sources instead.
+data/
+datasets/
+research/datasets/*
+!research/datasets/README.md
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+# ---- Secrets and local configuration ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+credentials.*
+
+# ---- MetaTrader 5 ----
+*.ex5
+*.ex4
+*.mqproj
+*.set
+*.hst
+*.hcc
+*.hc
+*.fxt
+*.tkc
+MQL5/Logs/
+MQL5/Files/
+Tester/
+logs/
+*.log
+
+# ---- Editors and IDEs ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# ---- Operating system ----
+.DS_Store
+Thumbs.db
+desktop.ini

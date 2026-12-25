@@ -1,0 +1,36 @@
+# Normalize text files to LF in the repository and on checkout.
+* text=auto eol=lf
+
+# Source and documentation
+*.py    text eol=lf diff=python
+*.pyi   text eol=lf diff=python
+*.md    text eol=lf diff=markdown
+*.toml  text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.json  text eol=lf
+*.cfg   text eol=lf
+*.ini   text eol=lf
+*.csv   text eol=lf
+*.txt   text eol=lf
+
+# Lock file: keep diffs collapsed in review tools, but still tracked.
+uv.lock text eol=lf linguist-generated=true
+
+# MetaTrader source files (Windows tooling often expects CRLF)
+*.mq5   text eol=crlf
+*.mqh   text eol=crlf
+
+# Binary files
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.pdf   binary
+*.zip   binary
+*.gz    binary
+*.parquet binary
+*.feather binary
+*.h5    binary
+*.ex5   binary
+*.ex4   binary
