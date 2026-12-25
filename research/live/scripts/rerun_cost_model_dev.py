@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -114,7 +115,7 @@ def run_variant(variant: str) -> dict[str, Any]:
     out: dict[str, Any] = {}
     _STATE["variant"] = variant
     if True:
-        gens = {
+        gens: dict[str, Callable[[], Any]] = {
             "P1_NZDJPY_SQZ_H4_STD": bsf.gen_nzdjpy_sqz,
             "P1_XAUUSD_T09_H4_CENT": bsf.gen_xau_t09,
             "P2_BTCUSD_ROC_H4_CENT": lambda: bsf.gen_btc_roc()[0],
