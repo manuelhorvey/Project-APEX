@@ -138,7 +138,27 @@ class ShadowService:
         if feed is None:
             raise RuntimeError(f"Config {cid} needs feed '{spec.feed}', which is not configured")
         ledger = HashChainLedger(self.output_dir / "ledgers" / f"{cid}.jsonl")
-        extra: dict[str, Any] = {"feed_source": feed.source_name}
+        had_existing_header = ledger.has_header
+        desired_breaker: list[list[float | int]] | str = (
+            [[int(d), float(p)] for d, p in spec.rolling_dd_windows]
+            if spec.rolling_dd_windows is not None
+            else "off"
+        )
+        extra: dict[str, Any] = {
+            "feed_source": feed.source_name,
+            "rolling_dd_breaker": desired_breaker,
+            "owner_limits": {
+                "max_risk_per_trade": bt_cfg.risk.risk_per_trade_pct,
+                "max_concurrent_positions": bt_cfg.risk.max_concurrent_positions,
+                "max_aggregate_open_risk": bt_cfg.risk.max_aggregate_open_risk_pct,
+                "daily_dd_halt": bt_cfg.risk.daily_dd_halt_pct,
+            },
+            "forecast_calibration_note": (
+                "Standalone forecast bands were calibrated without rolling drawdown breakers; "
+                "forecasts are unchanged."
+            ),
+            "orders": "none (paper shadow only)",
+        }
         if spec.forecast_commit_sha is not None:
             extra.update(
                 {
@@ -147,13 +167,7 @@ class ShadowService:
                     "price_source": spec.price_source,
                     "sizing_profile_id": spec.profile_id,
                     "risk_per_trade_pct": spec.risk_per_trade_pct,
-                    "rolling_dd_breaker": (
-                        [list(w) for w in spec.rolling_dd_windows]
-                        if spec.rolling_dd_windows is not None
-                        else "off"
-                    ),
                     "aux_symbols": list(spec.aux_symbols),
-                    "orders": "none (paper shadow only)",
                 }
             )
         ledger.write_header(
@@ -168,6 +182,8 @@ class ShadowService:
             code_commit_sha=self.code_commit_sha,
             extra=extra,
         )
+        if had_existing_header:
+            self._maybe_record_breaker_config_change(ledger, cid, desired_breaker)
         loop = ShadowDecisionLoop(
             profile=profile,
             config=bt_cfg,
@@ -185,6 +201,45 @@ class ShadowService:
         rt.aux_symbols = tuple(spec.aux_symbols)
         rt.feed = feed
         self.runtimes[cid] = rt
+
+    def _maybe_record_breaker_config_change(
+        self,
+        ledger: HashChainLedger,
+        config_id: str,
+        desired_breaker: list[list[float | int]] | str,
+    ) -> None:
+        records = ledger.read_records()
+        recorded_breaker: Any = "off"
+        for rec in records:
+            rtype = rec.get("record_type")
+            if rtype == "header":
+                hdr_extra = rec.get("extra") or {}
+                if "rolling_dd_breaker" in hdr_extra:
+                    recorded_breaker = hdr_extra["rolling_dd_breaker"]
+            elif rtype == "config_change":
+                changes = rec.get("changes") or {}
+                if "rolling_dd_breaker" in changes:
+                    val = changes["rolling_dd_breaker"]
+                    recorded_breaker = val.get("new") if isinstance(val, dict) else val
+        if recorded_breaker != desired_breaker:
+            ledger.append_config_change(
+                config_id=config_id,
+                changes={
+                    "rolling_dd_breaker": {
+                        "previous": recorded_breaker,
+                        "new": desired_breaker,
+                    }
+                },
+                reason=(
+                    "Owner-approved rolling drawdown breakers (5d 4%, 20d 6%) "
+                    "enabled on all shadow books"
+                ),
+                code_commit_sha=self.code_commit_sha,
+                note=(
+                    "Standalone forecast bands were calibrated without rolling drawdown breakers; "
+                    "pre-registered forecasts are unchanged."
+                ),
+            )
 
     def request_stop(self) -> None:
         self._stop_requested = True

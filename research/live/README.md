@@ -116,12 +116,12 @@ paper only and with no orders:
 
 | Config | Feed | Sizing profile | Risk |
 |---|---|---|---|
-| `P1_NZDJPY_SQZ_H4_STD` | MT5 bridge (Exness Pro pricing) | exness-standard | 1% |
-| `P1_XAUUSD_T09_H4_CENT` | MT5 bridge (Exness Pro pricing) | exness-standard-cent | 1% |
-| `P2_BTCUSD_ROC_H4_CENT` | Binance public | exness-standard-cent | 1% |
-| `P3_BTCUSD_VOLEXP_H4_CENT` | Binance public | exness-standard-cent | 1% |
-| `P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20` | MT5 bridge | exness-standard-cent | 1%, 20d 6% breaker |
-| `P3_USDJPY_ORBASIA_M15_STD` | MT5 bridge | exness-standard | 1% |
+| `P1_NZDJPY_SQZ_H4_STD` | MT5 bridge (Exness Pro pricing) | exness-standard | 1%, 5d 4% / 20d 6% breaker |
+| `P1_XAUUSD_T09_H4_CENT` | MT5 bridge (Exness Pro pricing) | exness-standard-cent | 1%, 5d 4% / 20d 6% breaker |
+| `P2_BTCUSD_ROC_H4_CENT` | Binance public | exness-standard-cent | 1%, 5d 4% / 20d 6% breaker |
+| `P3_BTCUSD_VOLEXP_H4_CENT` | Binance public | exness-standard-cent | 1%, 5d 4% / 20d 6% breaker |
+| `P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20` | MT5 bridge | exness-standard-cent | 1%, 5d 4% / 20d 6% breaker |
+| `P3_USDJPY_ORBASIA_M15_STD` | MT5 bridge | exness-standard | 1%, 5d 4% / 20d 6% breaker |
 | `PORTFOLIO_EQW_M6` | Binance (BTC) + MT5 (XAU, NZDJPY, USDJPY) | mixed | 0.5% per slot, owner limits, 5d 4% / 20d 6% breaker |
 
 Strategies are imported unchanged from the Gate 3B research files recorded in
@@ -152,3 +152,13 @@ uv run --no-sync python scripts/replay_shadow_parity.py
 
 Results are stored in `reports/shadow_p1_p3_replay_parity.json`. Keep the MT5 terminal and
 read-only bridge up with `./scripts/mt5_supervisor.sh start`.
+
+## Live Safety Controls (WP-03 / WP-04)
+
+### Rolling Drawdown Breakers (All Books)
+All shadow books (including standalone T09 BTC and P1–P3 configs, plus `PORTFOLIO_EQW_M6`) enforce
+both owner-approved rolling drawdown breakers (**5-day 4%** and **20-day 6%**) alongside the hard
+owner limits (1% risk/trade, 2% aggregate open risk, 4 concurrent positions, 2.5% daily halt).
+When an already-running ledger transitions to the new breaker configuration, a hash-chained
+`config_change` event is appended without rewriting prior history. Note that pre-registered
+standalone forecast bands were calibrated without rolling breakers and remain unchanged.

@@ -115,6 +115,39 @@ class HashChainLedger:
         payload.setdefault("written_at_utc", datetime.now(UTC).isoformat())
         return self._append(payload)
 
+    def append_event(self, record_type: str, event_payload: dict[str, Any]) -> dict[str, Any]:
+        """Append a non-decision, hash-chained audit event (e.g. config_change, kill_switch)."""
+        if not self._has_header:
+            raise RuntimeError("Ledger header must be written before appending events")
+        if record_type in ("header", "decision"):
+            raise ValueError(f"Use dedicated method for record_type='{record_type}'")
+        payload = dict(event_payload)
+        payload["record_type"] = record_type
+        payload["seq"] = self._seq + 1
+        payload["prev_hash"] = self._last_hash
+        payload.setdefault("written_at_utc", datetime.now(UTC).isoformat())
+        return self._append(payload)
+
+    def append_config_change(
+        self,
+        *,
+        config_id: str,
+        changes: dict[str, Any],
+        reason: str,
+        code_commit_sha: str | None = None,
+        note: str | None = None,
+    ) -> dict[str, Any]:
+        """Append a hash-chained config_change event without rewriting prior ledger history."""
+        payload: dict[str, Any] = {
+            "config_id": config_id,
+            "changes": changes,
+            "reason": reason,
+            "code_commit_sha": code_commit_sha,
+        }
+        if note is not None:
+            payload["note"] = note
+        return self.append_event("config_change", payload)
+
     def _append(self, record_without_hash: dict[str, Any]) -> dict[str, Any]:
         record_hash = compute_record_hash(record_without_hash)
         full = dict(record_without_hash)
