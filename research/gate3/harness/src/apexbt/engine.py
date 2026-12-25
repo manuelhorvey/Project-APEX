@@ -25,6 +25,7 @@ from apexbt.costs import (
 from apexbt.metrics import compute_metrics
 from apexbt.risk import (
     DailyDrawdownTracker,
+    RollingDrawdownBreaker,
     compute_atr,
     compute_ewma_vol_scale,
     evaluate_and_size_order,
@@ -98,6 +99,50 @@ class BacktestEngine:
             halt_pct=cfg.risk.daily_dd_halt_pct,
             reset_hour_utc=cfg.risk.daily_reset_hour_utc,
         )
+        rolling_breaker = RollingDrawdownBreaker(
+            windows=tuple(cfg.risk.rolling_dd_windows),
+            enabled=cfg.risk.rolling_dd_breaker_enabled,
+        )
+        rolling_halted = False
+        rolling_window = None
+        rolling_halt_events: list[dict[str, object]] = []
+        rolling_flatten_count = 0
+
+        def _flatten_all(ts_dt: datetime, bar_num: int, use_close: bool) -> None:
+            nonlocal balance_usd, rolling_flatten_count
+            for pos in list(open_positions):
+                # Flatten at the current bar's price when the symbol trades now; otherwise at
+                # its last known close (the position is closed at the next opportunity).
+                active_idx = active_syms_now.get(pos.symbol)
+                idx = active_idx if active_idx is not None else last_seen_idx.get(pos.symbol)
+                if idx is None:
+                    continue
+                arr = arrays[pos.symbol]
+                px = float(arr.close[idx] if (use_close or active_idx is None) else arr.open[idx])
+                raw_sp = float(arr.spread[idx])
+                bar_sp = raw_sp if math.isfinite(raw_sp) else None
+                sp = effective_spread_price(pos.symbol, bar_sp, self.profile, cfg.costs)
+                slip = slippage_per_side_price(pos.symbol, sp, cfg.costs, is_weekend_gap=False)
+                exit_px = apply_exit_fill_price(pos.side, px, sp, slip)
+                held = max(1, bar_num - pos_entry_bar_count.get(pos.position_id, bar_num))
+                fx_now = dict(cfg.fx_rates_fallback_to_usd)
+                fx_now.update(last_close)
+                if not use_close and pos.symbol in active_syms_now:
+                    fx_now[pos.symbol] = float(arr.open[idx])
+                trade, realized_net = self._close_position(
+                    pos=pos,
+                    exit_ts=ts_dt,
+                    exit_price=exit_px,
+                    spread_price=sp,
+                    slippage_price=slip,
+                    exit_reason="rolling_dd_flatten",
+                    bars_held=held,
+                    fx_to_usd=fx_now,
+                )
+                trades.append(trade)
+                balance_usd += realized_net
+                open_positions.remove(pos)
+                rolling_flatten_count += 1
 
         last_seen_idx: dict[str, int] = {}
         last_close: dict[str, float] = {}
@@ -143,6 +188,19 @@ class BacktestEngine:
             # 2. Update daily DD tracker at bar open mark-to-market
             mtm_open = self._mark_to_market(balance_usd, open_positions, fx_open)
             _, daily_halted = dd_tracker.update(ts_dt, mtm_open)
+            if rolling_breaker.enabled:
+                was_halted = rolling_halted
+                rolling_halted, rolling_window = rolling_breaker.update(ts_dt, mtm_open)
+                if rolling_halted and not was_halted:
+                    rolling_halt_events.append(
+                        {
+                            "ts": ts_dt.isoformat(),
+                            "window_days": rolling_window.days if rolling_window else None,
+                            "equity_usd": mtm_open,
+                        }
+                    )
+                if rolling_halted and cfg.risk.rolling_dd_flatten and open_positions:
+                    _flatten_all(ts_dt, bar_num, use_close=False)
 
             # 3. Execute pending orders from previous bar at CURRENT bar open
             remaining_pending: list[PendingOrder] = []
@@ -213,6 +271,7 @@ class BacktestEngine:
                     profile=self.profile,
                     risk_cfg=cfg.risk,
                     cost_cfg=cfg.costs,
+                    rolling_halt_window=rolling_window if rolling_halted else None,
                 )
                 if not decision.approved:
                     assert decision.skip_reason is not None
@@ -341,6 +400,22 @@ class BacktestEngine:
 
             equity_close = self._mark_to_market(balance_usd, open_positions, fx_close)
             daily_dd, daily_halted = dd_tracker.update(ts_dt, equity_close)
+            if rolling_breaker.enabled:
+                was_halted = rolling_halted
+                rolling_halted, rolling_window = rolling_breaker.update(ts_dt, equity_close)
+                if rolling_halted and not was_halted:
+                    rolling_halt_events.append(
+                        {
+                            "ts": ts_dt.isoformat(),
+                            "window_days": rolling_window.days if rolling_window else None,
+                            "equity_usd": equity_close,
+                        }
+                    )
+                if rolling_halted and cfg.risk.rolling_dd_flatten and open_positions:
+                    _flatten_all(ts_dt, bar_num, use_close=True)
+                    equity_close = self._mark_to_market(balance_usd, open_positions, fx_close)
+                    daily_dd, daily_halted = dd_tracker.update(ts_dt, equity_close)
+                    rolling_halted, rolling_window = rolling_breaker.update(ts_dt, equity_close)
             equity_curve.append(
                 EquityPoint(
                     ts=ts_dt,
@@ -349,7 +424,7 @@ class BacktestEngine:
                     open_positions=len(open_positions),
                     open_risk_usd=sum(p.initial_risk_usd for p in open_positions),
                     daily_dd_pct=daily_dd,
-                    halted=daily_halted,
+                    halted=daily_halted or rolling_halted,
                 )
             )
 
@@ -425,6 +500,15 @@ class BacktestEngine:
                 "initial_equity_usd": cfg.risk.initial_equity_usd,
                 "spread_stress_mult": cfg.costs.spread_stress_mult,
                 "vol_overlay_enabled": cfg.vol_overlay.enabled,
+                "rolling_dd_breaker_enabled": cfg.risk.rolling_dd_breaker_enabled,
+                "rolling_dd_windows": [
+                    {"days": w.days, "limit_pct": w.limit_pct} for w in cfg.risk.rolling_dd_windows
+                ]
+                if cfg.risk.rolling_dd_breaker_enabled
+                else [],
+                "rolling_dd_flatten": cfg.risk.rolling_dd_flatten,
+                "rolling_dd_halt_events": rolling_halt_events,
+                "rolling_dd_flatten_count": rolling_flatten_count,
                 "overrides_applied": overrides_applied,
             },
         )

@@ -11,9 +11,12 @@ from apexbt.config import (
     CostConfig,
     ResearchOverrides,
     RiskConfig,
+    RollingDrawdownWindow,
     SwapRateConfig,
     ValidationConfig,
     VolOverlayConfig,
+    recommended_backtest_config,
+    recommended_risk_config,
 )
 from apexbt.data import (
     DataSchemaError,
@@ -67,6 +70,9 @@ __all__ = [
     "Position",
     "ResearchOverrides",
     "RiskConfig",
+    "RollingDrawdownWindow",
+    "recommended_backtest_config",
+    "recommended_risk_config",
     "Side",
     "Signal",
     "SkipReason",

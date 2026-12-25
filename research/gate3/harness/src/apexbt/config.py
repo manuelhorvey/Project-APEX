@@ -2,7 +2,36 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+
+
+@dataclass(frozen=True, slots=True)
+class RollingDrawdownWindow:
+    """One rolling drawdown limit: halt when equity falls limit_pct below its peak in the window.
+
+    ``days`` is a calendar-day window (same convention as the Gate 3B rolling 5d/20d DD reports).
+    """
+
+    days: int
+    limit_pct: float
+
+    def __post_init__(self) -> None:
+        if self.days <= 0:
+            raise ValueError(f"rolling drawdown window days must be > 0, got {self.days}")
+        if not 0.0 < self.limit_pct < 1.0:
+            raise ValueError(f"rolling drawdown limit_pct must be in (0, 1), got {self.limit_pct}")
+
+    @property
+    def reason_code(self) -> str:
+        """Skip reason code, e.g. ROLLING_5D_DD_HALT."""
+        return f"ROLLING_{self.days}D_DD_HALT"
+
+
+# Proposed defaults (pending owner approval): 4% over 5 calendar days, 6% over 20 calendar days.
+PROPOSED_ROLLING_DD_WINDOWS: tuple[RollingDrawdownWindow, ...] = (
+    RollingDrawdownWindow(days=5, limit_pct=0.04),
+    RollingDrawdownWindow(days=20, limit_pct=0.06),
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,6 +49,14 @@ class RiskConfig:
     default_stop_atr_mult: float = 1.0
     include_costs_in_risk_budget: bool = True
     enforce_stops_level: bool = True
+    # Rolling multi-day drawdown circuit breaker (Gate 3B audit recommendation).
+    # PROPOSED defaults pending owner approval; owner limits above are unchanged.
+    # Default OFF so previously published backtest results reproduce exactly.
+    rolling_dd_breaker_enabled: bool = False
+    rolling_dd_windows: tuple[RollingDrawdownWindow, ...] = field(
+        default_factory=lambda: PROPOSED_ROLLING_DD_WINDOWS
+    )
+    rolling_dd_flatten: bool = False  # False = halt new entries only; True = also flatten
 
 
 @dataclass(frozen=True, slots=True)
@@ -133,3 +170,23 @@ class ValidationConfig:
     stationary_bootstrap_avg_block: float = 10.0
     cost_stress_multipliers: tuple[float, ...] = (1.0, 1.5, 2.0)
     seed: int = 42
+
+
+def recommended_risk_config(**overrides: object) -> RiskConfig:
+    """RiskConfig with the rolling multi-day drawdown breaker switched ON (halt entries only).
+
+    Owner limits are identical to RiskConfig(); only the proposed rolling breaker is enabled.
+    Keyword overrides are passed to dataclasses.replace for research variants.
+    """
+    cfg = RiskConfig(rolling_dd_breaker_enabled=True)
+    if overrides:
+        cfg = replace(cfg, **overrides)  # type: ignore[arg-type]
+    return cfg
+
+
+def recommended_backtest_config(**overrides: object) -> BacktestConfig:
+    """BacktestConfig preset using recommended_risk_config() (rolling breaker ON)."""
+    cfg = BacktestConfig(risk=recommended_risk_config())
+    if overrides:
+        cfg = replace(cfg, **overrides)  # type: ignore[arg-type]
+    return cfg
