@@ -6,6 +6,7 @@ from apex.config.loader import FORBIDDEN_FILE_SECRET_KEYS, load_config_file
 from apex.config.settings import (
     SUPPORTED_SCHEMA_VERSION,
     ApexSettings,
+    CalendarSettings,
     Environment,
     ExecutionSafetyConfig,
     ObservabilityConfig,
@@ -16,6 +17,7 @@ __all__ = [
     "FORBIDDEN_FILE_SECRET_KEYS",
     "SUPPORTED_SCHEMA_VERSION",
     "ApexSettings",
+    "CalendarSettings",
     "Environment",
     "ExecutionSafetyConfig",
     "ObservabilityConfig",

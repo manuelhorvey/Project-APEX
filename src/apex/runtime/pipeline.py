@@ -10,6 +10,9 @@ Wires the full production pipeline in strict ADR-0005 order:
 
 Optional (default OFF): `apex.trade_management` policy, state machine, and
 protection/emergency controller. Enabling it never unlocks live execution.
+When trade management is enabled, a configured local JSON/CSV calendar snapshot
+is consumed through `EconomicCalendarAdapter`; an unconfigured source uses
+`NullCalendarProvider` and never invents events.
 
 Safety invariant: `ExecutionInterlock` stays hard-disabled for live execution.
 """
@@ -88,6 +91,7 @@ from apex.risk import (
     RiskAuthority,
     RiskAuthorityClient,
 )
+from apex.runtime.calendar import build_calendar_provider
 from apex.runtime.config import BookRuntimeConfig, RuntimeConfig
 from apex.runtime.trade_management import (
     ApprovedManagementAction,
@@ -112,7 +116,12 @@ from apex.strategies import (
     StrategyRegistry,
     build_shadow_strategy_registry,
 )
-from apex.trade_management import ManagementAction, TradeManagementAuditEvent
+from apex.trade_management import (
+    CalendarError,
+    EconomicCalendarProvider,
+    ManagementAction,
+    TradeManagementAuditEvent,
+)
 
 __all__ = [
     "ApexPipeline",
@@ -382,11 +391,15 @@ class ApexPipeline:
         self._peak_equity_usd = self._recover_peak_equity_usd(self._equity_usd)
         self._broker._equity_usd = self._equity_usd
         self._last_mark_prices: dict[str, float] = {}
+        self._calendar_provider: EconomicCalendarProvider = build_calendar_provider(
+            config.calendar
+        )
         self._trade_manager: PipelineTradeManager | None = None
         if config.trade_management_enabled:
             self._trade_manager = PipelineTradeManager(
                 state_dir=self._state_dir,
                 signing_key=self._signing_key,
+                calendar=self._calendar_provider,
             )
 
     @property
@@ -413,6 +426,11 @@ class ApexPipeline:
     def metrics(self) -> MetricsRegistry:
         """In-process metrics registry."""
         return self._metrics
+
+    @property
+    def calendar_provider(self) -> EconomicCalendarProvider:
+        """Return the configured economic-calendar provider."""
+        return self._calendar_provider
 
     def _require_symbol_spec(self, symbol: str) -> SymbolSpec:
         sym = symbol.upper()
@@ -814,14 +832,27 @@ class ApexPipeline:
             events_written += 1
 
         snapshot = self._snapshot_provider.fetch_snapshot()
-        result = manager.evaluate(
-            local_positions=self._oms.list_positions(),
-            broker_positions=snapshot.positions,
-            bars_by_symbol=bars_by_symbol,
-            specs_by_symbol=self._profile.symbols,
-            now=now,
-            halted=halted,
-        )
+        try:
+            result = manager.evaluate(
+                local_positions=self._oms.list_positions(),
+                broker_positions=snapshot.positions,
+                bars_by_symbol=bars_by_symbol,
+                specs_by_symbol=self._profile.symbols,
+                now=now,
+                halted=halted,
+            )
+        except CalendarError as exc:
+            reason = f"calendar fail-safe CALENDAR_FAILSAFE: {exc}"
+            self._kill_switch.halt_all(reason)
+            self._portfolio_ledger.append_record(
+                "calendar_failsafe_halt",
+                {
+                    "timestamp_utc": now.isoformat(),
+                    "reason": reason,
+                    "correlation_id": corr_id,
+                },
+            )
+            return events_written + 1, True
         for event in result.audit_events:
             self._append_tm_ledger(event, now=now, corr_id=corr_id)
             events_written += 1

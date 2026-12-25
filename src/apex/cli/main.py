@@ -41,7 +41,7 @@ from apex.monitoring.ledger import verify_ledger_file
 from apex.monitoring.supervisor import FeedLivenessCheck, HeartbeatCheck
 from apex.observability import configure_logging, get_logger
 from apex.risk import KillSwitch
-from apex.runtime import load_runtime_config, run_replay, run_shadow_loop
+from apex.runtime import RuntimeConfig, load_runtime_config, run_replay, run_shadow_loop
 
 __all__ = ["build_parser", "main"]
 
@@ -56,6 +56,45 @@ def _shadow_dir_arg(p: argparse.ArgumentParser) -> None:
         type=Path,
         default=None,
         help="Shadow output directory (default: $APEX_SHADOW_DIR; required).",
+    )
+
+
+def _add_calendar_args(p: argparse.ArgumentParser) -> None:
+    """Attach local calendar-snapshot override flags to a runtime command."""
+    p.add_argument(
+        "--calendar-snapshot",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="Local JSON or CSV economic-calendar snapshot path.",
+    )
+    p.add_argument(
+        "--calendar-format",
+        choices=("auto", "json", "csv"),
+        default=None,
+        help="Calendar snapshot format. Omit to keep the runtime config value.",
+    )
+    p.add_argument(
+        "--calendar-csv-source-id",
+        default=None,
+        help="CSV calendar source id. Required for CSV snapshots; never invented.",
+    )
+    p.add_argument(
+        "--calendar-csv-refreshed-at",
+        default=None,
+        help="Timezone-aware ISO-8601 CSV snapshot refresh time. Never invented.",
+    )
+    p.add_argument(
+        "--calendar-stale-after-seconds",
+        type=float,
+        default=None,
+        help="Seconds after which a calendar snapshot is treated as stale.",
+    )
+    p.add_argument(
+        "--calendar-fail-safe-mode",
+        choices=("TREAT_AS_ACTIVE", "RAISE"),
+        default=None,
+        help="Fail-safe policy when the calendar snapshot is missing or stale.",
     )
 
 
@@ -154,6 +193,7 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("--max-cycles", type=int, default=1)
     rs.add_argument("--poll-interval", type=float, default=0.0)
     rs.add_argument("--json", action="store_true")
+    _add_calendar_args(rs)
 
     rep = sub.add_parser(
         "replay",
@@ -163,6 +203,7 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--from", dest="start", required=True, help="Start ISO date/ts")
     rep.add_argument("--to", dest="end", required=True, help="End ISO date/ts")
     rep.add_argument("--json", action="store_true")
+    _add_calendar_args(rep)
     return parser
 
 
@@ -191,6 +232,11 @@ def _cmd_status(args: argparse.Namespace) -> int:
         "environment": settings.environment.value,
         "execution_mode": str(interlock.mode),
         "risk_limits": settings.risk.model_dump(),
+    }
+    out["calendar"] = {
+        "snapshot_path": settings.calendar.snapshot_path,
+        "fail_safe_mode": settings.calendar.fail_safe_mode,
+        "stale_after_seconds": settings.calendar.stale_after_seconds,
     }
     shadow = args.shadow_dir or (
         Path(os.environ["APEX_SHADOW_DIR"])
@@ -338,6 +384,48 @@ def _cmd_registry(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _require_timezone_aware_iso8601(raw: str, *, flag: str) -> str:
+    """Return raw if it is timezone-aware ISO-8601; never invent a timezone."""
+    text = raw.strip()
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError as exc:
+        msg = f"{flag} must be timezone-aware ISO-8601, got {raw!r}"
+        raise ConfigError(msg) from exc
+    if parsed.tzinfo is None:
+        msg = f"{flag} must be timezone-aware ISO-8601; refusing to invent a timezone"
+        raise ConfigError(msg)
+    return raw
+
+
+def _apply_calendar_cli_overrides(
+    cfg: RuntimeConfig, args: argparse.Namespace
+) -> RuntimeConfig:
+    """Apply provided calendar CLI flags onto frozen RuntimeConfig.calendar."""
+    updates: dict[str, object] = {}
+    if args.calendar_snapshot is not None:
+        updates["snapshot_path"] = str(args.calendar_snapshot)
+    if args.calendar_format is not None:
+        updates["snapshot_format"] = args.calendar_format
+    if args.calendar_csv_source_id is not None:
+        updates["csv_source_id"] = args.calendar_csv_source_id
+    if args.calendar_csv_refreshed_at is not None:
+        updates["csv_refreshed_at"] = _require_timezone_aware_iso8601(
+            args.calendar_csv_refreshed_at, flag="--calendar-csv-refreshed-at"
+        )
+    if args.calendar_stale_after_seconds is not None:
+        if args.calendar_stale_after_seconds <= 0.0:
+            msg = "--calendar-stale-after-seconds must be > 0"
+            raise ConfigError(msg)
+        updates["stale_after_seconds"] = args.calendar_stale_after_seconds
+    if args.calendar_fail_safe_mode is not None:
+        updates["fail_safe_mode"] = args.calendar_fail_safe_mode
+    if not updates:
+        return cfg
+    calendar = cfg.calendar.model_copy(update=updates)
+    return cfg.model_copy(update={"calendar": calendar})
+
+
 def _parse_utc_datetime(raw: str) -> datetime:
     text = raw.strip()
     if len(text) == 10 and text[4] == "-" and text[7] == "-":
@@ -349,7 +437,7 @@ def _parse_utc_datetime(raw: str) -> datetime:
 
 
 def _cmd_run_shadow(args: argparse.Namespace) -> int:
-    cfg = load_runtime_config(args.config)
+    cfg = _apply_calendar_cli_overrides(load_runtime_config(args.config), args)
     max_cycles = 1 if args.once else args.max_cycles
     reports = run_shadow_loop(
         cfg,
@@ -374,7 +462,7 @@ def _cmd_run_shadow(args: argparse.Namespace) -> int:
 
 
 def _cmd_replay(args: argparse.Namespace) -> int:
-    cfg = load_runtime_config(args.config)
+    cfg = _apply_calendar_cli_overrides(load_runtime_config(args.config), args)
     start = _parse_utc_datetime(args.start)
     end = _parse_utc_datetime(args.end)
     summary = run_replay(cfg, start=start, end=end)

@@ -24,6 +24,8 @@ from apex.domain import Bar, Position, Side
 from apex.strategies.indicators import atr
 from apex.trade_management import (
     BrokerSpecView,
+    EconomicCalendarAdapter,
+    EconomicCalendarProvider,
     EmergencyProtectionController,
     ManagedPosition,
     ManagementAction,
@@ -53,16 +55,23 @@ __all__ = [
 ]
 
 
-def default_runtime_policy() -> TradeManagementPolicy:
-    """Conservative default policy used when trade management is explicitly enabled."""
+def default_runtime_policy(include_event_risk: bool = False) -> TradeManagementPolicy:
+    """Conservative default policy used when trade management is explicitly enabled.
+
+    Event-risk is omitted unless `include_event_risk` is True so unconfigured
+    calendar sources keep the original initial-stop + breakeven behaviour.
+    """
+    rules: tuple[dict[str, object], ...] = (
+        {"type": "initial_stop"},
+        {"type": "breakeven", "activation_r": 1.0, "cost_buffered": True},
+    )
+    if include_event_risk:
+        rules = (*rules, {"type": "event_risk"})
     return build_policy_from_config(
         PolicyConfig(
             policy_id="runtime-default",
             policy_version="1.0.0",
-            rules=(
-                {"type": "initial_stop"},
-                {"type": "breakeven", "activation_r": 1.0, "cost_buffered": True},
-            ),
+            rules=rules,
         )
     )
 
@@ -128,8 +137,15 @@ class PipelineTradeManager:
         state_dir: Path,
         signing_key: bytes,
         policy: TradeManagementPolicy | None = None,
+        calendar: EconomicCalendarProvider | None = None,
     ) -> None:
-        self._policy = policy if policy is not None else default_runtime_policy()
+        self._calendar = calendar
+        if policy is not None:
+            self._policy = policy
+        elif isinstance(calendar, EconomicCalendarAdapter):
+            self._policy = default_runtime_policy(include_event_risk=True)
+        else:
+            self._policy = default_runtime_policy()
         self._sm = PositionStateMachine()
         self._store = PositionStateStore(state_dir / "trade_management_state.json")
         self._verifier = ProtectionVerifierAdapter()
@@ -285,6 +301,7 @@ class PipelineTradeManager:
                     quote=quote_from_bar(bars[-1], symbol_spec, now),
                     spec=spec_view,
                     now=now,
+                    event_calendar=self._calendar,
                 )
                 for proposal in self._policy.evaluate(ctx):
                     action = self._approve(
