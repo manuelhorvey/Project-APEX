@@ -143,3 +143,50 @@ def test_fixture_parquet_loader_and_t01_end_to_end() -> None:
     res = engine.run(data, T01TSMOMStrategy(lookback_bars=63, rebalance_every_bars=21))
     assert res.metrics["n_bars"] > 500
     assert res.metrics["trade_count"] > 0
+
+
+def test_mixed_us_and_ns_timestamps_are_normalised_to_ns_utc() -> None:
+    """Regression: datetime64[us, UTC] frames must not be read as nanoseconds (1970 dates)."""
+    ov = ResearchOverrides(volume_step_fallback=0.01)
+    cent = load_profile(PROFILES_DIR / "exness-standard-cent.json", overrides=ov)
+    engine = BacktestEngine(profile=cent, config=BacktestConfig(timeframe="D1"))
+
+    ns_df = generate_synthetic_ohlc(n_bars=120, seed=11)
+    ns_df["ts"] = ns_df["ts"].dt.as_unit("ns")
+    us_df = generate_synthetic_ohlc(n_bars=120, start_price=30000.0, seed=12)
+    us_df["ts"] = us_df["ts"].dt.as_unit("us")
+    assert str(ns_df["ts"].dtype) == "datetime64[ns, UTC]"
+    assert str(us_df["ts"].dtype) == "datetime64[us, UTC]"
+
+    mixed = engine.run({"EURUSD": ns_df, "USDJPY": us_df}, T01TSMOMStrategy(lookback_bars=20))
+    reference = engine.run(
+        {"EURUSD": ns_df, "USDJPY": us_df.assign(ts=us_df["ts"].dt.as_unit("ns"))},
+        T01TSMOMStrategy(lookback_bars=20),
+    )
+
+    years = {pt.ts.year for pt in mixed.equity_curve}
+    assert years == {pt.ts.year for pt in reference.equity_curve}
+    assert min(years) >= 2022
+    assert len(mixed.equity_curve) == len(ns_df)
+    assert [pt.ts for pt in mixed.equity_curve] == [pt.ts for pt in reference.equity_curve]
+    assert [pt.equity_usd for pt in mixed.equity_curve] == [
+        pt.equity_usd for pt in reference.equity_curve
+    ]
+    assert [(t.entry_ts, t.exit_ts) for t in mixed.trades] == [
+        (t.entry_ts, t.exit_ts) for t in reference.trades
+    ]
+
+    ok, msg = verify_no_lookahead(
+        engine, {"EURUSD": ns_df, "USDJPY": us_df}, lambda: T01TSMOMStrategy(lookback_bars=20)
+    )
+    assert ok, msg
+
+
+def test_loader_validation_normalises_timestamps_to_ns_utc() -> None:
+    from apexbt.data import validate_ohlc_dataframe
+
+    df = generate_synthetic_ohlc(n_bars=30, seed=3)
+    df["ts"] = df["ts"].dt.as_unit("us")
+    out = validate_ohlc_dataframe(df)
+    assert str(out["ts"].dtype) == "datetime64[ns, UTC]"
+    assert out["ts"].iloc[0] == df["ts"].iloc[0]

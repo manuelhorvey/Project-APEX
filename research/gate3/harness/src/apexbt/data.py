@@ -33,6 +33,19 @@ def default_profiles_dir() -> Path:
 DEFAULT_DATA_ROOT = default_data_root()
 
 
+def normalize_timestamps_utc_ns(ts: Any) -> pd.Series:
+    """Return timestamps as a tz-aware UTC Series with nanosecond resolution.
+
+    Parquet sources differ in resolution (for example ``datetime64[us, UTC]`` for BTCUSD and
+    spread sidecars versus ``datetime64[ns, UTC]`` for HistData). Mixing resolutions is unsafe
+    for code that reads the raw integer values, so every ``ts`` column is normalised to
+    ``datetime64[ns, UTC]``.
+    """
+    series = ts if isinstance(ts, pd.Series) else pd.Series(ts)
+    converted = pd.to_datetime(series, utc=True)
+    return converted.dt.as_unit("ns")
+
+
 class DataSchemaError(ValueError):
     """Raised when OHLC data fails schema or ordering validation."""
 
@@ -149,8 +162,7 @@ def validate_ohlc_dataframe(df: pd.DataFrame, source: str = "<memory>") -> pd.Da
     if missing:
         raise DataSchemaError(f"{source}: missing required columns {missing}")
 
-    ts_series = pd.to_datetime(out["ts"], utc=True)
-    out["ts"] = ts_series
+    out["ts"] = normalize_timestamps_utc_ns(out["ts"])
 
     for col in ("open", "high", "low", "close"):
         out[col] = pd.to_numeric(out[col], errors="raise").astype("float64")

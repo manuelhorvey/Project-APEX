@@ -46,7 +46,9 @@ class _SymbolArrays:
     __slots__ = ("ts_dt", "ts_ns", "open", "high", "low", "close", "volume", "spread", "idx_by_ns")
 
     def __init__(self, df: pd.DataFrame) -> None:
-        ts_idx = pd.DatetimeIndex(df["ts"])
+        # Normalise to nanosecond UTC: astype("int64") returns the raw unit of the column,
+        # so a datetime64[us] column would otherwise be read as nanoseconds (1970 dates).
+        ts_idx = pd.DatetimeIndex(pd.to_datetime(df["ts"], utc=True)).as_unit("ns")
         self.ts_dt: list[datetime] = [t.to_pydatetime() for t in ts_idx]
         self.ts_ns: np.ndarray = ts_idx.astype("int64").to_numpy()
         self.open: np.ndarray = df["open"].to_numpy(dtype=np.float64, copy=True)
