@@ -83,6 +83,10 @@ Rules:
 
 When experiments are authorized, each one should record: the hypothesis ID, data sources and versions, date ranges, instruments, parameters, cost assumptions, code revision (commit hash), environment (lock file), random seeds where relevant, outputs and interpretation. In-sample and out-of-sample periods must be distinguished, and the number of configurations tried should be recorded to make data-snooping risk visible.
 
-## 7. Changes to this document
+## 7. Multi-agent research orchestration
+
+When research is carried out by several specialist agents, it follows the [multi-agent research orchestration protocol](research-orchestration.md) (adopted 2026-12-25). That protocol governs how work is delegated, reviewed and integrated. It does not change the principles, evidence rules, gates or approval requirements in this document.
+
+## 8. Changes to this document
 
 Changes to research governance require owner approval and are recorded in the changelog.
