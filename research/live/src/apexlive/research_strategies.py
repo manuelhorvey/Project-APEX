@@ -3,7 +3,8 @@
 The shadow candidates P1-P3 must run EXACTLY the code recorded in
 ``forecasts/shadow_candidates_p1_p3_forecast.json``. Rather than porting the strategies, the
 research modules are imported from their repository paths (the files are unchanged since the
-recorded code SHAs). A parity test checks the loaded files against those SHAs.
+recorded code SHAs). A parity test checks the loaded files' sha256 content hashes against
+``forecasts/shadow_candidates_p1_p3_pinned_hashes.json`` (taken from those recorded commits).
 """
 
 from __future__ import annotations
