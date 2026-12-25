@@ -95,3 +95,53 @@ straight through the 2.5% daily drawdown halt, because no single day loses 2.5%.
 Limitation: when entries are only halted, open positions can keep losing, so the breaker limits
 future exposure rather than capping the drawdown itself. Flattening caps it, at the cost of
 realising the loss and possibly exiting before a recovery.
+
+## 8. CSCV Probability of Backtest Overfitting (WP-08)
+
+`apexbt.validation.cscv_pbo(returns, n_blocks=12, metric=None)` implements combinatorially
+symmetric cross-validation (Bailey, Borwein, López de Prado & Zhu, 2014).
+
+* Input: a `(T, N)` matrix of time-ordered returns, one column per configuration.
+* The rows are cut into `S = n_blocks` contiguous blocks of `T // S` rows (trailing remainder
+  dropped). Every choice of `S/2` blocks is in-sample, the complement out-of-sample:
+  `C(S, S/2)` splits (924 for `S = 12`).
+* In each split the in-sample winner is ranked out-of-sample. With rank `r` counted from the
+  worst (average ranks for ties), `omega = r / (N + 1)` and `logit = ln(omega / (1 - omega))`.
+  The split counts as overfit when `logit <= 0` (winner at or below the OOS median).
+* `PBOResult.pbo` is the fraction of overfit splits. Also returned: logits, relative ranks,
+  median logit, mean relative rank, and `prob_oos_loss` (share of splits where the winner's
+  OOS mean return is negative).
+* Default performance metric: Sharpe ratio. `metric(block) -> scores` can replace it.
+
+Rank convention: Gate 3C's ad-hoc implementation divided the rank by `N` instead of `N + 1`.
+The overfit decision (`logit <= 0`) is the same, so PBO values agree; the logit values differ
+slightly. On the Gate 3C inputs (`research/gate3c/selection/results/pbo_input_matrices.json`,
+regenerated with the committed stage 1/stage 2 code from the original components) the new
+function gives Cent breaker-ON **PBO = 0.7284**, Cent all configs 0.5422 and Standard
+breaker-ON 0.4167, identical to `results/pbo_cscv.json` (median logits -0.5878 / -0.2231 /
++0.5878 versus Gate 3C's -0.6360 / -0.2318 / +0.6360). `tests/test_validation_wp08.py`
+checks this.
+
+## 9. Purged and Embargoed Cross-Validation (WP-08)
+
+López de Prado, *Advances in Financial Machine Learning*, ch. 7.
+
+* `purged_kfold_splits(n_samples, n_splits=5, label_end=None, label_horizon=0, embargo_pct=0.0)`
+  cuts the time-ordered samples into `n_splits` contiguous test folds. Training samples whose
+  label window `[i, label_end[i]]` (default `label_end[i] = i + label_horizon`) overlaps the
+  test fold are purged, and the `floor(n_samples * embargo_pct)` samples right after the test
+  fold are embargoed.
+* `purged_walk_forward_splits(..., anchored=True, train_size=None, min_train_size=1)` builds
+  forward-moving test folds and trains only on earlier samples (anchored, or the last
+  `train_size` samples when rolling). Training samples whose labels reach into the test fold
+  are purged; an embargo drops the last `floor(n_samples * embargo_pct)` training samples
+  before the test fold.
+* Both return `CVSplit(train_idx, test_idx)` with positional indices.
+
+These produce index splits only; callers decide how to fit and score on them.
+
+## 10. Cost Model Options (WP-07)
+
+See `COST_MODEL_CHANGES.md`. Summary: `CostConfig.price_basis` / `price_basis_by_symbol`
+(`mid` legacy default, `bid` for HistData), seven-day symbols skip the triple-swap day,
+`spread_source="median_live"` uses median live spreads from the broker profile.

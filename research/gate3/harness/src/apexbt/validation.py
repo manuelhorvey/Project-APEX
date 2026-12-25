@@ -1,4 +1,6 @@
-"""Statistical validation: walk-forward, holdout lock, Monte Carlo, DSR, White RC, Hansen SPA."""
+"""Statistical validation: walk-forward, holdout lock, Monte Carlo, DSR, White RC, Hansen SPA,
+CSCV probability of backtest overfitting, and purged/embargoed cross-validation.
+"""
 
 from __future__ import annotations
 
@@ -694,3 +696,232 @@ def run_parameter_sensitivity(
             ledger.record(res, split="sensitivity", bars_per_year=bt_config.bars_per_year)
         results.append(res)
     return results
+
+
+# ---------------------------------------------------------------------------------------------
+# CSCV Probability of Backtest Overfitting (Bailey, Borwein, Lopez de Prado & Zhu, 2014)
+# ---------------------------------------------------------------------------------------------
+@dataclass(frozen=True, slots=True)
+class PBOResult:
+    """Result of combinatorially symmetric cross-validation (CSCV)."""
+
+    pbo: float
+    n_blocks: int
+    n_configs: int
+    n_splits: int
+    logits: tuple[float, ...]
+    oos_rank_pcts: tuple[float, ...]
+    median_logit: float
+    mean_oos_rank_pct: float
+    prob_oos_loss: float | None
+
+    def to_dict(self) -> dict[str, Any]:
+        d = asdict(self)
+        d["logits"] = list(self.logits)
+        d["oos_rank_pcts"] = list(self.oos_rank_pcts)
+        return d
+
+
+def _sharpe_columns(mat: np.ndarray) -> np.ndarray:
+    sd = np.std(mat, axis=0, ddof=1)
+    mean = np.mean(mat, axis=0)
+    out = np.full(mat.shape[1], -99.0)
+    ok = sd > 1e-12
+    out[ok] = mean[ok] / sd[ok]
+    return out
+
+
+def cscv_pbo(
+    returns: np.ndarray | pd.DataFrame,
+    n_blocks: int = 12,
+    metric: Callable[[np.ndarray], np.ndarray] | None = None,
+) -> PBOResult:
+    """Probability of backtest overfitting via CSCV.
+
+    ``returns`` is a (T, N) matrix: T observations (rows, time-ordered) for N configurations
+    (columns). The rows are split into ``n_blocks`` contiguous blocks of equal length (a
+    trailing remainder is dropped, as in the Gate 3C study). For every combination of
+    ``n_blocks / 2`` blocks used as in-sample (the complement is out-of-sample):
+
+      1. pick the configuration with the best in-sample performance;
+      2. find its relative rank among all configurations out-of-sample,
+         omega = rank / (N + 1) with rank 1 = worst ... N = best (average ranks for ties);
+      3. logit = ln(omega / (1 - omega)); the split is overfit when logit <= 0, i.e. the
+         in-sample winner is at or below the out-of-sample median.
+
+    PBO is the fraction of overfit splits. The default metric is the per-period Sharpe ratio
+    (annualisation does not change ranks). ``metric`` may replace it; it receives a
+    (rows, N) block and returns N scores where larger is better.
+    """
+    mat = np.asarray(returns, dtype=np.float64)
+    if mat.ndim != 2:
+        raise ValueError("returns must be a 2-D (T, N) matrix")
+    t_obs, n_cfg = mat.shape
+    if n_cfg < 2:
+        raise ValueError("CSCV needs at least 2 configurations")
+    if n_blocks < 2 or n_blocks % 2 != 0:
+        raise ValueError(f"n_blocks must be even and >= 2, got {n_blocks}")
+    block_len = t_obs // n_blocks
+    if block_len < 2:
+        raise ValueError("not enough observations for the requested number of blocks")
+    score = metric or _sharpe_columns
+    blocks = [mat[i * block_len : (i + 1) * block_len, :] for i in range(n_blocks)]
+    all_idx = set(range(n_blocks))
+
+    logits: list[float] = []
+    ranks: list[float] = []
+    oos_losses = 0
+    overfit = 0
+    for is_comb in itertools.combinations(range(n_blocks), n_blocks // 2):
+        oos_comb = sorted(all_idx - set(is_comb))
+        is_scores = np.asarray(score(np.vstack([blocks[i] for i in is_comb])), dtype=float)
+        oos_mat = np.vstack([blocks[i] for i in oos_comb])
+        oos_scores = np.asarray(score(oos_mat), dtype=float)
+        best = int(np.argmax(is_scores))
+        less = float(np.sum(oos_scores < oos_scores[best]))
+        ties = float(np.sum(oos_scores == oos_scores[best]))
+        rank = less + 0.5 * (ties + 1.0)  # 1..N, average rank for ties, best = N
+        omega = rank / (n_cfg + 1.0)
+        logit = math.log(omega / (1.0 - omega))
+        logits.append(logit)
+        ranks.append(omega)
+        if logit <= 0.0:
+            overfit += 1
+        if metric is None and float(np.mean(oos_mat[:, best])) < 0.0:
+            oos_losses += 1
+    n_splits = len(logits)
+    return PBOResult(
+        pbo=overfit / n_splits,
+        n_blocks=n_blocks,
+        n_configs=n_cfg,
+        n_splits=n_splits,
+        logits=tuple(logits),
+        oos_rank_pcts=tuple(ranks),
+        median_logit=float(np.median(logits)),
+        mean_oos_rank_pct=float(np.mean(ranks)),
+        prob_oos_loss=(oos_losses / n_splits) if metric is None else None,
+    )
+
+
+# ---------------------------------------------------------------------------------------------
+# Purged and embargoed cross-validation (Lopez de Prado, Advances in Financial ML, ch. 7)
+# ---------------------------------------------------------------------------------------------
+@dataclass(frozen=True, slots=True)
+class CVSplit:
+    """One train/test split given as positional indices into the sample."""
+
+    train_idx: np.ndarray
+    test_idx: np.ndarray
+
+
+def _label_ends(n: int, label_end: np.ndarray | None, label_horizon: int) -> np.ndarray:
+    if label_end is not None:
+        ends = np.asarray(label_end, dtype=np.int64)
+        if ends.shape != (n,):
+            raise ValueError("label_end must have one entry per sample")
+        if np.any(ends < np.arange(n)):
+            raise ValueError("label_end[i] must be >= i")
+        return np.minimum(ends, n - 1)
+    if label_horizon < 0:
+        raise ValueError("label_horizon must be >= 0")
+    return np.minimum(np.arange(n) + label_horizon, n - 1)
+
+
+def _purge_embargo(
+    n: int,
+    test_idx: np.ndarray,
+    ends: np.ndarray,
+    embargo: int,
+    train_mask: np.ndarray | None = None,
+) -> np.ndarray:
+    """Training indices outside the test set, purged of overlapping labels and embargoed."""
+    mask = np.ones(n, dtype=bool) if train_mask is None else train_mask.copy()
+    mask[test_idx] = False
+    t0 = int(test_idx[0])
+    t1 = int(test_idx[-1])
+    idx = np.arange(n)
+    # Purge: a training sample whose label window [i, ends[i]] overlaps the test span.
+    overlaps = (idx <= t1) & (ends >= t0)
+    mask &= ~overlaps
+    # Embargo: samples just after the test span (serial correlation leaks backwards).
+    if embargo > 0:
+        mask[t1 + 1 : min(n, t1 + 1 + embargo)] = False
+    return np.flatnonzero(mask)
+
+
+def purged_kfold_splits(
+    n_samples: int,
+    n_splits: int = 5,
+    label_end: np.ndarray | None = None,
+    label_horizon: int = 0,
+    embargo_pct: float = 0.0,
+) -> list[CVSplit]:
+    """Purged K-fold splits with an embargo (Lopez de Prado, AFML ch. 7).
+
+    The samples (time-ordered) are cut into ``n_splits`` contiguous test folds. For each fold:
+
+    * training samples whose label overlaps the test fold are purged: sample i is purged when
+      its label window [i, label_end[i]] intersects [test_start, test_end]. Without
+      ``label_end``, the window is [i, i + label_horizon];
+    * the ``floor(n_samples * embargo_pct)`` samples immediately after the test fold are
+      removed from training (embargo).
+    """
+    if n_splits < 2 or n_splits > n_samples:
+        raise ValueError("n_splits must be between 2 and n_samples")
+    if not 0.0 <= embargo_pct < 1.0:
+        raise ValueError("embargo_pct must be in [0, 1)")
+    ends = _label_ends(n_samples, label_end, label_horizon)
+    embargo = int(math.floor(n_samples * embargo_pct))
+    splits: list[CVSplit] = []
+    for fold in np.array_split(np.arange(n_samples), n_splits):
+        test_idx = np.asarray(fold, dtype=np.int64)
+        train_idx = _purge_embargo(n_samples, test_idx, ends, embargo)
+        splits.append(CVSplit(train_idx=train_idx, test_idx=test_idx))
+    return splits
+
+
+def purged_walk_forward_splits(
+    n_samples: int,
+    n_splits: int = 5,
+    label_end: np.ndarray | None = None,
+    label_horizon: int = 0,
+    embargo_pct: float = 0.0,
+    anchored: bool = True,
+    train_size: int | None = None,
+    min_train_size: int = 1,
+) -> list[CVSplit]:
+    """Walk-forward splits with purging (and optional embargo) of the training window.
+
+    The samples after an initial block are cut into ``n_splits`` contiguous test folds that
+    move forward in time. Training uses only samples before each test fold (anchored from the
+    start, or the last ``train_size`` samples when ``anchored=False``). Training samples whose
+    labels reach into the test fold are purged. An embargo additionally drops the last
+    ``floor(n_samples * embargo_pct)`` training samples before the test fold. Folds with fewer
+    than ``min_train_size`` training samples are skipped.
+    """
+    if n_splits < 1:
+        raise ValueError("n_splits must be >= 1")
+    if not 0.0 <= embargo_pct < 1.0:
+        raise ValueError("embargo_pct must be in [0, 1)")
+    if not anchored and (train_size is None or train_size <= 0):
+        raise ValueError("rolling walk-forward needs train_size > 0")
+    ends = _label_ends(n_samples, label_end, label_horizon)
+    embargo = int(math.floor(n_samples * embargo_pct))
+    idx = np.arange(n_samples)
+    folds = np.array_split(idx, n_splits + 1)[1:]
+    splits: list[CVSplit] = []
+    for fold in folds:
+        test_idx = np.asarray(fold, dtype=np.int64)
+        if len(test_idx) == 0:
+            continue
+        t0 = int(test_idx[0])
+        start = 0 if anchored else max(0, t0 - int(train_size or 0))
+        before = np.zeros(n_samples, dtype=bool)
+        before[start:t0] = True
+        train_idx = _purge_embargo(n_samples, test_idx, ends, 0, train_mask=before)
+        if embargo > 0 and len(train_idx) > 0:
+            train_idx = train_idx[train_idx < t0 - embargo]
+        if len(train_idx) < min_train_size:
+            continue
+        splits.append(CVSplit(train_idx=train_idx, test_idx=test_idx))
+    return splits
