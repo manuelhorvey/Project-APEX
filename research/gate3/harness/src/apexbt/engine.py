@@ -229,11 +229,13 @@ class BacktestEngine:
 
                 side = Side.LONG if order.direction > 0 else Side.SHORT
                 entry_px = apply_entry_fill_price(side, bar_open, sp, slip)
-                stop_px = (
-                    entry_px - decision.stop_distance
-                    if side == Side.LONG
-                    else entry_px + decision.stop_distance
-                )
+                if not order.attach_stop:
+                    # Unstopped position: sized from the stop distance, but never stopped out.
+                    stop_px = -math.inf if side == Side.LONG else math.inf
+                elif side == Side.LONG:
+                    stop_px = entry_px - decision.stop_distance
+                else:
+                    stop_px = entry_px + decision.stop_distance
                 target_px: float | None = None
                 if decision.target_distance is not None:
                     target_px = (
@@ -390,6 +392,7 @@ class BacktestEngine:
                         atr_at_signal=atr_val,
                         vol_scale=vol_scale,
                         tag=sig.tag,
+                        attach_stop=bool(sig.attach_stop),
                     )
                 )
 

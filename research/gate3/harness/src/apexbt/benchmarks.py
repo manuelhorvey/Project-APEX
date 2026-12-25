@@ -94,17 +94,33 @@ class T03HistoricalMeanStrategy(Strategy):
 
 
 class BuyAndHoldStrategy(Strategy):
-    """Long-only buy-and-hold benchmark (enters once ATR warmup is available)."""
+    """Long-only, unstopped buy-and-hold benchmark (enters once ATR warmup is available).
+
+    The single entry per symbol is sized by the owner risk rules from ``stop_atr_mult`` x ATR(14)
+    at the signal bar (default 1.0, the harness default stop), exactly as a normally stopped
+    entry would be. No stop-loss is attached, so the position is held to the end of the run
+    (mark-to-market) and is never re-entered. Because the size is fixed by the 1% risk budget,
+    the benchmark's return is a risk-sized fraction of the underlying's buy-and-hold return,
+    not the full unlevered spot return.
+    """
 
     name = "BENCH_BUY_AND_HOLD"
 
     def __init__(self, warmup_bars: int = 15, stop_atr_mult: float = 1.0) -> None:
+        if warmup_bars < 1:
+            raise ValueError("warmup_bars must be >= 1")
+        if stop_atr_mult <= 0.0:
+            raise ValueError("stop_atr_mult must be > 0")
         self.warmup_bars = warmup_bars
         self.stop_atr_mult = stop_atr_mult
         self._entered: set[str] = set()
 
     def params(self) -> dict[str, Any]:
-        return {"warmup_bars": self.warmup_bars, "stop_atr_mult": self.stop_atr_mult}
+        return {
+            "warmup_bars": self.warmup_bars,
+            "stop_atr_mult": self.stop_atr_mult,
+            "attach_stop": False,
+        }
 
     def generate_signals(
         self,
@@ -113,7 +129,18 @@ class BuyAndHoldStrategy(Strategy):
     ) -> list[Signal]:
         signals: list[Signal] = []
         for sym, view in history.items():
-            if sym in self._entered or len(view) < self.warmup_bars:
+            n = len(view)
+            if sym in self._entered or n < max(self.warmup_bars, 15):
+                continue
+            h = view.high
+            lo = view.low
+            c = view.close
+            tr = np.maximum(
+                h[1:] - lo[1:],
+                np.maximum(np.abs(h[1:] - c[:-1]), np.abs(lo[1:] - c[:-1])),
+            )
+            atr14 = float(np.mean(tr[-14:]))
+            if not atr14 > 0.0:
                 continue
             self._entered.add(sym)
             signals.append(
@@ -121,8 +148,9 @@ class BuyAndHoldStrategy(Strategy):
                     symbol=sym,
                     direction=1,
                     strength=1.0,
-                    stop_distance=None,
+                    stop_distance=atr14 * self.stop_atr_mult,
                     tag="buy_and_hold",
+                    attach_stop=False,
                 )
             )
         return signals

@@ -55,6 +55,10 @@ class Signal:
         target_distance: Optional take-profit distance in price units (positive). If provided,
             risk engine enforces min_reward_to_risk (default 1:2.5).
         tag: Optional label for diagnostics.
+        attach_stop: If False, the order is still sized from stop_distance (or the default ATR
+            stop) under the risk rules, but no stop-loss is attached to the resulting position,
+            so it can only be closed by a signal or a target. Used by the unstopped
+            buy-and-hold benchmark.
     """
 
     symbol: str
@@ -63,6 +67,7 @@ class Signal:
     stop_distance: float | None = None
     target_distance: float | None = None
     tag: str = ""
+    attach_stop: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +83,7 @@ class PendingOrder:
     atr_at_signal: float
     vol_scale: float = 1.0
     tag: str = ""
+    attach_stop: bool = True
 
 
 @dataclass(slots=True)
