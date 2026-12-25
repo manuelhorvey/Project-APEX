@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Gate 3 specialist backtest reports: A (trend and BTC Donchian breakout), B (FX and oil carry), C (mean reversion and round-number levels) and D (regime filters).
 - Re-check of the Specialist A headline development results on the fixed harness.
 - ADR-0004 on Engine 02 live shadow architecture (Proposed).
+- Optional rolling multi-day drawdown circuit breaker in the `apexbt` harness (proposed defaults pending owner approval: 4% over 5 calendar days and 6% over 20 calendar days; halt new entries, optional flattening; off by default, on in `recommended_risk_config()`).
+- Gate 3B instrument-discovery reports for FX majors, FX crosses, metals and energy, and the independent Gate 3B audit (`research/gate3b/`).
 - Engine 02 live shadow package (`research/live`, `apexlive`): Binance public closed-bar feed adapter, SQLite/Parquet bar store, strategy registry, causal shadow decision loop with exact `apexbt` parity, SHA-256 hash-chained decision ledger, pre-registered T09 BTC Cent 30/60/90-day forecast bands, monitor/alarms, supervisor runbook and CI checks.
 
 ### Fixed
@@ -33,3 +35,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Harness: timestamps are normalised to nanosecond UTC before engine indexing, so `datetime64[us, UTC]` frames are no longer read as 1970 dates.
 - Harness: `run_walk_forward` supplies pre-window warmup bars, so strategies with long lookbacks can trade from the first bar of each fold.
 - Harness: the buy-and-hold benchmark is unstopped (still sized from 1x ATR under the risk rules).
+- Gate 3B research copies: the metals `GSRFilteredStrategy` no longer leaves the inner strategy's shadow state out of sync after blocked entries, and the FX majors session opening-range breakouts use daylight-saving-aware London and New York clocks (`research/gate3b/fixes/`).
