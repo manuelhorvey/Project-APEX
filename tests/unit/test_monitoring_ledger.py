@@ -6,6 +6,7 @@ import json
 import multiprocessing as mp
 import shutil
 import sys
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -42,7 +43,7 @@ def _shadow_copy(tmp_path: Path) -> Path:
 def test_existing_apexlive_ledgers_verify_with_parity(tmp_path: Path) -> None:
     sys.path.insert(0, str(LIVE_SRC))
     try:
-        from apexlive import anchor as live_anchor
+        from apexlive import anchor as live_anchor  # type: ignore[import-not-found]
         from apexlive import ledger as live_ledger
     finally:
         sys.path.remove(str(LIVE_SRC))
@@ -280,7 +281,7 @@ class _FakeGh:
         self.revisions: list[dict[str, str]] = []
         self.calls: list[list[str]] = []
 
-    def __call__(self, args: list[str] | tuple[str, ...], stdin: str | None) -> str:
+    def __call__(self, args: Sequence[str], stdin: str | None) -> str:
         a = list(args)
         self.calls.append(a)
         if a[1:3] == ["gist", "create"]:

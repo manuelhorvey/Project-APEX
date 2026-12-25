@@ -7,6 +7,7 @@ import shutil
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -21,7 +22,7 @@ from apex.monitoring.drift import (
     observed_from_ledger,
     select_horizon,
 )
-from apex.monitoring.interfaces import ForecastBand
+from apex.monitoring.interfaces import ForecastBand, HealthCheckResult
 from apex.monitoring.ledger import HashChainedLedgerStore, verify_ledger_file
 from apex.monitoring.supervisor import (
     FeedLivenessCheck,
@@ -38,7 +39,7 @@ LIVE_SRC = REPO / "research" / "live" / "src"
 
 def _live_reports(
     shadow: Path, tmp: Path, now: datetime | None = None
-) -> dict[str, dict[str, object]]:
+) -> dict[str, dict[str, Any]]:
     """Run apexlive.monitor_candidates in the research/live environment."""
     import subprocess
 
@@ -363,18 +364,23 @@ def test_supervisor_bridge_probe_and_recovery(tmp_path: Path) -> None:
     def broken() -> bool:
         raise TimeoutError("probe timeout")
 
-    def boom(now: datetime) -> object:
+    def boom(now: datetime) -> HealthCheckResult:
         raise RuntimeError("check bug")
 
     restarted: list[str] = []
+
+    def restart(c: str) -> bool:
+        restarted.append(c)
+        return True
+
     sup = ShadowServiceSupervisor(
         [
             HeartbeatCheck(hb),
             bridge_probe_check(hung),
             bridge_probe_check(broken),
             boom,
-        ],  # type: ignore[list-item]
-        restart=lambda c: restarted.append(c) is None,
+        ],
+        restart=restart,
         clock=lambda: now,
     )
     results = sup.check_health()
@@ -452,7 +458,7 @@ def test_controls_fail_closed_and_validation(tmp_path: Path) -> None:
 def test_controls_files_readable_by_apexlive(tmp_path: Path) -> None:
     sys.path.insert(0, str(LIVE_SRC))
     try:
-        from apexlive import controls as live_controls
+        from apexlive import controls as live_controls  # type: ignore[import-not-found]
     finally:
         sys.path.remove(str(LIVE_SRC))
     shadow = tmp_path / "shadow"
