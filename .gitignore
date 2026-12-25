@@ -49,6 +49,8 @@ datasets/
 research/datasets/*
 !research/datasets/README.md
 *.parquet
+# Small Gate 3 harness test fixtures (about 160 KB) are tracked.
+!research/gate3/harness/tests/fixtures/*.parquet
 *.feather
 *.h5
 *.hdf5
