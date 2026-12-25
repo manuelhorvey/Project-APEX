@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from apexbt.broker import load_profile
+from apexbt.broker import BrokerProfile, load_profile
 from apexbt.config import (
     BacktestConfig,
     CostConfig,
@@ -35,7 +35,7 @@ OV = ResearchOverrides(volume_step_fallback=0.01)
 SPREAD = 0.0002
 
 
-def _profile(name: str = "exness-standard-cent.json"):
+def _profile(name: str = "exness-standard-cent.json") -> BrokerProfile:
     return load_profile(PROFILES_DIR / name, overrides=OV)
 
 
