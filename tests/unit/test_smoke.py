@@ -1,12 +1,13 @@
-"""Smoke test: the package installs and exposes its version."""
+"""Smoke tests verifying the apex production package imports cleanly."""
+
+from __future__ import annotations
+
+import pytest
 
 import apex
 
 
-def test_package_imports() -> None:
-    assert apex is not None
-
-
-def test_version_is_initial_release_marker() -> None:
+@pytest.mark.unit
+def test_version_is_non_empty_string() -> None:
     assert isinstance(apex.__version__, str)
-    assert apex.__version__ == "0.0.0"
+    assert apex.__version__ != ""

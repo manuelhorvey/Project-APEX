@@ -55,7 +55,7 @@ class ExecutionSafetyConfig(BaseModel):
         default=False,
         description="Must remain False unless owner explicitly authorizes demo/live.",
     )
-    owner_authorization_token: str = Field(
+    owner_authorization_ref: str = Field(
         default="",
         description="Explicit authorization reference (e.g. ADR/PR/owner sign-off).",
     )

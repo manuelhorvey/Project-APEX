@@ -42,7 +42,7 @@ class ExecutionInterlock:
 
     Live broker execution requires ALL of:
     1. `safety_config.live_broker_enabled is True`
-    2. Non-empty `safety_config.owner_authorization_token`
+    2. Non-empty `safety_config.owner_authorization_ref`
     3. Explicit `has_non_readonly_credentials is True`
     """
 
@@ -60,7 +60,7 @@ class ExecutionInterlock:
         """Return the effective execution mode permitted by current settings."""
         if (
             self._safety.live_broker_enabled
-            and bool(self._safety.owner_authorization_token.strip())
+            and bool(self._safety.owner_authorization_ref.strip())
             and self._has_non_readonly_credentials
         ):
             return ExecutionMode.LIVE_BROKER
@@ -74,10 +74,8 @@ class ExecutionInterlock:
                 "(execution_safety.live_broker_enabled is False)."
             )
             raise ExecutionInterlockError(msg)
-        if not self._safety.owner_authorization_token.strip():
-            msg = (
-                "Live broker execution requires an explicit owner_authorization_token."
-            )
+        if not self._safety.owner_authorization_ref.strip():
+            msg = "Live broker execution requires an explicit owner_authorization_ref."
             raise ExecutionInterlockError(msg)
         if not self._has_non_readonly_credentials:
             msg = (
