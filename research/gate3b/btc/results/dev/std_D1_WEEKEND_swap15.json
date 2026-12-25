@@ -1,0 +1,91 @@
+{
+ "profile": "std",
+ "tf": "D1",
+ "family": "WEEKEND",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-17T00:00:00+00:00",
+   "oos_end": "2020-08-15T00:00:00+00:00",
+   "selected": {
+    "weekend_dir": 1,
+    "stop_atr_mult": 3.0
+   },
+   "is_sharpe": -0.6458791180877974,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-16T00:00:00+00:00",
+   "oos_end": "2021-08-15T00:00:00+00:00",
+   "selected": {
+    "weekend_dir": 1,
+    "stop_atr_mult": 3.0
+   },
+   "is_sharpe": -0.6458791180877974,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-16T00:00:00+00:00",
+   "oos_end": "2022-08-15T00:00:00+00:00",
+   "selected": {
+    "weekend_dir": 1,
+    "stop_atr_mult": 3.0
+   },
+   "is_sharpe": 0.0,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-16T00:00:00+00:00",
+   "oos_end": "2023-08-15T00:00:00+00:00",
+   "selected": {
+    "weekend_dir": 1,
+    "stop_atr_mult": 3.0
+   },
+   "is_sharpe": 0.0,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-16T00:00:00+00:00",
+   "oos_end": "2024-08-14T00:00:00+00:00",
+   "selected": {
+    "weekend_dir": 1,
+    "stop_atr_mult": 3.0
+   },
+   "is_sharpe": 0.0,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  }
+ ],
+ "metrics": {
+  "sharpe": 0.0,
+  "sortino": 0.0,
+  "total_return": 0.0,
+  "cagr": 0.0,
+  "max_dd": 0.0,
+  "n_days": 1825,
+  "skew": 0.0,
+  "kurt": 0.0
+ },
+ "trades": 0,
+ "profit_factor": 0.0,
+ "win_rate": 0.0,
+ "costs_usd": 0.0,
+ "swaps_usd": 0.0,
+ "skipped": {
+  "MIN_LOT_EXCEEDS_BUDGET": 520
+ },
+ "skipped_total": 520,
+ "roll5_dd": 0.0,
+ "roll20_dd": 0.0,
+ "n_trials_logged": 15,
+ "runtime_s": 1.2
+}

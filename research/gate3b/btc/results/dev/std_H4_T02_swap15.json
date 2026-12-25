@@ -1,0 +1,91 @@
+{
+ "profile": "std",
+ "tf": "H4",
+ "family": "T02",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-19T20:00:00+00:00",
+   "oos_end": "2020-08-18T20:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 2.5,
+    "mode": "long_short"
+   },
+   "is_sharpe": -0.010587175899069061,
+   "oos_sharpe_bar": 0.6429767792665549,
+   "oos_trades": 15
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-19T00:00:00+00:00",
+   "oos_end": "2021-08-18T20:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 1.5,
+    "mode": "long_only"
+   },
+   "is_sharpe": 0.5379980283340986,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-19T00:00:00+00:00",
+   "oos_end": "2022-08-18T20:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 1.5,
+    "mode": "long_only"
+   },
+   "is_sharpe": 1.1635649887812392,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-19T00:00:00+00:00",
+   "oos_end": "2023-08-18T20:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 1.5,
+    "mode": "long_only"
+   },
+   "is_sharpe": 0.0,
+   "oos_sharpe_bar": -1.0784506268529672,
+   "oos_trades": 10
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-19T00:00:00+00:00",
+   "oos_end": "2024-08-17T20:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 2.5,
+    "mode": "long_only"
+   },
+   "is_sharpe": -0.4164872448801316,
+   "oos_sharpe_bar": 0.0,
+   "oos_trades": 0
+  }
+ ],
+ "metrics": {
+  "sharpe": -0.1073804734760957,
+  "sortino": -0.0276970018954045,
+  "total_return": -0.0298633783156802,
+  "cagr": -0.006042026419560975,
+  "max_dd": 0.09378781720134266,
+  "n_days": 1826,
+  "skew": 2.095238928148547,
+  "kurt": 122.41901763737742
+ },
+ "trades": 25,
+ "profit_factor": 0.06454934591427888,
+ "win_rate": 0.12,
+ "costs_usd": 9.1,
+ "swaps_usd": -5.727633863013699,
+ "skipped": {
+  "MIN_LOT_EXCEEDS_BUDGET": 1284
+ },
+ "skipped_total": 1284,
+ "roll5_dd": 0.059590964987032535,
+ "roll20_dd": 0.07018919995649808,
+ "n_trials_logged": 25,
+ "runtime_s": 7.4
+}

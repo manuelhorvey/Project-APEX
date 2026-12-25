@@ -1,0 +1,835 @@
+{
+ "cent_D1": {
+  "T03_dev": {
+   "sharpe": 0.3192361663291764,
+   "sortino": 0.25752589438777,
+   "total_return": 0.13095967102358697,
+   "cagr": 0.024918715750330334,
+   "max_dd": 0.1820606907939215,
+   "n_days": 1825,
+   "skew": 0.1829310568730703,
+   "kurt": 15.22178559328646,
+   "trades": 10,
+   "skipped": {}
+  },
+  "T03_holdout": {
+   "sharpe": -0.9227364116311959,
+   "sortino": -0.7868682591577548,
+   "total_return": -0.0903377642248927,
+   "cagr": -0.04667490783697381,
+   "max_dd": 0.12278746803591101,
+   "n_days": 723,
+   "skew": -0.12403322495586569,
+   "kurt": 4.078166362833978,
+   "trades": 5,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_dev": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 1825,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_holdout": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 723,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "T01_dev": {
+   "sharpe": 0.21420111625404462,
+   "sortino": 0.18611894659935765,
+   "total_return": 0.08758633241801417,
+   "cagr": 0.016933954428020037,
+   "max_dd": 0.18980913396734445,
+   "n_days": 1825,
+   "skew": 0.6569026675055244,
+   "kurt": 13.323459883473115,
+   "trades": 29,
+   "skipped": {}
+  },
+  "T01_holdout": {
+   "sharpe": -0.5798599580484851,
+   "sortino": -0.5150238594636575,
+   "total_return": -0.09062433539682946,
+   "cagr": -0.04682653667339909,
+   "max_dd": 0.16203713978637557,
+   "n_days": 723,
+   "skew": -0.016403573076172642,
+   "kurt": 5.5156097716764,
+   "trades": 13,
+   "skipped": {}
+  },
+  "SPOT_BH_dev": {
+   "sharpe": 0.8680104955387125,
+   "sortino": 0.8912355784057328,
+   "total_return": 4.744251675309953,
+   "cagr": 0.41855667582210687,
+   "max_dd": 0.7662925431645934,
+   "n_days": 1825,
+   "skew": -0.5490449973028162,
+   "kurt": 12.31271378147048,
+   "price_start": 10216.02,
+   "price_end": 58683.39
+  },
+  "SPOT_BH_holdout": {
+   "sharpe": -0.48812851994041534,
+   "sortino": -0.4790213434396165,
+   "total_return": -0.47973349484135985,
+   "cagr": -0.28098293208089087,
+   "max_dd": 0.6544263232988289,
+   "n_days": 723,
+   "skew": -0.2346228888312874,
+   "kurt": 5.134863727602531,
+   "price_start": 94591.79,
+   "price_end": 49212.94
+  }
+ },
+ "cent_H4": {
+  "T03_dev": {
+   "sharpe": -0.4454497015818844,
+   "sortino": -0.23551706263998182,
+   "total_return": -0.14667817729458033,
+   "cagr": -0.03120895533450574,
+   "max_dd": 0.214827033795298,
+   "n_days": 1826,
+   "skew": 1.4438247398635249,
+   "kurt": 46.1897329037173,
+   "trades": 25,
+   "skipped": {}
+  },
+  "T03_holdout": {
+   "sharpe": -1.8285117733853384,
+   "sortino": -0.8260698849047122,
+   "total_return": -0.21736960724908128,
+   "cagr": -0.11638502176557564,
+   "max_dd": 0.2375505852515405,
+   "n_days": 723,
+   "skew": -1.4038901745731593,
+   "kurt": 10.12756343062711,
+   "trades": 22,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_dev": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 1826,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_holdout": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 723,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "T01_dev": {
+   "sharpe": 0.2385333145326019,
+   "sortino": 0.19339520006762326,
+   "total_return": 0.12276010156299222,
+   "cagr": 0.02341525518361487,
+   "max_dd": 0.21282024895885054,
+   "n_days": 1826,
+   "skew": 3.9395398141478735,
+   "kurt": 73.16040465066509,
+   "trades": 36,
+   "skipped": {
+    "DAILY_DD_HALT": 5
+   }
+  },
+  "T01_holdout": {
+   "sharpe": -0.5388591290449197,
+   "sortino": -0.4565285633498862,
+   "total_return": -0.2543913091917015,
+   "cagr": -0.13773985281524848,
+   "max_dd": 0.3617863015946404,
+   "n_days": 723,
+   "skew": 0.10899519122751895,
+   "kurt": 12.886277566054591,
+   "trades": 40,
+   "skipped": {
+    "DAILY_DD_HALT": 3
+   }
+  },
+  "SPOT_BH_dev": {
+   "sharpe": 0.8519035605635576,
+   "sortino": 0.8742986093933875,
+   "total_return": 4.450210433931806,
+   "cagr": 0.4034663216791714,
+   "max_dd": 0.7662925431645935,
+   "n_days": 1826,
+   "skew": -0.5499975730771631,
+   "kurt": 12.348686679618595,
+   "price_start": 10915.54,
+   "price_end": 59491.99
+  },
+  "SPOT_BH_holdout": {
+   "sharpe": -0.48812851994041856,
+   "sortino": -0.47902134343961966,
+   "total_return": -0.4755544766280284,
+   "cagr": -0.2780730118632484,
+   "max_dd": 0.654426323298829,
+   "n_days": 723,
+   "skew": -0.2346228888312862,
+   "kurt": 5.134863727602528,
+   "price_start": 93838.04,
+   "price_end": 49212.94
+  }
+ },
+ "cent_H1": {
+  "T03_dev": {
+   "sharpe": 0.1380527248498893,
+   "sortino": 0.05634286003476668,
+   "total_return": 0.045701142869238875,
+   "cagr": 0.008967709403578938,
+   "max_dd": 0.22181418469195924,
+   "n_days": 1827,
+   "skew": 2.462031509927589,
+   "kurt": 68.0676879203039,
+   "trades": 25,
+   "skipped": {}
+  },
+  "T03_holdout": {
+   "sharpe": 0.9911988334201021,
+   "sortino": 0.587229204017142,
+   "total_return": 0.5056166224484537,
+   "cagr": 0.22946878036546958,
+   "max_dd": 0.20913886160728856,
+   "n_days": 723,
+   "skew": 5.995138243480248,
+   "kurt": 60.32677576283657,
+   "trades": 21,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_dev": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 1827,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_holdout": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 723,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "T01_dev": {
+   "sharpe": -0.08023522578108709,
+   "sortino": -0.09232880499307121,
+   "total_return": -0.43633085645741754,
+   "cagr": -0.10821664399285735,
+   "max_dd": 0.806190732611895,
+   "n_days": 1827,
+   "skew": 1.0870591313811462,
+   "kurt": 6.300619888507011,
+   "trades": 841,
+   "skipped": {
+    "DAILY_DD_HALT": 1036
+   }
+  },
+  "T01_holdout": {
+   "sharpe": -0.33735018346963386,
+   "sortino": -0.36306802481504585,
+   "total_return": -0.3883744735634824,
+   "cagr": -0.21979417074964802,
+   "max_dd": 0.5979615764927384,
+   "n_days": 723,
+   "skew": 0.5370293102675566,
+   "kurt": 3.373781341899548,
+   "trades": 371,
+   "skipped": {
+    "DAILY_DD_HALT": 540
+   }
+  },
+  "SPOT_BH_dev": {
+   "sharpe": 0.8803514352199581,
+   "sortino": 0.9035934345251806,
+   "total_return": 4.678033767443427,
+   "cagr": 0.41473295928660603,
+   "max_dd": 0.7662925431645934,
+   "n_days": 1827,
+   "skew": -0.5526562604243559,
+   "kurt": 12.394152776825317,
+   "price_start": 10693.14,
+   "price_end": 60716.01
+  },
+  "SPOT_BH_holdout": {
+   "sharpe": -0.4881285199404165,
+   "sortino": -0.47902134343961755,
+   "total_return": -0.478682778618987,
+   "cagr": -0.28025021493847313,
+   "max_dd": 0.6544263232988289,
+   "n_days": 723,
+   "skew": -0.2346228888312881,
+   "kurt": 5.134863727602535,
+   "price_start": 94401.14,
+   "price_end": 49212.94
+  }
+ },
+ "cent_M15": {
+  "T03_dev": {
+   "sharpe": -0.3502467280077324,
+   "sortino": -0.09446428352714153,
+   "total_return": -0.19807194641754244,
+   "cagr": -0.0431176439383425,
+   "max_dd": 0.2685096710242726,
+   "n_days": 1828,
+   "skew": -0.5411724397624526,
+   "kurt": 62.985301704178816,
+   "trades": 32,
+   "skipped": {}
+  },
+  "T03_holdout": {
+   "sharpe": -0.7140525261008109,
+   "sortino": -0.22183146656685016,
+   "total_return": -0.20765460240387523,
+   "cagr": -0.11086455999020095,
+   "max_dd": 0.2950558247942129,
+   "n_days": 723,
+   "skew": 9.008471318432669,
+   "kurt": 239.85492353735674,
+   "trades": 24,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_dev": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 1828,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_holdout": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 723,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "T01_dev": {
+   "sharpe": -0.7688972802499844,
+   "sortino": -0.9037171696290217,
+   "total_return": -0.9838120604869766,
+   "cagr": -0.5610388274311273,
+   "max_dd": 0.9883008459760089,
+   "n_days": 1828,
+   "skew": 1.053720444377422,
+   "kurt": 5.009085153988135,
+   "trades": 1807,
+   "skipped": {
+    "DAILY_DD_HALT": 22480
+   }
+  },
+  "T01_holdout": {
+   "sharpe": -0.29204907142656594,
+   "sortino": -0.33323324115797126,
+   "total_return": -0.6748979874986296,
+   "cagr": -0.432915802687344,
+   "max_dd": 0.7798424413050132,
+   "n_days": 723,
+   "skew": 0.8989241574369367,
+   "kurt": 5.506237101487089,
+   "trades": 615,
+   "skipped": {
+    "DAILY_DD_HALT": 7689
+   }
+  },
+  "SPOT_BH_dev": {
+   "sharpe": 0.8723428925854047,
+   "sortino": 0.8955340340891362,
+   "total_return": 4.787033343111371,
+   "cagr": 0.41984500470957054,
+   "max_dd": 0.7662925431645935,
+   "n_days": 1828,
+   "skew": -0.5517380946118334,
+   "kurt": 12.406094079547579,
+   "price_start": 10227.0,
+   "price_end": 59183.99
+  },
+  "SPOT_BH_holdout": {
+   "sharpe": -0.48812851994041856,
+   "sortino": -0.47902134343961966,
+   "total_return": -0.4745361171040714,
+   "cagr": -0.27736565274222236,
+   "max_dd": 0.654426323298829,
+   "n_days": 723,
+   "skew": -0.2346228888312886,
+   "kurt": 5.134863727602542,
+   "price_start": 93656.18,
+   "price_end": 49212.94
+  }
+ },
+ "std_D1": {
+  "T03_dev": {
+   "sharpe": 0.5020564155015574,
+   "sortino": 0.08588208744466289,
+   "total_return": 0.038374578503309165,
+   "cagr": 0.007559748750991524,
+   "max_dd": 0.014008421078593236,
+   "n_days": 1825,
+   "skew": 9.39770703706491,
+   "kurt": 386.5140585607748,
+   "trades": 1,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 57
+   }
+  },
+  "T03_holdout": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 723,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 29
+   }
+  },
+  "BUY_HOLD_UNSTOPPED_dev": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 1825,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_holdout": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 723,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "T01_dev": {
+   "sharpe": -0.5777836136498423,
+   "sortino": -0.16373280305520935,
+   "total_return": -0.06415912064687279,
+   "cagr": -0.013174411157303667,
+   "max_dd": 0.11362378241618654,
+   "n_days": 1825,
+   "skew": -0.8846527261458295,
+   "kurt": 58.71962220341716,
+   "trades": 11,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 1068
+   }
+  },
+  "T01_holdout": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 723,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 599
+   }
+  },
+  "SPOT_BH_dev": {
+   "sharpe": 0.8680104955387125,
+   "sortino": 0.8912355784057328,
+   "total_return": 4.744251675309953,
+   "cagr": 0.41855667582210687,
+   "max_dd": 0.7662925431645934,
+   "n_days": 1825,
+   "skew": -0.5490449973028162,
+   "kurt": 12.31271378147048,
+   "price_start": 10216.02,
+   "price_end": 58683.39
+  },
+  "SPOT_BH_holdout": {
+   "sharpe": -0.48812851994041534,
+   "sortino": -0.4790213434396165,
+   "total_return": -0.47973349484135985,
+   "cagr": -0.28098293208089087,
+   "max_dd": 0.6544263232988289,
+   "n_days": 723,
+   "skew": -0.2346228888312874,
+   "kurt": 5.134863727602531,
+   "price_start": 94591.79,
+   "price_end": 49212.94
+  }
+ },
+ "std_H4": {
+  "T03_dev": {
+   "sharpe": 0.291502070220603,
+   "sortino": 0.05457573173654572,
+   "total_return": 0.045374303920403536,
+   "cagr": 0.008909597294914029,
+   "max_dd": 0.03711322008685558,
+   "n_days": 1826,
+   "skew": 8.893673502266983,
+   "kurt": 349.7376646562492,
+   "trades": 6,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 37
+   }
+  },
+  "T03_holdout": {
+   "sharpe": -0.7110134782161209,
+   "sortino": -0.026461181682192244,
+   "total_return": -0.00860100000000008,
+   "cagr": -0.004351423062019966,
+   "max_dd": 0.00860100000000008,
+   "n_days": 723,
+   "skew": -26.870057685088817,
+   "kurt": 722.0,
+   "trades": 1,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 25
+   }
+  },
+  "BUY_HOLD_UNSTOPPED_dev": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 1826,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_holdout": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 723,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "T01_dev": {
+   "sharpe": -0.31898464468768306,
+   "sortino": -0.15233679277173337,
+   "total_return": -0.1708929714476758,
+   "cagr": -0.03676770768425641,
+   "max_dd": 0.2766889714939327,
+   "n_days": 1826,
+   "skew": 6.092124854619776,
+   "kurt": 177.40241130888123,
+   "trades": 32,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 3408,
+    "DAILY_DD_HALT": 1
+   }
+  },
+  "T01_holdout": {
+   "sharpe": -0.6789649215237683,
+   "sortino": -0.06558788827673497,
+   "total_return": -0.039525660465753454,
+   "cagr": -0.020153382131260056,
+   "max_dd": 0.05482469536192691,
+   "n_days": 723,
+   "skew": -15.454972869861775,
+   "kurt": 312.564419038428,
+   "trades": 4,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 3113
+   }
+  },
+  "SPOT_BH_dev": {
+   "sharpe": 0.8519035605635576,
+   "sortino": 0.8742986093933875,
+   "total_return": 4.450210433931806,
+   "cagr": 0.4034663216791714,
+   "max_dd": 0.7662925431645935,
+   "n_days": 1826,
+   "skew": -0.5499975730771631,
+   "kurt": 12.348686679618595,
+   "price_start": 10915.54,
+   "price_end": 59491.99
+  },
+  "SPOT_BH_holdout": {
+   "sharpe": -0.48812851994041856,
+   "sortino": -0.47902134343961966,
+   "total_return": -0.4755544766280284,
+   "cagr": -0.2780730118632484,
+   "max_dd": 0.654426323298829,
+   "n_days": 723,
+   "skew": -0.2346228888312862,
+   "kurt": 5.134863727602528,
+   "price_start": 93838.04,
+   "price_end": 49212.94
+  }
+ },
+ "std_H1": {
+  "T03_dev": {
+   "sharpe": 0.32598397556133835,
+   "sortino": 0.10804538915735983,
+   "total_return": 0.10558430421156051,
+   "cagr": 0.020255228248254653,
+   "max_dd": 0.11242053445170619,
+   "n_days": 1827,
+   "skew": 3.65408420852163,
+   "kurt": 108.88905292547892,
+   "trades": 9,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 18
+   }
+  },
+  "T03_holdout": {
+   "sharpe": 1.1746956937481576,
+   "sortino": 0.567099228206936,
+   "total_return": 0.43393971392954955,
+   "cagr": 0.1995633910313166,
+   "max_dd": 0.09496293828020685,
+   "n_days": 723,
+   "skew": 6.183315629170489,
+   "kurt": 68.28604036722572,
+   "trades": 9,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 12
+   }
+  },
+  "BUY_HOLD_UNSTOPPED_dev": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 1827,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_holdout": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 723,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "T01_dev": {
+   "sharpe": 0.00025276097203716353,
+   "sortino": 0.00027006262451451525,
+   "total_return": -0.2549322473885287,
+   "cagr": -0.057096745736355925,
+   "max_dd": 0.7664619233191861,
+   "n_days": 1827,
+   "skew": 1.0800042022433225,
+   "kurt": 5.86856384375284,
+   "trades": 748,
+   "skipped": {
+    "DAILY_DD_HALT": 524,
+    "MIN_LOT_EXCEEDS_BUDGET": 9702
+   }
+  },
+  "T01_holdout": {
+   "sharpe": -0.21315319580273467,
+   "sortino": -0.1338864782862239,
+   "total_return": -0.20092028999999856,
+   "cagr": -0.10705749537517861,
+   "max_dd": 0.5165202794410857,
+   "n_days": 723,
+   "skew": 2.1213227325628736,
+   "kurt": 21.924994860720627,
+   "trades": 121,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 14064,
+    "DAILY_DD_HALT": 170
+   }
+  },
+  "SPOT_BH_dev": {
+   "sharpe": 0.8803514352199581,
+   "sortino": 0.9035934345251806,
+   "total_return": 4.678033767443427,
+   "cagr": 0.41473295928660603,
+   "max_dd": 0.7662925431645934,
+   "n_days": 1827,
+   "skew": -0.5526562604243559,
+   "kurt": 12.394152776825317,
+   "price_start": 10693.14,
+   "price_end": 60716.01
+  },
+  "SPOT_BH_holdout": {
+   "sharpe": -0.4881285199404165,
+   "sortino": -0.47902134343961755,
+   "total_return": -0.478682778618987,
+   "cagr": -0.28025021493847313,
+   "max_dd": 0.6544263232988289,
+   "n_days": 723,
+   "skew": -0.2346228888312881,
+   "kurt": 5.134863727602535,
+   "price_start": 94401.14,
+   "price_end": 49212.94
+  }
+ },
+ "std_M15": {
+  "T03_dev": {
+   "sharpe": -0.2907113605167795,
+   "sortino": -0.0746644516085333,
+   "total_return": -0.12484582610098804,
+   "cagr": -0.02627589091571303,
+   "max_dd": 0.18810233186531078,
+   "n_days": 1828,
+   "skew": -0.5134352189219019,
+   "kurt": 82.71070998048012,
+   "trades": 27,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 5
+   }
+  },
+  "T03_holdout": {
+   "sharpe": -0.6989413215673768,
+   "sortino": -0.2144132435918568,
+   "total_return": -0.14101367425440348,
+   "cagr": -0.07386657935310326,
+   "max_dd": 0.21681220717093241,
+   "n_days": 723,
+   "skew": 10.479069773161074,
+   "kurt": 289.1611825465739,
+   "trades": 22,
+   "skipped": {
+    "MIN_LOT_EXCEEDS_BUDGET": 2
+   }
+  },
+  "BUY_HOLD_UNSTOPPED_dev": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 1828,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "BUY_HOLD_UNSTOPPED_holdout": {
+   "sharpe": 0.0,
+   "sortino": 0.0,
+   "total_return": 0.0,
+   "cagr": 0.0,
+   "max_dd": 0.0,
+   "n_days": 723,
+   "skew": 0.0,
+   "kurt": 0.0,
+   "trades": 0,
+   "skipped": {}
+  },
+  "T01_dev": {
+   "sharpe": -0.6513040127630373,
+   "sortino": -0.7687636053129729,
+   "total_return": -0.9587641071262404,
+   "cagr": -0.4709343258878903,
+   "max_dd": 0.9624232587031305,
+   "n_days": 1828,
+   "skew": 1.1365327170405821,
+   "kurt": 4.82903454228706,
+   "trades": 1814,
+   "skipped": {
+    "DAILY_DD_HALT": 16006,
+    "MIN_LOT_EXCEEDS_BUDGET": 8888
+   }
+  },
+  "T01_holdout": {
+   "sharpe": -0.04135419165776562,
+   "sortino": -0.04145132532260152,
+   "total_return": -0.49927055924852914,
+   "cagr": -0.2947430737479798,
+   "max_dd": 0.8074050820621876,
+   "n_days": 723,
+   "skew": 1.5809727930628683,
+   "kurt": 8.162467523514568,
+   "trades": 438,
+   "skipped": {
+    "DAILY_DD_HALT": 3691,
+    "MIN_LOT_EXCEEDS_BUDGET": 38415
+   }
+  },
+  "SPOT_BH_dev": {
+   "sharpe": 0.8723428925854047,
+   "sortino": 0.8955340340891362,
+   "total_return": 4.787033343111371,
+   "cagr": 0.41984500470957054,
+   "max_dd": 0.7662925431645935,
+   "n_days": 1828,
+   "skew": -0.5517380946118334,
+   "kurt": 12.406094079547579,
+   "price_start": 10227.0,
+   "price_end": 59183.99
+  },
+  "SPOT_BH_holdout": {
+   "sharpe": -0.48812851994041856,
+   "sortino": -0.47902134343961966,
+   "total_return": -0.4745361171040714,
+   "cagr": -0.27736565274222236,
+   "max_dd": 0.654426323298829,
+   "n_days": 723,
+   "skew": -0.2346228888312886,
+   "kurt": 5.134863727602542,
+   "price_start": 93656.18,
+   "price_end": 49212.94
+  }
+ }
+}

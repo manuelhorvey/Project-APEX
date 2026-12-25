@@ -62,8 +62,10 @@ ignore = []
 # and unused imports are not enforced on them.
 "research/gate3b/**" = [
     "ANN001", "ANN003", "ANN201", "ANN202", "ANN204", "ANN401", "B007", "B023", "B905",
-    "C401", "C408", "E401", "E501", "E741", "F401", "F841", "I001", "PTH118", "RUF001",
-    "RUF002", "RUF003", "RUF005", "RUF015", "RUF046", "S101", "SIM102", "SIM114", "UP035",
+    "C401", "C408", "C420", "E401", "E402", "E501", "E741", "F401", "F841", "I001",
+    "PTH118", "PTH123", "PTH207", "RUF001", "RUF002", "RUF003", "RUF005", "RUF015",
+    "RUF046", "RUF059", "RUF100", "S101", "SIM102", "SIM108", "SIM114", "SIM115", "UP031",
+    "UP035",
 ]
 
 [tool.ruff.format]

@@ -1,0 +1,96 @@
+{
+ "profile": "cent",
+ "tf": "H4",
+ "family": "BOLL",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-19T20:00:00+00:00",
+   "oos_end": "2020-08-18T20:00:00+00:00",
+   "selected": {
+    "z_entry": 2.0,
+    "stop_atr_mult": 2.0,
+    "boll": true
+   },
+   "is_sharpe": -2.8779761666791903,
+   "oos_sharpe_bar": -2.6955627033245215,
+   "oos_trades": 60
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-19T00:00:00+00:00",
+   "oos_end": "2021-08-18T20:00:00+00:00",
+   "selected": {
+    "z_entry": 2.0,
+    "stop_atr_mult": 2.0,
+    "boll": true
+   },
+   "is_sharpe": -2.5389882021547945,
+   "oos_sharpe_bar": -2.4374784836000027,
+   "oos_trades": 69
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-19T00:00:00+00:00",
+   "oos_end": "2022-08-18T20:00:00+00:00",
+   "selected": {
+    "z_entry": 2.0,
+    "stop_atr_mult": 2.0,
+    "boll": true
+   },
+   "is_sharpe": -2.5313754204928203,
+   "oos_sharpe_bar": -0.6856348184184241,
+   "oos_trades": 54
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-19T00:00:00+00:00",
+   "oos_end": "2023-08-18T20:00:00+00:00",
+   "selected": {
+    "z_entry": 2.0,
+    "stop_atr_mult": 2.0,
+    "boll": true
+   },
+   "is_sharpe": -1.562664115773348,
+   "oos_sharpe_bar": -0.3991680290257837,
+   "oos_trades": 62
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-19T00:00:00+00:00",
+   "oos_end": "2024-08-17T20:00:00+00:00",
+   "selected": {
+    "z_entry": 2.0,
+    "stop_atr_mult": 2.0,
+    "boll": true
+   },
+   "is_sharpe": -0.5450275037018859,
+   "oos_sharpe_bar": -1.666143617828908,
+   "oos_trades": 69
+  }
+ ],
+ "metrics": {
+  "sharpe": -1.4590717030070832,
+  "sortino": -1.109577460193287,
+  "total_return": -0.5822134111651562,
+  "cagr": -0.16009065092264385,
+  "max_dd": 0.5939117095812388,
+  "n_days": 1826,
+  "skew": -0.3149257971718652,
+  "kurt": 6.57854483498607
+ },
+ "trades": 314,
+ "profit_factor": 0.6172554854835395,
+ "win_rate": 0.25796178343949044,
+ "costs_usd": 69.90100000000004,
+ "swaps_usd": -67.58751986712328,
+ "skipped": {
+  "DAILY_DD_HALT": 4
+ },
+ "skipped_total": 4,
+ "roll5_dd": 0.06440695206853331,
+ "roll20_dd": 0.10834636530986164,
+ "n_trials_logged": 10,
+ "runtime_s": 3.6
+}

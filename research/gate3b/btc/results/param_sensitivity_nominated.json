@@ -1,0 +1,913 @@
+{
+ "cent_H4_ROC_EXITS": {
+  "rows": [
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "target"
+    },
+    "sharpe": 1.0428237980796191,
+    "total_return": 0.7791417749639591,
+    "max_dd": 0.13712977170685192,
+    "trades": 421
+   },
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "trail",
+     "trail_k": 2.5
+    },
+    "sharpe": 1.4109493215325475,
+    "total_return": 1.4456622381847013,
+    "max_dd": 0.08551560311664486,
+    "trades": 250
+   },
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "trail",
+     "trail_k": 3.5
+    },
+    "sharpe": 1.1505159331349213,
+    "total_return": 1.2387449085375462,
+    "max_dd": 0.11927561618129501,
+    "trades": 254
+   },
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "time",
+     "time_bars": 60
+    },
+    "sharpe": 0.9151017633653881,
+    "total_return": 0.740552220137155,
+    "max_dd": 0.12510009570481262,
+    "trades": 274
+   },
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "time",
+     "time_bars": 120
+    },
+    "sharpe": 1.1995633583800709,
+    "total_return": 1.3115236374587584,
+    "max_dd": 0.11559239484829664,
+    "trades": 273
+   },
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "channel",
+     "exit_ch": 60
+    },
+    "sharpe": 1.178134167770141,
+    "total_return": 1.6629283355979738,
+    "max_dd": 0.13667072491157883,
+    "trades": 262
+   },
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "target"
+    },
+    "sharpe": 1.151167557012057,
+    "total_return": 0.6667218225542821,
+    "max_dd": 0.10676573909483611,
+    "trades": 240
+   },
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "trail",
+     "trail_k": 2.5
+    },
+    "sharpe": 1.4064294265657111,
+    "total_return": 1.0025088779669038,
+    "max_dd": 0.07731071924663235,
+    "trades": 127
+   },
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "trail",
+     "trail_k": 3.5
+    },
+    "sharpe": 1.3486461066409505,
+    "total_return": 1.1977817792504135,
+    "max_dd": 0.11936446494186437,
+    "trades": 127
+   },
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "time",
+     "time_bars": 60
+    },
+    "sharpe": 1.035808677800654,
+    "total_return": 0.5896490014543607,
+    "max_dd": 0.10580622127714778,
+    "trades": 136
+   },
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "time",
+     "time_bars": 120
+    },
+    "sharpe": 1.314483616763233,
+    "total_return": 1.0304317337218456,
+    "max_dd": 0.10128727324868236,
+    "trades": 136
+   },
+   {
+    "cfg": {
+     "roc_d": 20,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "channel",
+     "exit_ch": 60
+    },
+    "sharpe": 1.293814788885981,
+    "total_return": 1.5029736771228617,
+    "max_dd": 0.13406640357842636,
+    "trades": 131
+   }
+  ],
+  "n": 12,
+  "share_positive": 1.0,
+  "min": 0.9151017633653881,
+  "max": 1.4109493215325475,
+  "median": 1.188848763075106
+ },
+ "cent_H4_VOLEXP_EXITS": {
+  "rows": [
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "target"
+    },
+    "sharpe": 1.2070968546249075,
+    "total_return": 0.8796033501085907,
+    "max_dd": 0.12424971197493084,
+    "trades": 220
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "trail",
+     "trail_k": 2.5
+    },
+    "sharpe": 1.7645178705152937,
+    "total_return": 1.0837659935550459,
+    "max_dd": 0.04830466564127078,
+    "trades": 51
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "trail",
+     "trail_k": 3.5
+    },
+    "sharpe": 1.4991665882149963,
+    "total_return": 1.128582264111318,
+    "max_dd": 0.09406677321182877,
+    "trades": 54
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "time",
+     "time_bars": 60
+    },
+    "sharpe": 1.7388218070623185,
+    "total_return": 0.9797206116341362,
+    "max_dd": 0.04913632932596068,
+    "trades": 65
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "time",
+     "time_bars": 120
+    },
+    "sharpe": 1.8242090391474752,
+    "total_return": 1.699446373101829,
+    "max_dd": 0.0953274677442375,
+    "trades": 65
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "exit_mode": "channel",
+     "exit_ch": 60
+    },
+    "sharpe": 1.2430584172051846,
+    "total_return": 1.4358596389530072,
+    "max_dd": 0.13327161837416102,
+    "trades": 68
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "target"
+    },
+    "sharpe": 1.0979711896822075,
+    "total_return": 0.5865124995200246,
+    "max_dd": 0.09884455576575635,
+    "trades": 148
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "trail",
+     "trail_k": 2.5
+    },
+    "sharpe": 1.547872073350482,
+    "total_return": 0.7443768839726106,
+    "max_dd": 0.050509138839194834,
+    "trades": 28
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "trail",
+     "trail_k": 3.5
+    },
+    "sharpe": 1.3912185010612343,
+    "total_return": 0.8801204187924725,
+    "max_dd": 0.10740472529422251,
+    "trades": 30
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "time",
+     "time_bars": 60
+    },
+    "sharpe": 1.5698645271637055,
+    "total_return": 0.6195268567415926,
+    "max_dd": 0.06070604907585209,
+    "trades": 34
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "time",
+     "time_bars": 120
+    },
+    "sharpe": 1.6509670709187425,
+    "total_return": 1.032556391235976,
+    "max_dd": 0.06217072168883986,
+    "trades": 35
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "exit_mode": "channel",
+     "exit_ch": 60
+    },
+    "sharpe": 1.2605965435727038,
+    "total_return": 1.2066700005727253,
+    "max_dd": 0.11321254102583356,
+    "trades": 38
+   }
+  ],
+  "n": 12,
+  "share_positive": 1.0,
+  "min": 1.0979711896822075,
+  "max": 1.8242090391474752,
+  "median": 1.5235193307827393
+ },
+ "cent_H1_C1_T09_SMA": {
+  "rows": [
+   {
+    "cfg": {
+     "channels": [
+      24,
+      48,
+      96,
+      192
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_short",
+     "gate": "sma_trend"
+    },
+    "sharpe": 0.9070096972405676,
+    "total_return": 0.8321291997476328,
+    "max_dd": 0.1253713741093163,
+    "trades": 496
+   },
+   {
+    "cfg": {
+     "channels": [
+      24,
+      48,
+      96,
+      192
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_only",
+     "gate": "sma_trend"
+    },
+    "sharpe": 1.0786669512652047,
+    "total_return": 0.8866354339920859,
+    "max_dd": 0.1471742148037487,
+    "trades": 262
+   },
+   {
+    "cfg": {
+     "channels": [
+      24,
+      48,
+      96,
+      192
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_short",
+     "gate": "sma_trend"
+    },
+    "sharpe": 0.9009279167139157,
+    "total_return": 0.5463018291953115,
+    "max_dd": 0.08910523447417062,
+    "trades": 427
+   },
+   {
+    "cfg": {
+     "channels": [
+      24,
+      48,
+      96,
+      192
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_only",
+     "gate": "sma_trend"
+    },
+    "sharpe": 1.0679543350770941,
+    "total_return": 0.5843792914333987,
+    "max_dd": 0.10771959309037027,
+    "trades": 226
+   }
+  ],
+  "n": 4,
+  "share_positive": 1.0,
+  "min": 0.9009279167139157,
+  "max": 1.0786669512652047,
+  "median": 0.9874820161588309
+ },
+ "cent_H4_T09": {
+  "rows": [
+   {
+    "cfg": {
+     "channels": [
+      20,
+      40,
+      80,
+      160
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.9053967738726646,
+    "total_return": 0.42688292528134864,
+    "max_dd": 0.08238211642106275,
+    "trades": 279
+   },
+   {
+    "cfg": {
+     "channels": [
+      20,
+      40,
+      80,
+      160
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_only"
+    },
+    "sharpe": 1.097516729988204,
+    "total_return": 0.49610100949714253,
+    "max_dd": 0.07440302077926741,
+    "trades": 126
+   },
+   {
+    "cfg": {
+     "channels": [
+      20,
+      40,
+      80,
+      160
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.8561792637277614,
+    "total_return": 0.26729123696230017,
+    "max_dd": 0.058459870943100234,
+    "trades": 239
+   },
+   {
+    "cfg": {
+     "channels": [
+      20,
+      40,
+      80,
+      160
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_only"
+    },
+    "sharpe": 1.0467094389937224,
+    "total_return": 0.3124593069145687,
+    "max_dd": 0.048794402657929004,
+    "trades": 115
+   },
+   {
+    "cfg": {
+     "channels": [
+      40,
+      80,
+      160,
+      320
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.7833925763076963,
+    "total_return": 0.35451093472900364,
+    "max_dd": 0.07551639457615367,
+    "trades": 178
+   },
+   {
+    "cfg": {
+     "channels": [
+      40,
+      80,
+      160,
+      320
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_only"
+    },
+    "sharpe": 0.9581045593269869,
+    "total_return": 0.5512073852002992,
+    "max_dd": 0.14791723850973615,
+    "trades": 79
+   },
+   {
+    "cfg": {
+     "channels": [
+      40,
+      80,
+      160,
+      320
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.8220749235637437,
+    "total_return": 0.25621461144251256,
+    "max_dd": 0.04811578858533749,
+    "trades": 132
+   },
+   {
+    "cfg": {
+     "channels": [
+      40,
+      80,
+      160,
+      320
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_only"
+    },
+    "sharpe": 0.9607301515097797,
+    "total_return": 0.3805628641749683,
+    "max_dd": 0.10613304854789674,
+    "trades": 59
+   }
+  ],
+  "n": 8,
+  "share_positive": 1.0,
+  "min": 0.7833925763076963,
+  "max": 1.097516729988204,
+  "median": 0.9317506665998257
+ },
+ "cent_D1_T09": {
+  "rows": [
+   {
+    "cfg": {
+     "channels": [
+      10,
+      20,
+      40,
+      80
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.7586370562402465,
+    "total_return": 0.19842259089433156,
+    "max_dd": 0.056881298530749635,
+    "trades": 62
+   },
+   {
+    "cfg": {
+     "channels": [
+      10,
+      20,
+      40,
+      80
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_only"
+    },
+    "sharpe": 0.7506204842251917,
+    "total_return": 0.19883402390947613,
+    "max_dd": 0.07621632803262268,
+    "trades": 33
+   },
+   {
+    "cfg": {
+     "channels": [
+      10,
+      20,
+      40,
+      80
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.6256936054968384,
+    "total_return": 0.10746767708486837,
+    "max_dd": 0.04662838753679743,
+    "trades": 58
+   },
+   {
+    "cfg": {
+     "channels": [
+      10,
+      20,
+      40,
+      80
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_only"
+    },
+    "sharpe": 0.7026816847936785,
+    "total_return": 0.12412639076819598,
+    "max_dd": 0.054165907282654135,
+    "trades": 33
+   },
+   {
+    "cfg": {
+     "channels": [
+      20,
+      40,
+      80,
+      120
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.38128772085374296,
+    "total_return": 0.10214110234620244,
+    "max_dd": 0.10531300823528011,
+    "trades": 45
+   },
+   {
+    "cfg": {
+     "channels": [
+      20,
+      40,
+      80,
+      120
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_only"
+    },
+    "sharpe": 0.6604603364089598,
+    "total_return": 0.21562196990488824,
+    "max_dd": 0.08130414297917754,
+    "trades": 21
+   },
+   {
+    "cfg": {
+     "channels": [
+      20,
+      40,
+      80,
+      120
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.3598920536519641,
+    "total_return": 0.06568674482926662,
+    "max_dd": 0.07433325558548709,
+    "trades": 38
+   },
+   {
+    "cfg": {
+     "channels": [
+      20,
+      40,
+      80,
+      120
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_only"
+    },
+    "sharpe": 0.6349787844952786,
+    "total_return": 0.1395472352378062,
+    "max_dd": 0.06033458100979061,
+    "trades": 20
+   }
+  ],
+  "n": 8,
+  "share_positive": 1.0,
+  "min": 0.3598920536519641,
+  "max": 0.7586370562402465,
+  "median": 0.6477195604521192
+ },
+ "cent_H1_VOL_EXP": {
+  "rows": [
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short"
+    },
+    "sharpe": 1.0558874962576148,
+    "total_return": 2.671634919177856,
+    "max_dd": 0.3352408072508508,
+    "trades": 180
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only"
+    },
+    "sharpe": 1.2206074828926854,
+    "total_return": 2.834810456505207,
+    "max_dd": 0.31910849183624546,
+    "trades": 87
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 3.0,
+     "mode": "long_short"
+    },
+    "sharpe": 1.2060049940109592,
+    "total_return": 2.268021763317923,
+    "max_dd": 0.2696535781704992,
+    "trades": 120
+   },
+   {
+    "cfg": {
+     "k": 1.0,
+     "stop_atr_mult": 3.0,
+     "mode": "long_only"
+    },
+    "sharpe": 1.2976197955292377,
+    "total_return": 2.1890711927868245,
+    "max_dd": 0.25667871312020396,
+    "trades": 60
+   },
+   {
+    "cfg": {
+     "k": 1.2,
+     "stop_atr_mult": 2.0,
+     "mode": "long_short"
+    },
+    "sharpe": 1.0556075918736867,
+    "total_return": 2.4400865412282533,
+    "max_dd": 0.3375037938653732,
+    "trades": 159
+   },
+   {
+    "cfg": {
+     "k": 1.2,
+     "stop_atr_mult": 2.0,
+     "mode": "long_only"
+    },
+    "sharpe": 1.228531528671541,
+    "total_return": 2.6061074210314787,
+    "max_dd": 0.3570176741769491,
+    "trades": 77
+   },
+   {
+    "cfg": {
+     "k": 1.2,
+     "stop_atr_mult": 3.0,
+     "mode": "long_short"
+    },
+    "sharpe": 1.1832278509603282,
+    "total_return": 2.038733591063031,
+    "max_dd": 0.2640402815552956,
+    "trades": 109
+   },
+   {
+    "cfg": {
+     "k": 1.2,
+     "stop_atr_mult": 3.0,
+     "mode": "long_only"
+    },
+    "sharpe": 1.2861088474382263,
+    "total_return": 2.010867274487622,
+    "max_dd": 0.29970447921293397,
+    "trades": 55
+   }
+  ],
+  "n": 8,
+  "share_positive": 1.0,
+  "min": 1.0556075918736867,
+  "max": 1.2976197955292377,
+  "median": 1.2133062384518223
+ },
+ "cent_H1_T09": {
+  "rows": [
+   {
+    "cfg": {
+     "channels": [
+      24,
+      48,
+      96,
+      192
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.14861707521822168,
+    "total_return": 0.05546786583560315,
+    "max_dd": 0.2810151260630759,
+    "trades": 1040
+   },
+   {
+    "cfg": {
+     "channels": [
+      24,
+      48,
+      96,
+      192
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_only"
+    },
+    "sharpe": 0.8054306875781081,
+    "total_return": 0.6126295991022439,
+    "max_dd": 0.21509522433994477,
+    "trades": 515
+   },
+   {
+    "cfg": {
+     "channels": [
+      24,
+      48,
+      96,
+      192
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.2327063439027043,
+    "total_return": 0.09466106732434265,
+    "max_dd": 0.19730588982024677,
+    "trades": 861
+   },
+   {
+    "cfg": {
+     "channels": [
+      24,
+      48,
+      96,
+      192
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_only"
+    },
+    "sharpe": 0.8656763211905548,
+    "total_return": 0.4623345487590311,
+    "max_dd": 0.15640136892959533,
+    "trades": 422
+   },
+   {
+    "cfg": {
+     "channels": [
+      48,
+      96,
+      192,
+      384
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.4921410008048538,
+    "total_return": 0.3307494256765944,
+    "max_dd": 0.1523568981144494,
+    "trades": 666
+   },
+   {
+    "cfg": {
+     "channels": [
+      48,
+      96,
+      192,
+      384
+     ],
+     "stop_atr_mult": 2.0,
+     "mode": "long_only"
+    },
+    "sharpe": 1.02592099480875,
+    "total_return": 0.831684552867328,
+    "max_dd": 0.17911405104070421,
+    "trades": 333
+   },
+   {
+    "cfg": {
+     "channels": [
+      48,
+      96,
+      192,
+      384
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_short"
+    },
+    "sharpe": 0.515742234536052,
+    "total_return": 0.23011304128149512,
+    "max_dd": 0.08984981952697724,
+    "trades": 506
+   },
+   {
+    "cfg": {
+     "channels": [
+      48,
+      96,
+      192,
+      384
+     ],
+     "stop_atr_mult": 3.0,
+     "mode": "long_only"
+    },
+    "sharpe": 1.1001761587864538,
+    "total_return": 0.5717608845360085,
+    "max_dd": 0.12041550008524404,
+    "trades": 254
+   }
+  ],
+  "n": 8,
+  "share_positive": 1.0,
+  "min": 0.14861707521822168,
+  "max": 1.1001761587864538,
+  "median": 0.66058646105708
+ }
+}

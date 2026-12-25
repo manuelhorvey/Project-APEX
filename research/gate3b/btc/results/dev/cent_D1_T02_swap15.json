@@ -1,0 +1,89 @@
+{
+ "profile": "cent",
+ "tf": "D1",
+ "family": "T02",
+ "swap": 0.15,
+ "folds": [
+  {
+   "fold": 0,
+   "oos_start": "2019-08-17T00:00:00+00:00",
+   "oos_end": "2020-08-15T00:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 2.5,
+    "mode": "long_short"
+   },
+   "is_sharpe": 0.20846455652586474,
+   "oos_sharpe_bar": 0.5366810917891681,
+   "oos_trades": 11
+  },
+  {
+   "fold": 1,
+   "oos_start": "2020-08-16T00:00:00+00:00",
+   "oos_end": "2021-08-15T00:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 2.5,
+    "mode": "long_only"
+   },
+   "is_sharpe": 0.283628577194616,
+   "oos_sharpe_bar": 1.0769017500509819,
+   "oos_trades": 9
+  },
+  {
+   "fold": 2,
+   "oos_start": "2021-08-16T00:00:00+00:00",
+   "oos_end": "2022-08-15T00:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 1.5,
+    "mode": "long_only"
+   },
+   "is_sharpe": 1.2470323047706453,
+   "oos_sharpe_bar": -0.5238479026468349,
+   "oos_trades": 1
+  },
+  {
+   "fold": 3,
+   "oos_start": "2022-08-16T00:00:00+00:00",
+   "oos_end": "2023-08-15T00:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 1.5,
+    "mode": "long_short"
+   },
+   "is_sharpe": 1.015203890985785,
+   "oos_sharpe_bar": -0.8275437544583024,
+   "oos_trades": 9
+  },
+  {
+   "fold": 4,
+   "oos_start": "2023-08-16T00:00:00+00:00",
+   "oos_end": "2024-08-14T00:00:00+00:00",
+   "selected": {
+    "stop_atr_mult": 2.5,
+    "mode": "long_short"
+   },
+   "is_sharpe": -0.255362271061968,
+   "oos_sharpe_bar": 0.9123892195824603,
+   "oos_trades": 13
+  }
+ ],
+ "metrics": {
+  "sharpe": 0.42965539718449075,
+  "sortino": 0.266850942785833,
+  "total_return": 0.09223139547534287,
+  "cagr": 0.017801135790201705,
+  "max_dd": 0.058713316306510666,
+  "n_days": 1825,
+  "skew": 1.848669382692209,
+  "kurt": 35.467582104228356
+ },
+ "trades": 43,
+ "profit_factor": 1.258578357353329,
+ "win_rate": 0.2558139534883721,
+ "costs_usd": 3.8967499999999995,
+ "swaps_usd": -14.276330833150684,
+ "skipped": {},
+ "skipped_total": 0,
+ "roll5_dd": 0.028688681387455395,
+ "roll20_dd": 0.03725042866889072,
+ "n_trials_logged": 25,
+ "runtime_s": 1.9
+}
