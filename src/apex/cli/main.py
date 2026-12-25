@@ -1,44 +1,296 @@
-"""Typed CLI entrypoint for Project APEX (Layer 8 composition root)."""
+"""Typed CLI entrypoint for Project APEX (Layer 8 composition root).
+
+Commands: status, check-config, verify-ledgers, backup, anchor, kill-switch,
+suspend, resume, registry. Operational commands act on an explicit --shadow-dir
+(or APEX_SHADOW_DIR); there is no default pointing at the running production
+shadow directory. Nothing in this CLI can place orders.
+"""
 
 from __future__ import annotations
 
 import argparse
+import json
+import os
+import sys
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from apex import __version__
 from apex.config import ApexSettings, load_config_file
-from apex.domain import ConfigError
+from apex.domain import ConfigError, GovernanceError
 from apex.execution import ExecutionInterlock
+from apex.governance import LifecycleStatus
+from apex.governance.audit import HashChainedAuditTrail
+from apex.governance.registry import FileModelRegistry, TransitionRequest
+from apex.monitoring.anchor import (
+    AnchorBackend,
+    AnchorError,
+    LocalFileAnchorBackend,
+    SecretGistAnchorBackend,
+    anchor_ledgers,
+    verify_shadow_anchors,
+)
+from apex.monitoring.controls import ControlStateError, FileRiskControl
+from apex.monitoring.ledger import verify_ledger_file
+from apex.monitoring.supervisor import FeedLivenessCheck, HeartbeatCheck
 from apex.observability import configure_logging, get_logger
 
 __all__ = ["build_parser", "main"]
 
+EXIT_OK = 0
+EXIT_CHECK_FAILED = 1
+EXIT_USAGE_OR_CONFIG = 2
+
+
+def _shadow_dir_arg(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--shadow-dir",
+        type=Path,
+        default=None,
+        help="Shadow output directory (default: $APEX_SHADOW_DIR; required).",
+    )
+
+
+def _resolve_shadow_dir(args: argparse.Namespace) -> Path:
+    if args.shadow_dir is not None:
+        return Path(args.shadow_dir)
+    env = os.environ.get("APEX_SHADOW_DIR", "")
+    if env:
+        return Path(env)
+    raise ConfigError("--shadow-dir or APEX_SHADOW_DIR is required")
+
 
 def build_parser() -> argparse.ArgumentParser:
-    """Construct the top-level `apex` argument parser."""
+    """Construct the top-level apex argument parser."""
     parser = argparse.ArgumentParser(
         prog="apex",
         description="Project APEX production CLI.",
     )
-    parser.add_argument(
-        "--version",
-        action="version",
-        version=f"apex {__version__}",
-    )
-    subparsers = parser.add_subparsers(dest="command")
+    parser.add_argument("--version", action="version", version=f"apex {__version__}")
+    sub = parser.add_subparsers(dest="command")
 
-    check_cmd = subparsers.add_parser(
-        "check-config",
-        help="Validate a versioned YAML/JSON configuration file.",
+    check_cmd = sub.add_parser(
+        "check-config", help="Validate a versioned YAML/JSON configuration file."
     )
     check_cmd.add_argument("path", type=Path, help="Path to YAML or JSON config file.")
 
-    subparsers.add_parser(
-        "status",
-        help="Display runtime safety mode and default owner risk limits.",
+    status = sub.add_parser(
+        "status", help="Display runtime safety mode, risk limits and shadow health."
     )
+    status.add_argument("--shadow-dir", type=Path, default=None)
+    status.add_argument("--json", action="store_true", help="Emit JSON.")
+
+    verify = sub.add_parser(
+        "verify-ledgers", help="Verify ledger hash chains and anchors."
+    )
+    _shadow_dir_arg(verify)
+    verify.add_argument("--anchor-dir", type=Path, default=None)
+    verify.add_argument(
+        "--gist", action="store_true", help="Verify against secret gist."
+    )
+    verify.add_argument("--gist-id", default=None)
+
+    for name, helptext in (
+        ("backup", "Back up ledgers and anchor their head hashes."),
+        ("anchor", "Alias of backup: publish a heads-manifest anchor."),
+    ):
+        b = sub.add_parser(name, help=helptext)
+        _shadow_dir_arg(b)
+        b.add_argument("--backend", choices=["local", "gist"], default="local")
+        b.add_argument("--anchor-dir", type=Path, default=None)
+        b.add_argument("--gist-id", default=None)
+
+    ks = sub.add_parser("kill-switch", help="Engage or release the global kill switch.")
+    ks.add_argument("action", choices=["engage", "release", "status"])
+    _shadow_dir_arg(ks)
+    ks.add_argument("--reason", default="")
+    ks.add_argument("--actor", default="cli")
+    ks.add_argument("--flatten", action="store_true")
+
+    susp = sub.add_parser("suspend", help="Suspend new entries for one strategy.")
+    susp.add_argument("strategy_id")
+    _shadow_dir_arg(susp)
+    susp.add_argument("--reason", required=True)
+    susp.add_argument("--state", choices=["SUSPEND", "DISABLE"], default="SUSPEND")
+
+    res = sub.add_parser("resume", help="Manually resume a suspended strategy.")
+    res.add_argument("strategy_id")
+    _shadow_dir_arg(res)
+    res.add_argument("--reason", required=True)
+    res.add_argument("--actor", default="cli")
+
+    reg = sub.add_parser("registry", help="Model registry list and transitions.")
+    reg.add_argument("--registry", type=Path, required=True)
+    reg.add_argument("--audit", type=Path, default=None)
+    rsub = reg.add_subparsers(dest="registry_command", required=True)
+    rl = rsub.add_parser("list", help="List registered models.")
+    rl.add_argument(
+        "--status", choices=[s.value for s in LifecycleStatus], default=None
+    )
+    rt = rsub.add_parser("transition", help="Apply a governed lifecycle transition.")
+    rt.add_argument("model_id")
+    rt.add_argument("--to", required=True, choices=[s.value for s in LifecycleStatus])
+    rt.add_argument("--approver", required=True)
+    rt.add_argument("--criterion", action="append", default=[])
+    rt.add_argument("--evidence", action="append", default=[])
+    rt.add_argument("--override-stage-skip", action="store_true")
+    rt.add_argument("--override-reason", default="")
+    rt.add_argument("--owner-approval-ref", default="")
     return parser
+
+
+def _print(obj: object) -> None:
+    sys.stdout.write(json.dumps(obj, indent=2, sort_keys=True, default=str) + "\n")
+
+
+def _backend(args: argparse.Namespace, shadow_dir: Path) -> AnchorBackend:
+    if getattr(args, "backend", "local") == "gist" or getattr(args, "gist", False):
+        return SecretGistAnchorBackend(
+            gist_id=args.gist_id,
+            gist_id_file=shadow_dir / "anchor_gist_id.txt",
+        )
+    anchor_dir = args.anchor_dir
+    if anchor_dir is None:
+        raise ConfigError("--anchor-dir is required for the local anchor backend")
+    return LocalFileAnchorBackend(anchor_dir)
+
+
+def _cmd_status(args: argparse.Namespace) -> int:
+    settings = ApexSettings()
+    interlock = ExecutionInterlock(settings.execution_safety)
+    logger = get_logger("apex.cli")
+    out: dict[str, Any] = {
+        "version": __version__,
+        "environment": settings.environment.value,
+        "execution_mode": str(interlock.mode),
+        "risk_limits": settings.risk.model_dump(),
+    }
+    shadow = args.shadow_dir or (
+        Path(os.environ["APEX_SHADOW_DIR"])
+        if os.environ.get("APEX_SHADOW_DIR")
+        else None
+    )
+    unhealthy = False
+    if shadow is not None:
+        ledgers = sorted((shadow / "ledgers").glob("*.jsonl"))
+        ledger_status = {p.stem: verify_ledger_file(p).valid for p in ledgers}
+        now = __import__("datetime").datetime.now(__import__("datetime").UTC)
+        hb = HeartbeatCheck(shadow / "heartbeat.json")(now)
+        feeds = FeedLivenessCheck(shadow / "heartbeat.json")(now)
+        out["shadow_dir"] = str(shadow)
+        out["ledgers"] = ledger_status
+        out["heartbeat"] = {"status": hb.status.value, "detail": hb.detail}
+        out["feeds"] = {"status": feeds.status.value, "detail": feeds.detail}
+        out["controls"] = FileRiskControl(shadow).snapshot()
+        unhealthy = (
+            not all(ledger_status.values())
+            or hb.status.value == "UNHEALTHY"
+            or feeds.status.value == "UNHEALTHY"
+            or bool(out["controls"]["kill_switch"]["active"])
+        )
+    if args.json:
+        _print(out)
+    else:
+        logger.info(
+            "APEX %s status: env=%s execution_mode=%s",
+            __version__,
+            settings.environment,
+            interlock.mode,
+        )
+        if shadow is not None:
+            _print(out)
+    return EXIT_CHECK_FAILED if unhealthy else EXIT_OK
+
+
+def _cmd_verify(args: argparse.Namespace) -> int:
+    shadow = _resolve_shadow_dir(args)
+    ledgers = sorted((shadow / "ledgers").glob("*.jsonl"))
+    results = {}
+    ok = bool(ledgers)
+    for p in ledgers:
+        v = verify_ledger_file(p)
+        results[p.stem] = {
+            "valid": v.valid,
+            "records": v.record_count,
+            "error": v.error,
+        }
+        ok = ok and v.valid
+    out: dict[str, Any] = {"ledgers": results}
+    if args.anchor_dir is not None or args.gist:
+        av = verify_shadow_anchors(shadow, _backend(args, shadow))
+        out["anchors"] = {
+            "ok": av.ok,
+            "anchors_checked": av.anchors_checked,
+            "errors": list(av.errors),
+        }
+        ok = ok and av.ok
+    out["ok"] = ok
+    _print(out)
+    return EXIT_OK if ok else EXIT_CHECK_FAILED
+
+
+def _cmd_backup(args: argparse.Namespace) -> int:
+    shadow = _resolve_shadow_dir(args)
+    manifest = anchor_ledgers(shadow, _backend(args, shadow))
+    _print(
+        {
+            "anchored_at_utc": manifest["anchored_at_utc"],
+            "ledger_count": manifest["ledger_count"],
+            "backend_ref": manifest["backend_ref"],
+        }
+    )
+    return EXIT_OK
+
+
+def _cmd_kill(args: argparse.Namespace) -> int:
+    ctl = FileRiskControl(_resolve_shadow_dir(args))
+    if args.action == "status":
+        _print(ctl.snapshot())
+        return EXIT_OK
+    if args.action == "engage":
+        state, ledgers = ctl.engage(args.reason, actor=args.actor, flatten=args.flatten)
+    else:
+        state, ledgers = ctl.release(args.reason, actor=args.actor)
+    _print({"kill_switch": state.__dict__, "ledgers_recorded": ledgers})
+    return EXIT_OK
+
+
+def _cmd_registry(args: argparse.Namespace) -> int:
+    audit_path = args.audit or args.registry.with_suffix(".audit.jsonl")
+    reg = FileModelRegistry(args.registry, HashChainedAuditTrail(audit_path))
+    if args.registry_command == "list":
+        models = (
+            reg.list_by_status(LifecycleStatus(args.status))
+            if args.status
+            else reg.list_all()
+        )
+        _print(
+            [
+                {
+                    "model_id": m.model_id,
+                    "version": m.version,
+                    "status": m.status.value,
+                    "pinned_files": len(m.pinned_files),
+                }
+                for m in models
+            ]
+        )
+        return EXIT_OK
+    updated = reg.transition(
+        TransitionRequest(
+            model_id=args.model_id,
+            to_status=LifecycleStatus(args.to),
+            approver=args.approver,
+            acceptance_criteria=tuple(args.criterion),
+            evidence_refs=tuple(args.evidence),
+            override_stage_skip=args.override_stage_skip,
+            override_reason=args.override_reason,
+            owner_approval_ref=args.owner_approval_ref,
+        )
+    )
+    _print({"model_id": updated.model_id, "status": updated.status.value})
+    return EXIT_OK
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -48,29 +300,47 @@ def main(argv: Sequence[str] | None = None) -> int:
     configure_logging()
     logger = get_logger("apex.cli")
 
-    if args.command == "check-config":
-        try:
-            settings = load_config_file(args.path)
-        except ConfigError as exc:
-            logger.error("Configuration validation failed: %s", exc)
-            return 2
-        logger.info(
-            "Configuration valid (env=%s, broker=%s)",
-            settings.environment,
-            settings.broker_profile,
-        )
-        return 0
-
-    if args.command == "status":
-        settings = ApexSettings()
-        interlock = ExecutionInterlock(settings.execution_safety)
-        logger.info(
-            "APEX %s status: env=%s execution_mode=%s",
-            __version__,
-            settings.environment,
-            interlock.mode,
-        )
-        return 0
+    try:
+        if args.command == "check-config":
+            try:
+                settings = load_config_file(args.path)
+            except ConfigError as exc:
+                logger.error("Configuration validation failed: %s", exc)
+                return EXIT_USAGE_OR_CONFIG
+            logger.info(
+                "Configuration valid (env=%s, broker=%s)",
+                settings.environment,
+                settings.broker_profile,
+            )
+            return EXIT_OK
+        if args.command == "status":
+            return _cmd_status(args)
+        if args.command == "verify-ledgers":
+            return _cmd_verify(args)
+        if args.command in ("backup", "anchor"):
+            return _cmd_backup(args)
+        if args.command == "kill-switch":
+            return _cmd_kill(args)
+        if args.command == "suspend":
+            changed = FileRiskControl(_resolve_shadow_dir(args)).suspend(
+                args.strategy_id, reason=args.reason, state=args.state
+            )
+            _print({"strategy_id": args.strategy_id, "changed": changed})
+            return EXIT_OK
+        if args.command == "resume":
+            resumed = FileRiskControl(_resolve_shadow_dir(args)).resume(
+                args.strategy_id, reason=args.reason, actor=args.actor
+            )
+            _print({"strategy_id": args.strategy_id, "resumed": resumed})
+            return EXIT_OK
+        if args.command == "registry":
+            return _cmd_registry(args)
+    except ConfigError as exc:
+        logger.error("%s", exc)
+        return EXIT_USAGE_OR_CONFIG
+    except (GovernanceError, ControlStateError, AnchorError) as exc:
+        logger.error("%s: %s", type(exc).__name__, exc)
+        return EXIT_CHECK_FAILED
 
     parser.print_help()
-    return 0
+    return EXIT_OK
