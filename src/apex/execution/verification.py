@@ -11,6 +11,7 @@ import hmac
 from datetime import UTC, datetime, timedelta
 
 from apex.domain import OrderIntent, RiskDecision, RiskVerdict, RiskVetoError
+from apex.risk import verify_decision_signature
 
 __all__ = [
     "RiskDecisionVerifier",
@@ -75,6 +76,7 @@ class RiskDecisionVerifier:
         signing_key: bytes,
         *,
         max_decision_age_seconds: float | None = 300.0,
+        authority_id: str = "apex-risk-authority-v1",
     ) -> None:
         if not signing_key:
             msg = "RiskDecisionVerifier requires a non-empty signing_key"
@@ -83,6 +85,7 @@ class RiskDecisionVerifier:
             msg = "max_decision_age_seconds must be positive when provided"
             raise ValueError(msg)
         self._signing_key = signing_key
+        self._authority_id = authority_id
         self._max_age = (
             timedelta(seconds=max_decision_age_seconds)
             if max_decision_age_seconds is not None
@@ -135,7 +138,14 @@ class RiskDecisionVerifier:
             raise RiskVetoError(msg)
 
         expected = compute_risk_decision_signature(intent, decision, self._signing_key)
-        if not hmac.compare_digest(decision.authority_signature, expected):
+        authority_ok = verify_decision_signature(
+            decision,
+            authority_id=self._authority_id,
+            signing_key=self._signing_key,
+        )
+        if not (
+            authority_ok or hmac.compare_digest(decision.authority_signature, expected)
+        ):
             msg = (
                 f"RiskDecision {decision.decision_id!r} failed HMAC-SHA256 authority "
                 f"verification for intent {intent.intent_id!r}"

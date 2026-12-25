@@ -13,6 +13,11 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 
 from apex.brokers import SymbolSpec
+from apex.data.sessions import (
+    SessionSchedule,
+    is_bar_in_session,
+    resolve_broker_session_schedule,
+)
 from apex.domain import Bar, Order, Side
 
 __all__ = [
@@ -107,8 +112,21 @@ def stop_or_target_fill_price(
     return level_price + slippage_price
 
 
-def is_weekend_bar(ts: datetime) -> bool:
-    """Return True if `ts` falls inside standard FX/metals weekend closure (UTC)."""
+def is_weekend_bar(
+    ts: datetime,
+    *,
+    symbol: str = "",
+    bar_duration_hours: float = 0.0,
+    schedule: SessionSchedule | None = None,
+) -> bool:
+    """Return True if `ts` falls inside the instrument's weekend closure (UTC)."""
+    if schedule is not None or symbol:
+        return not is_bar_in_session(
+            symbol or "EURUSD",
+            ts,
+            bar_duration_hours=bar_duration_hours,
+            schedule=schedule,
+        )
     wd = ts.weekday()
     if wd == 5:
         return True
@@ -163,6 +181,7 @@ class InstrumentSimSpec:
     price_basis: PriceBasis = PriceBasis.BID
     swap: SwapRateSpec = SwapRateSpec()
     max_fill_lots_per_bar: float | None = None
+    session_schedule: SessionSchedule | None = None
 
     @classmethod
     def from_symbol_spec(
@@ -177,6 +196,8 @@ class InstrumentSimSpec:
         val_per_price_per_lot_usd: float | None = None,
         swap: SwapRateSpec | None = None,
         max_fill_lots_per_bar: float | None = None,
+        session_schedule: SessionSchedule | None = None,
+        broker_name: str | None = None,
     ) -> InstrumentSimSpec:
         """Build an `InstrumentSimSpec` from a canonical `apex.brokers.SymbolSpec`."""
         inst = spec.instrument
@@ -218,6 +239,17 @@ class InstrumentSimSpec:
             price_basis=price_basis,
             swap=swap if swap is not None else SwapRateSpec(),
             max_fill_lots_per_bar=max_fill_lots_per_bar,
+            session_schedule=(
+                session_schedule
+                if session_schedule is not None
+                else (
+                    SessionSchedule(trades_24_7=True)
+                    if trades_7_days
+                    else resolve_broker_session_schedule(
+                        spec.canonical_symbol, broker_name
+                    )
+                )
+            ),
         )
 
 

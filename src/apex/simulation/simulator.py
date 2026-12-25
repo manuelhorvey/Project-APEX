@@ -19,7 +19,16 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import timedelta
 
-from apex.domain import Bar, Fill, Order, OrderStatus, OrderType, Position, Side
+from apex.domain import (
+    Bar,
+    Fill,
+    Order,
+    OrderStatus,
+    OrderType,
+    Position,
+    Side,
+    Timeframe,
+)
 from apex.observability import MetricsRegistry, get_logger
 from apex.simulation.interfaces import (
     LatencyModel,
@@ -43,6 +52,13 @@ __all__ = [
 ]
 
 _LOGGER = get_logger("apex.simulation.simulator")
+
+_TIMEFRAME_HOURS: dict[Timeframe, float] = {
+    Timeframe.M15: 0.25,
+    Timeframe.H1: 1.0,
+    Timeframe.H4: 4.0,
+    Timeframe.D1: 24.0,
+}
 
 
 class RealisticExecutionSimulator:
@@ -130,7 +146,12 @@ class RealisticExecutionSimulator:
         if (
             self._enforce_market_hours
             and not spec.trades_7_days
-            and is_weekend_bar(first_bar.timestamp)
+            and is_weekend_bar(
+                first_bar.timestamp,
+                symbol=spec.symbol,
+                bar_duration_hours=_TIMEFRAME_HOURS.get(first_bar.timeframe, 0.0),
+                schedule=spec.session_schedule,
+            )
         ):
             return self._reject(order, latency_ms, "market_closed:weekend")
 
@@ -165,7 +186,12 @@ class RealisticExecutionSimulator:
             if (
                 self._enforce_market_hours
                 and not spec.trades_7_days
-                and is_weekend_bar(bar.timestamp)
+                and is_weekend_bar(
+                    bar.timestamp,
+                    symbol=spec.symbol,
+                    bar_duration_hours=_TIMEFRAME_HOURS.get(bar.timeframe, 0.0),
+                    schedule=spec.session_schedule,
+                )
             ):
                 prev_ts = bar.timestamp
                 continue
