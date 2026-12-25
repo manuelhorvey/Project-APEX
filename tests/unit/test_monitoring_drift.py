@@ -37,10 +37,13 @@ FORECASTS = REPO / "research" / "live" / "forecasts"
 LIVE_SRC = REPO / "research" / "live" / "src"
 
 
-def _live_reports(
-    shadow: Path, tmp: Path, now: datetime | None = None
-) -> dict[str, dict[str, Any]]:
-    """Run apexlive.monitor_candidates in the research/live environment."""
+def _live_reports(shadow: Path, tmp: Path, now: datetime) -> dict[str, dict[str, Any]]:
+    """Run apexlive.monitor_candidates in the research/live environment.
+
+    ``now`` is required so apexlive evaluates at the same frozen timestamp as
+    the APEX side. Omitting it would fall back to wall-clock time inside
+    ``evaluate_all`` and make feed-staleness alarms clock-dependent.
+    """
     import subprocess
 
     py = REPO / "research" / "live" / ".venv" / "bin" / "python"
@@ -49,11 +52,11 @@ def _live_reports(
     code = (
         "import json,sys;from datetime import datetime;"
         "from pathlib import Path;from apexlive.monitor_candidates import evaluate_all;"
-        "now=datetime.fromisoformat(sys.argv[2]) if sys.argv[2] else None;"
+        "now=datetime.fromisoformat(sys.argv[2]);"
         "print(json.dumps(evaluate_all(Path(sys.argv[1]), now_utc=now)))"
     )
     out = subprocess.run(  # noqa: S603
-        [str(py), "-c", code, str(shadow), now.isoformat() if now else ""],
+        [str(py), "-c", code, str(shadow), now.isoformat()],
         capture_output=True,
         text=True,
         check=True,
@@ -227,12 +230,12 @@ def _write_decisions(
 def test_observed_metrics_and_alarms_match_apexlive(tmp_path: Path) -> None:
     shadow = tmp_path / "shadow"
     shutil.copytree(FIXTURES, shadow / "ledgers")
-    live_all = _live_reports(shadow, tmp_path)
+    now = datetime(2026, 12, 25, 18, 0, tzinfo=UTC)
+    live_all = _live_reports(shadow, tmp_path, now=now)
     bands = _bands()
     mon = ForecastBandDriftMonitor(bands)
     fc_t09 = json.loads((FORECASTS / "T09_btc_cent_forecast.json").read_text())
     fc_c = json.loads((FORECASTS / "shadow_candidates_p1_p3_forecast.json").read_text())
-    now = datetime(2026, 12, 25, 18, 0, tzinfo=UTC)
     checked = 0
     for p in sorted((shadow / "ledgers").glob("*.jsonl")):
         cid = p.stem
