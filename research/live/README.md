@@ -1,6 +1,6 @@
 # Project APEX — Engine 02 Live Shadow (`apexlive`)
 
-Engine 02 runs Gate 3 survivor strategies on **real-time, changing market data** with **no broker connections, no accounts, and no order placement**. Every decision is executed against the exact same `apexbt` strategy, broker-profile, cost, and risk code as the Gate 3 backtesting harness and committed immediately to a tamper-evident SHA-256 hash-chained JSONL ledger.
+Engine 02 runs Gate 3 survivor strategies on **real-time, changing market data** with **no order placement**. BTC uses Binance public market data; FX, gold and other non-BTC candidates use a **read-only MT5 market-data connection** to an Exness demo through a local bridge that refuses every trading function. There is no trading connection. Every decision is executed against the exact same `apexbt` strategy, broker-profile, cost, and risk code as the Gate 3 backtesting harness and committed immediately to a tamper-evident SHA-256 hash-chained JSONL ledger.
 
 See [ADR-0004](../../docs/decisions/0004-live-shadow-architecture.md) for architectural rationale.
 

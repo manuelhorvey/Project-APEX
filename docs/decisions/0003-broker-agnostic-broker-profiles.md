@@ -1,6 +1,6 @@
 # ADR-0003: Broker-agnostic broker profiles
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **Deciders:** Repository owner (manuelhorvey)
 
@@ -17,7 +17,7 @@ Hard-coded instrument rules would therefore be wrong for at least one broker. Th
 
 ## Decision
 
-Proposed, pending owner acceptance:
+Decision:
 
 1. **Profile loader.** Build a broker profile from the connected MT5 terminal (`account_info()` and `symbol_info()` for each resolved symbol), record the snapshot time, and validate it against the schema. Profiles typed from public broker documentation may seed research and backtests, but they are marked non-authoritative and must be reconciled with a live snapshot before any order.
 2. **Symbol mapper.** Resolve APEX canonical instrument names to broker symbols through explicit profile maps, suffix and prefix rules, and an alias table. Unresolved instruments are excluded and reported. Strategies, data and reports use canonical names only.
@@ -26,7 +26,7 @@ Proposed, pending owner acceptance:
 5. **Fail closed.** If a field needed for sizing is missing, block the instrument. Do not assume defaults such as a contract size of 100,000 or a minimum lot of 0.01.
 6. **Per-profile universe.** Each profile produces its own tradeable universe for each stop horizon, so later tests can be run per broker profile without changing strategy code.
 
-This ADR records a proposed design. It does not authorize implementation, broker connections or trading.
+This ADR records a design decision. It does not authorize trading. The profile layer is implemented in `apexbt.broker` and used by the harness and the shadow engine; live MT5 snapshots are read through the read-only market-data connection.
 
 ## Consequences
 
@@ -40,3 +40,11 @@ This ADR records a proposed design. It does not authorize implementation, broker
 
 - **Hard-code one broker's contract specifications.** Simpler at first, but wrong for other brokers and account types, and contrary to the owner's requirement that APEX work with any broker.
 - **Ask the owner to configure instrument rules manually per broker.** Possible, but error-prone and duplicates information MT5 already provides through `symbol_info()`.
+
+## Decision log
+
+| Date | Event |
+| --- | --- |
+| 2026-12-25 | ADR drafted as Proposed, based on the Gate 2 broker-profile research. |
+| 2026-12-25 | Profile loader, fail-closed sizing fields and cent handling implemented in the Gate 3 harness (`apexbt.broker`, PR #2) and reused by the live shadow engine (PR #3). Exness Pro profile exported from live MT5 specs (PR #7). |
+| 2026-12-25 | Status set to Accepted because the implementation is merged and in use. No separate owner sign-off of this ADR document is recorded in the repository. |
