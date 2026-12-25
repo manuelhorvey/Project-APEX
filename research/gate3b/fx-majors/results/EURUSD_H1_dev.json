@@ -1,0 +1,1492 @@
+{
+  "symbol": "EURUSD",
+  "timeframe": "H1",
+  "n_bars_dev": 61425,
+  "dev_start": "2015-01-01",
+  "dev_end": "2025-01-01",
+  "generated_utc": "2026-12-25T12:59:49+00:00",
+  "profiles": {
+    "exness-standard-cent": {
+      "dev_family_best": {
+        "T01_TSMOM": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard-cent",
+          "spec_id": "T01_lb120_atr_trail",
+          "family": "T01_TSMOM",
+          "reopened": false,
+          "sharpe": -0.599,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 2.7708,
+          "excess_kurtosis": 98.9814,
+          "total_return": -0.6802,
+          "max_drawdown": 0.7548,
+          "max_rolling_5d_dd": 0.0316,
+          "max_rolling_20d_dd": 0.0836,
+          "trade_count": 1253,
+          "win_rate": 0.3001,
+          "profit_factor": 0.8488,
+          "skips": {}
+        },
+        "T09_DONCHIAN": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard-cent",
+          "spec_id": "T09_n55_channel_exit",
+          "family": "T09_DONCHIAN",
+          "reopened": false,
+          "sharpe": -0.5255,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 0.6307,
+          "excess_kurtosis": 24.7837,
+          "total_return": -0.7987,
+          "max_drawdown": 0.8325,
+          "max_rolling_5d_dd": 0.0665,
+          "max_rolling_20d_dd": 0.1333,
+          "trade_count": 1028,
+          "win_rate": 0.1955,
+          "profit_factor": 0.8176,
+          "skips": {
+            "DAILY_DD_HALT": 20
+          }
+        },
+        "R09_ZSCORE": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard-cent",
+          "spec_id": "R09_z2.5_fixed_2.5R",
+          "family": "R09_ZSCORE",
+          "reopened": false,
+          "sharpe": -1.3,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 0.1676,
+          "excess_kurtosis": 25.9362,
+          "total_return": -0.9582,
+          "max_drawdown": 0.9743,
+          "max_rolling_5d_dd": 0.0799,
+          "max_rolling_20d_dd": 0.1936,
+          "trade_count": 2508,
+          "win_rate": 0.2683,
+          "profit_factor": 0.7623,
+          "skips": {
+            "DAILY_DD_HALT": 98
+          }
+        },
+        "ORB_LONDON": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard-cent",
+          "spec_id": "ORBLON_7_8_time_stop",
+          "family": "ORB_LONDON",
+          "reopened": true,
+          "sharpe": -0.4699,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 1.8886,
+          "excess_kurtosis": 41.3772,
+          "total_return": -0.7286,
+          "max_drawdown": 0.8281,
+          "max_rolling_5d_dd": 0.0765,
+          "max_rolling_20d_dd": 0.1267,
+          "trade_count": 2233,
+          "win_rate": 0.3377,
+          "profit_factor": 0.9144,
+          "skips": {
+            "DAILY_DD_HALT": 1
+          }
+        },
+        "ORB_NY": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard-cent",
+          "spec_id": "ORBNY_12_13_time_stop",
+          "family": "ORB_NY",
+          "reopened": true,
+          "sharpe": -1.0176,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 1.511,
+          "excess_kurtosis": 58.3584,
+          "total_return": -0.8484,
+          "max_drawdown": 0.8559,
+          "max_rolling_5d_dd": 0.0384,
+          "max_rolling_20d_dd": 0.1298,
+          "trade_count": 2241,
+          "win_rate": 0.3833,
+          "profit_factor": 0.7878,
+          "skips": {}
+        },
+        "ORB_ASIAN": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard-cent",
+          "spec_id": "ORBASIA_0_6_time_stop",
+          "family": "ORB_ASIAN",
+          "reopened": true,
+          "sharpe": -0.514,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 1.4097,
+          "excess_kurtosis": 38.9638,
+          "total_return": -0.7316,
+          "max_drawdown": 0.8,
+          "max_rolling_5d_dd": 0.0441,
+          "max_rolling_20d_dd": 0.1235,
+          "trade_count": 2252,
+          "win_rate": 0.3552,
+          "profit_factor": 0.8939,
+          "skips": {}
+        },
+        "VOL_SQUEEZE": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard-cent",
+          "spec_id": "VSQ_bb_squeeze_fixed_2.5R",
+          "family": "VOL_SQUEEZE",
+          "reopened": true,
+          "sharpe": -0.231,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 1.2056,
+          "excess_kurtosis": 46.3757,
+          "total_return": -0.4081,
+          "max_drawdown": 0.5351,
+          "max_rolling_5d_dd": 0.0614,
+          "max_rolling_20d_dd": 0.1112,
+          "trade_count": 1237,
+          "win_rate": 0.2918,
+          "profit_factor": 0.9417,
+          "skips": {
+            "DAILY_DD_HALT": 1
+          }
+        },
+        "MA_CROSS": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard-cent",
+          "spec_id": "MAC_20_50_atr_trail",
+          "family": "MA_CROSS",
+          "reopened": true,
+          "sharpe": -0.4545,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 2.083,
+          "excess_kurtosis": 63.1229,
+          "total_return": -0.5427,
+          "max_drawdown": 0.6533,
+          "max_rolling_5d_dd": 0.0573,
+          "max_rolling_20d_dd": 0.1036,
+          "trade_count": 1143,
+          "win_rate": 0.3158,
+          "profit_factor": 0.8923,
+          "skips": {
+            "DAILY_DD_HALT": 11
+          }
+        },
+        "ROC_TREND": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard-cent",
+          "spec_id": "ROC_n10_fixed_2.5R",
+          "family": "ROC_TREND",
+          "reopened": true,
+          "sharpe": -0.8734,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 0.3069,
+          "excess_kurtosis": 7.697,
+          "total_return": -0.9317,
+          "max_drawdown": 0.9496,
+          "max_rolling_5d_dd": 0.0819,
+          "max_rolling_20d_dd": 0.1941,
+          "trade_count": 3330,
+          "win_rate": 0.2703,
+          "profit_factor": 0.9146,
+          "skips": {
+            "DAILY_DD_HALT": 114
+          }
+        }
+      },
+      "wf_selection_oos": {
+        "n_folds": 8,
+        "oos_start": "2016-12-20",
+        "oos_end": "2024-10-23",
+        "oos_sharpe": -0.4609,
+        "oos_sharpe_per_bar": -0.005927,
+        "oos_total_return": -0.5813,
+        "oos_max_dd": 0.6316,
+        "oos_max_5d_dd": 0.0538,
+        "oos_max_20d_dd": 0.1336,
+        "oos_trades": 1002,
+        "oos_n_obs": 47992,
+        "oos_skewness": 1.4345,
+        "oos_excess_kurtosis": 38.9134,
+        "oos_skips": {
+          "DAILY_DD_HALT": 7
+        },
+        "modal_spec": "T01_lb120_atr_trail",
+        "winner_counts": {
+          "T01_lb120_atr_trail": 2,
+          "MAC_20_50_atr_trail": 2,
+          "VSQ_bb_squeeze_fixed_2.5R": 1,
+          "T09_n55_channel_exit": 2,
+          "ORBLON_7_8_time_stop": 1
+        },
+        "folds": [
+          {
+            "fold": 0,
+            "oos_start": "2016-12-20",
+            "oos_end": "2017-12-06",
+            "chosen_spec": "T01_lb120_atr_trail",
+            "chosen_family": "T01_TSMOM",
+            "is_sharpe": 0.3635,
+            "is_trades": 245,
+            "oos_sharpe": -0.7029,
+            "oos_return": -0.1228,
+            "oos_max_dd": 0.2453,
+            "oos_trades": 123
+          },
+          {
+            "fold": 1,
+            "oos_start": "2017-12-06",
+            "oos_end": "2018-11-23",
+            "chosen_spec": "MAC_20_50_atr_trail",
+            "chosen_family": "MA_CROSS",
+            "is_sharpe": 0.6048,
+            "is_trades": 224,
+            "oos_sharpe": -0.7201,
+            "oos_return": -0.1046,
+            "oos_max_dd": 0.1951,
+            "oos_trades": 108
+          },
+          {
+            "fold": 2,
+            "oos_start": "2018-11-23",
+            "oos_end": "2019-11-12",
+            "chosen_spec": "VSQ_bb_squeeze_fixed_2.5R",
+            "chosen_family": "VOL_SQUEEZE",
+            "is_sharpe": 0.5822,
+            "is_trades": 264,
+            "oos_sharpe": -0.963,
+            "oos_return": -0.1507,
+            "oos_max_dd": 0.2483,
+            "oos_trades": 112
+          },
+          {
+            "fold": 3,
+            "oos_start": "2019-11-12",
+            "oos_end": "2020-10-29",
+            "chosen_spec": "T09_n55_channel_exit",
+            "chosen_family": "T09_DONCHIAN",
+            "is_sharpe": -0.049,
+            "is_trades": 182,
+            "oos_sharpe": 1.162,
+            "oos_return": 0.3199,
+            "oos_max_dd": 0.2531,
+            "oos_trades": 93
+          },
+          {
+            "fold": 4,
+            "oos_start": "2020-10-29",
+            "oos_end": "2021-10-19",
+            "chosen_spec": "T09_n55_channel_exit",
+            "chosen_family": "T09_DONCHIAN",
+            "is_sharpe": 0.5901,
+            "is_trades": 179,
+            "oos_sharpe": -1.3627,
+            "oos_return": -0.2823,
+            "oos_max_dd": 0.366,
+            "oos_trades": 112
+          },
+          {
+            "fold": 5,
+            "oos_start": "2021-10-19",
+            "oos_end": "2022-10-04",
+            "chosen_spec": "MAC_20_50_atr_trail",
+            "chosen_family": "MA_CROSS",
+            "is_sharpe": 0.0822,
+            "is_trades": 195,
+            "oos_sharpe": -1.501,
+            "oos_return": -0.1975,
+            "oos_max_dd": 0.2202,
+            "oos_trades": 122
+          },
+          {
+            "fold": 6,
+            "oos_start": "2022-10-04",
+            "oos_end": "2023-11-06",
+            "chosen_spec": "T01_lb120_atr_trail",
+            "chosen_family": "T01_TSMOM",
+            "is_sharpe": 0.2337,
+            "is_trades": 244,
+            "oos_sharpe": 0.1885,
+            "oos_return": 0.0178,
+            "oos_max_dd": 0.1619,
+            "oos_trades": 120
+          },
+          {
+            "fold": 7,
+            "oos_start": "2023-11-06",
+            "oos_end": "2024-10-23",
+            "chosen_spec": "ORBLON_7_8_time_stop",
+            "chosen_family": "ORB_LONDON",
+            "is_sharpe": 0.4475,
+            "is_trades": 450,
+            "oos_sharpe": -0.7971,
+            "oos_return": -0.1889,
+            "oos_max_dd": 0.3122,
+            "oos_trades": 212
+          }
+        ]
+      },
+      "top_candidates_oos": [
+        {
+          "spec_id": "VSQ_bb_squeeze_fixed_2.5R",
+          "family": "VOL_SQUEEZE",
+          "reopened": true,
+          "params": {
+            "trigger": "bb_squeeze",
+            "exit_mode": "fixed_2.5R"
+          },
+          "oos_span": "2016-12-20 -> 2024-12-31",
+          "oos_1x": {
+            "sharpe": -0.2144,
+            "total_return": -0.3257,
+            "max_drawdown": 0.5286,
+            "max_rolling_5d_dd": 0.0614,
+            "max_rolling_20d_dd": 0.1088,
+            "trade_count": 1005,
+            "win_rate": 0.2935,
+            "profit_factor": 0.9477,
+            "skips": {}
+          },
+          "oos_1x_stats": {
+            "sharpe_per_bar": 0.0,
+            "n_obs": 49184,
+            "skewness": 0.6706,
+            "excess_kurtosis": 30.9401
+          },
+          "cost_stress": {
+            "1.0x": {
+              "sharpe": -0.2144,
+              "total_return": -0.3257,
+              "max_drawdown": 0.5286,
+              "max_rolling_5d_dd": 0.0614,
+              "max_rolling_20d_dd": 0.1088,
+              "trade_count": 1005,
+              "win_rate": 0.2935,
+              "profit_factor": 0.9477,
+              "skips": {}
+            },
+            "1.5x": {
+              "sharpe": -0.5769,
+              "total_return": -0.5683,
+              "max_drawdown": 0.6362,
+              "max_rolling_5d_dd": 0.0602,
+              "max_rolling_20d_dd": 0.1065,
+              "trade_count": 1003,
+              "win_rate": 0.2841,
+              "profit_factor": 0.8893,
+              "skips": {}
+            },
+            "2.0x": {
+              "sharpe": -0.904,
+              "total_return": -0.6998,
+              "max_drawdown": 0.7381,
+              "max_rolling_5d_dd": 0.059,
+              "max_rolling_20d_dd": 0.1046,
+              "trade_count": 999,
+              "win_rate": 0.2763,
+              "profit_factor": 0.8469,
+              "skips": {}
+            }
+          },
+          "regime_breakdown": {
+            "TREND_HIGH_VOL": {
+              "n_bars": 12803,
+              "sharpe_ann": 7.1935,
+              "trade_count": 250,
+              "net_pnl_usd": 237.41,
+              "win_rate": 0.372
+            },
+            "TREND_LOW_VOL": {
+              "n_bars": 13629,
+              "sharpe_ann": 8.8063,
+              "trade_count": 399,
+              "net_pnl_usd": 87.77,
+              "win_rate": 0.3158
+            },
+            "RANGE_HIGH_VOL": {
+              "n_bars": 11139,
+              "sharpe_ann": -11.7773,
+              "trade_count": 160,
+              "net_pnl_usd": -245.63,
+              "win_rate": 0.2
+            },
+            "RANGE_LOW_VOL": {
+              "n_bars": 11913,
+              "sharpe_ann": -12.4636,
+              "trade_count": 201,
+              "net_pnl_usd": -224.81,
+              "win_rate": 0.2338
+            }
+          },
+          "family_param_sensitivity": [
+            {
+              "spec_id": "VSQ_bb_squeeze_fixed_2.5R",
+              "dev_sharpe": -0.231,
+              "dev_trades": 1237
+            },
+            {
+              "spec_id": "VSQ_bb_squeeze_atr_trail",
+              "dev_sharpe": -0.3393,
+              "dev_trades": 1259
+            },
+            {
+              "spec_id": "VSQ_nr7_breakout_fixed_2.5R",
+              "dev_sharpe": -2.0548,
+              "dev_trades": 3934
+            },
+            {
+              "spec_id": "VSQ_nr7_breakout_atr_trail",
+              "dev_sharpe": -2.2093,
+              "dev_trades": 3970
+            }
+          ]
+        },
+        {
+          "spec_id": "MAC_20_50_atr_trail",
+          "family": "MA_CROSS",
+          "reopened": true,
+          "params": {
+            "fast": 20,
+            "slow": 50,
+            "exit_mode": "atr_trail"
+          },
+          "oos_span": "2016-12-20 -> 2024-12-31",
+          "oos_1x": {
+            "sharpe": -0.6454,
+            "total_return": -0.5679,
+            "max_drawdown": 0.652,
+            "max_rolling_5d_dd": 0.0573,
+            "max_rolling_20d_dd": 0.1036,
+            "trade_count": 919,
+            "win_rate": 0.309,
+            "profit_factor": 0.8473,
+            "skips": {
+              "DAILY_DD_HALT": 11
+            }
+          },
+          "oos_1x_stats": {
+            "sharpe_per_bar": 0.0,
+            "n_obs": 49184,
+            "skewness": 1.6665,
+            "excess_kurtosis": 53.989
+          },
+          "cost_stress": {
+            "1.0x": {
+              "sharpe": -0.6454,
+              "total_return": -0.5679,
+              "max_drawdown": 0.652,
+              "max_rolling_5d_dd": 0.0573,
+              "max_rolling_20d_dd": 0.1036,
+              "trade_count": 919,
+              "win_rate": 0.309,
+              "profit_factor": 0.8473,
+              "skips": {
+                "DAILY_DD_HALT": 11
+              }
+            },
+            "1.5x": {
+              "sharpe": -0.9276,
+              "total_return": -0.6748,
+              "max_drawdown": 0.7275,
+              "max_rolling_5d_dd": 0.0626,
+              "max_rolling_20d_dd": 0.1042,
+              "trade_count": 921,
+              "win_rate": 0.2975,
+              "profit_factor": 0.7985,
+              "skips": {
+                "DAILY_DD_HALT": 9
+              }
+            },
+            "2.0x": {
+              "sharpe": -1.162,
+              "total_return": -0.7383,
+              "max_drawdown": 0.7726,
+              "max_rolling_5d_dd": 0.0623,
+              "max_rolling_20d_dd": 0.105,
+              "trade_count": 921,
+              "win_rate": 0.2888,
+              "profit_factor": 0.7611,
+              "skips": {
+                "DAILY_DD_HALT": 9
+              }
+            }
+          },
+          "regime_breakdown": {
+            "TREND_HIGH_VOL": {
+              "n_bars": 12803,
+              "sharpe_ann": 7.1287,
+              "trade_count": 260,
+              "net_pnl_usd": 140.11,
+              "win_rate": 0.4
+            },
+            "TREND_LOW_VOL": {
+              "n_bars": 13629,
+              "sharpe_ann": 8.3863,
+              "trade_count": 171,
+              "net_pnl_usd": 171.24,
+              "win_rate": 0.4152
+            },
+            "RANGE_HIGH_VOL": {
+              "n_bars": 11139,
+              "sharpe_ann": -12.7483,
+              "trade_count": 277,
+              "net_pnl_usd": -182.59,
+              "win_rate": 0.2708
+            },
+            "RANGE_LOW_VOL": {
+              "n_bars": 11913,
+              "sharpe_ann": -15.509,
+              "trade_count": 214,
+              "net_pnl_usd": -409.76,
+              "win_rate": 0.1636
+            }
+          },
+          "family_param_sensitivity": [
+            {
+              "spec_id": "MAC_10_30_atr_trail",
+              "dev_sharpe": -1.1859,
+              "dev_trades": 2068
+            },
+            {
+              "spec_id": "MAC_20_50_atr_trail",
+              "dev_sharpe": -0.4545,
+              "dev_trades": 1143
+            }
+          ]
+        },
+        {
+          "spec_id": "ORBLON_7_8_time_stop",
+          "family": "ORB_LONDON",
+          "reopened": true,
+          "params": {
+            "range_start_h": 7,
+            "range_end_h": 8,
+            "entry_end_h": 12,
+            "flat_h": 17,
+            "exit_mode": "time_stop"
+          },
+          "oos_span": "2016-12-20 -> 2024-12-31",
+          "oos_1x": {
+            "sharpe": -0.5149,
+            "total_return": -0.6737,
+            "max_drawdown": 0.7877,
+            "max_rolling_5d_dd": 0.0763,
+            "max_rolling_20d_dd": 0.1268,
+            "trade_count": 1803,
+            "win_rate": 0.3356,
+            "profit_factor": 0.9047,
+            "skips": {
+              "DAILY_DD_HALT": 1
+            }
+          },
+          "oos_1x_stats": {
+            "sharpe_per_bar": 0.0,
+            "n_obs": 49184,
+            "skewness": 1.8744,
+            "excess_kurtosis": 42.261
+          },
+          "cost_stress": {
+            "1.0x": {
+              "sharpe": -0.5149,
+              "total_return": -0.6737,
+              "max_drawdown": 0.7877,
+              "max_rolling_5d_dd": 0.0763,
+              "max_rolling_20d_dd": 0.1268,
+              "trade_count": 1803,
+              "win_rate": 0.3356,
+              "profit_factor": 0.9047,
+              "skips": {
+                "DAILY_DD_HALT": 1
+              }
+            },
+            "1.5x": {
+              "sharpe": -0.8323,
+              "total_return": -0.7993,
+              "max_drawdown": 0.8384,
+              "max_rolling_5d_dd": 0.0729,
+              "max_rolling_20d_dd": 0.124,
+              "trade_count": 1803,
+              "win_rate": 0.33,
+              "profit_factor": 0.863,
+              "skips": {
+                "DAILY_DD_HALT": 1
+              }
+            },
+            "2.0x": {
+              "sharpe": -1.3017,
+              "total_return": -0.8987,
+              "max_drawdown": 0.9016,
+              "max_rolling_5d_dd": 0.0699,
+              "max_rolling_20d_dd": 0.1263,
+              "trade_count": 1803,
+              "win_rate": 0.32,
+              "profit_factor": 0.8056,
+              "skips": {
+                "DAILY_DD_HALT": 1
+              }
+            }
+          },
+          "regime_breakdown": {
+            "TREND_HIGH_VOL": {
+              "n_bars": 12803,
+              "sharpe_ann": 5.5166,
+              "trade_count": 239,
+              "net_pnl_usd": -11.29,
+              "win_rate": 0.3808
+            },
+            "TREND_LOW_VOL": {
+              "n_bars": 13629,
+              "sharpe_ann": 4.1941,
+              "trade_count": 825,
+              "net_pnl_usd": -21.57,
+              "win_rate": 0.3479
+            },
+            "RANGE_HIGH_VOL": {
+              "n_bars": 11139,
+              "sharpe_ann": -8.745,
+              "trade_count": 129,
+              "net_pnl_usd": 19.99,
+              "win_rate": 0.3876
+            },
+            "RANGE_LOW_VOL": {
+              "n_bars": 11913,
+              "sharpe_ann": -8.2652,
+              "trade_count": 622,
+              "net_pnl_usd": -323.73,
+              "win_rate": 0.291
+            }
+          },
+          "family_param_sensitivity": [
+            {
+              "spec_id": "ORBLON_6_7_fixed_2.5R",
+              "dev_sharpe": -1.0496,
+              "dev_trades": 2485
+            },
+            {
+              "spec_id": "ORBLON_6_7_time_stop",
+              "dev_sharpe": -0.5377,
+              "dev_trades": 2484
+            },
+            {
+              "spec_id": "ORBLON_6_7_atr_trail",
+              "dev_sharpe": -0.6239,
+              "dev_trades": 2484
+            },
+            {
+              "spec_id": "ORBLON_7_8_fixed_2.5R",
+              "dev_sharpe": -0.6223,
+              "dev_trades": 2234
+            },
+            {
+              "spec_id": "ORBLON_7_8_time_stop",
+              "dev_sharpe": -0.4699,
+              "dev_trades": 2233
+            },
+            {
+              "spec_id": "ORBLON_7_8_atr_trail",
+              "dev_sharpe": -0.6394,
+              "dev_trades": 2234
+            }
+          ]
+        }
+      ],
+      "benchmarks_oos": {
+        "T03_HistoricalMean": {
+          "sharpe": -0.852,
+          "total_return": -0.899,
+          "max_drawdown": 0.9015,
+          "trade_count": 131
+        },
+        "T01_Default": {
+          "sharpe": -0.9543,
+          "total_return": -0.9757,
+          "max_drawdown": 0.9769,
+          "trade_count": 1357
+        },
+        "BuyAndHold_Unstopped": {
+          "sharpe": -0.3577,
+          "total_return": -1.7609,
+          "max_drawdown": 1.3863,
+          "trade_count": 0
+        },
+        "FlatCash": {
+          "sharpe": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0,
+          "trade_count": 0
+        }
+      }
+    },
+    "exness-standard": {
+      "dev_family_best": {
+        "T01_TSMOM": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard",
+          "spec_id": "T01_lb120_atr_trail",
+          "family": "T01_TSMOM",
+          "reopened": false,
+          "sharpe": -0.4273,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 3.0979,
+          "excess_kurtosis": 108.2719,
+          "total_return": -0.4654,
+          "max_drawdown": 0.605,
+          "max_rolling_5d_dd": 0.0253,
+          "max_rolling_20d_dd": 0.0691,
+          "trade_count": 1121,
+          "win_rate": 0.2917,
+          "profit_factor": 0.8722,
+          "skips": {
+            "MIN_LOT_EXCEEDS_BUDGET": 133
+          }
+        },
+        "T09_DONCHIAN": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard",
+          "spec_id": "T09_n55_channel_exit",
+          "family": "T09_DONCHIAN",
+          "reopened": false,
+          "sharpe": -0.3139,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 0.6599,
+          "excess_kurtosis": 30.2978,
+          "total_return": -0.5329,
+          "max_drawdown": 0.6116,
+          "max_rolling_5d_dd": 0.0493,
+          "max_rolling_20d_dd": 0.1018,
+          "trade_count": 961,
+          "win_rate": 0.1967,
+          "profit_factor": 0.8722,
+          "skips": {
+            "MIN_LOT_EXCEEDS_BUDGET": 83,
+            "DAILY_DD_HALT": 6
+          }
+        },
+        "R09_ZSCORE": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard",
+          "spec_id": "R09_z2.0_fixed_2.5R",
+          "family": "R09_ZSCORE",
+          "reopened": false,
+          "sharpe": -1.3102,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 0.3257,
+          "excess_kurtosis": 43.2164,
+          "total_return": -0.8588,
+          "max_drawdown": 0.8729,
+          "max_rolling_5d_dd": 0.0725,
+          "max_rolling_20d_dd": 0.1616,
+          "trade_count": 1579,
+          "win_rate": 0.2571,
+          "profit_factor": 0.7947,
+          "skips": {
+            "MIN_LOT_EXCEEDS_BUDGET": 3626,
+            "DAILY_DD_HALT": 87
+          }
+        },
+        "ORB_LONDON": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard",
+          "spec_id": "ORBLON_6_7_time_stop",
+          "family": "ORB_LONDON",
+          "reopened": true,
+          "sharpe": -0.4834,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 2.041,
+          "excess_kurtosis": 54.8991,
+          "total_return": -0.6768,
+          "max_drawdown": 0.7235,
+          "max_rolling_5d_dd": 0.0534,
+          "max_rolling_20d_dd": 0.1161,
+          "trade_count": 2004,
+          "win_rate": 0.258,
+          "profit_factor": 0.875,
+          "skips": {
+            "MIN_LOT_EXCEEDS_BUDGET": 481
+          }
+        },
+        "ORB_NY": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard",
+          "spec_id": "ORBNY_12_13_time_stop",
+          "family": "ORB_NY",
+          "reopened": true,
+          "sharpe": -0.747,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 2.15,
+          "excess_kurtosis": 93.5348,
+          "total_return": -0.6155,
+          "max_drawdown": 0.6562,
+          "max_rolling_5d_dd": 0.0332,
+          "max_rolling_20d_dd": 0.1059,
+          "trade_count": 1520,
+          "win_rate": 0.3697,
+          "profit_factor": 0.8128,
+          "skips": {
+            "MIN_LOT_EXCEEDS_BUDGET": 721
+          }
+        },
+        "ORB_ASIAN": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard",
+          "spec_id": "ORBASIA_0_6_time_stop",
+          "family": "ORB_ASIAN",
+          "reopened": true,
+          "sharpe": -0.8134,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 1.8954,
+          "excess_kurtosis": 79.2566,
+          "total_return": -0.703,
+          "max_drawdown": 0.767,
+          "max_rolling_5d_dd": 0.0336,
+          "max_rolling_20d_dd": 0.0985,
+          "trade_count": 1365,
+          "win_rate": 0.3136,
+          "profit_factor": 0.8413,
+          "skips": {
+            "MIN_LOT_EXCEEDS_BUDGET": 887
+          }
+        },
+        "VOL_SQUEEZE": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard",
+          "spec_id": "VSQ_bb_squeeze_fixed_2.5R",
+          "family": "VOL_SQUEEZE",
+          "reopened": true,
+          "sharpe": -0.2677,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 1.4498,
+          "excess_kurtosis": 72.5801,
+          "total_return": -0.3493,
+          "max_drawdown": 0.4577,
+          "max_rolling_5d_dd": 0.0466,
+          "max_rolling_20d_dd": 0.0875,
+          "trade_count": 1201,
+          "win_rate": 0.2914,
+          "profit_factor": 0.935,
+          "skips": {
+            "MIN_LOT_EXCEEDS_BUDGET": 37
+          }
+        },
+        "MA_CROSS": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard",
+          "spec_id": "MAC_20_50_atr_trail",
+          "family": "MA_CROSS",
+          "reopened": true,
+          "sharpe": -0.4664,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 2.0463,
+          "excess_kurtosis": 73.6156,
+          "total_return": -0.4483,
+          "max_drawdown": 0.5588,
+          "max_rolling_5d_dd": 0.0508,
+          "max_rolling_20d_dd": 0.0816,
+          "trade_count": 1075,
+          "win_rate": 0.3153,
+          "profit_factor": 0.8815,
+          "skips": {
+            "MIN_LOT_EXCEEDS_BUDGET": 75,
+            "DAILY_DD_HALT": 4
+          }
+        },
+        "ROC_TREND": {
+          "stage": "dev_screen",
+          "symbol": "EURUSD",
+          "timeframe": "H1",
+          "profile_id": "exness-standard",
+          "spec_id": "ROC_n20_fixed_2.5R",
+          "family": "ROC_TREND",
+          "reopened": true,
+          "sharpe": -0.637,
+          "sharpe_per_bar": 0.0,
+          "n_obs": 61425,
+          "skewness": 0.71,
+          "excess_kurtosis": 23.0083,
+          "total_return": -0.732,
+          "max_drawdown": 0.7734,
+          "max_rolling_5d_dd": 0.0725,
+          "max_rolling_20d_dd": 0.1386,
+          "trade_count": 2507,
+          "win_rate": 0.2756,
+          "profit_factor": 0.9244,
+          "skips": {
+            "MIN_LOT_EXCEEDS_BUDGET": 938,
+            "DAILY_DD_HALT": 11
+          }
+        }
+      },
+      "wf_selection_oos": {
+        "n_folds": 8,
+        "oos_start": "2016-12-20",
+        "oos_end": "2024-10-23",
+        "oos_sharpe": -0.3712,
+        "oos_sharpe_per_bar": -0.004773,
+        "oos_total_return": -0.4551,
+        "oos_max_dd": 0.6086,
+        "oos_max_5d_dd": 0.0502,
+        "oos_max_20d_dd": 0.1175,
+        "oos_trades": 1009,
+        "oos_n_obs": 47992,
+        "oos_skewness": 1.7397,
+        "oos_excess_kurtosis": 52.1444,
+        "oos_skips": {
+          "MIN_LOT_EXCEEDS_BUDGET": 13,
+          "DAILY_DD_HALT": 4
+        },
+        "modal_spec": "MAC_20_50_atr_trail",
+        "winner_counts": {
+          "MAC_20_50_atr_trail": 3,
+          "VSQ_bb_squeeze_fixed_2.5R": 1,
+          "T09_n55_channel_exit": 2,
+          "T01_lb120_atr_trail": 1,
+          "ORBLON_6_7_time_stop": 1
+        },
+        "folds": [
+          {
+            "fold": 0,
+            "oos_start": "2016-12-20",
+            "oos_end": "2017-12-06",
+            "chosen_spec": "MAC_20_50_atr_trail",
+            "chosen_family": "MA_CROSS",
+            "is_sharpe": 0.4775,
+            "is_trades": 196,
+            "oos_sharpe": 0.6308,
+            "oos_return": 0.0701,
+            "oos_max_dd": 0.116,
+            "oos_trades": 112
+          },
+          {
+            "fold": 1,
+            "oos_start": "2017-12-06",
+            "oos_end": "2018-11-23",
+            "chosen_spec": "MAC_20_50_atr_trail",
+            "chosen_family": "MA_CROSS",
+            "is_sharpe": 0.5376,
+            "is_trades": 219,
+            "oos_sharpe": -0.6032,
+            "oos_return": -0.0711,
+            "oos_max_dd": 0.1582,
+            "oos_trades": 110
+          },
+          {
+            "fold": 2,
+            "oos_start": "2018-11-23",
+            "oos_end": "2019-11-12",
+            "chosen_spec": "VSQ_bb_squeeze_fixed_2.5R",
+            "chosen_family": "VOL_SQUEEZE",
+            "is_sharpe": 0.5735,
+            "is_trades": 264,
+            "oos_sharpe": -1.0195,
+            "oos_return": -0.1307,
+            "oos_max_dd": 0.2211,
+            "oos_trades": 112
+          },
+          {
+            "fold": 3,
+            "oos_start": "2019-11-12",
+            "oos_end": "2020-10-29",
+            "chosen_spec": "T09_n55_channel_exit",
+            "chosen_family": "T09_DONCHIAN",
+            "is_sharpe": -0.0709,
+            "is_trades": 184,
+            "oos_sharpe": 1.134,
+            "oos_return": 0.2654,
+            "oos_max_dd": 0.2484,
+            "oos_trades": 94
+          },
+          {
+            "fold": 4,
+            "oos_start": "2020-10-29",
+            "oos_end": "2021-10-19",
+            "chosen_spec": "T09_n55_channel_exit",
+            "chosen_family": "T09_DONCHIAN",
+            "is_sharpe": 0.5012,
+            "is_trades": 181,
+            "oos_sharpe": -1.2842,
+            "oos_return": -0.2181,
+            "oos_max_dd": 0.3097,
+            "oos_trades": 112
+          },
+          {
+            "fold": 5,
+            "oos_start": "2021-10-19",
+            "oos_end": "2022-10-04",
+            "chosen_spec": "MAC_20_50_atr_trail",
+            "chosen_family": "MA_CROSS",
+            "is_sharpe": 0.3101,
+            "is_trades": 193,
+            "oos_sharpe": -1.4757,
+            "oos_return": -0.1479,
+            "oos_max_dd": 0.1841,
+            "oos_trades": 112
+          },
+          {
+            "fold": 6,
+            "oos_start": "2022-10-04",
+            "oos_end": "2023-11-06",
+            "chosen_spec": "T01_lb120_atr_trail",
+            "chosen_family": "T01_TSMOM",
+            "is_sharpe": 0.2306,
+            "is_trades": 242,
+            "oos_sharpe": 0.1921,
+            "oos_return": 0.0175,
+            "oos_max_dd": 0.1215,
+            "oos_trades": 118
+          },
+          {
+            "fold": 7,
+            "oos_start": "2023-11-06",
+            "oos_end": "2024-10-23",
+            "chosen_spec": "ORBLON_6_7_time_stop",
+            "chosen_family": "ORB_LONDON",
+            "is_sharpe": 0.7401,
+            "is_trades": 503,
+            "oos_sharpe": -1.1201,
+            "oos_return": -0.2649,
+            "oos_max_dd": 0.2907,
+            "oos_trades": 239
+          }
+        ]
+      },
+      "top_candidates_oos": [
+        {
+          "spec_id": "VSQ_bb_squeeze_fixed_2.5R",
+          "family": "VOL_SQUEEZE",
+          "reopened": true,
+          "params": {
+            "trigger": "bb_squeeze",
+            "exit_mode": "fixed_2.5R"
+          },
+          "oos_span": "2016-12-20 -> 2024-12-31",
+          "oos_1x": {
+            "sharpe": -0.2165,
+            "total_return": -0.2586,
+            "max_drawdown": 0.4415,
+            "max_rolling_5d_dd": 0.0498,
+            "max_rolling_20d_dd": 0.0934,
+            "trade_count": 993,
+            "win_rate": 0.2951,
+            "profit_factor": 0.9478,
+            "skips": {
+              "MIN_LOT_EXCEEDS_BUDGET": 12
+            }
+          },
+          "oos_1x_stats": {
+            "sharpe_per_bar": 0.0,
+            "n_obs": 49184,
+            "skewness": 0.7994,
+            "excess_kurtosis": 38.808
+          },
+          "cost_stress": {
+            "1.0x": {
+              "sharpe": -0.2165,
+              "total_return": -0.2586,
+              "max_drawdown": 0.4415,
+              "max_rolling_5d_dd": 0.0498,
+              "max_rolling_20d_dd": 0.0934,
+              "trade_count": 993,
+              "win_rate": 0.2951,
+              "profit_factor": 0.9478,
+              "skips": {
+                "MIN_LOT_EXCEEDS_BUDGET": 12
+              }
+            },
+            "1.5x": {
+              "sharpe": -0.6445,
+              "total_return": -0.499,
+              "max_drawdown": 0.5653,
+              "max_rolling_5d_dd": 0.0444,
+              "max_rolling_20d_dd": 0.0874,
+              "trade_count": 950,
+              "win_rate": 0.2821,
+              "profit_factor": 0.8729,
+              "skips": {
+                "MIN_LOT_EXCEEDS_BUDGET": 53
+              }
+            },
+            "2.0x": {
+              "sharpe": -0.8523,
+              "total_return": -0.5702,
+              "max_drawdown": 0.6129,
+              "max_rolling_5d_dd": 0.0447,
+              "max_rolling_20d_dd": 0.0821,
+              "trade_count": 929,
+              "win_rate": 0.2756,
+              "profit_factor": 0.8463,
+              "skips": {
+                "MIN_LOT_EXCEEDS_BUDGET": 70
+              }
+            }
+          },
+          "regime_breakdown": {
+            "TREND_HIGH_VOL": {
+              "n_bars": 12803,
+              "sharpe_ann": 6.981,
+              "trade_count": 244,
+              "net_pnl_usd": 178.8,
+              "win_rate": 0.3811
+            },
+            "TREND_LOW_VOL": {
+              "n_bars": 13629,
+              "sharpe_ann": 8.5176,
+              "trade_count": 399,
+              "net_pnl_usd": 91.54,
+              "win_rate": 0.3158
+            },
+            "RANGE_HIGH_VOL": {
+              "n_bars": 11139,
+              "sharpe_ann": -11.557,
+              "trade_count": 154,
+              "net_pnl_usd": -201.6,
+              "win_rate": 0.1948
+            },
+            "RANGE_LOW_VOL": {
+              "n_bars": 11913,
+              "sharpe_ann": -12.3262,
+              "trade_count": 201,
+              "net_pnl_usd": -185.07,
+              "win_rate": 0.2338
+            }
+          },
+          "family_param_sensitivity": [
+            {
+              "spec_id": "VSQ_bb_squeeze_fixed_2.5R",
+              "dev_sharpe": -0.2677,
+              "dev_trades": 1201
+            },
+            {
+              "spec_id": "VSQ_bb_squeeze_atr_trail",
+              "dev_sharpe": -0.3645,
+              "dev_trades": 1217
+            },
+            {
+              "spec_id": "VSQ_nr7_breakout_fixed_2.5R",
+              "dev_sharpe": -1.3967,
+              "dev_trades": 1176
+            },
+            {
+              "spec_id": "VSQ_nr7_breakout_atr_trail",
+              "dev_sharpe": -1.2214,
+              "dev_trades": 1203
+            }
+          ]
+        },
+        {
+          "spec_id": "T09_n55_channel_exit",
+          "family": "T09_DONCHIAN",
+          "reopened": false,
+          "params": {
+            "entry_n": 55,
+            "exit_mode": "channel_exit"
+          },
+          "oos_span": "2016-12-20 -> 2024-12-31",
+          "oos_1x": {
+            "sharpe": -0.4187,
+            "total_return": -0.5392,
+            "max_drawdown": 0.6205,
+            "max_rolling_5d_dd": 0.047,
+            "max_rolling_20d_dd": 0.0999,
+            "trade_count": 780,
+            "win_rate": 0.1936,
+            "profit_factor": 0.8384,
+            "skips": {
+              "MIN_LOT_EXCEEDS_BUDGET": 61,
+              "DAILY_DD_HALT": 4
+            }
+          },
+          "oos_1x_stats": {
+            "sharpe_per_bar": 0.0,
+            "n_obs": 49184,
+            "skewness": 0.2122,
+            "excess_kurtosis": 21.4074
+          },
+          "cost_stress": {
+            "1.0x": {
+              "sharpe": -0.4187,
+              "total_return": -0.5392,
+              "max_drawdown": 0.6205,
+              "max_rolling_5d_dd": 0.047,
+              "max_rolling_20d_dd": 0.0999,
+              "trade_count": 780,
+              "win_rate": 0.1936,
+              "profit_factor": 0.8384,
+              "skips": {
+                "MIN_LOT_EXCEEDS_BUDGET": 61,
+                "DAILY_DD_HALT": 4
+              }
+            },
+            "1.5x": {
+              "sharpe": -0.5814,
+              "total_return": -0.6088,
+              "max_drawdown": 0.6634,
+              "max_rolling_5d_dd": 0.0465,
+              "max_rolling_20d_dd": 0.0986,
+              "trade_count": 726,
+              "win_rate": 0.1887,
+              "profit_factor": 0.7931,
+              "skips": {
+                "MIN_LOT_EXCEEDS_BUDGET": 119,
+                "DAILY_DD_HALT": 1
+              }
+            },
+            "2.0x": {
+              "sharpe": -0.6097,
+              "total_return": -0.5986,
+              "max_drawdown": 0.6158,
+              "max_rolling_5d_dd": 0.046,
+              "max_rolling_20d_dd": 0.0955,
+              "trade_count": 694,
+              "win_rate": 0.1844,
+              "profit_factor": 0.7754,
+              "skips": {
+                "MIN_LOT_EXCEEDS_BUDGET": 150,
+                "DAILY_DD_HALT": 2
+              }
+            }
+          },
+          "regime_breakdown": {
+            "TREND_HIGH_VOL": {
+              "n_bars": 12803,
+              "sharpe_ann": 8.2126,
+              "trade_count": 407,
+              "net_pnl_usd": -64.85,
+              "win_rate": 0.226
+            },
+            "TREND_LOW_VOL": {
+              "n_bars": 13629,
+              "sharpe_ann": 8.3868,
+              "trade_count": 313,
+              "net_pnl_usd": -48.13,
+              "win_rate": 0.1853
+            },
+            "RANGE_HIGH_VOL": {
+              "n_bars": 11139,
+              "sharpe_ann": -15.2108,
+              "trade_count": 46,
+              "net_pnl_usd": -108.34,
+              "win_rate": 0.0652
+            },
+            "RANGE_LOW_VOL": {
+              "n_bars": 11913,
+              "sharpe_ann": -15.1749,
+              "trade_count": 17,
+              "net_pnl_usd": -45.38,
+              "win_rate": 0.0
+            }
+          },
+          "family_param_sensitivity": [
+            {
+              "spec_id": "T09_n20_channel_exit",
+              "dev_sharpe": -0.676,
+              "dev_trades": 1526
+            },
+            {
+              "spec_id": "T09_n20_fixed_2.5R",
+              "dev_sharpe": -0.6769,
+              "dev_trades": 2007
+            },
+            {
+              "spec_id": "T09_n55_channel_exit",
+              "dev_sharpe": -0.3139,
+              "dev_trades": 961
+            },
+            {
+              "spec_id": "T09_n55_fixed_2.5R",
+              "dev_sharpe": -0.6894,
+              "dev_trades": 1334
+            }
+          ]
+        },
+        {
+          "spec_id": "T01_lb120_atr_trail",
+          "family": "T01_TSMOM",
+          "reopened": false,
+          "params": {
+            "lookback": 120,
+            "rebalance": 48,
+            "exit_mode": "atr_trail"
+          },
+          "oos_span": "2016-12-20 -> 2024-12-31",
+          "oos_1x": {
+            "sharpe": -0.6512,
+            "total_return": -0.5036,
+            "max_drawdown": 0.594,
+            "max_rolling_5d_dd": 0.0212,
+            "max_rolling_20d_dd": 0.0653,
+            "trade_count": 869,
+            "win_rate": 0.2842,
+            "profit_factor": 0.7908,
+            "skips": {
+              "MIN_LOT_EXCEEDS_BUDGET": 137
+            }
+          },
+          "oos_1x_stats": {
+            "sharpe_per_bar": 0.0,
+            "n_obs": 49184,
+            "skewness": 2.1158,
+            "excess_kurtosis": 91.6375
+          },
+          "cost_stress": {
+            "1.0x": {
+              "sharpe": -0.6512,
+              "total_return": -0.5036,
+              "max_drawdown": 0.594,
+              "max_rolling_5d_dd": 0.0212,
+              "max_rolling_20d_dd": 0.0653,
+              "trade_count": 869,
+              "win_rate": 0.2842,
+              "profit_factor": 0.7908,
+              "skips": {
+                "MIN_LOT_EXCEEDS_BUDGET": 137
+              }
+            },
+            "1.5x": {
+              "sharpe": -0.6796,
+              "total_return": -0.5039,
+              "max_drawdown": 0.6006,
+              "max_rolling_5d_dd": 0.0204,
+              "max_rolling_20d_dd": 0.0656,
+              "trade_count": 845,
+              "win_rate": 0.2734,
+              "profit_factor": 0.7799,
+              "skips": {
+                "MIN_LOT_EXCEEDS_BUDGET": 161
+              }
+            },
+            "2.0x": {
+              "sharpe": -0.8068,
+              "total_return": -0.5425,
+              "max_drawdown": 0.6255,
+              "max_rolling_5d_dd": 0.021,
+              "max_rolling_20d_dd": 0.0582,
+              "trade_count": 810,
+              "win_rate": 0.2667,
+              "profit_factor": 0.7489,
+              "skips": {
+                "MIN_LOT_EXCEEDS_BUDGET": 196
+              }
+            }
+          },
+          "regime_breakdown": {
+            "TREND_HIGH_VOL": {
+              "n_bars": 12803,
+              "sharpe_ann": 3.2347,
+              "trade_count": 168,
+              "net_pnl_usd": -62.81,
+              "win_rate": 0.2917
+            },
+            "TREND_LOW_VOL": {
+              "n_bars": 13629,
+              "sharpe_ann": 3.2566,
+              "trade_count": 313,
+              "net_pnl_usd": -35.5,
+              "win_rate": 0.3003
+            },
+            "RANGE_HIGH_VOL": {
+              "n_bars": 11139,
+              "sharpe_ann": -6.0093,
+              "trade_count": 128,
+              "net_pnl_usd": -16.11,
+              "win_rate": 0.3203
+            },
+            "RANGE_LOW_VOL": {
+              "n_bars": 11913,
+              "sharpe_ann": -8.015,
+              "trade_count": 264,
+              "net_pnl_usd": -132.95,
+              "win_rate": 0.25
+            }
+          },
+          "family_param_sensitivity": [
+            {
+              "spec_id": "T01_lb60_atr_trail",
+              "dev_sharpe": -0.6719,
+              "dev_trades": 1038
+            },
+            {
+              "spec_id": "T01_lb120_atr_trail",
+              "dev_sharpe": -0.4273,
+              "dev_trades": 1121
+            }
+          ]
+        }
+      ],
+      "benchmarks_oos": {
+        "T03_HistoricalMean": {
+          "sharpe": -0.5641,
+          "total_return": -0.8882,
+          "max_drawdown": 0.9047,
+          "trade_count": 110
+        },
+        "T01_Default": {
+          "sharpe": -0.7158,
+          "total_return": -0.8277,
+          "max_drawdown": 0.8277,
+          "trade_count": 773
+        },
+        "BuyAndHold_Unstopped": {
+          "sharpe": -0.0353,
+          "total_return": -1.3265,
+          "max_drawdown": 1.194,
+          "trade_count": 0
+        },
+        "FlatCash": {
+          "sharpe": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0,
+          "trade_count": 0
+        }
+      }
+    }
+  }
+}

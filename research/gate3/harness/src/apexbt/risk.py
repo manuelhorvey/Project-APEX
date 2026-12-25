@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from collections import deque
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 import numpy as np
 
 from apexbt.broker import BrokerProfile, BrokerSpecError
-from apexbt.config import CostConfig, RiskConfig, VolOverlayConfig
+from apexbt.config import CostConfig, RiskConfig, RollingDrawdownWindow, VolOverlayConfig
 from apexbt.costs import estimate_round_trip_cost_usd
 from apexbt.types import Position, SkipReason
 
@@ -101,6 +102,70 @@ class DailyDrawdownTracker:
         return dd_pct, self.halted
 
 
+def rolling_skip_reason(window: RollingDrawdownWindow) -> SkipReason:
+    """Map a rolling window to its skip reason code."""
+    if window.days == 5:
+        return SkipReason.ROLLING_5D_DD_HALT
+    if window.days == 20:
+        return SkipReason.ROLLING_20D_DD_HALT
+    return SkipReason.ROLLING_DD_HALT
+
+
+@dataclass(slots=True)
+class RollingDrawdownBreaker:
+    """Rolling multi-day equity drawdown circuit breaker.
+
+    For each configured window, tracks the peak mark-to-market equity observed within the
+    trailing ``days`` calendar days (inclusive of the current observation). If equity is at
+    least ``limit_pct`` below that rolling peak, the window is breached and new entries are
+    halted. The halt lifts as soon as no window is breached any more, either because equity
+    recovered or because the old peak rolled out of the window. Nothing is sticky.
+
+    When disabled, ``update`` is a no-op returning ``(False, None)``.
+    """
+
+    windows: tuple[RollingDrawdownWindow, ...]
+    enabled: bool = False
+    _history: deque[tuple[datetime, float]] = field(default_factory=deque)
+    breached: tuple[RollingDrawdownWindow, ...] = ()
+    drawdowns: dict[int, float] = field(default_factory=dict)
+
+    def update(self, ts: datetime, equity_usd: float) -> tuple[bool, RollingDrawdownWindow | None]:
+        """Record equity at ts; return (halted, binding_window)."""
+        if not self.enabled or not self.windows:
+            return False, None
+        hist = self._history
+        hist.append((ts, equity_usd))
+        max_days = max(w.days for w in self.windows)
+        cutoff = ts - timedelta(days=max_days)
+        while hist and hist[0][0] < cutoff:
+            hist.popleft()
+
+        breached: list[RollingDrawdownWindow] = []
+        for w in self.windows:
+            start = ts - timedelta(days=w.days)
+            peak = equity_usd
+            for t, eq in reversed(hist):
+                if t < start:
+                    break
+                if eq > peak:
+                    peak = eq
+            dd = max(0.0, (peak - equity_usd) / peak) if peak > 0.0 else 1.0
+            self.drawdowns[w.days] = dd
+            if dd >= w.limit_pct:
+                breached.append(w)
+        self.breached = tuple(breached)
+        if not breached:
+            return False, None
+        # Report the longest breached window (the slower, more structural loss).
+        binding = max(breached, key=lambda w: w.days)
+        return True, binding
+
+    @property
+    def halted(self) -> bool:
+        return bool(self.breached)
+
+
 def evaluate_and_size_order(
     *,
     symbol: str,
@@ -117,6 +182,7 @@ def evaluate_and_size_order(
     profile: BrokerProfile,
     risk_cfg: RiskConfig,
     cost_cfg: CostConfig,
+    rolling_halt_window: RollingDrawdownWindow | None = None,
 ) -> SizingDecision:
     """Apply all owner risk rules and compute fixed-fractional ATR lot size rounded DOWN."""
     if daily_halted:
@@ -129,6 +195,21 @@ def evaluate_and_size_order(
             estimated_rt_cost_usd=0.0,
             skip_reason=SkipReason.DAILY_DD_HALT,
             detail="Daily drawdown halt active",
+        )
+
+    if rolling_halt_window is not None:
+        return SizingDecision(
+            approved=False,
+            lots=0.0,
+            risk_usd=0.0,
+            stop_distance=0.0,
+            target_distance=target_distance,
+            estimated_rt_cost_usd=0.0,
+            skip_reason=rolling_skip_reason(rolling_halt_window),
+            detail=(
+                f"Rolling {rolling_halt_window.days}D drawdown halt active "
+                f"(limit {rolling_halt_window.limit_pct:.2%})"
+            ),
         )
 
     if equity_usd <= 0.0:

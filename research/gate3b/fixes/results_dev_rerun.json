@@ -1,0 +1,3128 @@
+{
+  "generated_utc": "2026-12-25T14:25:20+00:00",
+  "holdout_evaluated": false,
+  "metals": [
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 1.0,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 0,
+      "sharpe": 0.571,
+      "cagr": 0.0583,
+      "total_return": 1.2516,
+      "max_drawdown": 0.1875,
+      "rolling_5d_dd": 0.0547,
+      "rolling_20d_dd": 0.0798,
+      "trades": 706,
+      "side_split": {
+        "long": {
+          "trades": 349,
+          "net_pnl_usd": 261.48
+        },
+        "short": {
+          "trades": 357,
+          "net_pnl_usd": 162.56
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 63.35,
+        "2012": 13.88,
+        "2013": 30.22,
+        "2014": 23.95,
+        "2015": 17.99,
+        "2016": 63.54,
+        "2017": 57.14,
+        "2018": -24.91,
+        "2019": -5.68,
+        "2020": 16.91,
+        "2021": 34.22,
+        "2022": 15.31,
+        "2023": 54.77,
+        "2024": 63.31
+      },
+      "skips": {
+        "DAILY_DD_HALT": 2
+      },
+      "rolling_breaker_skips": 0
+    },
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 1.5,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 0,
+      "sharpe": 0.5162,
+      "cagr": 0.0514,
+      "total_return": 1.0481,
+      "max_drawdown": 0.2017,
+      "rolling_5d_dd": 0.0537,
+      "rolling_20d_dd": 0.0789,
+      "trades": 707,
+      "side_split": {
+        "long": {
+          "trades": 349,
+          "net_pnl_usd": 240.48
+        },
+        "short": {
+          "trades": 358,
+          "net_pnl_usd": 134.29
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 62.73,
+        "2012": 10.15,
+        "2013": 27.4,
+        "2014": 20.03,
+        "2015": 15.5,
+        "2016": 58.15,
+        "2017": 52.2,
+        "2018": -28.52,
+        "2019": -12.99,
+        "2020": 12.0,
+        "2021": 31.44,
+        "2022": 14.15,
+        "2023": 51.84,
+        "2024": 60.54
+      },
+      "skips": {
+        "DAILY_DD_HALT": 2
+      },
+      "rolling_breaker_skips": 0
+    },
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 2.0,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 0,
+      "sharpe": 0.4513,
+      "cagr": 0.0435,
+      "total_return": 0.8406,
+      "max_drawdown": 0.2061,
+      "rolling_5d_dd": 0.0526,
+      "rolling_20d_dd": 0.0794,
+      "trades": 709,
+      "side_split": {
+        "long": {
+          "trades": 351,
+          "net_pnl_usd": 212.17
+        },
+        "short": {
+          "trades": 358,
+          "net_pnl_usd": 107.81
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 60.42,
+        "2012": 8.47,
+        "2013": 25.46,
+        "2014": 16.34,
+        "2015": 10.05,
+        "2016": 54.36,
+        "2017": 47.35,
+        "2018": -30.79,
+        "2019": -15.18,
+        "2020": 9.7,
+        "2021": 28.62,
+        "2022": 4.27,
+        "2023": 42.62,
+        "2024": 58.16
+      },
+      "skips": {
+        "DAILY_DD_HALT": 2
+      },
+      "rolling_breaker_skips": 0
+    },
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.0,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 10,
+      "sharpe": 0.6044,
+      "cagr": 0.0621,
+      "total_return": 1.3697,
+      "max_drawdown": 0.1875,
+      "rolling_5d_dd": 0.0547,
+      "rolling_20d_dd": 0.0671,
+      "trades": 700,
+      "side_split": {
+        "long": {
+          "trades": 345,
+          "net_pnl_usd": 280.58
+        },
+        "short": {
+          "trades": 355,
+          "net_pnl_usd": 170.64
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 63.35,
+        "2012": 14.07,
+        "2013": 37.6,
+        "2014": 23.45,
+        "2015": 22.94,
+        "2016": 63.22,
+        "2017": 57.14,
+        "2018": -24.91,
+        "2019": -5.68,
+        "2020": 22.01,
+        "2021": 34.22,
+        "2022": 15.31,
+        "2023": 65.11,
+        "2024": 63.31
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 7,
+        "DAILY_DD_HALT": 2
+      },
+      "rolling_breaker_skips": 7
+    },
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.5,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 10,
+      "sharpe": 0.5426,
+      "cagr": 0.0543,
+      "total_return": 1.132,
+      "max_drawdown": 0.2017,
+      "rolling_5d_dd": 0.0537,
+      "rolling_20d_dd": 0.0674,
+      "trades": 702,
+      "side_split": {
+        "long": {
+          "trades": 346,
+          "net_pnl_usd": 255.26
+        },
+        "short": {
+          "trades": 356,
+          "net_pnl_usd": 140.67
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 62.73,
+        "2012": 10.16,
+        "2013": 29.13,
+        "2014": 19.91,
+        "2015": 20.31,
+        "2016": 59.01,
+        "2017": 52.2,
+        "2018": -28.52,
+        "2019": -12.99,
+        "2020": 16.26,
+        "2021": 31.44,
+        "2022": 14.15,
+        "2023": 61.44,
+        "2024": 60.54
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 6,
+        "DAILY_DD_HALT": 2
+      },
+      "rolling_breaker_skips": 6
+    },
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 2.0,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 9,
+      "sharpe": 0.4806,
+      "cagr": 0.0468,
+      "total_return": 0.924,
+      "max_drawdown": 0.2061,
+      "rolling_5d_dd": 0.0526,
+      "rolling_20d_dd": 0.0675,
+      "trades": 704,
+      "side_split": {
+        "long": {
+          "trades": 348,
+          "net_pnl_usd": 229.09
+        },
+        "short": {
+          "trades": 356,
+          "net_pnl_usd": 114.15
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 60.42,
+        "2012": 8.49,
+        "2013": 27.91,
+        "2014": 16.15,
+        "2015": 14.89,
+        "2016": 55.35,
+        "2017": 47.35,
+        "2018": -30.79,
+        "2019": -15.18,
+        "2020": 15.73,
+        "2021": 28.62,
+        "2022": 4.27,
+        "2023": 51.76,
+        "2024": 58.16
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 6,
+        "DAILY_DD_HALT": 2
+      },
+      "rolling_breaker_skips": 6
+    },
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 1.0,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 0,
+      "sharpe": 0.5222,
+      "cagr": 0.0583,
+      "total_return": 1.2513,
+      "max_drawdown": 0.3182,
+      "rolling_5d_dd": 0.0547,
+      "rolling_20d_dd": 0.1176,
+      "trades": 993,
+      "side_split": {
+        "long": {
+          "trades": 498,
+          "net_pnl_usd": 341.74
+        },
+        "short": {
+          "trades": 495,
+          "net_pnl_usd": 43.18
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 104.48,
+        "2012": -38.83,
+        "2013": 41.11,
+        "2014": 24.65,
+        "2015": 2.31,
+        "2016": 42.11,
+        "2017": 95.9,
+        "2018": -91.76,
+        "2019": -12.26,
+        "2020": 10.76,
+        "2021": 54.17,
+        "2022": 72.44,
+        "2023": 30.36,
+        "2024": 49.64
+      },
+      "skips": {
+        "DAILY_DD_HALT": 4
+      },
+      "rolling_breaker_skips": 0
+    },
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 1.5,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 0,
+      "sharpe": 0.4661,
+      "cagr": 0.0505,
+      "total_return": 1.0252,
+      "max_drawdown": 0.3273,
+      "rolling_5d_dd": 0.0537,
+      "rolling_20d_dd": 0.1178,
+      "trades": 993,
+      "side_split": {
+        "long": {
+          "trades": 498,
+          "net_pnl_usd": 310.73
+        },
+        "short": {
+          "trades": 495,
+          "net_pnl_usd": 20.55
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 100.4,
+        "2012": -41.5,
+        "2013": 38.21,
+        "2014": 18.83,
+        "2015": -2.06,
+        "2016": 37.0,
+        "2017": 88.47,
+        "2018": -95.08,
+        "2019": -16.61,
+        "2020": 8.38,
+        "2021": 50.53,
+        "2022": 70.46,
+        "2023": 26.49,
+        "2024": 47.67
+      },
+      "skips": {
+        "DAILY_DD_HALT": 4
+      },
+      "rolling_breaker_skips": 0
+    },
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 2.0,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 0,
+      "sharpe": 0.3996,
+      "cagr": 0.0416,
+      "total_return": 0.7921,
+      "max_drawdown": 0.3373,
+      "rolling_5d_dd": 0.0526,
+      "rolling_20d_dd": 0.117,
+      "trades": 993,
+      "side_split": {
+        "long": {
+          "trades": 498,
+          "net_pnl_usd": 277.52
+        },
+        "short": {
+          "trades": 495,
+          "net_pnl_usd": -8.12
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 97.13,
+        "2012": -46.38,
+        "2013": 32.3,
+        "2014": 15.03,
+        "2015": -6.87,
+        "2016": 33.35,
+        "2017": 82.43,
+        "2018": -97.87,
+        "2019": -22.1,
+        "2020": 5.37,
+        "2021": 45.94,
+        "2022": 66.07,
+        "2023": 19.92,
+        "2024": 45.07
+      },
+      "skips": {
+        "DAILY_DD_HALT": 4
+      },
+      "rolling_breaker_skips": 0
+    },
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.0,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 26,
+      "sharpe": 0.6237,
+      "cagr": 0.071,
+      "total_return": 1.6698,
+      "max_drawdown": 0.2951,
+      "rolling_5d_dd": 0.0547,
+      "rolling_20d_dd": 0.0667,
+      "trades": 961,
+      "side_split": {
+        "long": {
+          "trades": 484,
+          "net_pnl_usd": 362.04
+        },
+        "short": {
+          "trades": 477,
+          "net_pnl_usd": 106.86
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 104.48,
+        "2012": -39.3,
+        "2013": 43.62,
+        "2014": 28.9,
+        "2015": 9.18,
+        "2016": 43.42,
+        "2017": 101.8,
+        "2018": -83.51,
+        "2019": -6.39,
+        "2020": 19.16,
+        "2021": 52.93,
+        "2022": 72.44,
+        "2023": 72.67,
+        "2024": 49.64
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 32,
+        "DAILY_DD_HALT": 4
+      },
+      "rolling_breaker_skips": 32
+    },
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.5,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 24,
+      "sharpe": 0.5727,
+      "cagr": 0.0637,
+      "total_return": 1.4189,
+      "max_drawdown": 0.3027,
+      "rolling_5d_dd": 0.0537,
+      "rolling_20d_dd": 0.0669,
+      "trades": 961,
+      "side_split": {
+        "long": {
+          "trades": 484,
+          "net_pnl_usd": 333.35
+        },
+        "short": {
+          "trades": 477,
+          "net_pnl_usd": 84.69
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 100.4,
+        "2012": -41.34,
+        "2013": 42.1,
+        "2014": 23.79,
+        "2015": 5.24,
+        "2016": 38.14,
+        "2017": 94.55,
+        "2018": -86.54,
+        "2019": -10.2,
+        "2020": 15.03,
+        "2021": 50.07,
+        "2022": 70.46,
+        "2023": 68.66,
+        "2024": 47.67
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 32,
+        "DAILY_DD_HALT": 4
+      },
+      "rolling_breaker_skips": 32
+    },
+    {
+      "instrument": "XAUUSD",
+      "profile": "exness-standard-cent",
+      "timeframe": "H4",
+      "strategy": "T01_lb30_atr_trail__GSR_metal_agree",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 2.0,
+      "oos_start": "2011-06-17 08:00:00+00:00",
+      "oos_end": "2024-12-31 20:00:00+00:00",
+      "rolling_halt_events": 25,
+      "sharpe": 0.5018,
+      "cagr": 0.054,
+      "total_return": 1.1229,
+      "max_drawdown": 0.3141,
+      "rolling_5d_dd": 0.0526,
+      "rolling_20d_dd": 0.0661,
+      "trades": 961,
+      "side_split": {
+        "long": {
+          "trades": 484,
+          "net_pnl_usd": 296.89
+        },
+        "short": {
+          "trades": 477,
+          "net_pnl_usd": 54.07
+        }
+      },
+      "by_year_pnl_usd": {
+        "2011": 97.13,
+        "2012": -46.35,
+        "2013": 35.85,
+        "2014": 19.28,
+        "2015": 0.58,
+        "2016": 32.87,
+        "2017": 87.63,
+        "2018": -89.89,
+        "2019": -15.89,
+        "2020": 12.44,
+        "2021": 45.08,
+        "2022": 66.07,
+        "2023": 61.13,
+        "2024": 45.07
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 32,
+        "DAILY_DD_HALT": 4
+      },
+      "rolling_breaker_skips": 32
+    }
+  ],
+  "fx_majors": [
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 1.283,
+      "cagr": 0.3696,
+      "total_return": 1.5827,
+      "max_drawdown": 0.3881,
+      "rolling_5d_dd": 0.0532,
+      "rolling_20d_dd": 0.1264,
+      "trades": 724,
+      "side_split": {
+        "long": {
+          "trades": 406,
+          "net_pnl_usd": 649.31
+        },
+        "short": {
+          "trades": 318,
+          "net_pnl_usd": 122.71
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -20.67,
+        "2022": 193.01,
+        "2023": -10.48,
+        "2024": 610.18
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 401,
+          "net_pnl_usd": 707.08,
+          "long_pnl_usd": 562.17,
+          "short_pnl_usd": 144.91
+        },
+        "GMT": {
+          "trades": 323,
+          "net_pnl_usd": 64.95,
+          "long_pnl_usd": 87.14,
+          "short_pnl_usd": -22.2
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.9347,
+      "cagr": 0.2345,
+      "total_return": 0.8879,
+      "max_drawdown": 0.4136,
+      "rolling_5d_dd": 0.0527,
+      "rolling_20d_dd": 0.1245,
+      "trades": 724,
+      "side_split": {
+        "long": {
+          "trades": 406,
+          "net_pnl_usd": 431.59
+        },
+        "short": {
+          "trades": 318,
+          "net_pnl_usd": 1.63
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -23.98,
+        "2022": 143.37,
+        "2023": -67.43,
+        "2024": 381.27
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 401,
+          "net_pnl_usd": 425.33,
+          "long_pnl_usd": 382.3,
+          "short_pnl_usd": 43.02
+        },
+        "GMT": {
+          "trades": 323,
+          "net_pnl_usd": 7.89,
+          "long_pnl_usd": 49.28,
+          "short_pnl_usd": -41.39
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.6457,
+      "cagr": 0.1403,
+      "total_return": 0.4861,
+      "max_drawdown": 0.4495,
+      "rolling_5d_dd": 0.0521,
+      "rolling_20d_dd": 0.1229,
+      "trades": 724,
+      "side_split": {
+        "long": {
+          "trades": 406,
+          "net_pnl_usd": 304.66
+        },
+        "short": {
+          "trades": 318,
+          "net_pnl_usd": -67.43
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -27.4,
+        "2022": 106.2,
+        "2023": -97.14,
+        "2024": 255.61
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 401,
+          "net_pnl_usd": 306.0,
+          "long_pnl_usd": 296.14,
+          "short_pnl_usd": 9.86
+        },
+        "GMT": {
+          "trades": 323,
+          "net_pnl_usd": -68.76,
+          "long_pnl_usd": 8.52,
+          "short_pnl_usd": -77.28
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 66,
+      "sharpe": 1.6138,
+      "cagr": 0.4423,
+      "total_return": 2.0187,
+      "max_drawdown": 0.3437,
+      "rolling_5d_dd": 0.044,
+      "rolling_20d_dd": 0.064,
+      "trades": 554,
+      "side_split": {
+        "long": {
+          "trades": 307,
+          "net_pnl_usd": 822.56
+        },
+        "short": {
+          "trades": 247,
+          "net_pnl_usd": 162.16
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -27.89,
+        "2022": 187.89,
+        "2023": 67.52,
+        "2024": 757.22
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 170
+      },
+      "rolling_breaker_skips": 170,
+      "season_split": {
+        "BST": {
+          "trades": 314,
+          "net_pnl_usd": 854.06,
+          "long_pnl_usd": 649.73,
+          "short_pnl_usd": 204.33
+        },
+        "GMT": {
+          "trades": 240,
+          "net_pnl_usd": 130.66,
+          "long_pnl_usd": 172.83,
+          "short_pnl_usd": -42.18
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 59,
+      "sharpe": 1.2778,
+      "cagr": 0.3134,
+      "total_return": 1.276,
+      "max_drawdown": 0.3344,
+      "rolling_5d_dd": 0.0527,
+      "rolling_20d_dd": 0.0681,
+      "trades": 556,
+      "side_split": {
+        "long": {
+          "trades": 308,
+          "net_pnl_usd": 565.14
+        },
+        "short": {
+          "trades": 248,
+          "net_pnl_usd": 57.42
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -27.43,
+        "2022": 146.45,
+        "2023": 12.6,
+        "2024": 490.95
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 168
+      },
+      "rolling_breaker_skips": 168,
+      "season_split": {
+        "BST": {
+          "trades": 313,
+          "net_pnl_usd": 568.65,
+          "long_pnl_usd": 455.33,
+          "short_pnl_usd": 113.32
+        },
+        "GMT": {
+          "trades": 243,
+          "net_pnl_usd": 53.91,
+          "long_pnl_usd": 109.81,
+          "short_pnl_usd": -55.9
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 75,
+      "sharpe": 1.0991,
+      "cagr": 0.2556,
+      "total_return": 0.9872,
+      "max_drawdown": 0.3892,
+      "rolling_5d_dd": 0.0521,
+      "rolling_20d_dd": 0.0679,
+      "trades": 563,
+      "side_split": {
+        "long": {
+          "trades": 316,
+          "net_pnl_usd": 451.71
+        },
+        "short": {
+          "trades": 247,
+          "net_pnl_usd": 30.08
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -30.77,
+        "2022": 164.22,
+        "2023": -12.07,
+        "2024": 360.4
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 161
+      },
+      "rolling_breaker_skips": 161,
+      "season_split": {
+        "BST": {
+          "trades": 323,
+          "net_pnl_usd": 515.46,
+          "long_pnl_usd": 413.39,
+          "short_pnl_usd": 102.07
+        },
+        "GMT": {
+          "trades": 240,
+          "net_pnl_usd": -33.67,
+          "long_pnl_usd": 38.32,
+          "short_pnl_usd": -71.99
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 1.4477,
+      "cagr": 0.4266,
+      "total_return": 1.9208,
+      "max_drawdown": 0.2843,
+      "rolling_5d_dd": 0.0533,
+      "rolling_20d_dd": 0.1263,
+      "trades": 702,
+      "side_split": {
+        "long": {
+          "trades": 393,
+          "net_pnl_usd": 755.15
+        },
+        "short": {
+          "trades": 309,
+          "net_pnl_usd": 185.46
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -33.0,
+        "2022": 77.35,
+        "2023": 147.58,
+        "2024": 748.61
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 401,
+          "net_pnl_usd": 770.89,
+          "long_pnl_usd": 597.48,
+          "short_pnl_usd": 173.42
+        },
+        "GMT": {
+          "trades": 301,
+          "net_pnl_usd": 169.72,
+          "long_pnl_usd": 157.67,
+          "short_pnl_usd": 12.04
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 1.1073,
+      "cagr": 0.2866,
+      "total_return": 1.1388,
+      "max_drawdown": 0.2858,
+      "rolling_5d_dd": 0.0527,
+      "rolling_20d_dd": 0.1242,
+      "trades": 702,
+      "side_split": {
+        "long": {
+          "trades": 393,
+          "net_pnl_usd": 506.87
+        },
+        "short": {
+          "trades": 309,
+          "net_pnl_usd": 50.94
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -33.12,
+        "2022": 47.88,
+        "2023": 64.01,
+        "2024": 479.05
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 401,
+          "net_pnl_usd": 477.63,
+          "long_pnl_usd": 407.83,
+          "short_pnl_usd": 69.8
+        },
+        "GMT": {
+          "trades": 301,
+          "net_pnl_usd": 80.18,
+          "long_pnl_usd": 99.04,
+          "short_pnl_usd": -18.86
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.8418,
+      "cagr": 0.1952,
+      "total_return": 0.7123,
+      "max_drawdown": 0.2873,
+      "rolling_5d_dd": 0.052,
+      "rolling_20d_dd": 0.1221,
+      "trades": 702,
+      "side_split": {
+        "long": {
+          "trades": 393,
+          "net_pnl_usd": 351.91
+        },
+        "short": {
+          "trades": 309,
+          "net_pnl_usd": -2.93
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -33.36,
+        "2022": 1.81,
+        "2023": 30.3,
+        "2024": 350.12
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 401,
+          "net_pnl_usd": 344.89,
+          "long_pnl_usd": 311.66,
+          "short_pnl_usd": 33.23
+        },
+        "GMT": {
+          "trades": 301,
+          "net_pnl_usd": 4.09,
+          "long_pnl_usd": 40.25,
+          "short_pnl_usd": -36.16
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 58,
+      "sharpe": 1.4791,
+      "cagr": 0.3967,
+      "total_return": 1.74,
+      "max_drawdown": 0.2055,
+      "rolling_5d_dd": 0.0396,
+      "rolling_20d_dd": 0.0656,
+      "trades": 557,
+      "side_split": {
+        "long": {
+          "trades": 314,
+          "net_pnl_usd": 624.02
+        },
+        "short": {
+          "trades": 243,
+          "net_pnl_usd": 228.04
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -33.71,
+        "2022": -2.05,
+        "2023": 149.87,
+        "2024": 737.94
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 145
+      },
+      "rolling_breaker_skips": 145,
+      "season_split": {
+        "BST": {
+          "trades": 323,
+          "net_pnl_usd": 722.17,
+          "long_pnl_usd": 535.16,
+          "short_pnl_usd": 187.01
+        },
+        "GMT": {
+          "trades": 234,
+          "net_pnl_usd": 129.89,
+          "long_pnl_usd": 88.86,
+          "short_pnl_usd": 41.03
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 58,
+      "sharpe": 1.1695,
+      "cagr": 0.2802,
+      "total_return": 1.1067,
+      "max_drawdown": 0.2128,
+      "rolling_5d_dd": 0.0392,
+      "rolling_20d_dd": 0.0651,
+      "trades": 561,
+      "side_split": {
+        "long": {
+          "trades": 315,
+          "net_pnl_usd": 441.36
+        },
+        "short": {
+          "trades": 246,
+          "net_pnl_usd": 100.7
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -33.29,
+        "2022": -13.99,
+        "2023": 97.04,
+        "2024": 492.35
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 141
+      },
+      "rolling_breaker_skips": 141,
+      "season_split": {
+        "BST": {
+          "trades": 323,
+          "net_pnl_usd": 494.9,
+          "long_pnl_usd": 383.58,
+          "short_pnl_usd": 111.33
+        },
+        "GMT": {
+          "trades": 238,
+          "net_pnl_usd": 47.16,
+          "long_pnl_usd": 57.78,
+          "short_pnl_usd": -10.62
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 66,
+      "sharpe": 1.0849,
+      "cagr": 0.2525,
+      "total_return": 0.9724,
+      "max_drawdown": 0.2205,
+      "rolling_5d_dd": 0.039,
+      "rolling_20d_dd": 0.065,
+      "trades": 571,
+      "side_split": {
+        "long": {
+          "trades": 322,
+          "net_pnl_usd": 386.89
+        },
+        "short": {
+          "trades": 249,
+          "net_pnl_usd": 89.51
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -32.93,
+        "2022": 1.75,
+        "2023": 84.31,
+        "2024": 423.24
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 131
+      },
+      "rolling_breaker_skips": 131,
+      "season_split": {
+        "BST": {
+          "trades": 332,
+          "net_pnl_usd": 471.92,
+          "long_pnl_usd": 362.34,
+          "short_pnl_usd": 109.58
+        },
+        "GMT": {
+          "trades": 239,
+          "net_pnl_usd": 4.48,
+          "long_pnl_usd": 24.55,
+          "short_pnl_usd": -20.07
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 1.2745,
+      "cagr": 0.3112,
+      "total_return": 1.2646,
+      "max_drawdown": 0.3534,
+      "rolling_5d_dd": 0.037,
+      "rolling_20d_dd": 0.1063,
+      "trades": 711,
+      "side_split": {
+        "long": {
+          "trades": 402,
+          "net_pnl_usd": 525.08
+        },
+        "short": {
+          "trades": 309,
+          "net_pnl_usd": 93.07
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -17.66,
+        "2022": 138.8,
+        "2023": 11.59,
+        "2024": 485.34
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 13
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 392,
+          "net_pnl_usd": 562.79,
+          "long_pnl_usd": 450.81,
+          "short_pnl_usd": 111.98
+        },
+        "GMT": {
+          "trades": 319,
+          "net_pnl_usd": 55.36,
+          "long_pnl_usd": 74.27,
+          "short_pnl_usd": -18.91
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.9982,
+      "cagr": 0.2212,
+      "total_return": 0.8275,
+      "max_drawdown": 0.3672,
+      "rolling_5d_dd": 0.0388,
+      "rolling_20d_dd": 0.109,
+      "trades": 704,
+      "side_split": {
+        "long": {
+          "trades": 399,
+          "net_pnl_usd": 376.63
+        },
+        "short": {
+          "trades": 305,
+          "net_pnl_usd": 28.92
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -22.04,
+        "2022": 107.25,
+        "2023": -32.35,
+        "2024": 352.74
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 20
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 387,
+          "net_pnl_usd": 384.72,
+          "long_pnl_usd": 339.23,
+          "short_pnl_usd": 45.5
+        },
+        "GMT": {
+          "trades": 317,
+          "net_pnl_usd": 20.82,
+          "long_pnl_usd": 37.4,
+          "short_pnl_usd": -16.58
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.4522,
+      "cagr": 0.0745,
+      "total_return": 0.2419,
+      "max_drawdown": 0.3879,
+      "rolling_5d_dd": 0.0417,
+      "rolling_20d_dd": 0.0956,
+      "trades": 692,
+      "side_split": {
+        "long": {
+          "trades": 393,
+          "net_pnl_usd": 197.3
+        },
+        "short": {
+          "trades": 299,
+          "net_pnl_usd": -78.81
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -24.51,
+        "2022": 73.73,
+        "2023": -85.95,
+        "2024": 155.12
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 32
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 380,
+          "net_pnl_usd": 203.78,
+          "long_pnl_usd": 208.63,
+          "short_pnl_usd": -4.86
+        },
+        "GMT": {
+          "trades": 312,
+          "net_pnl_usd": -85.29,
+          "long_pnl_usd": -11.34,
+          "short_pnl_usd": -73.96
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 56,
+      "sharpe": 1.454,
+      "cagr": 0.3461,
+      "total_return": 1.4515,
+      "max_drawdown": 0.3424,
+      "rolling_5d_dd": 0.0365,
+      "rolling_20d_dd": 0.0674,
+      "trades": 602,
+      "side_split": {
+        "long": {
+          "trades": 335,
+          "net_pnl_usd": 630.91
+        },
+        "short": {
+          "trades": 267,
+          "net_pnl_usd": 78.6
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -28.7,
+        "2022": 167.59,
+        "2023": 13.19,
+        "2024": 557.4
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 113,
+        "MIN_LOT_EXCEEDS_BUDGET": 9
+      },
+      "rolling_breaker_skips": 113,
+      "season_split": {
+        "BST": {
+          "trades": 347,
+          "net_pnl_usd": 643.98,
+          "long_pnl_usd": 518.45,
+          "short_pnl_usd": 125.53
+        },
+        "GMT": {
+          "trades": 255,
+          "net_pnl_usd": 65.53,
+          "long_pnl_usd": 112.46,
+          "short_pnl_usd": -46.93
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 48,
+      "sharpe": 1.1683,
+      "cagr": 0.2529,
+      "total_return": 0.9744,
+      "max_drawdown": 0.3415,
+      "rolling_5d_dd": 0.0371,
+      "rolling_20d_dd": 0.0669,
+      "trades": 614,
+      "side_split": {
+        "long": {
+          "trades": 344,
+          "net_pnl_usd": 465.35
+        },
+        "short": {
+          "trades": 270,
+          "net_pnl_usd": 12.18
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -29.77,
+        "2022": 135.37,
+        "2023": -11.56,
+        "2024": 383.5
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 96,
+        "MIN_LOT_EXCEEDS_BUDGET": 14
+      },
+      "rolling_breaker_skips": 96,
+      "season_split": {
+        "BST": {
+          "trades": 353,
+          "net_pnl_usd": 469.87,
+          "long_pnl_usd": 406.19,
+          "short_pnl_usd": 63.68
+        },
+        "GMT": {
+          "trades": 261,
+          "net_pnl_usd": 7.65,
+          "long_pnl_usd": 59.15,
+          "short_pnl_usd": -51.5
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 38,
+      "sharpe": 0.8003,
+      "cagr": 0.1489,
+      "total_return": 0.5199,
+      "max_drawdown": 0.3448,
+      "rolling_5d_dd": 0.0399,
+      "rolling_20d_dd": 0.0624,
+      "trades": 611,
+      "side_split": {
+        "long": {
+          "trades": 338,
+          "net_pnl_usd": 308.89
+        },
+        "short": {
+          "trades": 273,
+          "net_pnl_usd": -54.28
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -28.34,
+        "2022": 99.38,
+        "2023": -52.2,
+        "2024": 235.89
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 88,
+        "MIN_LOT_EXCEEDS_BUDGET": 25
+      },
+      "rolling_breaker_skips": 88,
+      "season_split": {
+        "BST": {
+          "trades": 355,
+          "net_pnl_usd": 297.6,
+          "long_pnl_usd": 270.82,
+          "short_pnl_usd": 26.79
+        },
+        "GMT": {
+          "trades": 256,
+          "net_pnl_usd": -42.99,
+          "long_pnl_usd": 38.08,
+          "short_pnl_usd": -81.06
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 1.3595,
+      "cagr": 0.3292,
+      "total_return": 1.3597,
+      "max_drawdown": 0.2575,
+      "rolling_5d_dd": 0.0421,
+      "rolling_20d_dd": 0.1122,
+      "trades": 682,
+      "side_split": {
+        "long": {
+          "trades": 383,
+          "net_pnl_usd": 570.88
+        },
+        "short": {
+          "trades": 299,
+          "net_pnl_usd": 97.04
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -30.64,
+        "2022": 26.31,
+        "2023": 108.07,
+        "2024": 564.13
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 20
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 389,
+          "net_pnl_usd": 564.5,
+          "long_pnl_usd": 451.3,
+          "short_pnl_usd": 113.2
+        },
+        "GMT": {
+          "trades": 293,
+          "net_pnl_usd": 103.43,
+          "long_pnl_usd": 119.59,
+          "short_pnl_usd": -16.16
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 1.0807,
+      "cagr": 0.2366,
+      "total_return": 0.8978,
+      "max_drawdown": 0.2551,
+      "rolling_5d_dd": 0.0438,
+      "rolling_20d_dd": 0.1067,
+      "trades": 678,
+      "side_split": {
+        "long": {
+          "trades": 382,
+          "net_pnl_usd": 414.23
+        },
+        "short": {
+          "trades": 296,
+          "net_pnl_usd": 26.48
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -31.09,
+        "2022": 21.72,
+        "2023": 48.24,
+        "2024": 401.88
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 24
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 386,
+          "net_pnl_usd": 379.18,
+          "long_pnl_usd": 334.52,
+          "short_pnl_usd": 44.66
+        },
+        "GMT": {
+          "trades": 292,
+          "net_pnl_usd": 61.53,
+          "long_pnl_usd": 79.71,
+          "short_pnl_usd": -18.18
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.7516,
+      "cagr": 0.1401,
+      "total_return": 0.4851,
+      "max_drawdown": 0.2569,
+      "rolling_5d_dd": 0.0424,
+      "rolling_20d_dd": 0.1052,
+      "trades": 672,
+      "side_split": {
+        "long": {
+          "trades": 379,
+          "net_pnl_usd": 258.97
+        },
+        "short": {
+          "trades": 293,
+          "net_pnl_usd": -21.04
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -27.25,
+        "2022": -10.69,
+        "2023": 40.8,
+        "2024": 235.09
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 30
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 383,
+          "net_pnl_usd": 242.22,
+          "long_pnl_usd": 232.82,
+          "short_pnl_usd": 9.4
+        },
+        "GMT": {
+          "trades": 289,
+          "net_pnl_usd": -4.29,
+          "long_pnl_usd": 26.15,
+          "short_pnl_usd": -30.44
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 50,
+      "sharpe": 1.3699,
+      "cagr": 0.3226,
+      "total_return": 1.3246,
+      "max_drawdown": 0.2093,
+      "rolling_5d_dd": 0.0405,
+      "rolling_20d_dd": 0.0631,
+      "trades": 591,
+      "side_split": {
+        "long": {
+          "trades": 338,
+          "net_pnl_usd": 505.95
+        },
+        "short": {
+          "trades": 253,
+          "net_pnl_usd": 144.73
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -30.64,
+        "2022": -5.84,
+        "2023": 123.53,
+        "2024": 563.58
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 91,
+        "MIN_LOT_EXCEEDS_BUDGET": 20
+      },
+      "rolling_breaker_skips": 91,
+      "season_split": {
+        "BST": {
+          "trades": 353,
+          "net_pnl_usd": 630.26,
+          "long_pnl_usd": 467.82,
+          "short_pnl_usd": 162.44
+        },
+        "GMT": {
+          "trades": 238,
+          "net_pnl_usd": 20.41,
+          "long_pnl_usd": 38.13,
+          "short_pnl_usd": -17.71
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 29,
+      "sharpe": 1.138,
+      "cagr": 0.2394,
+      "total_return": 0.9109,
+      "max_drawdown": 0.2195,
+      "rolling_5d_dd": 0.0405,
+      "rolling_20d_dd": 0.0684,
+      "trades": 606,
+      "side_split": {
+        "long": {
+          "trades": 345,
+          "net_pnl_usd": 380.96
+        },
+        "short": {
+          "trades": 261,
+          "net_pnl_usd": 66.16
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -31.09,
+        "2022": 11.4,
+        "2023": 70.81,
+        "2024": 396.06
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 75,
+        "MIN_LOT_EXCEEDS_BUDGET": 21
+      },
+      "rolling_breaker_skips": 75,
+      "season_split": {
+        "BST": {
+          "trades": 352,
+          "net_pnl_usd": 438.27,
+          "long_pnl_usd": 347.85,
+          "short_pnl_usd": 90.42
+        },
+        "GMT": {
+          "trades": 254,
+          "net_pnl_usd": 8.85,
+          "long_pnl_usd": 33.11,
+          "short_pnl_usd": -24.26
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBLON_7_8_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 33,
+      "sharpe": 0.8346,
+      "cagr": 0.1544,
+      "total_return": 0.5419,
+      "max_drawdown": 0.2079,
+      "rolling_5d_dd": 0.044,
+      "rolling_20d_dd": 0.0617,
+      "trades": 623,
+      "side_split": {
+        "long": {
+          "trades": 352,
+          "net_pnl_usd": 276.23
+        },
+        "short": {
+          "trades": 271,
+          "net_pnl_usd": -10.44
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -27.25,
+        "2022": -15.36,
+        "2023": 37.92,
+        "2024": 270.51
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 26,
+        "ROLLING_20D_DD_HALT": 53
+      },
+      "rolling_breaker_skips": 53,
+      "season_split": {
+        "BST": {
+          "trades": 366,
+          "net_pnl_usd": 300.45,
+          "long_pnl_usd": 264.97,
+          "short_pnl_usd": 35.48
+        },
+        "GMT": {
+          "trades": 257,
+          "net_pnl_usd": -34.66,
+          "long_pnl_usd": 11.26,
+          "short_pnl_usd": -45.91
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.4769,
+      "cagr": 0.0638,
+      "total_return": 0.2053,
+      "max_drawdown": 0.185,
+      "rolling_5d_dd": 0.0419,
+      "rolling_20d_dd": 0.0751,
+      "trades": 583,
+      "side_split": {
+        "long": {
+          "trades": 336,
+          "net_pnl_usd": 151.08
+        },
+        "short": {
+          "trades": 247,
+          "net_pnl_usd": -50.43
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -18.33,
+        "2022": 86.21,
+        "2023": -35.14,
+        "2024": 68.0
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 335,
+          "net_pnl_usd": -17.81,
+          "long_pnl_usd": 54.13,
+          "short_pnl_usd": -71.95
+        },
+        "GMT": {
+          "trades": 248,
+          "net_pnl_usd": 118.46,
+          "long_pnl_usd": 96.95,
+          "short_pnl_usd": 21.51
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.2366,
+      "cagr": 0.0247,
+      "total_return": 0.0763,
+      "max_drawdown": 0.2081,
+      "rolling_5d_dd": 0.0377,
+      "rolling_20d_dd": 0.0742,
+      "trades": 583,
+      "side_split": {
+        "long": {
+          "trades": 336,
+          "net_pnl_usd": 100.4
+        },
+        "short": {
+          "trades": 247,
+          "net_pnl_usd": -63.01
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -19.3,
+        "2022": 69.8,
+        "2023": -59.05,
+        "2024": 45.98
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 335,
+          "net_pnl_usd": -39.48,
+          "long_pnl_usd": 36.0,
+          "short_pnl_usd": -75.47
+        },
+        "GMT": {
+          "trades": 248,
+          "net_pnl_usd": 76.87,
+          "long_pnl_usd": 64.4,
+          "short_pnl_usd": 12.47
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.0447,
+      "cagr": -0.0043,
+      "total_return": -0.0129,
+      "max_drawdown": 0.2386,
+      "rolling_5d_dd": 0.0375,
+      "rolling_20d_dd": 0.0738,
+      "trades": 583,
+      "side_split": {
+        "long": {
+          "trades": 336,
+          "net_pnl_usd": 69.62
+        },
+        "short": {
+          "trades": 247,
+          "net_pnl_usd": -75.95
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -20.18,
+        "2022": 51.79,
+        "2023": -68.17,
+        "2024": 30.2
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 335,
+          "net_pnl_usd": -58.57,
+          "long_pnl_usd": 21.32,
+          "short_pnl_usd": -79.89
+        },
+        "GMT": {
+          "trades": 248,
+          "net_pnl_usd": 52.24,
+          "long_pnl_usd": 48.3,
+          "short_pnl_usd": 3.94
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 29,
+      "sharpe": 0.3722,
+      "cagr": 0.046,
+      "total_return": 0.1452,
+      "max_drawdown": 0.1752,
+      "rolling_5d_dd": 0.0419,
+      "rolling_20d_dd": 0.066,
+      "trades": 550,
+      "side_split": {
+        "long": {
+          "trades": 315,
+          "net_pnl_usd": 104.67
+        },
+        "short": {
+          "trades": 235,
+          "net_pnl_usd": -33.47
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -31.72,
+        "2022": 77.02,
+        "2023": -26.18,
+        "2024": 52.05
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 33
+      },
+      "rolling_breaker_skips": 33,
+      "season_split": {
+        "BST": {
+          "trades": 308,
+          "net_pnl_usd": -33.04,
+          "long_pnl_usd": 24.69,
+          "short_pnl_usd": -57.73
+        },
+        "GMT": {
+          "trades": 242,
+          "net_pnl_usd": 104.23,
+          "long_pnl_usd": 79.98,
+          "short_pnl_usd": 24.26
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 25,
+      "sharpe": 0.1432,
+      "cagr": 0.0103,
+      "total_return": 0.0315,
+      "max_drawdown": 0.2015,
+      "rolling_5d_dd": 0.0376,
+      "rolling_20d_dd": 0.0619,
+      "trades": 550,
+      "side_split": {
+        "long": {
+          "trades": 315,
+          "net_pnl_usd": 61.67
+        },
+        "short": {
+          "trades": 235,
+          "net_pnl_usd": -46.24
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -31.08,
+        "2022": 61.8,
+        "2023": -49.42,
+        "2024": 34.14
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 33
+      },
+      "rolling_breaker_skips": 33,
+      "season_split": {
+        "BST": {
+          "trades": 308,
+          "net_pnl_usd": -50.69,
+          "long_pnl_usd": 11.28,
+          "short_pnl_usd": -61.97
+        },
+        "GMT": {
+          "trades": 242,
+          "net_pnl_usd": 66.12,
+          "long_pnl_usd": 50.39,
+          "short_pnl_usd": 15.73
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 30,
+      "sharpe": -0.0332,
+      "cagr": -0.0152,
+      "total_return": -0.045,
+      "max_drawdown": 0.2289,
+      "rolling_5d_dd": 0.0375,
+      "rolling_20d_dd": 0.0618,
+      "trades": 551,
+      "side_split": {
+        "long": {
+          "trades": 316,
+          "net_pnl_usd": 37.07
+        },
+        "short": {
+          "trades": 235,
+          "net_pnl_usd": -59.14
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -30.33,
+        "2022": 45.41,
+        "2023": -58.18,
+        "2024": 21.01
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 32
+      },
+      "rolling_breaker_skips": 32,
+      "season_split": {
+        "BST": {
+          "trades": 308,
+          "net_pnl_usd": -66.42,
+          "long_pnl_usd": 0.27,
+          "short_pnl_usd": -66.69
+        },
+        "GMT": {
+          "trades": 243,
+          "net_pnl_usd": 44.35,
+          "long_pnl_usd": 36.8,
+          "short_pnl_usd": 7.55
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.4769,
+      "cagr": 0.0638,
+      "total_return": 0.2053,
+      "max_drawdown": 0.185,
+      "rolling_5d_dd": 0.0419,
+      "rolling_20d_dd": 0.0751,
+      "trades": 583,
+      "side_split": {
+        "long": {
+          "trades": 336,
+          "net_pnl_usd": 151.08
+        },
+        "short": {
+          "trades": 247,
+          "net_pnl_usd": -50.43
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -18.33,
+        "2022": 86.21,
+        "2023": -35.14,
+        "2024": 68.0
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 335,
+          "net_pnl_usd": -17.81,
+          "long_pnl_usd": 54.13,
+          "short_pnl_usd": -71.95
+        },
+        "GMT": {
+          "trades": 248,
+          "net_pnl_usd": 118.46,
+          "long_pnl_usd": 96.95,
+          "short_pnl_usd": 21.51
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.2366,
+      "cagr": 0.0247,
+      "total_return": 0.0763,
+      "max_drawdown": 0.2081,
+      "rolling_5d_dd": 0.0377,
+      "rolling_20d_dd": 0.0742,
+      "trades": 583,
+      "side_split": {
+        "long": {
+          "trades": 336,
+          "net_pnl_usd": 100.4
+        },
+        "short": {
+          "trades": 247,
+          "net_pnl_usd": -63.01
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -19.3,
+        "2022": 69.8,
+        "2023": -59.05,
+        "2024": 45.98
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 335,
+          "net_pnl_usd": -39.48,
+          "long_pnl_usd": 36.0,
+          "short_pnl_usd": -75.47
+        },
+        "GMT": {
+          "trades": 248,
+          "net_pnl_usd": 76.87,
+          "long_pnl_usd": 64.4,
+          "short_pnl_usd": 12.47
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.0447,
+      "cagr": -0.0043,
+      "total_return": -0.0129,
+      "max_drawdown": 0.2386,
+      "rolling_5d_dd": 0.0375,
+      "rolling_20d_dd": 0.0738,
+      "trades": 583,
+      "side_split": {
+        "long": {
+          "trades": 336,
+          "net_pnl_usd": 69.62
+        },
+        "short": {
+          "trades": 247,
+          "net_pnl_usd": -75.95
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -20.18,
+        "2022": 51.79,
+        "2023": -68.17,
+        "2024": 30.2
+      },
+      "skips": {},
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 335,
+          "net_pnl_usd": -58.57,
+          "long_pnl_usd": 21.32,
+          "short_pnl_usd": -79.89
+        },
+        "GMT": {
+          "trades": 248,
+          "net_pnl_usd": 52.24,
+          "long_pnl_usd": 48.3,
+          "short_pnl_usd": 3.94
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 29,
+      "sharpe": 0.3722,
+      "cagr": 0.046,
+      "total_return": 0.1452,
+      "max_drawdown": 0.1752,
+      "rolling_5d_dd": 0.0419,
+      "rolling_20d_dd": 0.066,
+      "trades": 550,
+      "side_split": {
+        "long": {
+          "trades": 315,
+          "net_pnl_usd": 104.67
+        },
+        "short": {
+          "trades": 235,
+          "net_pnl_usd": -33.47
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -31.72,
+        "2022": 77.02,
+        "2023": -26.18,
+        "2024": 52.05
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 33
+      },
+      "rolling_breaker_skips": 33,
+      "season_split": {
+        "BST": {
+          "trades": 308,
+          "net_pnl_usd": -33.04,
+          "long_pnl_usd": 24.69,
+          "short_pnl_usd": -57.73
+        },
+        "GMT": {
+          "trades": 242,
+          "net_pnl_usd": 104.23,
+          "long_pnl_usd": 79.98,
+          "short_pnl_usd": 24.26
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 25,
+      "sharpe": 0.1432,
+      "cagr": 0.0103,
+      "total_return": 0.0315,
+      "max_drawdown": 0.2015,
+      "rolling_5d_dd": 0.0376,
+      "rolling_20d_dd": 0.0619,
+      "trades": 550,
+      "side_split": {
+        "long": {
+          "trades": 315,
+          "net_pnl_usd": 61.67
+        },
+        "short": {
+          "trades": 235,
+          "net_pnl_usd": -46.24
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -31.08,
+        "2022": 61.8,
+        "2023": -49.42,
+        "2024": 34.14
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 33
+      },
+      "rolling_breaker_skips": 33,
+      "season_split": {
+        "BST": {
+          "trades": 308,
+          "net_pnl_usd": -50.69,
+          "long_pnl_usd": 11.28,
+          "short_pnl_usd": -61.97
+        },
+        "GMT": {
+          "trades": 242,
+          "net_pnl_usd": 66.12,
+          "long_pnl_usd": 50.39,
+          "short_pnl_usd": 15.73
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard-cent",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 30,
+      "sharpe": -0.0332,
+      "cagr": -0.0152,
+      "total_return": -0.045,
+      "max_drawdown": 0.2289,
+      "rolling_5d_dd": 0.0375,
+      "rolling_20d_dd": 0.0618,
+      "trades": 551,
+      "side_split": {
+        "long": {
+          "trades": 316,
+          "net_pnl_usd": 37.07
+        },
+        "short": {
+          "trades": 235,
+          "net_pnl_usd": -59.14
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -30.33,
+        "2022": 45.41,
+        "2023": -58.18,
+        "2024": 21.01
+      },
+      "skips": {
+        "ROLLING_20D_DD_HALT": 32
+      },
+      "rolling_breaker_skips": 32,
+      "season_split": {
+        "BST": {
+          "trades": 308,
+          "net_pnl_usd": -66.42,
+          "long_pnl_usd": 0.27,
+          "short_pnl_usd": -66.69
+        },
+        "GMT": {
+          "trades": 243,
+          "net_pnl_usd": 44.35,
+          "long_pnl_usd": 36.8,
+          "short_pnl_usd": 7.55
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.707,
+      "cagr": 0.0793,
+      "total_return": 0.2587,
+      "max_drawdown": 0.1254,
+      "rolling_5d_dd": 0.0369,
+      "rolling_20d_dd": 0.0561,
+      "trades": 464,
+      "side_split": {
+        "long": {
+          "trades": 271,
+          "net_pnl_usd": 137.49
+        },
+        "short": {
+          "trades": 193,
+          "net_pnl_usd": -9.82
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -13.49,
+        "2022": 74.43,
+        "2023": -16.05,
+        "2024": 82.73
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 119
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 266,
+          "net_pnl_usd": 30.95,
+          "long_pnl_usd": 72.42,
+          "short_pnl_usd": -41.47
+        },
+        "GMT": {
+          "trades": 198,
+          "net_pnl_usd": 96.73,
+          "long_pnl_usd": 65.07,
+          "short_pnl_usd": 31.66
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.6002,
+      "cagr": 0.064,
+      "total_return": 0.2059,
+      "max_drawdown": 0.1023,
+      "rolling_5d_dd": 0.0273,
+      "rolling_20d_dd": 0.056,
+      "trades": 461,
+      "side_split": {
+        "long": {
+          "trades": 269,
+          "net_pnl_usd": 101.11
+        },
+        "short": {
+          "trades": 192,
+          "net_pnl_usd": 0.43
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -13.84,
+        "2022": 70.09,
+        "2023": -20.44,
+        "2024": 65.74
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 122
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 263,
+          "net_pnl_usd": 33.85,
+          "long_pnl_usd": 61.79,
+          "short_pnl_usd": -27.94
+        },
+        "GMT": {
+          "trades": 198,
+          "net_pnl_usd": 67.69,
+          "long_pnl_usd": 39.33,
+          "short_pnl_usd": 28.37
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "off",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.4996,
+      "cagr": 0.0499,
+      "total_return": 0.1582,
+      "max_drawdown": 0.1233,
+      "rolling_5d_dd": 0.0247,
+      "rolling_20d_dd": 0.0557,
+      "trades": 433,
+      "side_split": {
+        "long": {
+          "trades": 254,
+          "net_pnl_usd": 75.97
+        },
+        "short": {
+          "trades": 179,
+          "net_pnl_usd": 2.0
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -19.05,
+        "2022": 64.89,
+        "2023": -39.93,
+        "2024": 72.06
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 150
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 244,
+          "net_pnl_usd": 29.55,
+          "long_pnl_usd": 58.71,
+          "short_pnl_usd": -29.16
+        },
+        "GMT": {
+          "trades": 189,
+          "net_pnl_usd": 48.42,
+          "long_pnl_usd": 17.25,
+          "short_pnl_usd": 31.16
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 1,
+      "sharpe": 0.707,
+      "cagr": 0.0793,
+      "total_return": 0.2587,
+      "max_drawdown": 0.1254,
+      "rolling_5d_dd": 0.0369,
+      "rolling_20d_dd": 0.0561,
+      "trades": 464,
+      "side_split": {
+        "long": {
+          "trades": 271,
+          "net_pnl_usd": 137.49
+        },
+        "short": {
+          "trades": 193,
+          "net_pnl_usd": -9.82
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -13.49,
+        "2022": 74.43,
+        "2023": -16.05,
+        "2024": 82.73
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 119
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 266,
+          "net_pnl_usd": 30.95,
+          "long_pnl_usd": 72.42,
+          "short_pnl_usd": -41.47
+        },
+        "GMT": {
+          "trades": 198,
+          "net_pnl_usd": 96.73,
+          "long_pnl_usd": 65.07,
+          "short_pnl_usd": 31.66
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 4,
+      "sharpe": 0.6002,
+      "cagr": 0.064,
+      "total_return": 0.2059,
+      "max_drawdown": 0.1023,
+      "rolling_5d_dd": 0.0273,
+      "rolling_20d_dd": 0.056,
+      "trades": 461,
+      "side_split": {
+        "long": {
+          "trades": 269,
+          "net_pnl_usd": 101.11
+        },
+        "short": {
+          "trades": 192,
+          "net_pnl_usd": 0.43
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -13.84,
+        "2022": 70.09,
+        "2023": -20.44,
+        "2024": 65.74
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 122
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 263,
+          "net_pnl_usd": 33.85,
+          "long_pnl_usd": 61.79,
+          "short_pnl_usd": -27.94
+        },
+        "GMT": {
+          "trades": 198,
+          "net_pnl_usd": 67.69,
+          "long_pnl_usd": 39.33,
+          "short_pnl_usd": 28.37
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "original",
+      "breaker": "20d_6pct",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 2,
+      "sharpe": 0.4996,
+      "cagr": 0.0499,
+      "total_return": 0.1582,
+      "max_drawdown": 0.1233,
+      "rolling_5d_dd": 0.0247,
+      "rolling_20d_dd": 0.0557,
+      "trades": 433,
+      "side_split": {
+        "long": {
+          "trades": 254,
+          "net_pnl_usd": 75.97
+        },
+        "short": {
+          "trades": 179,
+          "net_pnl_usd": 2.0
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -19.05,
+        "2022": 64.89,
+        "2023": -39.93,
+        "2024": 72.06
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 150
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 244,
+          "net_pnl_usd": 29.55,
+          "long_pnl_usd": 58.71,
+          "short_pnl_usd": -29.16
+        },
+        "GMT": {
+          "trades": 189,
+          "net_pnl_usd": 48.42,
+          "long_pnl_usd": 17.25,
+          "short_pnl_usd": 31.16
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.707,
+      "cagr": 0.0793,
+      "total_return": 0.2587,
+      "max_drawdown": 0.1254,
+      "rolling_5d_dd": 0.0369,
+      "rolling_20d_dd": 0.0561,
+      "trades": 464,
+      "side_split": {
+        "long": {
+          "trades": 271,
+          "net_pnl_usd": 137.49
+        },
+        "short": {
+          "trades": 193,
+          "net_pnl_usd": -9.82
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -13.49,
+        "2022": 74.43,
+        "2023": -16.05,
+        "2024": 82.73
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 119
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 266,
+          "net_pnl_usd": 30.95,
+          "long_pnl_usd": 72.42,
+          "short_pnl_usd": -41.47
+        },
+        "GMT": {
+          "trades": 198,
+          "net_pnl_usd": 96.73,
+          "long_pnl_usd": 65.07,
+          "short_pnl_usd": 31.66
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.6002,
+      "cagr": 0.064,
+      "total_return": 0.2059,
+      "max_drawdown": 0.1023,
+      "rolling_5d_dd": 0.0273,
+      "rolling_20d_dd": 0.056,
+      "trades": 461,
+      "side_split": {
+        "long": {
+          "trades": 269,
+          "net_pnl_usd": 101.11
+        },
+        "short": {
+          "trades": 192,
+          "net_pnl_usd": 0.43
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -13.84,
+        "2022": 70.09,
+        "2023": -20.44,
+        "2024": 65.74
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 122
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 263,
+          "net_pnl_usd": 33.85,
+          "long_pnl_usd": 61.79,
+          "short_pnl_usd": -27.94
+        },
+        "GMT": {
+          "trades": 198,
+          "net_pnl_usd": 67.69,
+          "long_pnl_usd": 39.33,
+          "short_pnl_usd": 28.37
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "off",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 0,
+      "sharpe": 0.4996,
+      "cagr": 0.0499,
+      "total_return": 0.1582,
+      "max_drawdown": 0.1233,
+      "rolling_5d_dd": 0.0247,
+      "rolling_20d_dd": 0.0557,
+      "trades": 433,
+      "side_split": {
+        "long": {
+          "trades": 254,
+          "net_pnl_usd": 75.97
+        },
+        "short": {
+          "trades": 179,
+          "net_pnl_usd": 2.0
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -19.05,
+        "2022": 64.89,
+        "2023": -39.93,
+        "2024": 72.06
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 150
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 244,
+          "net_pnl_usd": 29.55,
+          "long_pnl_usd": 58.71,
+          "short_pnl_usd": -29.16
+        },
+        "GMT": {
+          "trades": 189,
+          "net_pnl_usd": 48.42,
+          "long_pnl_usd": 17.25,
+          "short_pnl_usd": 31.16
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 1,
+      "sharpe": 0.707,
+      "cagr": 0.0793,
+      "total_return": 0.2587,
+      "max_drawdown": 0.1254,
+      "rolling_5d_dd": 0.0369,
+      "rolling_20d_dd": 0.0561,
+      "trades": 464,
+      "side_split": {
+        "long": {
+          "trades": 271,
+          "net_pnl_usd": 137.49
+        },
+        "short": {
+          "trades": 193,
+          "net_pnl_usd": -9.82
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -13.49,
+        "2022": 74.43,
+        "2023": -16.05,
+        "2024": 82.73
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 119
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 266,
+          "net_pnl_usd": 30.95,
+          "long_pnl_usd": 72.42,
+          "short_pnl_usd": -41.47
+        },
+        "GMT": {
+          "trades": 198,
+          "net_pnl_usd": 96.73,
+          "long_pnl_usd": 65.07,
+          "short_pnl_usd": 31.66
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 1.5,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 4,
+      "sharpe": 0.6002,
+      "cagr": 0.064,
+      "total_return": 0.2059,
+      "max_drawdown": 0.1023,
+      "rolling_5d_dd": 0.0273,
+      "rolling_20d_dd": 0.056,
+      "trades": 461,
+      "side_split": {
+        "long": {
+          "trades": 269,
+          "net_pnl_usd": 101.11
+        },
+        "short": {
+          "trades": 192,
+          "net_pnl_usd": 0.43
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -13.84,
+        "2022": 70.09,
+        "2023": -20.44,
+        "2024": 65.74
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 122
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 263,
+          "net_pnl_usd": 33.85,
+          "long_pnl_usd": 61.79,
+          "short_pnl_usd": -27.94
+        },
+        "GMT": {
+          "trades": 198,
+          "net_pnl_usd": 67.69,
+          "long_pnl_usd": 39.33,
+          "short_pnl_usd": 28.37
+        }
+      }
+    },
+    {
+      "instrument": "USDJPY",
+      "profile": "exness-standard",
+      "timeframe": "M15",
+      "strategy": "ORBASIA_0_6_time_stop",
+      "version": "fixed",
+      "breaker": "20d_6pct",
+      "cost_mult": 2.0,
+      "oos_start": "2021-12-10",
+      "oos_end": "2024-12-31",
+      "rolling_halt_events": 2,
+      "sharpe": 0.4996,
+      "cagr": 0.0499,
+      "total_return": 0.1582,
+      "max_drawdown": 0.1233,
+      "rolling_5d_dd": 0.0247,
+      "rolling_20d_dd": 0.0557,
+      "trades": 433,
+      "side_split": {
+        "long": {
+          "trades": 254,
+          "net_pnl_usd": 75.97
+        },
+        "short": {
+          "trades": 179,
+          "net_pnl_usd": 2.0
+        }
+      },
+      "by_year_pnl_usd": {
+        "2021": -19.05,
+        "2022": 64.89,
+        "2023": -39.93,
+        "2024": 72.06
+      },
+      "skips": {
+        "MIN_LOT_EXCEEDS_BUDGET": 150
+      },
+      "rolling_breaker_skips": 0,
+      "season_split": {
+        "BST": {
+          "trades": 244,
+          "net_pnl_usd": 29.55,
+          "long_pnl_usd": 58.71,
+          "short_pnl_usd": -29.16
+        },
+        "GMT": {
+          "trades": 189,
+          "net_pnl_usd": 48.42,
+          "long_pnl_usd": 17.25,
+          "short_pnl_usd": 31.16
+        }
+      }
+    }
+  ]
+}
