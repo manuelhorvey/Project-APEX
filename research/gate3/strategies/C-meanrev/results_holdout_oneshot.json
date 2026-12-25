@@ -1,0 +1,1340 @@
+{
+  "holdout_start_utc": "2025-01-01T00:00:00Z",
+  "evaluated_once": true,
+  "R04": {
+    "R04_D1": {
+      "exness-standard": {
+        "run_id": "e88490c2",
+        "strategy": "R04_FX_COINT_PAIRS",
+        "profile": "exness-standard",
+        "timeframe": "D1",
+        "params": {
+          "coint_window": 120,
+          "z_entry": 2.5,
+          "z_exit": 0.25,
+          "adf_crit": -3.04,
+          "max_hold_bars": 30,
+          "stop_atr_mult": 2.0,
+          "recalc_every": 1,
+          "n_pairs": 6
+        },
+        "metrics": {
+          "n_bars": 486,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 500.0,
+          "total_return": 0.0,
+          "cagr": 0.0,
+          "annual_vol": 0.0,
+          "sharpe": 0.0,
+          "sortino": 0.0,
+          "calmar": 0.0,
+          "max_drawdown": 0.0,
+          "recovery_factor": 0.0,
+          "profit_factor": 0.0,
+          "expectancy_usd": 0.0,
+          "win_rate": 0.0,
+          "avg_win_usd": 0.0,
+          "avg_loss_usd": 0.0,
+          "turnover_trades_per_year": 0.0,
+          "exposure": 0.0,
+          "skewness": 0.0,
+          "excess_kurtosis": 0.0,
+          "trade_count": 0,
+          "total_costs_usd": 0.0,
+          "total_swap_usd": 0.0,
+          "halt_bars": 0,
+          "skipped_total": 0,
+          "skipped_by_reason": {}
+        },
+        "gross_pnl_usd": 0,
+        "cost_usd": 0,
+        "swap_usd": 0,
+        "net_pnl_usd": 0,
+        "skip_counts": {},
+        "total_skipped": 0
+      },
+      "exness-standard-cent": {
+        "run_id": "b64ac83e",
+        "strategy": "R04_FX_COINT_PAIRS",
+        "profile": "exness-standard-cent",
+        "timeframe": "D1",
+        "params": {
+          "coint_window": 120,
+          "z_entry": 2.5,
+          "z_exit": 0.25,
+          "adf_crit": -3.04,
+          "max_hold_bars": 30,
+          "stop_atr_mult": 2.0,
+          "recalc_every": 1,
+          "n_pairs": 6
+        },
+        "metrics": {
+          "n_bars": 486,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 500.0,
+          "total_return": 0.0,
+          "cagr": 0.0,
+          "annual_vol": 0.0,
+          "sharpe": 0.0,
+          "sortino": 0.0,
+          "calmar": 0.0,
+          "max_drawdown": 0.0,
+          "recovery_factor": 0.0,
+          "profit_factor": 0.0,
+          "expectancy_usd": 0.0,
+          "win_rate": 0.0,
+          "avg_win_usd": 0.0,
+          "avg_loss_usd": 0.0,
+          "turnover_trades_per_year": 0.0,
+          "exposure": 0.0,
+          "skewness": 0.0,
+          "excess_kurtosis": 0.0,
+          "trade_count": 0,
+          "total_costs_usd": 0.0,
+          "total_swap_usd": 0.0,
+          "halt_bars": 0,
+          "skipped_total": 0,
+          "skipped_by_reason": {}
+        },
+        "gross_pnl_usd": 0,
+        "cost_usd": 0,
+        "swap_usd": 0,
+        "net_pnl_usd": 0,
+        "skip_counts": {},
+        "total_skipped": 0
+      }
+    },
+    "R04_H4": {
+      "exness-standard": {
+        "run_id": "2cd746a2",
+        "strategy": "R04_FX_COINT_PAIRS",
+        "profile": "exness-standard",
+        "timeframe": "H4",
+        "params": {
+          "coint_window": 400,
+          "z_entry": 2.0,
+          "z_exit": 0.25,
+          "adf_crit": -3.04,
+          "max_hold_bars": 60,
+          "stop_atr_mult": 2.0,
+          "recalc_every": 6,
+          "n_pairs": 6
+        },
+        "metrics": {
+          "n_bars": 3012,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 500.0,
+          "total_return": 0.0,
+          "cagr": 0.0,
+          "annual_vol": 0.0,
+          "sharpe": 0.0,
+          "sortino": 0.0,
+          "calmar": 0.0,
+          "max_drawdown": 0.0,
+          "recovery_factor": 0.0,
+          "profit_factor": 0.0,
+          "expectancy_usd": 0.0,
+          "win_rate": 0.0,
+          "avg_win_usd": 0.0,
+          "avg_loss_usd": 0.0,
+          "turnover_trades_per_year": 0.0,
+          "exposure": 0.0,
+          "skewness": 0.0,
+          "excess_kurtosis": 0.0,
+          "trade_count": 0,
+          "total_costs_usd": 0.0,
+          "total_swap_usd": 0.0,
+          "halt_bars": 0,
+          "skipped_total": 50,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 32,
+            "MISSING_FX_RATE": 18
+          }
+        },
+        "gross_pnl_usd": 0,
+        "cost_usd": 0,
+        "swap_usd": 0,
+        "net_pnl_usd": 0,
+        "skip_counts": {
+          "MIN_LOT_EXCEEDS_BUDGET": 32,
+          "MISSING_FX_RATE": 18
+        },
+        "total_skipped": 50
+      },
+      "exness-standard-cent": {
+        "run_id": "09f7b115",
+        "strategy": "R04_FX_COINT_PAIRS",
+        "profile": "exness-standard-cent",
+        "timeframe": "H4",
+        "params": {
+          "coint_window": 400,
+          "z_entry": 2.0,
+          "z_exit": 0.25,
+          "adf_crit": -3.04,
+          "max_hold_bars": 60,
+          "stop_atr_mult": 2.0,
+          "recalc_every": 6,
+          "n_pairs": 6
+        },
+        "metrics": {
+          "n_bars": 3012,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 509.2646368254409,
+          "total_return": 0.018529273650881806,
+          "cagr": 0.00925902420030944,
+          "annual_vol": 0.028493195864783907,
+          "sharpe": 0.3377791890586765,
+          "sortino": 0.1592041604734057,
+          "calmar": 0.35743236554963004,
+          "max_drawdown": 0.02590426915053335,
+          "recovery_factor": 0.7152980670176639,
+          "profit_factor": 1.1933185734581158,
+          "expectancy_usd": 0.2895199007950225,
+          "win_rate": 0.34375,
+          "avg_win_usd": 5.198984623894905,
+          "avg_loss_usd": -2.2821044779715822,
+          "turnover_trades_per_year": 16.06374501992032,
+          "exposure": 0.15139442231075698,
+          "skewness": 4.584879412739571,
+          "excess_kurtosis": 108.23598540677747,
+          "trade_count": 32,
+          "total_costs_usd": 3.346258252695354,
+          "total_swap_usd": -3.641773784114517,
+          "halt_bars": 0,
+          "skipped_total": 18,
+          "skipped_by_reason": {
+            "MISSING_FX_RATE": 18
+          }
+        },
+        "gross_pnl_usd": 16.2527,
+        "cost_usd": 3.3463,
+        "swap_usd": -3.6418,
+        "net_pnl_usd": 9.2646,
+        "skip_counts": {
+          "MISSING_FX_RATE": 18
+        },
+        "total_skipped": 18
+      }
+    },
+    "R04_H1": {
+      "exness-standard": {
+        "run_id": "9807deca",
+        "strategy": "R04_FX_COINT_PAIRS",
+        "profile": "exness-standard",
+        "timeframe": "H1",
+        "params": {
+          "coint_window": 600,
+          "z_entry": 2.5,
+          "z_exit": 0.25,
+          "adf_crit": -3.34,
+          "max_hold_bars": 120,
+          "stop_atr_mult": 2.0,
+          "recalc_every": 24,
+          "n_pairs": 6
+        },
+        "metrics": {
+          "n_bars": 11648,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 488.66795186060483,
+          "total_return": -0.02266409627879034,
+          "cagr": -0.011832736277021194,
+          "annual_vol": 0.021176293920885818,
+          "sharpe": -0.5515568645033145,
+          "sortino": -0.0916718928674596,
+          "calmar": -0.44662905706841416,
+          "max_drawdown": 0.02649343138283246,
+          "recovery_factor": -0.8554609612961083,
+          "profit_factor": 0.3669121189633502,
+          "expectancy_usd": -1.0301861944904755,
+          "win_rate": 0.18181818181818182,
+          "avg_win_usd": 3.283798284222323,
+          "avg_loss_usd": -1.9888494119822084,
+          "turnover_trades_per_year": 5.711538461538462,
+          "exposure": 0.031164148351648352,
+          "skewness": -4.4153095938327125,
+          "excess_kurtosis": 207.1140812267779,
+          "trade_count": 11,
+          "total_costs_usd": 1.3383692609222124,
+          "total_swap_usd": -0.4510389489862717,
+          "halt_bars": 0,
+          "skipped_total": 37,
+          "skipped_by_reason": {
+            "MISSING_FX_RATE": 20,
+            "MIN_LOT_EXCEEDS_BUDGET": 17
+          }
+        },
+        "gross_pnl_usd": -9.5426,
+        "cost_usd": 1.3384,
+        "swap_usd": -0.451,
+        "net_pnl_usd": -11.332,
+        "skip_counts": {
+          "MISSING_FX_RATE": 20,
+          "MIN_LOT_EXCEEDS_BUDGET": 17
+        },
+        "total_skipped": 37
+      },
+      "exness-standard-cent": {
+        "run_id": "006a28ac",
+        "strategy": "R04_FX_COINT_PAIRS",
+        "profile": "exness-standard-cent",
+        "timeframe": "H1",
+        "params": {
+          "coint_window": 600,
+          "z_entry": 2.5,
+          "z_exit": 0.25,
+          "adf_crit": -3.34,
+          "max_hold_bars": 120,
+          "stop_atr_mult": 2.0,
+          "recalc_every": 24,
+          "n_pairs": 6
+        },
+        "metrics": {
+          "n_bars": 11648,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 463.7744121750896,
+          "total_return": -0.07245117564982081,
+          "cagr": -0.03829859442582262,
+          "annual_vol": 0.03263719826704421,
+          "sharpe": -1.1802829040197989,
+          "sortino": -0.2892155721168112,
+          "calmar": -0.5064421791034002,
+          "max_drawdown": 0.07562283712945482,
+          "recovery_factor": -0.9580594751529277,
+          "profit_factor": 0.32337949510086006,
+          "expectancy_usd": -1.2937709937468018,
+          "win_rate": 0.17857142857142858,
+          "avg_win_usd": 3.462683207419981,
+          "avg_loss_usd": -2.327782776609146,
+          "turnover_trades_per_year": 14.53846153846154,
+          "exposure": 0.07074175824175824,
+          "skewness": -5.405644271183546,
+          "excess_kurtosis": 189.5259903870543,
+          "trade_count": 28,
+          "total_costs_usd": 3.556337682238829,
+          "total_swap_usd": -1.685731690359267,
+          "halt_bars": 0,
+          "skipped_total": 20,
+          "skipped_by_reason": {
+            "MISSING_FX_RATE": 20
+          }
+        },
+        "gross_pnl_usd": -30.9835,
+        "cost_usd": 3.5563,
+        "swap_usd": -1.6857,
+        "net_pnl_usd": -36.2256,
+        "skip_counts": {
+          "MISSING_FX_RATE": 20
+        },
+        "total_skipped": 20
+      }
+    }
+  },
+  "R09": {
+    "R09_D1": {
+      "exness-standard": {
+        "run_id": "e5af0799",
+        "strategy": "R09_BB_FX_REVERSION",
+        "profile": "exness-standard",
+        "timeframe": "D1",
+        "params": {
+          "bb_window": 40,
+          "z_entry": 2.0,
+          "geom": "ext_1p5",
+          "min_net_rr": 2.55
+        },
+        "metrics": {
+          "n_bars": 486,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 486.5917738807641,
+          "total_return": -0.026816452238471813,
+          "cagr": -0.013995802953527203,
+          "annual_vol": 0.03007451257125295,
+          "sharpe": -0.4546093555272423,
+          "sortino": -0.21937679281271516,
+          "calmar": -0.2817261788773589,
+          "max_drawdown": 0.049678744834074716,
+          "recovery_factor": -0.5397972981813013,
+          "profit_factor": 0.6626561899033252,
+          "expectancy_usd": -1.1086567304897732,
+          "win_rate": 0.25,
+          "avg_win_usd": 8.711092042584033,
+          "avg_loss_usd": -4.381906321514375,
+          "turnover_trades_per_year": 6.222222222222222,
+          "exposure": 0.19958847736625515,
+          "skewness": 0.28494105916909973,
+          "excess_kurtosis": 9.927305728990959,
+          "trade_count": 12,
+          "total_costs_usd": 2.5836495979777383,
+          "total_swap_usd": -4.004652465063761,
+          "halt_bars": 0,
+          "skipped_total": 789,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 789
+          }
+        },
+        "gross_pnl_usd": -6.7156,
+        "cost_usd": 2.5836,
+        "swap_usd": -4.0047,
+        "net_pnl_usd": -13.3039,
+        "skip_counts": {
+          "MIN_LOT_EXCEEDS_BUDGET": 789
+        },
+        "total_skipped": 789
+      },
+      "exness-standard-cent": {
+        "run_id": "72d164d4",
+        "strategy": "R09_BB_FX_REVERSION",
+        "profile": "exness-standard-cent",
+        "timeframe": "D1",
+        "params": {
+          "bb_window": 40,
+          "z_entry": 2.0,
+          "geom": "ext_1p5",
+          "min_net_rr": 2.55
+        },
+        "metrics": {
+          "n_bars": 486,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 434.9897036049799,
+          "total_return": -0.13002059279004016,
+          "cagr": -0.06967587705013512,
+          "annual_vol": 0.07775007391044139,
+          "sharpe": -0.8919286477846163,
+          "sortino": -0.897057414533018,
+          "calmar": -0.39075637051162837,
+          "max_drawdown": 0.17831027798448051,
+          "recovery_factor": -0.729181706515856,
+          "profit_factor": 0.6360371255288156,
+          "expectancy_usd": -0.6677669630269244,
+          "win_rate": 0.2777777777777778,
+          "avg_win_usd": 4.201001239738701,
+          "avg_loss_usd": -2.54037011793678,
+          "turnover_trades_per_year": 46.666666666666664,
+          "exposure": 0.9135802469135802,
+          "skewness": 0.4213714280294858,
+          "excess_kurtosis": 4.151945224661064,
+          "trade_count": 90,
+          "total_costs_usd": 3.889443674518869,
+          "total_swap_usd": -18.055401147954374,
+          "halt_bars": 0,
+          "skipped_total": 532,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 190,
+            "MAX_POSITIONS_REACHED": 342
+          }
+        },
+        "gross_pnl_usd": -38.1542,
+        "cost_usd": 3.8894,
+        "swap_usd": -18.0554,
+        "net_pnl_usd": -60.099,
+        "skip_counts": {
+          "AGGREGATE_RISK_CAP": 190,
+          "MAX_POSITIONS_REACHED": 342
+        },
+        "total_skipped": 532
+      }
+    },
+    "R09_H4": {
+      "exness-standard": {
+        "run_id": "a0a5ef19",
+        "strategy": "R09_BB_FX_REVERSION",
+        "profile": "exness-standard",
+        "timeframe": "H4",
+        "params": {
+          "bb_window": 40,
+          "z_entry": 2.0,
+          "geom": "ext_1p5",
+          "min_net_rr": 2.55
+        },
+        "metrics": {
+          "n_bars": 3012,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 325.08360982959374,
+          "total_return": -0.3498327803408125,
+          "cagr": -0.19436175516332244,
+          "annual_vol": 0.17747389004167857,
+          "sharpe": -1.1294556800647384,
+          "sortino": -1.0935570772094103,
+          "calmar": -0.43629019779646305,
+          "max_drawdown": 0.445487329637407,
+          "recovery_factor": -0.7852811001954869,
+          "profit_factor": 0.8382601055339424,
+          "expectancy_usd": -0.3623136456703365,
+          "win_rate": 0.25557809330628806,
+          "avg_win_usd": 7.347214302493691,
+          "avg_loss_usd": -3.0091815515795117,
+          "turnover_trades_per_year": 247.4820717131474,
+          "exposure": 0.8638778220451527,
+          "skewness": 0.3891962404144328,
+          "excess_kurtosis": 4.767577007658194,
+          "trade_count": 493,
+          "total_costs_usd": 107.56972941499824,
+          "total_swap_usd": -53.281746561199,
+          "halt_bars": 20,
+          "skipped_total": 4428,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 1349,
+            "MIN_LOT_EXCEEDS_BUDGET": 3010,
+            "DAILY_DD_HALT": 62,
+            "MAX_POSITIONS_REACHED": 7
+          }
+        },
+        "gross_pnl_usd": -17.7692,
+        "cost_usd": 107.5697,
+        "swap_usd": -53.2817,
+        "net_pnl_usd": -178.6206,
+        "skip_counts": {
+          "AGGREGATE_RISK_CAP": 1349,
+          "MIN_LOT_EXCEEDS_BUDGET": 3010,
+          "DAILY_DD_HALT": 62,
+          "MAX_POSITIONS_REACHED": 7
+        },
+        "total_skipped": 4428
+      },
+      "exness-standard-cent": {
+        "run_id": "ef7005a7",
+        "strategy": "R09_BB_FX_REVERSION",
+        "profile": "exness-standard-cent",
+        "timeframe": "H4",
+        "params": {
+          "bb_window": 40,
+          "z_entry": 2.0,
+          "geom": "ext_1p5",
+          "min_net_rr": 2.55
+        },
+        "metrics": {
+          "n_bars": 3012,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 373.6646024067137,
+          "total_return": -0.2526707951865726,
+          "cagr": -0.1360193639842372,
+          "annual_vol": 0.18627346291815097,
+          "sharpe": -0.6920385481265701,
+          "sortino": -0.7024070514116465,
+          "calmar": -0.36482783927210294,
+          "max_drawdown": 0.3728316464434848,
+          "recovery_factor": -0.6777074789569221,
+          "profit_factor": 0.8796308895162804,
+          "expectancy_usd": -0.21455334064548104,
+          "win_rate": 0.3026086956521739,
+          "avg_win_usd": 5.1813066714050535,
+          "avg_loss_usd": -2.5558990815352387,
+          "turnover_trades_per_year": 288.64541832669323,
+          "exposure": 0.9804116865869854,
+          "skewness": 0.14723075997205476,
+          "excess_kurtosis": 5.180111146082538,
+          "trade_count": 575,
+          "total_costs_usd": 84.44054096079336,
+          "total_swap_usd": -61.13903411827913,
+          "halt_bars": 34,
+          "skipped_total": 3856,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 954,
+            "MAX_POSITIONS_REACHED": 2773,
+            "DAILY_DD_HALT": 129
+          }
+        },
+        "gross_pnl_usd": 22.2114,
+        "cost_usd": 84.4405,
+        "swap_usd": -61.139,
+        "net_pnl_usd": -123.3682,
+        "skip_counts": {
+          "AGGREGATE_RISK_CAP": 954,
+          "MAX_POSITIONS_REACHED": 2773,
+          "DAILY_DD_HALT": 129
+        },
+        "total_skipped": 3856
+      }
+    },
+    "R09_H1": {
+      "exness-standard": {
+        "run_id": "7ce863da",
+        "strategy": "R09_BB_FX_REVERSION",
+        "profile": "exness-standard",
+        "timeframe": "H1",
+        "params": {
+          "bb_window": 40,
+          "z_entry": 2.5,
+          "geom": "ext_1p5",
+          "min_net_rr": 2.55
+        },
+        "metrics": {
+          "n_bars": 11648,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 118.73621163477043,
+          "total_return": -0.7625275767304591,
+          "cagr": -0.5259772851991673,
+          "annual_vol": 0.2826785158768519,
+          "sharpe": -2.4994680740104878,
+          "sortino": -2.148538273539389,
+          "calmar": -0.6801861366654611,
+          "max_drawdown": 0.7732843362226023,
+          "recovery_factor": -0.9860895158633517,
+          "profit_factor": 0.7756532218012729,
+          "expectancy_usd": -0.3444857162468199,
+          "win_rate": 0.23125564588979222,
+          "avg_win_usd": 5.150230165631889,
+          "avg_loss_usd": -1.9974202236039875,
+          "turnover_trades_per_year": 574.7884615384615,
+          "exposure": 0.7509443681318682,
+          "skewness": -0.14750340995871064,
+          "excess_kurtosis": 8.99492189382802,
+          "trade_count": 1107,
+          "total_costs_usd": 249.01459894868762,
+          "total_swap_usd": -44.712359437724864,
+          "halt_bars": 683,
+          "skipped_total": 5972,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 1697,
+            "MIN_LOT_EXCEEDS_BUDGET": 3299,
+            "DAILY_DD_HALT": 924,
+            "MAX_POSITIONS_REACHED": 52
+          }
+        },
+        "gross_pnl_usd": -87.6187,
+        "cost_usd": 249.0146,
+        "swap_usd": -44.7124,
+        "net_pnl_usd": -381.3457,
+        "skip_counts": {
+          "AGGREGATE_RISK_CAP": 1697,
+          "MIN_LOT_EXCEEDS_BUDGET": 3299,
+          "DAILY_DD_HALT": 924,
+          "MAX_POSITIONS_REACHED": 52
+        },
+        "total_skipped": 5972
+      },
+      "exness-standard-cent": {
+        "run_id": "0fadb04b",
+        "strategy": "R09_BB_FX_REVERSION",
+        "profile": "exness-standard-cent",
+        "timeframe": "H1",
+        "params": {
+          "bb_window": 40,
+          "z_entry": 2.5,
+          "geom": "ext_1p5",
+          "min_net_rr": 2.55
+        },
+        "metrics": {
+          "n_bars": 11648,
+          "initial_equity_usd": 500.0,
+          "final_equity_usd": 101.23564506054713,
+          "total_return": -0.7975287098789057,
+          "cagr": -0.5636423837095597,
+          "annual_vol": 0.3261569208538235,
+          "sharpe": -2.3796454640820346,
+          "sortino": -2.2666110412050644,
+          "calmar": -0.6951196136670408,
+          "max_drawdown": 0.8108566822566193,
+          "recovery_factor": -0.9835630973150251,
+          "profit_factor": 0.7371219967951576,
+          "expectancy_usd": -0.2678153056846119,
+          "win_rate": 0.24731903485254692,
+          "avg_win_usd": 3.0364279085946086,
+          "avg_loss_usd": -1.3535372523177662,
+          "turnover_trades_per_year": 774.6923076923077,
+          "exposure": 0.931146978021978,
+          "skewness": 0.19039570801321434,
+          "excess_kurtosis": 11.6605646942649,
+          "trade_count": 1492,
+          "total_costs_usd": 192.2200045840543,
+          "total_swap_usd": -41.90533617253759,
+          "halt_bars": 940,
+          "skipped_total": 4961,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 1987,
+            "MAX_POSITIONS_REACHED": 1779,
+            "DAILY_DD_HALT": 1195
+          }
+        },
+        "gross_pnl_usd": -165.4551,
+        "cost_usd": 192.22,
+        "swap_usd": -41.9053,
+        "net_pnl_usd": -399.5804,
+        "skip_counts": {
+          "AGGREGATE_RISK_CAP": 1987,
+          "MAX_POSITIONS_REACHED": 1779,
+          "DAILY_DD_HALT": 1195
+        },
+        "total_skipped": 4961
+      }
+    }
+  },
+  "S01S02": {
+    "S01_R09_D1": {
+      "exness-standard": {
+        "unfiltered": {
+          "run_id": "518c2827",
+          "strategy": "R09_BB_FX_REVERSION",
+          "profile": "exness-standard",
+          "timeframe": "D1",
+          "params": {
+            "bb_window": 40,
+            "z_entry": 2.0,
+            "geom": "ext_1p5",
+            "min_net_rr": 2.55
+          },
+          "metrics": {
+            "n_bars": 486,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 486.5917738807641,
+            "total_return": -0.026816452238471813,
+            "cagr": -0.013995802953527203,
+            "annual_vol": 0.03007451257125295,
+            "sharpe": -0.4546093555272423,
+            "sortino": -0.21937679281271516,
+            "calmar": -0.2817261788773589,
+            "max_drawdown": 0.049678744834074716,
+            "recovery_factor": -0.5397972981813013,
+            "profit_factor": 0.6626561899033252,
+            "expectancy_usd": -1.1086567304897732,
+            "win_rate": 0.25,
+            "avg_win_usd": 8.711092042584033,
+            "avg_loss_usd": -4.381906321514375,
+            "turnover_trades_per_year": 6.222222222222222,
+            "exposure": 0.19958847736625515,
+            "skewness": 0.28494105916909973,
+            "excess_kurtosis": 9.927305728990959,
+            "trade_count": 12,
+            "total_costs_usd": 2.5836495979777383,
+            "total_swap_usd": -4.004652465063761,
+            "halt_bars": 0,
+            "skipped_total": 789,
+            "skipped_by_reason": {
+              "MIN_LOT_EXCEEDS_BUDGET": 789
+            }
+          },
+          "gross_pnl_usd": -6.7156,
+          "cost_usd": 2.5836,
+          "swap_usd": -4.0047,
+          "net_pnl_usd": -13.3039,
+          "skip_counts": {
+            "MIN_LOT_EXCEEDS_BUDGET": 789
+          },
+          "total_skipped": 789
+        },
+        "filtered": {
+          "run_id": "a07c1733",
+          "strategy": "S01S02_FILTER_R09_BB_FX_REVERSION",
+          "profile": "exness-standard",
+          "timeframe": "D1",
+          "params": {
+            "bb_window": 40,
+            "z_entry": 2.0,
+            "geom": "ext_1p5",
+            "min_net_rr": 2.55,
+            "s01_level_type": "00_50",
+            "s01_tol_atr_frac": 0.15,
+            "s01_mode": "reversion_sr"
+          },
+          "metrics": {
+            "n_bars": 486,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 483.43742671986314,
+            "total_return": -0.03312514656027372,
+            "cagr": -0.017315260911713093,
+            "annual_vol": 0.02092960303294185,
+            "sharpe": -0.8257998559822223,
+            "sortino": -0.2952487625104576,
+            "calmar": -0.3826137184742939,
+            "max_drawdown": 0.04525520146208879,
+            "recovery_factor": -0.7319632990259325,
+            "profit_factor": 0.0,
+            "expectancy_usd": -4.140643320034172,
+            "win_rate": 0.0,
+            "avg_win_usd": 0.0,
+            "avg_loss_usd": -4.140643320034172,
+            "turnover_trades_per_year": 2.074074074074074,
+            "exposure": 0.11522633744855967,
+            "skewness": -0.3867243464923634,
+            "excess_kurtosis": 24.388230358236182,
+            "trade_count": 4,
+            "total_costs_usd": 0.7371740638402382,
+            "total_swap_usd": -2.516368436035237,
+            "halt_bars": 0,
+            "skipped_total": 313,
+            "skipped_by_reason": {
+              "MIN_LOT_EXCEEDS_BUDGET": 313
+            }
+          },
+          "gross_pnl_usd": -13.309,
+          "cost_usd": 0.7372,
+          "swap_usd": -2.5164,
+          "net_pnl_usd": -16.5626,
+          "skip_counts": {
+            "MIN_LOT_EXCEEDS_BUDGET": 313
+          },
+          "total_skipped": 313
+        },
+        "filter_pass_rate_pct": 38.78,
+        "delta_sharpe": -0.3712
+      },
+      "exness-standard-cent": {
+        "unfiltered": {
+          "run_id": "81dfe8d9",
+          "strategy": "R09_BB_FX_REVERSION",
+          "profile": "exness-standard-cent",
+          "timeframe": "D1",
+          "params": {
+            "bb_window": 40,
+            "z_entry": 2.0,
+            "geom": "ext_1p5",
+            "min_net_rr": 2.55
+          },
+          "metrics": {
+            "n_bars": 486,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 434.9897036049799,
+            "total_return": -0.13002059279004016,
+            "cagr": -0.06967587705013512,
+            "annual_vol": 0.07775007391044139,
+            "sharpe": -0.8919286477846163,
+            "sortino": -0.897057414533018,
+            "calmar": -0.39075637051162837,
+            "max_drawdown": 0.17831027798448051,
+            "recovery_factor": -0.729181706515856,
+            "profit_factor": 0.6360371255288156,
+            "expectancy_usd": -0.6677669630269244,
+            "win_rate": 0.2777777777777778,
+            "avg_win_usd": 4.201001239738701,
+            "avg_loss_usd": -2.54037011793678,
+            "turnover_trades_per_year": 46.666666666666664,
+            "exposure": 0.9135802469135802,
+            "skewness": 0.4213714280294858,
+            "excess_kurtosis": 4.151945224661064,
+            "trade_count": 90,
+            "total_costs_usd": 3.889443674518869,
+            "total_swap_usd": -18.055401147954374,
+            "halt_bars": 0,
+            "skipped_total": 532,
+            "skipped_by_reason": {
+              "AGGREGATE_RISK_CAP": 190,
+              "MAX_POSITIONS_REACHED": 342
+            }
+          },
+          "gross_pnl_usd": -38.1542,
+          "cost_usd": 3.8894,
+          "swap_usd": -18.0554,
+          "net_pnl_usd": -60.099,
+          "skip_counts": {
+            "AGGREGATE_RISK_CAP": 190,
+            "MAX_POSITIONS_REACHED": 342
+          },
+          "total_skipped": 532
+        },
+        "filtered": {
+          "run_id": "e7ccb07d",
+          "strategy": "S01S02_FILTER_R09_BB_FX_REVERSION",
+          "profile": "exness-standard-cent",
+          "timeframe": "D1",
+          "params": {
+            "bb_window": 40,
+            "z_entry": 2.0,
+            "geom": "ext_1p5",
+            "min_net_rr": 2.55,
+            "s01_level_type": "00_50",
+            "s01_tol_atr_frac": 0.15,
+            "s01_mode": "reversion_sr"
+          },
+          "metrics": {
+            "n_bars": 486,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 448.88235144478347,
+            "total_return": -0.10223529711043307,
+            "cagr": -0.05438598002403494,
+            "annual_vol": 0.07120643602713601,
+            "sharpe": -0.7513135152058716,
+            "sortino": -0.6937003106644007,
+            "calmar": -0.36666542607179864,
+            "max_drawdown": 0.14832590191742087,
+            "recovery_factor": -0.6892612536908871,
+            "profit_factor": 0.6908602686388614,
+            "expectancy_usd": -0.6127225619786123,
+            "win_rate": 0.273972602739726,
+            "avg_win_usd": 4.997952551929391,
+            "avg_loss_usd": -2.7299584540193678,
+            "turnover_trades_per_year": 37.851851851851855,
+            "exposure": 0.911522633744856,
+            "skewness": -0.11372945309164224,
+            "excess_kurtosis": 4.368505638733711,
+            "trade_count": 73,
+            "total_costs_usd": 3.2588767003138424,
+            "total_swap_usd": -17.608691845080408,
+            "halt_bars": 0,
+            "skipped_total": 174,
+            "skipped_by_reason": {
+              "AGGREGATE_RISK_CAP": 107,
+              "MAX_POSITIONS_REACHED": 67
+            }
+          },
+          "gross_pnl_usd": -23.8612,
+          "cost_usd": 3.2589,
+          "swap_usd": -17.6087,
+          "net_pnl_usd": -44.7287,
+          "skip_counts": {
+            "AGGREGATE_RISK_CAP": 107,
+            "MAX_POSITIONS_REACHED": 67
+          },
+          "total_skipped": 174
+        },
+        "filter_pass_rate_pct": 38.78,
+        "delta_sharpe": 0.1406
+      }
+    },
+    "S01_R09_H4": {
+      "exness-standard": {
+        "unfiltered": {
+          "run_id": "7a5395ee",
+          "strategy": "R09_BB_FX_REVERSION",
+          "profile": "exness-standard",
+          "timeframe": "H4",
+          "params": {
+            "bb_window": 40,
+            "z_entry": 2.0,
+            "geom": "ext_1p5",
+            "min_net_rr": 2.55
+          },
+          "metrics": {
+            "n_bars": 3012,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 325.08360982959374,
+            "total_return": -0.3498327803408125,
+            "cagr": -0.19436175516332244,
+            "annual_vol": 0.17747389004167857,
+            "sharpe": -1.1294556800647384,
+            "sortino": -1.0935570772094103,
+            "calmar": -0.43629019779646305,
+            "max_drawdown": 0.445487329637407,
+            "recovery_factor": -0.7852811001954869,
+            "profit_factor": 0.8382601055339424,
+            "expectancy_usd": -0.3623136456703365,
+            "win_rate": 0.25557809330628806,
+            "avg_win_usd": 7.347214302493691,
+            "avg_loss_usd": -3.0091815515795117,
+            "turnover_trades_per_year": 247.4820717131474,
+            "exposure": 0.8638778220451527,
+            "skewness": 0.3891962404144328,
+            "excess_kurtosis": 4.767577007658194,
+            "trade_count": 493,
+            "total_costs_usd": 107.56972941499824,
+            "total_swap_usd": -53.281746561199,
+            "halt_bars": 20,
+            "skipped_total": 4428,
+            "skipped_by_reason": {
+              "AGGREGATE_RISK_CAP": 1349,
+              "MIN_LOT_EXCEEDS_BUDGET": 3010,
+              "DAILY_DD_HALT": 62,
+              "MAX_POSITIONS_REACHED": 7
+            }
+          },
+          "gross_pnl_usd": -17.7692,
+          "cost_usd": 107.5697,
+          "swap_usd": -53.2817,
+          "net_pnl_usd": -178.6206,
+          "skip_counts": {
+            "AGGREGATE_RISK_CAP": 1349,
+            "MIN_LOT_EXCEEDS_BUDGET": 3010,
+            "DAILY_DD_HALT": 62,
+            "MAX_POSITIONS_REACHED": 7
+          },
+          "total_skipped": 4428
+        },
+        "filtered": {
+          "run_id": "2a92ad2e",
+          "strategy": "S01S02_FILTER_R09_BB_FX_REVERSION",
+          "profile": "exness-standard",
+          "timeframe": "H4",
+          "params": {
+            "bb_window": 40,
+            "z_entry": 2.0,
+            "geom": "ext_1p5",
+            "min_net_rr": 2.55,
+            "s01_level_type": "00_50",
+            "s01_tol_atr_frac": 0.3,
+            "s01_mode": "reversion_sr"
+          },
+          "metrics": {
+            "n_bars": 3012,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 492.813883580845,
+            "total_return": -0.014372232838309969,
+            "cagr": -0.007240753066985239,
+            "annual_vol": 0.14137217117749618,
+            "sharpe": 0.019224330752811707,
+            "sortino": 0.017615901998931278,
+            "calmar": -0.03976199796565791,
+            "max_drawdown": 0.18210234488817728,
+            "recovery_factor": -0.07892393064534922,
+            "profit_factor": 0.994656944140497,
+            "expectancy_usd": -0.014019678120908066,
+            "win_rate": 0.2918149466192171,
+            "avg_win_usd": 8.943635984579211,
+            "avg_loss_usd": -3.7051139712938213,
+            "turnover_trades_per_year": 141.0597609561753,
+            "exposure": 0.8014608233731739,
+            "skewness": 0.11968372317806954,
+            "excess_kurtosis": 4.546253986490278,
+            "trade_count": 281,
+            "total_costs_usd": 55.639364958583236,
+            "total_swap_usd": -38.87507571705634,
+            "halt_bars": 0,
+            "skipped_total": 1273,
+            "skipped_by_reason": {
+              "MIN_LOT_EXCEEDS_BUDGET": 977,
+              "AGGREGATE_RISK_CAP": 296
+            }
+          },
+          "gross_pnl_usd": 90.5749,
+          "cost_usd": 55.6394,
+          "swap_usd": -38.8751,
+          "net_pnl_usd": -3.9395,
+          "skip_counts": {
+            "MIN_LOT_EXCEEDS_BUDGET": 977,
+            "AGGREGATE_RISK_CAP": 296
+          },
+          "total_skipped": 1273
+        },
+        "filter_pass_rate_pct": 30.49,
+        "delta_sharpe": 1.1487
+      },
+      "exness-standard-cent": {
+        "unfiltered": {
+          "run_id": "6396afae",
+          "strategy": "R09_BB_FX_REVERSION",
+          "profile": "exness-standard-cent",
+          "timeframe": "H4",
+          "params": {
+            "bb_window": 40,
+            "z_entry": 2.0,
+            "geom": "ext_1p5",
+            "min_net_rr": 2.55
+          },
+          "metrics": {
+            "n_bars": 3012,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 373.6646024067137,
+            "total_return": -0.2526707951865726,
+            "cagr": -0.1360193639842372,
+            "annual_vol": 0.18627346291815097,
+            "sharpe": -0.6920385481265701,
+            "sortino": -0.7024070514116465,
+            "calmar": -0.36482783927210294,
+            "max_drawdown": 0.3728316464434848,
+            "recovery_factor": -0.6777074789569221,
+            "profit_factor": 0.8796308895162804,
+            "expectancy_usd": -0.21455334064548104,
+            "win_rate": 0.3026086956521739,
+            "avg_win_usd": 5.1813066714050535,
+            "avg_loss_usd": -2.5558990815352387,
+            "turnover_trades_per_year": 288.64541832669323,
+            "exposure": 0.9804116865869854,
+            "skewness": 0.14723075997205476,
+            "excess_kurtosis": 5.180111146082538,
+            "trade_count": 575,
+            "total_costs_usd": 84.44054096079336,
+            "total_swap_usd": -61.13903411827913,
+            "halt_bars": 34,
+            "skipped_total": 3856,
+            "skipped_by_reason": {
+              "AGGREGATE_RISK_CAP": 954,
+              "MAX_POSITIONS_REACHED": 2773,
+              "DAILY_DD_HALT": 129
+            }
+          },
+          "gross_pnl_usd": 22.2114,
+          "cost_usd": 84.4405,
+          "swap_usd": -61.139,
+          "net_pnl_usd": -123.3682,
+          "skip_counts": {
+            "AGGREGATE_RISK_CAP": 954,
+            "MAX_POSITIONS_REACHED": 2773,
+            "DAILY_DD_HALT": 129
+          },
+          "total_skipped": 3856
+        },
+        "filtered": {
+          "run_id": "809746e1",
+          "strategy": "S01S02_FILTER_R09_BB_FX_REVERSION",
+          "profile": "exness-standard-cent",
+          "timeframe": "H4",
+          "params": {
+            "bb_window": 40,
+            "z_entry": 2.0,
+            "geom": "ext_1p5",
+            "min_net_rr": 2.55,
+            "s01_level_type": "00_50",
+            "s01_tol_atr_frac": 0.3,
+            "s01_mode": "reversion_sr"
+          },
+          "metrics": {
+            "n_bars": 3012,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 404.2722693187664,
+            "total_return": -0.1914554613624672,
+            "cagr": -0.10118954125163349,
+            "annual_vol": 0.15841607749734343,
+            "sharpe": -0.5945245840821773,
+            "sortino": -0.5958824443714946,
+            "calmar": -0.3599793331502451,
+            "max_drawdown": 0.28109819629395183,
+            "recovery_factor": -0.681098149638275,
+            "profit_factor": 0.8717115917984002,
+            "expectancy_usd": -0.2239308927922796,
+            "win_rate": 0.30024213075060535,
+            "avg_win_usd": 5.067897036160594,
+            "avg_loss_usd": -2.4944729799554506,
+            "turnover_trades_per_year": 207.32270916334662,
+            "exposure": 0.9833997343957503,
+            "skewness": 0.37947568953077976,
+            "excess_kurtosis": 7.199225800497217,
+            "trade_count": 413,
+            "total_costs_usd": 37.94693753404844,
+            "total_swap_usd": -46.11192690535402,
+            "halt_bars": 19,
+            "skipped_total": 898,
+            "skipped_by_reason": {
+              "AGGREGATE_RISK_CAP": 303,
+              "MAX_POSITIONS_REACHED": 562,
+              "DAILY_DD_HALT": 33
+            }
+          },
+          "gross_pnl_usd": -8.4246,
+          "cost_usd": 37.9469,
+          "swap_usd": -46.1119,
+          "net_pnl_usd": -92.4835,
+          "skip_counts": {
+            "AGGREGATE_RISK_CAP": 303,
+            "MAX_POSITIONS_REACHED": 562,
+            "DAILY_DD_HALT": 33
+          },
+          "total_skipped": 898
+        },
+        "filter_pass_rate_pct": 30.49,
+        "delta_sharpe": 0.0975
+      }
+    },
+    "S01_T01_D1": {
+      "exness-standard": {
+        "unfiltered": {
+          "run_id": "e786f66b",
+          "strategy": "T01_TSMOM",
+          "profile": "exness-standard",
+          "timeframe": "D1",
+          "params": {
+            "lookback_bars": 60,
+            "rebalance_every_bars": 21,
+            "stop_atr_mult": null,
+            "target_rr": null
+          },
+          "metrics": {
+            "n_bars": 486,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 496.3737551894615,
+            "total_return": -0.0072524896210769615,
+            "cagr": -0.003767139602258829,
+            "annual_vol": 0.12627056826839778,
+            "sharpe": 0.03313736239631458,
+            "sortino": 0.027532533322125876,
+            "calmar": -0.02550599382730865,
+            "max_drawdown": 0.1476962484882845,
+            "recovery_factor": -0.04910408825754461,
+            "profit_factor": 0.9403828545862832,
+            "expectancy_usd": -0.2133085182669554,
+            "win_rate": 0.17647058823529413,
+            "avg_win_usd": 19.066430317980657,
+            "avg_loss_usd": -4.344681126034302,
+            "turnover_trades_per_year": 8.814814814814815,
+            "exposure": 0.6666666666666666,
+            "skewness": -0.20408893652520413,
+            "excess_kurtosis": 6.032346218959221,
+            "trade_count": 17,
+            "total_costs_usd": 2.801846202832282,
+            "total_swap_usd": -16.011084813394792,
+            "halt_bars": 5,
+            "skipped_total": 280,
+            "skipped_by_reason": {
+              "MIN_LOT_EXCEEDS_BUDGET": 231,
+              "AGGREGATE_RISK_CAP": 49
+            }
+          },
+          "gross_pnl_usd": 15.1867,
+          "cost_usd": 2.8018,
+          "swap_usd": -16.0111,
+          "net_pnl_usd": -3.6262,
+          "skip_counts": {
+            "MIN_LOT_EXCEEDS_BUDGET": 231,
+            "AGGREGATE_RISK_CAP": 49
+          },
+          "total_skipped": 280
+        },
+        "filtered": {
+          "run_id": "88f70f3c",
+          "strategy": "S01S02_FILTER_T01_TSMOM",
+          "profile": "exness-standard",
+          "timeframe": "D1",
+          "params": {
+            "lookback_bars": 60,
+            "rebalance_every_bars": 21,
+            "stop_atr_mult": null,
+            "target_rr": null,
+            "s01_level_type": "00_50",
+            "s01_tol_atr_frac": 0.3,
+            "s01_mode": "breakout_beyond"
+          },
+          "metrics": {
+            "n_bars": 486,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 509.05347052276835,
+            "total_return": 0.0181069410455367,
+            "cagr": 0.009348219691599269,
+            "annual_vol": 0.12100814852594875,
+            "sharpe": 0.1374105189055357,
+            "sortino": 0.10380552281636,
+            "calmar": 0.06289939841873204,
+            "max_drawdown": 0.14862176629045915,
+            "recovery_factor": 0.12183236343826905,
+            "profit_factor": 1.0350389969483547,
+            "expectancy_usd": 0.13633761071550177,
+            "win_rate": 0.09090909090909091,
+            "avg_win_usd": 44.30098796898593,
+            "avg_loss_usd": -4.28012742511154,
+            "turnover_trades_per_year": 5.703703703703703,
+            "exposure": 0.5370370370370371,
+            "skewness": 0.10412209059458856,
+            "excess_kurtosis": 5.034778138363912,
+            "trade_count": 11,
+            "total_costs_usd": 1.825720865771451,
+            "total_swap_usd": 0.1162241447020676,
+            "halt_bars": 4,
+            "skipped_total": 134,
+            "skipped_by_reason": {
+              "MIN_LOT_EXCEEDS_BUDGET": 123,
+              "AGGREGATE_RISK_CAP": 11
+            }
+          },
+          "gross_pnl_usd": 3.2092,
+          "cost_usd": 1.8257,
+          "swap_usd": 0.1162,
+          "net_pnl_usd": 1.4997,
+          "skip_counts": {
+            "MIN_LOT_EXCEEDS_BUDGET": 123,
+            "AGGREGATE_RISK_CAP": 11
+          },
+          "total_skipped": 134
+        },
+        "filter_pass_rate_pct": 47.62,
+        "delta_sharpe": 0.1043
+      },
+      "exness-standard-cent": {
+        "unfiltered": {
+          "run_id": "fdbc4040",
+          "strategy": "T01_TSMOM",
+          "profile": "exness-standard-cent",
+          "timeframe": "D1",
+          "params": {
+            "lookback_bars": 60,
+            "rebalance_every_bars": 21,
+            "stop_atr_mult": null,
+            "target_rr": null
+          },
+          "metrics": {
+            "n_bars": 486,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 577.4206302652359,
+            "total_return": 0.1548412605304718,
+            "cagr": 0.07750418660367808,
+            "annual_vol": 0.13264272332510016,
+            "sharpe": 0.6302757193276363,
+            "sortino": 0.5918768912160215,
+            "calmar": 0.5704966063945458,
+            "max_drawdown": 0.13585389594776573,
+            "recovery_factor": 1.1397631216259452,
+            "profit_factor": 2.157030384256004,
+            "expectancy_usd": 2.5738845742467955,
+            "win_rate": 0.2413793103448276,
+            "avg_win_usd": 19.879274183928256,
+            "avg_loss_usd": -2.932375756106397,
+            "turnover_trades_per_year": 15.037037037037036,
+            "exposure": 0.8744855967078189,
+            "skewness": -0.23120266104125697,
+            "excess_kurtosis": 3.360734882654638,
+            "trade_count": 29,
+            "total_costs_usd": 3.002932823652924,
+            "total_swap_usd": -16.947102680555055,
+            "halt_bars": 3,
+            "skipped_total": 245,
+            "skipped_by_reason": {
+              "AGGREGATE_RISK_CAP": 169,
+              "MAX_POSITIONS_REACHED": 76
+            }
+          },
+          "gross_pnl_usd": 94.5927,
+          "cost_usd": 3.0029,
+          "swap_usd": -16.9471,
+          "net_pnl_usd": 74.6427,
+          "skip_counts": {
+            "AGGREGATE_RISK_CAP": 169,
+            "MAX_POSITIONS_REACHED": 76
+          },
+          "total_skipped": 245
+        },
+        "filtered": {
+          "run_id": "37f65749",
+          "strategy": "S01S02_FILTER_T01_TSMOM",
+          "profile": "exness-standard-cent",
+          "timeframe": "D1",
+          "params": {
+            "lookback_bars": 60,
+            "rebalance_every_bars": 21,
+            "stop_atr_mult": null,
+            "target_rr": null,
+            "s01_level_type": "00_50",
+            "s01_tol_atr_frac": 0.3,
+            "s01_mode": "breakout_beyond"
+          },
+          "metrics": {
+            "n_bars": 486,
+            "initial_equity_usd": 500.0,
+            "final_equity_usd": 530.7288792726703,
+            "total_return": 0.06145775854534054,
+            "cagr": 0.03140928762320083,
+            "annual_vol": 0.10335799209180278,
+            "sharpe": 0.35129694143787077,
+            "sortino": 0.34871880966554025,
+            "calmar": 0.2312065770104507,
+            "max_drawdown": 0.1358494556224545,
+            "recovery_factor": 0.4523960605049506,
+            "profit_factor": 1.309250225517012,
+            "expectancy_usd": 0.8795816024616451,
+            "win_rate": 0.0967741935483871,
+            "avg_win_usd": 38.47948123907985,
+            "avg_loss_usd": -3.1489790728903055,
+            "turnover_trades_per_year": 16.074074074074073,
+            "exposure": 0.8744855967078189,
+            "skewness": 0.58953513905449,
+            "excess_kurtosis": 11.078226680582764,
+            "trade_count": 31,
+            "total_costs_usd": 2.793848686309402,
+            "total_swap_usd": -14.434380015258808,
+            "halt_bars": 2,
+            "skipped_total": 96,
+            "skipped_by_reason": {
+              "AGGREGATE_RISK_CAP": 33,
+              "MAX_POSITIONS_REACHED": 63
+            }
+          },
+          "gross_pnl_usd": 44.4953,
+          "cost_usd": 2.7938,
+          "swap_usd": -14.4344,
+          "net_pnl_usd": 27.267,
+          "skip_counts": {
+            "AGGREGATE_RISK_CAP": 33,
+            "MAX_POSITIONS_REACHED": 63
+          },
+          "total_skipped": 96
+        },
+        "filter_pass_rate_pct": 47.62,
+        "delta_sharpe": -0.279
+      }
+    }
+  }
+}
