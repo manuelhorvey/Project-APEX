@@ -30,7 +30,6 @@ dev = [
     "pytest-cov>=6.0",
     "ruff>=0.8",
     "types-pyyaml>=6.0",
-    "matplotlib>=3.8",
 ]
 
 [build-system]

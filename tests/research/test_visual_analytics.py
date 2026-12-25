@@ -15,6 +15,9 @@ RESEARCH_ROOT = REPO_ROOT / "research"
 if str(RESEARCH_ROOT) not in sys.path:
     sys.path.insert(0, str(RESEARCH_ROOT))
 
+from visual_analytics.backend import (  # type: ignore[import-not-found]  # noqa: E402
+    matplotlib_available,
+)
 from visual_analytics.cli import main as cli_main  # type: ignore[import-not-found]  # noqa: E402
 from visual_analytics.constants import (  # type: ignore[import-not-found]  # noqa: E402
     DSR_PASS_BAR,
@@ -267,21 +270,27 @@ def test_pipeline_writes_png_svg_html_csv_and_manifest(tmp_path: Path) -> None:
         command="python -m visual_analytics --fixture synthetic_test_fixture",
         repo_root=REPO_ROOT,
     )
-    assert result.matplotlib_available is True
     vis = output_dir / "visualizations"
-    pngs = sorted(vis.glob("*.png"))
-    svgs = sorted(vis.glob("*.svg"))
-    assert pngs
-    assert svgs
-    assert len(pngs) == len(svgs)
-    for png in pngs:
-        assert png.stat().st_size > 0
-        svg = vis / f"{png.stem}.svg"
-        assert svg.is_file()
-        text = svg.read_text(encoding="utf-8")
-        assert "Date range:" in text
-        assert "Identifier:" in text
-        assert "Gross" in text or "gross" in text or "Net" in text or "net" in text
+    if matplotlib_available():
+        assert result.matplotlib_available is True
+        pngs = sorted(vis.glob("*.png"))
+        svgs = sorted(vis.glob("*.svg"))
+        assert pngs
+        assert svgs
+        assert len(pngs) == len(svgs)
+        for png in pngs:
+            assert png.stat().st_size > 0
+            svg = vis / f"{png.stem}.svg"
+            assert svg.is_file()
+            text = svg.read_text(encoding="utf-8")
+            assert "Date range:" in text
+            assert "Identifier:" in text
+            assert "Gross" in text or "gross" in text or "Net" in text or "net" in text
+    else:
+        assert result.matplotlib_available is False
+        note = vis / "MATPLOTLIB_UNAVAILABLE.txt"
+        assert note.is_file()
+        assert "matplotlib unavailable" in note.read_text(encoding="utf-8")
     dashboard = output_dir / "dashboards" / "index.html"
     assert dashboard.is_file()
     html = dashboard.read_text(encoding="utf-8")
@@ -370,10 +379,11 @@ def test_losing_strategies_are_never_omitted(tmp_path: Path) -> None:
     assert any(row["strategy_id"] == "LOSER_SYNTH" for row in heatmap)
     html = (output_dir / "dashboards" / "index.html").read_text(encoding="utf-8")
     assert "LOSER_SYNTH" in html
-    svg = (output_dir / "visualizations" / "gross_vs_net_returns.svg").read_text(
-        encoding="utf-8"
-    )
-    assert "LOSER_SYNTH" in svg
+    if matplotlib_available():
+        svg = (output_dir / "visualizations" / "gross_vs_net_returns.svg").read_text(
+            encoding="utf-8"
+        )
+        assert "LOSER_SYNTH" in svg
 
 
 @pytest.mark.unit
@@ -401,10 +411,11 @@ def test_missing_checkpoint_is_annotated_and_retained(tmp_path: Path) -> None:
     assert missing_rows[0]["missing"] == "true"
     report = (output_dir / "performance" / "SUMMARY.md").read_text(encoding="utf-8")
     assert missing_id in report
-    svg = (output_dir / "visualizations" / "tm162_oos_net_r_delta.svg").read_text(
-        encoding="utf-8"
-    )
-    assert "missing data" in svg.lower()
+    if matplotlib_available():
+        svg = (output_dir / "visualizations" / "tm162_oos_net_r_delta.svg").read_text(
+            encoding="utf-8"
+        )
+        assert "missing data" in svg.lower()
 
 
 @pytest.mark.unit
@@ -426,11 +437,12 @@ def test_dsr_gate_is_explicit_and_sharpe_is_not_alone(tmp_path: Path) -> None:
         assert row["sortino_ratio"] != ""
         assert row["profit_factor"] != ""
         assert row["expectancy_r"] != ""
-    svg = (output_dir / "visualizations" / "dsr_gate_comparison.svg").read_text(
-        encoding="utf-8"
-    )
-    assert "0.95" in svg
-    assert "DSR" in svg
+    if matplotlib_available():
+        svg = (output_dir / "visualizations" / "dsr_gate_comparison.svg").read_text(
+            encoding="utf-8"
+        )
+        assert "0.95" in svg
+        assert "DSR" in svg
 
 
 @pytest.mark.unit
@@ -498,3 +510,41 @@ def test_optional_dual_run_and_portfolio_inputs(tmp_path: Path) -> None:
     report = (output_dir / "performance" / "SUMMARY.md").read_text(encoding="utf-8")
     assert "dual-run" in report
     assert "portfolio" in report
+
+
+@pytest.mark.unit
+def test_missing_matplotlib_still_writes_tables_html_and_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tm_dir, manifest_path = write_synthetic_test_fixture(tmp_path / "fixture")
+    monkeypatch.setattr(
+        "visual_analytics.charts.render.matplotlib_available", lambda: False
+    )
+    monkeypatch.setattr("visual_analytics.pipeline.matplotlib_available", lambda: False)
+    monkeypatch.setattr(
+        "visual_analytics.charts.render.matplotlib_status",
+        lambda: "matplotlib unavailable: synthetic_test_fixture",
+    )
+    monkeypatch.setattr(
+        "visual_analytics.pipeline.matplotlib_status",
+        lambda: "matplotlib unavailable: synthetic_test_fixture",
+    )
+    output_dir = tmp_path / "out"
+    result = generate_visual_analytics(
+        output_dir=output_dir,
+        tm_dir=tm_dir,
+        manifest_path=manifest_path,
+        timestamp=FIXED_TIMESTAMP,
+        repo_root=REPO_ROOT,
+    )
+    assert result.matplotlib_available is False
+    assert (output_dir / "data" / "losing_strategies.csv").is_file()
+    assert (output_dir / "dashboards" / "index.html").is_file()
+    assert (output_dir / "visualizations" / "MATPLOTLIB_UNAVAILABLE.txt").is_file()
+    html = (output_dir / "dashboards" / "index.html").read_text(encoding="utf-8")
+    assert "LOSER_SYNTH" in html
+    manifest = json.loads(
+        (output_dir / "visual_manifest.json").read_text(encoding="utf-8")
+    )
+    assert manifest["matplotlib_available"] is False
+    assert manifest["performance_claim"] is None

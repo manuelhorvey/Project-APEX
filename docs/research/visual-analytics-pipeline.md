@@ -34,7 +34,7 @@ charts with the optional extra `visual` (`matplotlib`).
 `research/` must be on `PYTHONPATH`:
 
 ```bash
-PYTHONPATH=research uv run python -m visual_analytics \
+PYTHONPATH=research uv run --extra visual python -m visual_analytics \
   --tm-dir /path/to/tm162-output \
   --manifest research/trade_management/preregistered_manifest.json \
   --output-dir /path/to/visual-output
@@ -86,5 +86,9 @@ charts.
 ## Tests
 
 ```bash
+# Default CI environment: tables, HTML, and manifest; charts skip cleanly
 uv run pytest tests/research/test_visual_analytics.py
+
+# Chart generation path
+uv run --extra visual pytest tests/research/test_visual_analytics.py
 ```

@@ -40,7 +40,6 @@ visual = [
 [package.dev-dependencies]
 dev = [
     { name = "hypothesis" },
-    { name = "matplotlib" },
     { name = "mypy" },
     { name = "pip-audit" },
     { name = "pytest" },
@@ -63,7 +62,6 @@ provides-extras = ["parquet", "mt5", "visual"]
 [package.metadata.requires-dev]
 dev = [
     { name = "hypothesis", specifier = ">=6.100" },
-    { name = "matplotlib", specifier = ">=3.8" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "pip-audit", specifier = ">=2.7" },
     { name = "pytest", specifier = ">=8.3" },
