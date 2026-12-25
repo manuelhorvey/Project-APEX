@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Engine 02 live shadow: registered the pre-registered P1-P3 candidates (NZDJPY H4 squeeze on Standard, XAUUSD H4 Donchian on Cent, BTCUSD H4 ROC and volatility-expansion on Cent, USDJPY M15 London DST-fixed opening-range breakout with the 20-day breaker on Cent, USDJPY M15 Asian opening-range breakout on Standard), the equal-weight `PORTFOLIO_EQW_M6` book at 0.5% slot risk with owner limits and the rolling 5d/20d breaker, and logging-only M3/M4 challengers. The live loop now enforces the rolling drawdown breaker exactly as `apexbt` does. Adds live/backtest parity tests, a 2025-latest replay parity report, an all-config monitor against the pre-registered bands, and weekend/holiday market-closure handling.
 - Repository foundation: README, MIT license, contributing guide, security policy, code of conduct and changelog.
 - Project charter, research governance and Git workflow documentation.
 - Decision records ADR-0001 (use of architecture decision records) and ADR-0002 (Python tooling).

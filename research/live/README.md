@@ -107,3 +107,48 @@ cd /workspace/Project-APEX/research/live
 
 Existing start/stop scripts remain `/workspace/mt5/bridge/start_terminal.sh`,
 `start_bridge.sh`, `status.sh`, `stop_bridge.sh` and `stop_terminal.sh`.
+
+## P1-P3 shadow candidates, equal-weight portfolio and challengers
+
+The production supervisor starts `run_shadow.py --candidates` (override with
+`APEX_SHADOW_EXTRA_ARGS`). Besides the unchanged BTC T09 D1/H4/H1 reference configs it runs,
+paper only and with no orders:
+
+| Config | Feed | Sizing profile | Risk |
+|---|---|---|---|
+| `P1_NZDJPY_SQZ_H4_STD` | MT5 bridge (Exness Pro pricing) | exness-standard | 1% |
+| `P1_XAUUSD_T09_H4_CENT` | MT5 bridge (Exness Pro pricing) | exness-standard-cent | 1% |
+| `P2_BTCUSD_ROC_H4_CENT` | Binance public | exness-standard-cent | 1% |
+| `P3_BTCUSD_VOLEXP_H4_CENT` | Binance public | exness-standard-cent | 1% |
+| `P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20` | MT5 bridge | exness-standard-cent | 1%, 20d 6% breaker |
+| `P3_USDJPY_ORBASIA_M15_STD` | MT5 bridge | exness-standard | 1% |
+| `PORTFOLIO_EQW_M6` | Binance (BTC) + MT5 (XAU, NZDJPY, USDJPY) | mixed | 0.5% per slot, owner limits, 5d 4% / 20d 6% breaker |
+
+Strategies are imported unchanged from the Gate 3B research files recorded in
+`forecasts/shadow_candidates_p1_p3_forecast.json`. Each new ledger header records
+`forecast_commit_sha` `74e68a40f4222f19bae60e06b44c57ab2f75d4fa`, its `forecast_id` and the
+price source. `CHALLENGERS_M3_M4.jsonl` logs the quarterly choices of the M3 BMA skeptical and
+M4 Thompson bandit allocators; they have zero capital authority.
+
+NZDJPY is sized with the USDJPY conversion series, which is fed alongside it and never traded.
+
+Monitor every config against its own forecast file:
+
+```bash
+cd /workspace/apex-live-run/research/live
+uv run --no-sync python scripts/monitor_shadow.py --all-configs --write
+# writes /workspace/apex-shadow/reports/all_configs_summary.{json,md}
+```
+
+FX, gold and yen markets close for the weekend and on 25 Dec / 1 Jan. While they are closed the
+monitor reports `WARN:MARKET_CLOSED` instead of `CRITICAL:FEED_STALENESS`; a stale feed during
+market hours is still critical.
+
+Replay parity (2025-01-01 to latest, local data only):
+
+```bash
+uv run --no-sync python scripts/replay_shadow_parity.py
+```
+
+Results are stored in `reports/shadow_p1_p3_replay_parity.json`. Keep the MT5 terminal and
+read-only bridge up with `./scripts/mt5_supervisor.sh start`.
