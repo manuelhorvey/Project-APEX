@@ -9,6 +9,7 @@ shadow directory. Nothing in this CLI can place orders.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import sys
@@ -252,7 +253,7 @@ def _cmd_kill(args: argparse.Namespace) -> int:
         state, ledgers = ctl.engage(args.reason, actor=args.actor, flatten=args.flatten)
     else:
         state, ledgers = ctl.release(args.reason, actor=args.actor)
-    _print({"kill_switch": state.__dict__, "ledgers_recorded": ledgers})
+    _print({"kill_switch": dataclasses.asdict(state), "ledgers_recorded": ledgers})
     return EXIT_OK
 
 
