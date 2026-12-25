@@ -45,9 +45,12 @@ from apex.data.quality import (
 from apex.data.sessions import (
     CRYPTO_24_7_SYMBOLS,
     DEFAULT_FX_METALS_SCHEDULE,
+    EXNESS_METALS_SCHEDULE,
     SessionSchedule,
+    is_bar_in_session,
     is_expected_closure_gap,
     is_market_closed_for_staleness,
+    resolve_broker_session_schedule,
 )
 from apex.data.store import SqliteBarStore
 from apex.data.timeframes import (
@@ -73,6 +76,7 @@ __all__ = [
     "DQ_FEED_UNHEALTHY",
     "DQ_GAP_OPEN_MARKET",
     "DQ_STALE_FEED",
+    "EXNESS_METALS_SCHEDULE",
     "NS_PER_SECOND",
     "TIMEFRAME_SPECS",
     "BarGap",
@@ -93,6 +97,7 @@ __all__ = [
     "assert_data_healthy",
     "default_data_root",
     "get_timeframe_spec",
+    "is_bar_in_session",
     "is_bar_ohlc_valid",
     "is_expected_closure_gap",
     "is_market_closed_for_staleness",
@@ -100,6 +105,7 @@ __all__ = [
     "normalize_timestamp_ns",
     "ns_to_utc_datetime",
     "parse_timeframe",
+    "resolve_broker_session_schedule",
     "resolve_dataset_path",
     "server_wall_to_utc",
     "validate_bars",

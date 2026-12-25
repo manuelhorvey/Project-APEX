@@ -1,0 +1,750 @@
+"""End-to-end APEX composition root (Layer 8).
+
+Wires the full production pipeline in strict ADR-0005 order:
+  Data feed -> DataQualityGate -> Strategies (registry) + RegimeClassifier
+  -> Selection (EqualWeight + zero-authority challenger loggers)
+  -> PortfolioConstructor -> IndependentRiskAuthority (in-process or IPC)
+  -> ExecutionInterlock + OMS -> SimulatedBrokerAdapter (shadow/paper-sim)
+  -> DefaultReconciler (mismatch -> kill-switch halt)
+  -> HashChainedLedgerStore + Anchor + DriftMonitor + Heartbeat + Alerts
+
+Safety invariant: `ExecutionInterlock` stays hard-disabled for live execution.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import tempfile
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from types import MappingProxyType
+from typing import Any
+
+from apex.brokers import (
+    BrokerProfile,
+    JsonBrokerProfileLoader,
+    SymbolSpec,
+    default_profiles_dir,
+)
+from apex.data import (
+    CRYPTO_24_7_SYMBOLS,
+    FailClosedDataQualityGate,
+    resolve_broker_session_schedule,
+)
+from apex.domain import (
+    Bar,
+    ExecutionInterlockError,
+    Fill,
+    Order,
+    OrderIntent,
+    RiskDecision,
+    RiskVerdict,
+    Side,
+    Signal,
+)
+from apex.execution import (
+    DefaultOrderManagementSystem,
+    ExecutionInterlock,
+    ExecutionMode,
+    JsonOmsStateStore,
+    RiskDecisionVerifier,
+)
+from apex.monitoring.anchor import LocalFileAnchorBackend, anchor_ledgers
+from apex.monitoring.ledger import HashChainedLedgerStore
+from apex.observability import (
+    AlertDispatcher,
+    AlertEvent,
+    AlertSeverity,
+    MetricsRegistry,
+    correlation_context,
+    get_logger,
+)
+from apex.portfolio import (
+    EqualWeightPortfolioConstructor,
+    PortfolioState,
+    SlotSpec,
+)
+from apex.reconciliation import (
+    AdapterBrokerSnapshotProvider,
+    BrokerSnapshotProvider,
+    DefaultReconciler,
+    ReconciliationDiscrepancy,
+    ReconciliationThresholds,
+)
+from apex.regimes import CausalTrendVolRegimeClassifier, RegimeState
+from apex.risk import (
+    FileKillSwitch,
+    FileRiskStateStore,
+    IndependentRiskAuthority,
+    KillSwitch,
+    RiskAuthority,
+    RiskAuthorityClient,
+)
+from apex.runtime.config import BookRuntimeConfig, RuntimeConfig
+from apex.selection import (
+    BmaSkepticalSelector,
+    EqualWeightSelector,
+    JsonlChallengerLogger,
+    ThompsonBanditSelector,
+)
+from apex.simulation import (
+    InstrumentSimSpec,
+    LocalSimulatedBrokerAdapter,
+    PriceBasis,
+    RealisticExecutionSimulator,
+    SimulationConfig,
+)
+from apex.strategies import (
+    StrategyContext,
+    StrategyRegistry,
+    build_shadow_strategy_registry,
+)
+
+__all__ = [
+    "ApexPipeline",
+    "CycleReport",
+]
+
+_LOGGER = get_logger("apex.runtime.pipeline")
+
+
+@dataclass(frozen=True, slots=True)
+class CycleReport:
+    """Structured telemetry emitted by one `ApexPipeline.step` execution."""
+
+    timestamp: datetime
+    bars_ingested: int
+    dq_passed_by_symbol: Mapping[str, bool]
+    dq_reasons_by_symbol: Mapping[str, tuple[str, ...]]
+    signals_emitted: tuple[Signal, ...]
+    intents_proposed: tuple[OrderIntent, ...]
+    risk_decisions: tuple[RiskDecision, ...]
+    orders_submitted: tuple[Order, ...]
+    fills: tuple[Fill, ...]
+    reconciliation_ok: bool
+    reconciliation_discrepancies: tuple[ReconciliationDiscrepancy, ...]
+    equity_usd: float
+    halted: bool
+    ledger_events_written: int
+
+
+def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(payload, indent=2, sort_keys=True, default=str) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    Path(tmp).replace(path)
+
+
+def _signing_key_for_authority(authority_id: str) -> bytes:
+    return hashlib.sha256(authority_id.encode("utf-8")).digest()
+
+
+class ApexPipeline:
+    """Production composition root wiring all APEX subpackages end-to-end."""
+
+    def __init__(
+        self,
+        config: RuntimeConfig,
+        *,
+        broker_profile: BrokerProfile | None = None,
+        strategy_registry: StrategyRegistry | None = None,
+        dq_gate: FailClosedDataQualityGate | None = None,
+        broker_snapshot_provider: BrokerSnapshotProvider | None = None,
+        alert_dispatcher: AlertDispatcher | None = None,
+        metrics: MetricsRegistry | None = None,
+        signing_key: bytes | None = None,
+    ) -> None:
+        self._config = config
+        self._metrics = metrics if metrics is not None else MetricsRegistry()
+        self._alerts = alert_dispatcher
+
+        # 0. Hard safety interlock: refuse live broker execution in Wave 2 runtime.
+        self._interlock = ExecutionInterlock(config.execution_safety)
+        if (
+            self._interlock.mode is ExecutionMode.LIVE_BROKER
+            or config.execution_safety.live_broker_enabled
+        ):
+            msg = (
+                "ApexPipeline refuses LIVE_BROKER mode; ExecutionInterlock must "
+                "remain disabled (SIMULATED only)."
+            )
+            raise ExecutionInterlockError(msg)
+
+        # 1. Persistent state directories
+        self._state_dir = Path(config.monitoring.state_dir)
+        self._state_dir.mkdir(parents=True, exist_ok=True)
+        self._ledgers_dir = self._state_dir / "ledgers"
+        self._ledgers_dir.mkdir(parents=True, exist_ok=True)
+        self._controls_dir = self._state_dir / "controls"
+        self._controls_dir.mkdir(parents=True, exist_ok=True)
+
+        # 2. Broker profile
+        if broker_profile is not None:
+            self._profile = broker_profile
+        else:
+            profiles_dir = (
+                Path(config.broker_profiles_dir)
+                if config.broker_profiles_dir is not None
+                else default_profiles_dir()
+            )
+            loader = JsonBrokerProfileLoader(profiles_dir=profiles_dir)
+            self._profile = loader.load(config.broker_profile)
+
+        # 3. Data quality gate (fail-closed)
+        self._dq_gate = dq_gate if dq_gate is not None else FailClosedDataQualityGate()
+
+        # 4. Strategy registry + regime classifier
+        self._registry: StrategyRegistry = (
+            strategy_registry
+            if strategy_registry is not None
+            else build_shadow_strategy_registry(metrics=self._metrics)
+        )
+        self._regime_classifier = CausalTrendVolRegimeClassifier()
+
+        # 5. Selection (equal-weight baseline + zero-authority challengers)
+        self._selector = EqualWeightSelector(metrics=self._metrics)
+        self._challenger_bma = BmaSkepticalSelector(metrics=self._metrics)
+        self._challenger_bandit = ThompsonBanditSelector(
+            seed=config.simulation.seed, metrics=self._metrics
+        )
+        self._challenger_logger = JsonlChallengerLogger(
+            self._state_dir / "challengers" / "CHALLENGERS_M3_M4.jsonl",
+            metrics=self._metrics,
+        )
+
+        # 6. Portfolio construction slots
+        slots: list[SlotSpec] = []
+        self._books_by_strategy: dict[str, BookRuntimeConfig] = {}
+        for book in config.books:
+            spec = self._require_symbol_spec(book.symbol)
+            self._books_by_strategy[book.strategy_id] = book
+            slots.append(
+                SlotSpec(
+                    slot_id=book.book_id,
+                    strategy_id=book.strategy_id,
+                    symbol=book.symbol,
+                    instrument=spec.instrument,
+                    priority=book.priority,
+                    slot_risk_pct=book.slot_risk_pct,
+                    fx_to_usd=book.fx_to_usd,
+                )
+            )
+        self._portfolio = EqualWeightPortfolioConstructor(
+            slots,
+            max_concurrent_positions=config.max_concurrent_positions,
+            metrics=self._metrics,
+        )
+
+        # 7. Independent Risk Authority (in-process or IPC) + KillSwitch
+        self._kill_switch: FileKillSwitch = FileKillSwitch(
+            self._controls_dir / "risk_kill_switch.json"
+        )
+        self._risk_state_store = FileRiskStateStore(self._state_dir / "risk_state.json")
+        self._signing_key = (
+            signing_key
+            if signing_key is not None
+            else _signing_key_for_authority(config.risk.authority_id)
+        )
+        self._in_process_authority: IndependentRiskAuthority | None = None
+        self._risk_authority: RiskAuthority
+        if config.risk.mode == "ipc":
+            if not config.risk.ipc_socket_path:
+                msg = "risk.ipc_socket_path is required when risk.mode == 'ipc'"
+                raise ExecutionInterlockError(msg)
+            self._risk_authority = RiskAuthorityClient(
+                Path(config.risk.ipc_socket_path)
+            )
+        else:
+            self._in_process_authority = IndependentRiskAuthority(
+                limits=config.risk.limits,
+                broker_profile=self._profile,
+                kill_switch=self._kill_switch,
+                state_store=self._risk_state_store,
+                metrics=self._metrics,
+                alerts=self._alerts,
+                enforce_wall_clock=config.risk.enforce_wall_clock,
+                authority_id=config.risk.authority_id,
+                signing_key=self._signing_key,
+            )
+            self._risk_authority = self._in_process_authority
+
+        # 8. Simulated broker + OMS (persisted to JSON for restart recovery)
+        sim_specs: dict[str, InstrumentSimSpec] = {}
+        price_basis = PriceBasis(config.simulation.price_basis.lower())
+        for book in config.books:
+            sym = book.symbol.upper()
+            if sym in sim_specs:
+                continue
+            spec = self._require_symbol_spec(sym)
+            trades_7 = sym in CRYPTO_24_7_SYMBOLS
+            sim_specs[sym] = InstrumentSimSpec.from_symbol_spec(
+                spec,
+                trades_7_days=trades_7,
+                price_basis=price_basis,
+                session_schedule=resolve_broker_session_schedule(
+                    sym, self._profile.broker_name
+                ),
+                broker_name=self._profile.broker_name,
+            )
+        self._simulator = RealisticExecutionSimulator(
+            SimulationConfig(
+                seed=config.simulation.seed,
+                base_latency_ms=config.simulation.base_latency_ms,
+                reject_rate=config.simulation.reject_rate,
+            ),
+            specs=sim_specs,
+            spread_stress_mult=config.simulation.spread_stress_mult,
+            enforce_market_hours=config.simulation.enforce_market_hours,
+            metrics=self._metrics,
+        )
+        self._broker = LocalSimulatedBrokerAdapter(
+            self._simulator,
+            initial_equity_usd=config.initial_equity_usd,
+            metrics=self._metrics,
+        )
+        self._oms_store = JsonOmsStateStore(self._state_dir / "oms_state.json")
+        self._verifier = RiskDecisionVerifier(
+            self._signing_key,
+            max_decision_age_seconds=None,
+            authority_id=config.risk.authority_id,
+        )
+        self._oms = DefaultOrderManagementSystem(
+            self._broker,
+            self._verifier,
+            store=self._oms_store,
+            metrics=self._metrics,
+        )
+        # Rehydrate simulated broker positions/orders from persisted OMS on restart
+        self._rehydrate_broker_from_oms()
+
+        # 9. Reconciliation engine (mismatch -> kill-switch halt)
+        self._snapshot_provider: BrokerSnapshotProvider = (
+            broker_snapshot_provider
+            if broker_snapshot_provider is not None
+            else AdapterBrokerSnapshotProvider(
+                self._broker,
+                open_orders_fn=lambda: tuple(self._broker.fetch_open_orders()),
+                equity_fn=lambda: self._broker.equity_usd,
+            )
+        )
+        self._reconciler = DefaultReconciler(
+            thresholds=ReconciliationThresholds(),
+            alert_dispatcher=self._alerts,
+            kill_switch=self._kill_switch,
+            metrics=self._metrics,
+        )
+
+        # 10. Ledgers and equity tracking (recovered on restart if persisted)
+        self._portfolio_ledger = HashChainedLedgerStore(
+            self._ledgers_dir / "PORTFOLIO.jsonl"
+        )
+        if not self._portfolio_ledger.path.exists():
+            self._portfolio_ledger.write_header(
+                {
+                    "book_id": "PORTFOLIO",
+                    "environment": config.environment.value,
+                    "broker_profile": self._profile.profile_id,
+                    "initial_equity_usd": config.initial_equity_usd,
+                }
+            )
+        self._book_ledgers: dict[str, HashChainedLedgerStore] = {}
+        for book in config.books:
+            ledger = HashChainedLedgerStore(self._ledgers_dir / f"{book.book_id}.jsonl")
+            if not ledger.path.exists():
+                ledger.write_header(
+                    {
+                        "book_id": book.book_id,
+                        "strategy_id": book.strategy_id,
+                        "symbol": book.symbol,
+                        "timeframe": book.timeframe.value,
+                        "broker_profile": book.broker_profile,
+                    }
+                )
+            self._book_ledgers[book.book_id] = ledger
+        self._equity_usd = self._recover_equity_usd(config.initial_equity_usd)
+        self._peak_equity_usd = self._recover_peak_equity_usd(self._equity_usd)
+        self._broker._equity_usd = self._equity_usd
+        self._last_mark_prices: dict[str, float] = {}
+
+    @property
+    def kill_switch(self) -> KillSwitch:
+        """Return the pipeline's independent kill switch."""
+        return self._kill_switch
+
+    @property
+    def oms(self) -> DefaultOrderManagementSystem:
+        """Return the pipeline's Order Management System."""
+        return self._oms
+
+    @property
+    def broker(self) -> LocalSimulatedBrokerAdapter:
+        """Return the pipeline's simulated broker adapter."""
+        return self._broker
+
+    @property
+    def equity_usd(self) -> float:
+        """Current tracked portfolio equity in USD."""
+        return self._equity_usd
+
+    @property
+    def metrics(self) -> MetricsRegistry:
+        """In-process metrics registry."""
+        return self._metrics
+
+    def _require_symbol_spec(self, symbol: str) -> SymbolSpec:
+        sym = symbol.upper()
+        spec = self._profile.symbols.get(sym)
+        if spec is None:
+            msg = (
+                f"Symbol {sym!r} not found in broker profile "
+                f"{self._profile.profile_id!r}"
+            )
+            raise ExecutionInterlockError(msg)
+        return spec
+
+    def _recover_equity_usd(self, default_equity: float) -> float:
+        if self._risk_state_store.path.exists():
+            try:
+                return self._risk_state_store.load().equity_usd
+            except Exception:
+                return default_equity
+        return default_equity
+
+    def _recover_peak_equity_usd(self, fallback_equity: float) -> float:
+        if self._risk_state_store.path.exists():
+            try:
+                st = self._risk_state_store.load()
+                return max(
+                    st.equity_usd,
+                    st.rolling_5d_peak_equity_usd,
+                    st.rolling_20d_peak_equity_usd,
+                )
+            except Exception:
+                return fallback_equity
+        return fallback_equity
+
+    def _rehydrate_broker_from_oms(self) -> None:
+        for pos in self._oms.list_positions():
+            self._broker._positions[pos.position_id] = pos
+        for order in self._oms.list_open_orders():
+            self._broker._orders[order.order_id] = order
+
+    def step(
+        self,
+        bars_by_symbol: Mapping[str, Sequence[Bar]],
+        *,
+        as_of: datetime | None = None,
+        fx_rates: Mapping[str, float] | None = None,
+        skip_staleness_check: bool = False,
+    ) -> CycleReport:
+        """Execute one deterministic end-to-end pipeline cycle."""
+        with correlation_context() as corr_id:
+            return self._step_with_corr(
+                bars_by_symbol,
+                as_of=as_of,
+                fx_rates=fx_rates,
+                skip_staleness_check=skip_staleness_check,
+                corr_id=corr_id,
+            )
+
+    def _step_with_corr(
+        self,
+        bars_by_symbol: Mapping[str, Sequence[Bar]],
+        *,
+        as_of: datetime | None,
+        fx_rates: Mapping[str, float] | None,
+        skip_staleness_check: bool,
+        corr_id: str,
+    ) -> CycleReport:
+        latest_ts = as_of
+        total_bars = 0
+        for bars in bars_by_symbol.values():
+            total_bars += len(bars)
+            if bars:
+                bar_ts = bars[-1].timestamp.astimezone(UTC)
+                if latest_ts is None or bar_ts > latest_ts:
+                    latest_ts = bar_ts
+        now = (latest_ts if latest_ts is not None else datetime.now(UTC)).astimezone(
+            UTC
+        )
+
+        # 1. Fail-closed Data Quality Gate per symbol
+        dq_passed: dict[str, bool] = {}
+        dq_reasons: dict[str, tuple[str, ...]] = {}
+        mark_prices: dict[str, float] = dict(self._last_mark_prices)
+        ledger_events = 0
+
+        for book in self._config.books:
+            sym = book.symbol.upper()
+            if sym in dq_passed:
+                continue
+            bars = bars_by_symbol.get(sym, ())
+            dq_now = (
+                bars[-1].timestamp.astimezone(UTC)
+                if (skip_staleness_check and bars)
+                else now
+            )
+            report = self._dq_gate.evaluate(
+                bars, symbol=sym, timeframe=book.timeframe, now=dq_now
+            )
+            dq_passed[sym] = report.is_healthy
+            dq_reasons[sym] = report.reasons
+            if report.is_healthy and bars:
+                mark_prices[sym] = bars[-1].close
+                self._broker.set_market_bars(sym, [bars[-1]])
+            elif not report.is_healthy:
+                self._metrics.inc("runtime.dq_blocks")
+                self._portfolio_ledger.append_record(
+                    "dq_block",
+                    {
+                        "symbol": sym,
+                        "timestamp_utc": now.isoformat(),
+                        "reasons": list(report.reasons),
+                        "correlation_id": corr_id,
+                    },
+                )
+                ledger_events += 1
+                if self._alerts is not None:
+                    self._alerts.emit(
+                        AlertEvent(
+                            code="DQ_GATE_BLOCKED",
+                            severity=AlertSeverity.WARNING,
+                            message=(
+                                f"DQ gate blocked {sym}: {'; '.join(report.reasons)}"
+                            ),
+                            source="apex.runtime.pipeline",
+                            timestamp=now,
+                            correlation_id=corr_id,
+                        )
+                    )
+
+        self._last_mark_prices = dict(mark_prices)
+
+        # 2. Mark-to-market open positions & check intrabar stop/target exits
+        self._update_open_positions(bars_by_symbol, fx_rates or {})
+
+        # 3. Regime classification & strategy signals (DQ-clean symbols only)
+        signals: list[Signal] = []
+        regimes_by_symbol: dict[str, RegimeState] = {}
+        for book in self._config.books:
+            sym = book.symbol.upper()
+            if not dq_passed.get(sym, False):
+                continue
+            bars = bars_by_symbol.get(sym, ())
+            if not bars:
+                continue
+            if sym not in regimes_by_symbol:
+                regimes_by_symbol[sym] = self._regime_classifier.classify(bars)
+            strategy = self._registry.get(book.strategy_id)
+            ctx = StrategyContext(
+                symbol=sym,
+                timeframe=book.timeframe,
+                bars=bars,
+                regime_label=regimes_by_symbol[sym].label.value,
+            )
+            sig = strategy.generate_signal(ctx)
+            if sig is not None:
+                signals.append(sig)
+
+        # 4. Selection (equal-weight baseline + zero-authority challenger loggers)
+        strategy_ids = [b.strategy_id for b in self._config.books]
+        primary_regime = next(iter(regimes_by_symbol.values()), None)
+        weights = self._selector.compute_weights(strategy_ids, regime=primary_regime)
+        if self._config.challengers_enabled:
+            bma_w = self._challenger_bma.compute_weights(
+                strategy_ids, regime=primary_regime
+            )
+            bandit_w = self._challenger_bandit.compute_weights(
+                strategy_ids, regime=primary_regime
+            )
+            self._challenger_logger.record(bma_w)
+            self._challenger_logger.record(bandit_w)
+
+        # 5. Portfolio construction (uses PortfolioState.mark_prices)
+        self._peak_equity_usd = max(self._peak_equity_usd, self._equity_usd)
+        portfolio_state = PortfolioState(
+            timestamp=now,
+            equity_usd=self._equity_usd,
+            peak_equity_usd=self._peak_equity_usd,
+            open_positions=self._oms.list_positions(),
+            mark_prices=MappingProxyType(mark_prices),
+        )
+        allocation = self._portfolio.build_intents(signals, weights, portfolio_state)
+
+        # 6. Independent Risk Authority + OMS + SimulatedBroker execution
+        decisions: list[RiskDecision] = []
+        orders_submitted: list[Order] = []
+        fills_recorded: list[Fill] = []
+        halted = self._kill_switch.status().global_halted
+
+        for intent in allocation.intents:
+            if self._in_process_authority is not None:
+                decision = self._in_process_authority.evaluate_with_context(
+                    intent, portfolio_state, fx_to_usd=fx_rates
+                )
+            else:
+                decision = self._risk_authority.evaluate(intent, portfolio_state)
+            decisions.append(decision)
+            if decision.verdict is RiskVerdict.HALTED:
+                halted = True
+
+            book_cfg = self._books_by_strategy.get(intent.strategy_id)
+            if book_cfg is not None:
+                self._book_ledgers[book_cfg.book_id].append_record(
+                    "decision",
+                    {
+                        "book_id": book_cfg.book_id,
+                        "strategy_id": intent.strategy_id,
+                        "symbol": intent.symbol,
+                        "side": intent.side.value,
+                        "requested_lots": intent.lots,
+                        "verdict": decision.verdict.value,
+                        "approved_lots": decision.approved_lots,
+                        "reasons": list(decision.reasons),
+                        "timestamp_utc": now.isoformat(),
+                        "correlation_id": corr_id,
+                    },
+                )
+                ledger_events += 1
+
+            if decision.is_approved:
+                order = self._oms.submit_intent(intent, decision)
+                orders_submitted.append(order)
+                order_fills = self._broker.fetch_fills(order.order_id)
+                for fill in order_fills:
+                    self._oms.record_fill(order.order_id, fill)
+                    fills_recorded.append(fill)
+
+        # 7. Reconciliation against broker snapshot (mismatch -> kill-switch halt)
+        broker_snap = self._snapshot_provider.fetch_snapshot()
+        recon_report = self._reconciler.reconcile(
+            local_positions=self._oms.list_positions(),
+            broker_positions=broker_snap.positions,
+            local_orders=self._oms.list_open_orders(),
+            broker_orders=broker_snap.open_orders,
+            local_equity_usd=self._equity_usd,
+            broker_equity_usd=broker_snap.equity_usd,
+        )
+        recon_outcome = self._reconciler.evaluate_report(recon_report)
+        if recon_outcome.should_halt:
+            halted = True
+            self._portfolio_ledger.append_record(
+                "reconciliation_halt",
+                {
+                    "timestamp_utc": now.isoformat(),
+                    "reason": recon_outcome.halt_reason or "reconciliation_mismatch",
+                    "discrepancies": len(recon_outcome.report.discrepancies),
+                    "correlation_id": corr_id,
+                },
+            )
+            ledger_events += 1
+
+        # 8. Portfolio cycle ledger event & heartbeat for ServiceSupervisor
+        self._portfolio_ledger.append_record(
+            "cycle",
+            {
+                "timestamp_utc": now.isoformat(),
+                "equity_usd": round(self._equity_usd, 4),
+                "open_positions": len(self._oms.list_positions()),
+                "signals": len(signals),
+                "intents": len(allocation.intents),
+                "orders": len(orders_submitted),
+                "fills": len(fills_recorded),
+                "reconciliation_ok": recon_outcome.report.is_clean,
+                "halted": halted,
+                "correlation_id": corr_id,
+            },
+        )
+        ledger_events += 1
+
+        _atomic_write_json(
+            self._state_dir / self._config.monitoring.heartbeat_filename,
+            {
+                "timestamp_utc": now.isoformat(),
+                "equity_usd": round(self._equity_usd, 4),
+                "halted": halted,
+                "reconciliation_ok": recon_outcome.report.is_clean,
+                "feeds": {
+                    sym: {"ok": ok, "reasons": list(dq_reasons.get(sym, ()))}
+                    for sym, ok in dq_passed.items()
+                },
+            },
+        )
+
+        if self._config.monitoring.anchor_dir is not None:
+            anchor_ledgers(
+                self._state_dir,
+                LocalFileAnchorBackend(Path(self._config.monitoring.anchor_dir)),
+            )
+
+        return CycleReport(
+            timestamp=now,
+            bars_ingested=total_bars,
+            dq_passed_by_symbol=MappingProxyType(dq_passed),
+            dq_reasons_by_symbol=MappingProxyType(dq_reasons),
+            signals_emitted=tuple(signals),
+            intents_proposed=allocation.intents,
+            risk_decisions=tuple(decisions),
+            orders_submitted=tuple(orders_submitted),
+            fills=tuple(fills_recorded),
+            reconciliation_ok=recon_outcome.report.is_clean,
+            reconciliation_discrepancies=recon_outcome.report.discrepancies,
+            equity_usd=self._equity_usd,
+            halted=halted,
+            ledger_events_written=ledger_events,
+        )
+
+    def _update_open_positions(
+        self,
+        bars_by_symbol: Mapping[str, Sequence[Bar]],
+        fx_rates: Mapping[str, float],
+    ) -> None:
+        """Close positions hitting stop/target on latest bar and update equity."""
+        open_positions = list(self._oms.list_positions())
+        for pos in open_positions:
+            bars = bars_by_symbol.get(pos.symbol.upper())
+            if not bars:
+                continue
+            bar = bars[-1]
+            exit_px: float | None = None
+            if pos.side is Side.LONG:
+                if pos.stop_price is not None and bar.low <= pos.stop_price:
+                    exit_px = pos.stop_price
+                elif pos.target_price is not None and bar.high >= pos.target_price:
+                    exit_px = pos.target_price
+            else:
+                if pos.stop_price is not None and bar.high >= pos.stop_price:
+                    exit_px = pos.stop_price
+                elif pos.target_price is not None and bar.low <= pos.target_price:
+                    exit_px = pos.target_price
+
+            if exit_px is None:
+                continue
+
+            spec = self._profile.symbols.get(pos.symbol.upper())
+            contract = spec.instrument.contract_size if spec is not None else 1.0
+            quote_ccy = (
+                spec.instrument.quote_currency.upper() if spec is not None else "USD"
+            )
+            fx_mult = float(fx_rates.get(quote_ccy, 1.0))
+            if quote_ccy == "JPY" and fx_mult == 1.0 and bar.close > 0.0:
+                fx_mult = 1.0 / bar.close
+            price_diff = (
+                (exit_px - pos.entry_price)
+                if pos.side is Side.LONG
+                else (pos.entry_price - exit_px)
+            )
+            pnl_usd = price_diff * contract * pos.lots * fx_mult
+            self._equity_usd = max(0.0, self._equity_usd + pnl_usd)
+            self._broker._equity_usd = self._equity_usd
+            # Remove closed position from both OMS and simulated broker atomically
+            self._oms._positions.pop(pos.position_id, None)
+            self._oms._persist()
+            self._broker._positions.pop(pos.position_id, None)

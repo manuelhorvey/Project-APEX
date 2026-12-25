@@ -13,6 +13,7 @@ import json
 import os
 import sys
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +41,7 @@ from apex.monitoring.ledger import verify_ledger_file
 from apex.monitoring.supervisor import FeedLivenessCheck, HeartbeatCheck
 from apex.observability import configure_logging, get_logger
 from apex.risk import KillSwitch
+from apex.runtime import load_runtime_config, run_replay, run_shadow_loop
 
 __all__ = ["build_parser", "main"]
 
@@ -142,6 +144,25 @@ def build_parser() -> argparse.ArgumentParser:
     rt.add_argument("--override-stage-skip", action="store_true")
     rt.add_argument("--override-reason", default="")
     rt.add_argument("--owner-approval-ref", default="")
+
+    rs = sub.add_parser(
+        "run-shadow",
+        help="Run the config-driven APEX shadow pipeline (no live orders).",
+    )
+    rs.add_argument("--config", type=Path, required=True)
+    rs.add_argument("--once", action="store_true", help="Run one cycle and exit.")
+    rs.add_argument("--max-cycles", type=int, default=1)
+    rs.add_argument("--poll-interval", type=float, default=0.0)
+    rs.add_argument("--json", action="store_true")
+
+    rep = sub.add_parser(
+        "replay",
+        help="Replay historical bars through the production APEX pipeline.",
+    )
+    rep.add_argument("--config", type=Path, required=True)
+    rep.add_argument("--from", dest="start", required=True, help="Start ISO date/ts")
+    rep.add_argument("--to", dest="end", required=True, help="End ISO date/ts")
+    rep.add_argument("--json", action="store_true")
     return parser
 
 
@@ -317,6 +338,66 @@ def _cmd_registry(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _parse_utc_datetime(raw: str) -> datetime:
+    text = raw.strip()
+    if len(text) == 10 and text[4] == "-" and text[7] == "-":
+        return datetime.fromisoformat(f"{text}T00:00:00+00:00")
+    dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
+
+
+def _cmd_run_shadow(args: argparse.Namespace) -> int:
+    cfg = load_runtime_config(args.config)
+    max_cycles = 1 if args.once else args.max_cycles
+    reports = run_shadow_loop(
+        cfg,
+        max_cycles=max_cycles,
+        poll_interval_s=args.poll_interval,
+    )
+    last = reports[-1] if reports else None
+    out = {
+        "cycles_run": len(reports),
+        "equity_usd": last.equity_usd if last is not None else cfg.initial_equity_usd,
+        "halted": last.halted if last is not None else False,
+        "reconciliation_ok": last.reconciliation_ok if last is not None else True,
+        "orders_submitted": sum(len(r.orders_submitted) for r in reports),
+        "fills": sum(len(r.fills) for r in reports),
+    }
+    _print(out)
+    return (
+        EXIT_CHECK_FAILED
+        if (last is not None and not last.reconciliation_ok)
+        else EXIT_OK
+    )
+
+
+def _cmd_replay(args: argparse.Namespace) -> int:
+    cfg = load_runtime_config(args.config)
+    start = _parse_utc_datetime(args.start)
+    end = _parse_utc_datetime(args.end)
+    summary = run_replay(cfg, start=start, end=end)
+    _print(
+        {
+            "start": summary.start.isoformat(),
+            "end": summary.end.isoformat(),
+            "cycles_run": summary.cycles_run,
+            "total_signals": summary.total_signals,
+            "total_intents": summary.total_intents,
+            "total_orders": summary.total_orders,
+            "total_fills": summary.total_fills,
+            "dq_blocks": summary.dq_blocks,
+            "risk_rejections": summary.risk_rejections,
+            "halted_cycles": summary.halted_cycles,
+            "initial_equity_usd": summary.initial_equity_usd,
+            "final_equity_usd": summary.final_equity_usd,
+            "reconciliation_failures": summary.reconciliation_failures,
+        }
+    )
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the APEX CLI and return a POSIX exit code."""
     parser = build_parser()
@@ -373,6 +454,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return EXIT_OK
         if args.command == "registry":
             return _cmd_registry(args)
+        if args.command == "run-shadow":
+            return _cmd_run_shadow(args)
+        if args.command == "replay":
+            return _cmd_replay(args)
     except ConfigError as exc:
         logger.error("%s", exc)
         return EXIT_USAGE_OR_CONFIG
