@@ -462,11 +462,13 @@ def test_e2e_restart_recovery_from_persisted_state(tmp_path: Path) -> None:
 def test_e2e_ipc_risk_authority_mode(tmp_path: Path) -> None:
     sock = tmp_path / "risk.sock"
     profile = _test_profile()
+    signing_key = b"ipc-e2e-shared-signing-key-32b!!"
     server_auth = IndependentRiskAuthority(
         limits=RiskLimitsConfig(),
         broker_profile=profile,
         kill_switch=FileKillSwitch(tmp_path / "server_ks.json"),
         authority_id="apex-risk-authority-v1",
+        signing_key=signing_key,
     )
     server = RiskAuthorityServer(server_auth, sock)
     server.start_background()
@@ -478,6 +480,7 @@ def test_e2e_ipc_risk_authority_mode(tmp_path: Path) -> None:
             strategy_registry=_registry_with(
                 _DeterministicSignalStrategy("STRAT_EURUSD_H4", "EURUSD")
             ),
+            signing_key=signing_key,
         )
         rep = pipe.step({"EURUSD": _make_bars("EURUSD", 20)}, skip_staleness_check=True)
         assert len(rep.risk_decisions) == 1

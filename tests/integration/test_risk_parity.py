@@ -355,7 +355,10 @@ def test_unix_socket_ipc_stdio_and_cli(
         assert decision.is_approved is True
         assert decision.approved_lots == 1.0
         assert verify_decision_signature(
-            decision, authority_id=auth.authority_id, signing_key=signing_key
+            decision,
+            intent=intent,
+            authority_id=auth.authority_id,
+            signing_key=signing_key,
         )
 
         # Engage halt via IPC and confirm next evaluation is HALTED

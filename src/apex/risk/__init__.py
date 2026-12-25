@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from apex.risk.authority import (
     IndependentRiskAuthority,
+    generate_signing_key,
     sign_decision,
     verify_decision_signature,
 )
@@ -108,6 +109,7 @@ __all__ = [
     "default_correlation_group",
     "dispatch_rpc_request",
     "estimate_spread_cost_per_lot_usd",
+    "generate_signing_key",
     "intent_from_dict",
     "intent_to_dict",
     "min_stop_distance_price",

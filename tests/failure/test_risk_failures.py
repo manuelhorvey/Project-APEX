@@ -286,7 +286,7 @@ def test_concurrent_access_and_signature_tamper_detection(tmp_path: Path) -> Non
         intent = replace(_intent(), intent_id=f"conc-{idx}")
         dec = auth.evaluate(intent, pstate)
         return dec.is_approved and verify_decision_signature(
-            dec, authority_id=auth.authority_id, signing_key=key
+            dec, intent=intent, authority_id=auth.authority_id, signing_key=key
         )
 
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -297,11 +297,15 @@ def test_concurrent_access_and_signature_tamper_detection(tmp_path: Path) -> Non
     assert snap.revision == 24
 
     # Tampered decision signature fails verification
-    legit = auth.evaluate(_intent(), pstate)
+    legit_intent = _intent()
+    legit = auth.evaluate(legit_intent, pstate)
     tampered = replace(legit, approved_lots=999.0)
     assert (
         verify_decision_signature(
-            tampered, authority_id=auth.authority_id, signing_key=key
+            tampered,
+            intent=legit_intent,
+            authority_id=auth.authority_id,
+            signing_key=key,
         )
         is False
     )

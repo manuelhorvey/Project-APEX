@@ -140,15 +140,17 @@ class RiskDecisionVerifier:
         expected = compute_risk_decision_signature(intent, decision, self._signing_key)
         authority_ok = verify_decision_signature(
             decision,
+            intent=intent,
             authority_id=self._authority_id,
             signing_key=self._signing_key,
         )
-        if not (
-            authority_ok or hmac.compare_digest(decision.authority_signature, expected)
-        ):
+        intent_binding_ok = hmac.compare_digest(decision.authority_signature, expected)
+        if not (authority_ok or intent_binding_ok):
             msg = (
                 f"RiskDecision {decision.decision_id!r} failed HMAC-SHA256 authority "
-                f"verification for intent {intent.intent_id!r}"
+                f"verification for intent {intent.intent_id!r} "
+                f"(symbol={intent.symbol!r}, side={intent.side.value}, "
+                f"lots={intent.lots:.8f}); refusing unbound or tampered approval"
             )
             raise RiskVetoError(msg)
 

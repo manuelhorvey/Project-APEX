@@ -19,9 +19,9 @@ Safety invariant: `ExecutionInterlock` stays hard-disabled for live execution.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
+import secrets
 import tempfile
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -61,6 +61,7 @@ from apex.execution import (
     RiskDecisionVerifier,
 )
 from apex.monitoring.anchor import LocalFileAnchorBackend, anchor_ledgers
+from apex.monitoring.controls import FileRiskControl
 from apex.monitoring.ledger import HashChainedLedgerStore
 from apex.observability import (
     AlertDispatcher,
@@ -161,8 +162,14 @@ def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
     Path(tmp).replace(path)
 
 
-def _signing_key_for_authority(authority_id: str) -> bytes:
-    return hashlib.sha256(authority_id.encode("utf-8")).digest()
+def _resolve_signing_key(signing_key: bytes | None) -> bytes:
+    """Return an explicit signing key or a CSPRNG key shared by authority and OMS."""
+    if signing_key is not None:
+        if not signing_key:
+            msg = "ApexPipeline signing_key must be non-empty"
+            raise ExecutionInterlockError(msg)
+        return signing_key
+    return secrets.token_bytes(32)
 
 
 class ApexPipeline:
@@ -266,11 +273,7 @@ class ApexPipeline:
             self._controls_dir / "risk_kill_switch.json"
         )
         self._risk_state_store = FileRiskStateStore(self._state_dir / "risk_state.json")
-        self._signing_key = (
-            signing_key
-            if signing_key is not None
-            else _signing_key_for_authority(config.risk.authority_id)
-        )
+        self._signing_key = _resolve_signing_key(signing_key)
         self._in_process_authority: IndependentRiskAuthority | None = None
         self._risk_authority: RiskAuthority
         if config.risk.mode == "ipc":
@@ -565,6 +568,19 @@ class ApexPipeline:
         self._update_open_positions(bars_by_symbol, fx_rates or {})
 
         halted = self._kill_switch.status().global_halted
+        if self._flatten_requested():
+            flattened = self.flatten_open_positions(reason="kill_switch_flatten")
+            if flattened:
+                self._portfolio_ledger.append_record(
+                    "kill_switch_flatten",
+                    {
+                        "timestamp_utc": now.isoformat(),
+                        "positions_flattened": flattened,
+                        "correlation_id": corr_id,
+                    },
+                )
+                ledger_events += 1
+            halted = True
 
         # 2b. Optional trade management (default OFF): protect and manage opens
         if self._trade_manager is not None:
@@ -762,6 +778,32 @@ class ApexPipeline:
             halted=halted,
             ledger_events_written=ledger_events,
         )
+
+    def _flatten_requested(self) -> bool:
+        """Return True when the operator kill-switch requested a flatten."""
+        snapshot = FileRiskControl(self._state_dir).kill_switch()
+        return bool(snapshot.active and snapshot.flatten_paper_positions)
+
+    def flatten_open_positions(self, *, reason: str = "kill_switch_flatten") -> int:
+        """Flatten simulated OMS and broker positions; never routes to a live broker."""
+        if (
+            self._interlock.mode is ExecutionMode.LIVE_BROKER
+            or self._config.execution_safety.live_broker_enabled
+        ):
+            msg = (
+                "ApexPipeline refuses flatten through a live broker; "
+                "ExecutionInterlock must remain disabled (SIMULATED only)."
+            )
+            raise ExecutionInterlockError(msg)
+        open_positions = list(self._oms.list_positions())
+        flattened = 0
+        for pos in open_positions:
+            if self._flatten_simulated_position(pos, fx_rates={}, bars_by_symbol={}):
+                flattened += 1
+        leftover_oms = self._oms.flatten_all_positions(reason=reason)
+        flattened += len(leftover_oms)
+        self._broker._positions.clear()
+        return flattened
 
     def _update_open_positions(
         self,
@@ -1025,4 +1067,5 @@ class ApexPipeline:
         self._oms._positions.pop(pos.position_id, None)
         self._oms._persist()
         self._broker._positions.pop(pos.symbol, None)
+        self._broker._positions.pop(pos.position_id, None)
         return True
