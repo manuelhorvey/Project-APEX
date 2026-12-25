@@ -21,3 +21,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Integrated Gate 2 evidence and elimination report.
 - Broker profile schema, example broker profiles and minimum-lot feasibility method.
 - ADR-0003 on broker-agnostic broker profiles (Proposed).
+- Gate 3 free historical data pipeline and data quality report (market data itself is not stored in Git).
+- Gate 3 `apexbt` backtesting and statistical validation harness, with a CI job that runs its checks.
+- Gate 3 specialist backtest reports: A (trend and BTC Donchian breakout), B (FX and oil carry), C (mean reversion and round-number levels) and D (regime filters).
+- Re-check of the Specialist A headline development results on the fixed harness.
+
+### Fixed
+
+- Harness: timestamps are normalised to nanosecond UTC before engine indexing, so `datetime64[us, UTC]` frames are no longer read as 1970 dates.
+- Harness: `run_walk_forward` supplies pre-window warmup bars, so strategies with long lookbacks can trade from the first bar of each fold.
+- Harness: the buy-and-hold benchmark is unstopped (still sized from 1x ATR under the risk rules).

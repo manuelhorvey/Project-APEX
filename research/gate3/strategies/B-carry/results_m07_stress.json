@@ -1,0 +1,562 @@
+{
+  "M03a_modal": {
+    "halt_2.5pct": {
+      "full_dev": {
+        "sharpe": -0.292,
+        "cagr_pct": -1.85,
+        "max_dd_pct": 35.87,
+        "skewness": 0.27,
+        "excess_kurtosis": 7.281,
+        "halt_bars": 0,
+        "worst_day_pct": -2.2
+      },
+      "2008_GFC": {
+        "n_bars": 194,
+        "return_pct": -8.03,
+        "max_dd_pct": 11.53,
+        "worst_day_pct": -0.96,
+        "best_day_pct": 0.89,
+        "skewness": -0.461,
+        "excess_kurtosis": 0.472,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.93
+      },
+      "2015_CHF_UNPEG": {
+        "n_bars": 41,
+        "return_pct": -0.11,
+        "max_dd_pct": 1.17,
+        "worst_day_pct": -0.38,
+        "best_day_pct": 0.25,
+        "skewness": -0.525,
+        "excess_kurtosis": -0.127,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.4
+      },
+      "2020_COVID": {
+        "n_bars": 55,
+        "return_pct": -5.78,
+        "max_dd_pct": 6.25,
+        "worst_day_pct": -0.76,
+        "best_day_pct": 1.1,
+        "skewness": 0.79,
+        "excess_kurtosis": 0.669,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.76
+      },
+      "2022_RATE_SHOCK": {
+        "n_bars": 260,
+        "return_pct": -3.62,
+        "max_dd_pct": 6.72,
+        "worst_day_pct": -1.49,
+        "best_day_pct": 1.27,
+        "skewness": -0.397,
+        "excess_kurtosis": 1.608,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.49
+      }
+    },
+    "no_halt_diag": {
+      "full_dev": {
+        "sharpe": -0.292,
+        "cagr_pct": -1.85,
+        "max_dd_pct": 35.87,
+        "skewness": 0.27,
+        "excess_kurtosis": 7.281,
+        "halt_bars": 0,
+        "worst_day_pct": -2.2
+      },
+      "2008_GFC": {
+        "n_bars": 194,
+        "return_pct": -8.03,
+        "max_dd_pct": 11.53,
+        "worst_day_pct": -0.96,
+        "best_day_pct": 0.89,
+        "skewness": -0.461,
+        "excess_kurtosis": 0.472,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.93
+      },
+      "2015_CHF_UNPEG": {
+        "n_bars": 41,
+        "return_pct": -0.11,
+        "max_dd_pct": 1.17,
+        "worst_day_pct": -0.38,
+        "best_day_pct": 0.25,
+        "skewness": -0.525,
+        "excess_kurtosis": -0.127,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.4
+      },
+      "2020_COVID": {
+        "n_bars": 55,
+        "return_pct": -5.78,
+        "max_dd_pct": 6.25,
+        "worst_day_pct": -0.76,
+        "best_day_pct": 1.1,
+        "skewness": 0.79,
+        "excess_kurtosis": 0.669,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.76
+      },
+      "2022_RATE_SHOCK": {
+        "n_bars": 260,
+        "return_pct": -3.62,
+        "max_dd_pct": 6.72,
+        "worst_day_pct": -1.49,
+        "best_day_pct": 1.27,
+        "skewness": -0.397,
+        "excess_kurtosis": 1.608,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.49
+      }
+    }
+  },
+  "M03a_strict_pos": {
+    "halt_2.5pct": {
+      "full_dev": {
+        "sharpe": -0.258,
+        "cagr_pct": -2.4,
+        "max_dd_pct": 43.25,
+        "skewness": 0.102,
+        "excess_kurtosis": 6.23,
+        "halt_bars": 4,
+        "worst_day_pct": -2.98
+      },
+      "2008_GFC": {
+        "n_bars": 194,
+        "return_pct": -8.48,
+        "max_dd_pct": 12.94,
+        "worst_day_pct": -1.2,
+        "best_day_pct": 1.15,
+        "skewness": -0.603,
+        "excess_kurtosis": 1.39,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.21
+      },
+      "2015_CHF_UNPEG": {
+        "n_bars": 41,
+        "return_pct": -0.19,
+        "max_dd_pct": 2.14,
+        "worst_day_pct": -1.36,
+        "best_day_pct": 0.42,
+        "skewness": -2.419,
+        "excess_kurtosis": 9.499,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.36
+      },
+      "2020_COVID": {
+        "n_bars": 55,
+        "return_pct": -4.8,
+        "max_dd_pct": 8.81,
+        "worst_day_pct": -2.08,
+        "best_day_pct": 2.72,
+        "skewness": 0.74,
+        "excess_kurtosis": 1.056,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 2.11
+      },
+      "2022_RATE_SHOCK": {
+        "n_bars": 260,
+        "return_pct": -7.3,
+        "max_dd_pct": 8.38,
+        "worst_day_pct": -1.92,
+        "best_day_pct": 1.44,
+        "skewness": -0.638,
+        "excess_kurtosis": 1.945,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.91
+      }
+    },
+    "no_halt_diag": {
+      "full_dev": {
+        "sharpe": -0.258,
+        "cagr_pct": -2.4,
+        "max_dd_pct": 43.25,
+        "skewness": 0.102,
+        "excess_kurtosis": 6.23,
+        "halt_bars": 0,
+        "worst_day_pct": -2.98
+      },
+      "2008_GFC": {
+        "n_bars": 194,
+        "return_pct": -8.48,
+        "max_dd_pct": 12.94,
+        "worst_day_pct": -1.2,
+        "best_day_pct": 1.15,
+        "skewness": -0.603,
+        "excess_kurtosis": 1.39,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.21
+      },
+      "2015_CHF_UNPEG": {
+        "n_bars": 41,
+        "return_pct": -0.19,
+        "max_dd_pct": 2.14,
+        "worst_day_pct": -1.36,
+        "best_day_pct": 0.42,
+        "skewness": -2.419,
+        "excess_kurtosis": 9.499,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.36
+      },
+      "2020_COVID": {
+        "n_bars": 55,
+        "return_pct": -4.8,
+        "max_dd_pct": 8.81,
+        "worst_day_pct": -2.08,
+        "best_day_pct": 2.72,
+        "skewness": 0.74,
+        "excess_kurtosis": 1.056,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 2.11
+      },
+      "2022_RATE_SHOCK": {
+        "n_bars": 260,
+        "return_pct": -7.3,
+        "max_dd_pct": 8.38,
+        "worst_day_pct": -1.92,
+        "best_day_pct": 1.44,
+        "skewness": -0.638,
+        "excess_kurtosis": 1.945,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.91
+      }
+    }
+  },
+  "M03b_modal": {
+    "halt_2.5pct": {
+      "full_dev": {
+        "sharpe": 0.097,
+        "cagr_pct": 0.32,
+        "max_dd_pct": 17.92,
+        "skewness": -0.354,
+        "excess_kurtosis": 4.573,
+        "halt_bars": 0,
+        "worst_day_pct": -2.12
+      },
+      "2008_GFC": {
+        "n_bars": 194,
+        "return_pct": -4.93,
+        "max_dd_pct": 6.92,
+        "worst_day_pct": -0.98,
+        "best_day_pct": 0.85,
+        "skewness": -0.818,
+        "excess_kurtosis": 8.399,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.98
+      },
+      "2015_CHF_UNPEG": {
+        "n_bars": 41,
+        "return_pct": -1.05,
+        "max_dd_pct": 3.28,
+        "worst_day_pct": -0.74,
+        "best_day_pct": 0.46,
+        "skewness": -0.74,
+        "excess_kurtosis": 0.404,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.74
+      },
+      "2020_COVID": {
+        "n_bars": 55,
+        "return_pct": -2.84,
+        "max_dd_pct": 5.04,
+        "worst_day_pct": -0.97,
+        "best_day_pct": 0.9,
+        "skewness": -0.145,
+        "excess_kurtosis": 0.124,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.97
+      },
+      "2022_RATE_SHOCK": {
+        "n_bars": 260,
+        "return_pct": -4.54,
+        "max_dd_pct": 4.73,
+        "worst_day_pct": -1.15,
+        "best_day_pct": 0.65,
+        "skewness": -2.379,
+        "excess_kurtosis": 14.663,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.18
+      }
+    },
+    "no_halt_diag": {
+      "full_dev": {
+        "sharpe": 0.097,
+        "cagr_pct": 0.32,
+        "max_dd_pct": 17.92,
+        "skewness": -0.354,
+        "excess_kurtosis": 4.573,
+        "halt_bars": 0,
+        "worst_day_pct": -2.12
+      },
+      "2008_GFC": {
+        "n_bars": 194,
+        "return_pct": -4.93,
+        "max_dd_pct": 6.92,
+        "worst_day_pct": -0.98,
+        "best_day_pct": 0.85,
+        "skewness": -0.818,
+        "excess_kurtosis": 8.399,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.98
+      },
+      "2015_CHF_UNPEG": {
+        "n_bars": 41,
+        "return_pct": -1.05,
+        "max_dd_pct": 3.28,
+        "worst_day_pct": -0.74,
+        "best_day_pct": 0.46,
+        "skewness": -0.74,
+        "excess_kurtosis": 0.404,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.74
+      },
+      "2020_COVID": {
+        "n_bars": 55,
+        "return_pct": -2.84,
+        "max_dd_pct": 5.04,
+        "worst_day_pct": -0.97,
+        "best_day_pct": 0.9,
+        "skewness": -0.145,
+        "excess_kurtosis": 0.124,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 0.97
+      },
+      "2022_RATE_SHOCK": {
+        "n_bars": 260,
+        "return_pct": -4.54,
+        "max_dd_pct": 4.73,
+        "worst_day_pct": -1.15,
+        "best_day_pct": 0.65,
+        "skewness": -2.379,
+        "excess_kurtosis": 14.663,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.18
+      }
+    }
+  },
+  "M03b_monthly_k2": {
+    "halt_2.5pct": {
+      "full_dev": {
+        "sharpe": 0.13,
+        "cagr_pct": 0.69,
+        "max_dd_pct": 26.74,
+        "skewness": -0.087,
+        "excess_kurtosis": 3.924,
+        "halt_bars": 1,
+        "worst_day_pct": -3.13
+      },
+      "2008_GFC": {
+        "n_bars": 194,
+        "return_pct": -8.17,
+        "max_dd_pct": 14.35,
+        "worst_day_pct": -1.39,
+        "best_day_pct": 1.15,
+        "skewness": -0.399,
+        "excess_kurtosis": 2.603,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.32
+      },
+      "2015_CHF_UNPEG": {
+        "n_bars": 41,
+        "return_pct": -1.16,
+        "max_dd_pct": 5.08,
+        "worst_day_pct": -1.31,
+        "best_day_pct": 1.19,
+        "skewness": -0.224,
+        "excess_kurtosis": 0.353,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.33
+      },
+      "2020_COVID": {
+        "n_bars": 55,
+        "return_pct": -3.29,
+        "max_dd_pct": 7.92,
+        "worst_day_pct": -1.76,
+        "best_day_pct": 2.49,
+        "skewness": 0.402,
+        "excess_kurtosis": 0.482,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.77
+      },
+      "2022_RATE_SHOCK": {
+        "n_bars": 260,
+        "return_pct": -2.69,
+        "max_dd_pct": 5.59,
+        "worst_day_pct": -1.68,
+        "best_day_pct": 1.12,
+        "skewness": -1.369,
+        "excess_kurtosis": 5.912,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.71
+      }
+    },
+    "no_halt_diag": {
+      "full_dev": {
+        "sharpe": 0.13,
+        "cagr_pct": 0.69,
+        "max_dd_pct": 26.74,
+        "skewness": -0.087,
+        "excess_kurtosis": 3.924,
+        "halt_bars": 0,
+        "worst_day_pct": -3.13
+      },
+      "2008_GFC": {
+        "n_bars": 194,
+        "return_pct": -8.17,
+        "max_dd_pct": 14.35,
+        "worst_day_pct": -1.39,
+        "best_day_pct": 1.15,
+        "skewness": -0.399,
+        "excess_kurtosis": 2.603,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.32
+      },
+      "2015_CHF_UNPEG": {
+        "n_bars": 41,
+        "return_pct": -1.16,
+        "max_dd_pct": 5.08,
+        "worst_day_pct": -1.31,
+        "best_day_pct": 1.19,
+        "skewness": -0.224,
+        "excess_kurtosis": 0.353,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.33
+      },
+      "2020_COVID": {
+        "n_bars": 55,
+        "return_pct": -3.29,
+        "max_dd_pct": 7.92,
+        "worst_day_pct": -1.76,
+        "best_day_pct": 2.49,
+        "skewness": 0.402,
+        "excess_kurtosis": 0.482,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.77
+      },
+      "2022_RATE_SHOCK": {
+        "n_bars": 260,
+        "return_pct": -2.69,
+        "max_dd_pct": 5.59,
+        "worst_day_pct": -1.68,
+        "best_day_pct": 1.12,
+        "skewness": -1.369,
+        "excess_kurtosis": 5.912,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.71
+      }
+    }
+  },
+  "T01_bench": {
+    "halt_2.5pct": {
+      "full_dev": {
+        "sharpe": -0.459,
+        "cagr_pct": -4.85,
+        "max_dd_pct": 66.35,
+        "skewness": 0.28,
+        "excess_kurtosis": 6.779,
+        "halt_bars": 5,
+        "worst_day_pct": -5.29
+      },
+      "2008_GFC": {
+        "n_bars": 194,
+        "return_pct": 8.27,
+        "max_dd_pct": 10.58,
+        "worst_day_pct": -5.29,
+        "best_day_pct": 5.52,
+        "skewness": 0.213,
+        "excess_kurtosis": 4.448,
+        "halt_bars": 3,
+        "max_daily_dd_pct_seen": 5.27
+      },
+      "2015_CHF_UNPEG": {
+        "n_bars": 41,
+        "return_pct": -0.72,
+        "max_dd_pct": 3.82,
+        "worst_day_pct": -1.6,
+        "best_day_pct": 1.72,
+        "skewness": 0.11,
+        "excess_kurtosis": 1.683,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.59
+      },
+      "2020_COVID": {
+        "n_bars": 55,
+        "return_pct": -1.31,
+        "max_dd_pct": 10.74,
+        "worst_day_pct": -1.73,
+        "best_day_pct": 3.55,
+        "skewness": 0.897,
+        "excess_kurtosis": 1.464,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.72
+      },
+      "2022_RATE_SHOCK": {
+        "n_bars": 260,
+        "return_pct": -4.54,
+        "max_dd_pct": 8.08,
+        "worst_day_pct": -2.3,
+        "best_day_pct": 1.83,
+        "skewness": -0.161,
+        "excess_kurtosis": 1.277,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 2.31
+      }
+    },
+    "no_halt_diag": {
+      "full_dev": {
+        "sharpe": -0.459,
+        "cagr_pct": -4.85,
+        "max_dd_pct": 66.35,
+        "skewness": 0.28,
+        "excess_kurtosis": 6.779,
+        "halt_bars": 0,
+        "worst_day_pct": -5.29
+      },
+      "2008_GFC": {
+        "n_bars": 194,
+        "return_pct": 8.27,
+        "max_dd_pct": 10.58,
+        "worst_day_pct": -5.29,
+        "best_day_pct": 5.52,
+        "skewness": 0.213,
+        "excess_kurtosis": 4.448,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 5.27
+      },
+      "2015_CHF_UNPEG": {
+        "n_bars": 41,
+        "return_pct": -0.72,
+        "max_dd_pct": 3.82,
+        "worst_day_pct": -1.6,
+        "best_day_pct": 1.72,
+        "skewness": 0.11,
+        "excess_kurtosis": 1.683,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.59
+      },
+      "2020_COVID": {
+        "n_bars": 55,
+        "return_pct": -1.31,
+        "max_dd_pct": 10.74,
+        "worst_day_pct": -1.73,
+        "best_day_pct": 3.55,
+        "skewness": 0.897,
+        "excess_kurtosis": 1.464,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 1.72
+      },
+      "2022_RATE_SHOCK": {
+        "n_bars": 260,
+        "return_pct": -4.54,
+        "max_dd_pct": 8.08,
+        "worst_day_pct": -2.3,
+        "best_day_pct": 1.83,
+        "skewness": -0.161,
+        "excess_kurtosis": 1.277,
+        "halt_bars": 0,
+        "max_daily_dd_pct_seen": 2.31
+      }
+    }
+  }
+}

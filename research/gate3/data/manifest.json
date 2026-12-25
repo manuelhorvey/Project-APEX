@@ -1,0 +1,4744 @@
+{
+ "name": "Project APEX Gate 3 free historical data set",
+ "generated_utc": "2026-12-25T10:58:01+00:00",
+ "data_root": ".",
+ "path_convention": "all 'path' values are relative to this data root",
+ "timestamp_convention": "ts = bar OPEN time, tz-aware UTC. HistData D1 = 17:00->17:00 America/New_York session, ts = session start. BTC D1 = UTC day.",
+ "canonical_d1_rule": "HistData D1 for the 28 FX pairs, XAUUSD, XAGUSD, BRENT, WTI (clean OHLC, same bid source and session as intraday); Binance D1 for BTCUSD; Yahoo NG=F D1 for NATGAS (only source).",
+ "loader_note": "apexbt.data.load_manifest keys 'files' by (symbol, timeframe). CARRY_3M_DIFF is listed with timeframe D1 so resolve_parquet_path('CARRY_3M_DIFF','D1') finds it, but it is a monthly long table (symbol, date, base_rate, quote_rate, diff_base_minus_quote), not OHLC, and apexbt's OHLC validator rejects it.",
+ "files": [
+  {
+   "symbol": "AUDCAD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/AUDCAD/AUDCAD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 6982608,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "AUDCAD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/AUDCAD/AUDCAD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 470657,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 2947 (0.622% of expected); internal gaps: 118",
+    "spike bars flagged (not removed): 8"
+   ]
+  },
+  {
+   "symbol": "AUDCAD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/AUDCAD/AUDCAD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 117692,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1327 (1.115% of expected); internal gaps: 715",
+    "spike bars flagged (not removed): 1"
+   ]
+  },
+  {
+   "symbol": "AUDCAD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/AUDCAD/AUDCAD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 30638,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 113 (0.367% of expected); internal gaps: 24",
+    "spike bars flagged (not removed): 1"
+   ]
+  },
+  {
+   "symbol": "AUDCAD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/AUDCAD/AUDCAD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4956,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 34; thin days (<300 M1 bars): 9"
+   ]
+  },
+  {
+   "symbol": "AUDCHF",
+   "timeframe": "M1",
+   "path": "parquet/histdata/AUDCHF/AUDCHF_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 6848660,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "AUDCHF",
+   "timeframe": "M15",
+   "path": "parquet/histdata/AUDCHF/AUDCHF_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 459883,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3090 (0.667% of expected); internal gaps: 138",
+    "spike bars flagged (not removed): 11"
+   ]
+  },
+  {
+   "symbol": "AUDCHF",
+   "timeframe": "H1",
+   "path": "parquet/histdata/AUDCHF/AUDCHF_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 114997,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1325 (1.139% of expected); internal gaps: 699",
+    "spike bars flagged (not removed): 4"
+   ]
+  },
+  {
+   "symbol": "AUDCHF",
+   "timeframe": "H4",
+   "path": "parquet/histdata/AUDCHF/AUDCHF_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 29940,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 113 (0.376% of expected); internal gaps: 25",
+    "spike bars flagged (not removed): 1"
+   ]
+  },
+  {
+   "symbol": "AUDCHF",
+   "timeframe": "D1",
+   "path": "parquet/histdata/AUDCHF/AUDCHF_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4841,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 19; thin days (<300 M1 bars): 8"
+   ]
+  },
+  {
+   "symbol": "AUDJPY",
+   "timeframe": "M1",
+   "path": "parquet/histdata/AUDJPY/AUDJPY_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:32:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 8376867,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "source gap 2011-12-30..2012-10-01 and 2012-11-01..2013-01-02 (only 24 D1 bars in 2012)",
+    "bad ticks 2005-05-01..2005-05-15 removed at build (14,295 M1 rows)",
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "AUDJPY",
+   "timeframe": "M15",
+   "path": "parquet/histdata/AUDJPY/AUDJPY_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:30:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 573395,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3681 (0.637% of expected); internal gaps: 133",
+    "spike bars flagged (not removed): 15",
+    "source gap 2011-12-30..2012-10-01 and 2012-11-01..2013-01-02 (only 24 D1 bars in 2012)",
+    "bad ticks 2005-05-01..2005-05-15 removed at build (14,295 M1 rows)",
+    "quality_report.json predates the AUDJPY rebuild; its jump/missing counts for AUDJPY are stale"
+   ]
+  },
+  {
+   "symbol": "AUDJPY",
+   "timeframe": "H1",
+   "path": "parquet/histdata/AUDJPY/AUDJPY_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 143644,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1533 (1.054% of expected); internal gaps: 769",
+    "spike bars flagged (not removed): 2",
+    "source gap 2011-12-30..2012-10-01 and 2012-11-01..2013-01-02 (only 24 D1 bars in 2012)",
+    "bad ticks 2005-05-01..2005-05-15 removed at build (14,295 M1 rows)",
+    "quality_report.json predates the AUDJPY rebuild; its jump/missing counts for AUDJPY are stale"
+   ]
+  },
+  {
+   "symbol": "AUDJPY",
+   "timeframe": "H4",
+   "path": "parquet/histdata/AUDJPY/AUDJPY_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 37359,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 148 (0.394% of expected); internal gaps: 39",
+    "spike bars flagged (not removed): 4",
+    "source gap 2011-12-30..2012-10-01 and 2012-11-01..2013-01-02 (only 24 D1 bars in 2012)",
+    "bad ticks 2005-05-01..2005-05-15 removed at build (14,295 M1 rows)",
+    "quality_report.json predates the AUDJPY rebuild; its jump/missing counts for AUDJPY are stale"
+   ]
+  },
+  {
+   "symbol": "AUDJPY",
+   "timeframe": "D1",
+   "path": "parquet/histdata/AUDJPY/AUDJPY_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6046,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 268; thin days (<300 M1 bars): 5",
+    "source gap 2011-12-30..2012-10-01 and 2012-11-01..2013-01-02 (only 24 D1 bars in 2012)",
+    "bad ticks 2005-05-01..2005-05-15 removed at build (14,295 M1 rows)",
+    "quality_report.json predates the AUDJPY rebuild; its jump/missing counts for AUDJPY are stale"
+   ]
+  },
+  {
+   "symbol": "AUDNZD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/AUDNZD/AUDNZD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 6996936,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "AUDNZD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/AUDNZD/AUDNZD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 470888,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3259 (0.687% of expected); internal gaps: 132",
+    "spike bars flagged (not removed): 20"
+   ]
+  },
+  {
+   "symbol": "AUDNZD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/AUDNZD/AUDNZD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 117757,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1376 (1.155% of expected); internal gaps: 703",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "AUDNZD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/AUDNZD/AUDNZD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 30655,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 124 (0.403% of expected); internal gaps: 25",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "AUDNZD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/AUDNZD/AUDNZD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4959,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 31; thin days (<300 M1 bars): 11"
+   ]
+  },
+  {
+   "symbol": "AUDUSD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/AUDUSD/AUDUSD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-06-05T16:03:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 8402484,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "sparse early history: repeated multi-week gaps Jul 2000..May 2001",
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "AUDUSD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/AUDUSD/AUDUSD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/AUDUSD/AUDUSD_M15_spread.parquet",
+   "start": "2000-06-05T16:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 616969,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 9094 (1.453% of expected); internal gaps: 232",
+    "spike bars flagged (not removed): 21",
+    "sparse early history: repeated multi-week gaps Jul 2000..May 2001"
+   ]
+  },
+  {
+   "symbol": "AUDUSD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/AUDUSD/AUDUSD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/AUDUSD/AUDUSD_H1_spread.parquet",
+   "start": "2000-06-05T16:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 154818,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 2789 (1.77% of expected); internal gaps: 817",
+    "spike bars flagged (not removed): 12",
+    "sparse early history: repeated multi-week gaps Jul 2000..May 2001"
+   ]
+  },
+  {
+   "symbol": "AUDUSD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/AUDUSD/AUDUSD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-06-05T16:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 40334,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 411 (1.009% of expected); internal gaps: 93",
+    "spike bars flagged (not removed): 5",
+    "sparse early history: repeated multi-week gaps Jul 2000..May 2001"
+   ]
+  },
+  {
+   "symbol": "AUDUSD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/AUDUSD/AUDUSD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/AUDUSD/AUDUSD_D1_spread.parquet",
+   "start": "2000-06-04T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6608,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 291; thin days (<300 M1 bars): 126",
+    "sparse early history: repeated multi-week gaps Jul 2000..May 2001"
+   ]
+  },
+  {
+   "symbol": "BRENT",
+   "timeframe": "M1",
+   "path": "parquet/histdata/BRENT/BRENT_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2010-11-15T01:15:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 4851738,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid",
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "BRENT",
+   "timeframe": "M15",
+   "path": "parquet/histdata/BRENT/BRENT_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2010-11-15T01:15:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 349857,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 36820 (9.522% of expected); internal gaps: 3365",
+    "spike bars flagged (not removed): 5",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "BRENT",
+   "timeframe": "H1",
+   "path": "parquet/histdata/BRENT/BRENT_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2010-11-15T01:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 87745,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 9446 (9.719% of expected); internal gaps: 3792",
+    "spike bars flagged (not removed): 2",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "BRENT",
+   "timeframe": "H4",
+   "path": "parquet/histdata/BRENT/BRENT_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2010-11-15T00:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 24775,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 225 (0.9% of expected); internal gaps: 129",
+    "spike bars flagged (not removed): 2",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "BRENT",
+   "timeframe": "D1",
+   "path": "parquet/histdata/BRENT/BRENT_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2010-11-14T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4139,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 36; thin days (<300 M1 bars): 11",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "BTCUSD",
+   "timeframe": "M15",
+   "path": "parquet/binance/BTCUSD/BTCUSD_M15.parquet",
+   "source": "Binance public klines BTCUSDT",
+   "price_side": "last trade",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2017-08-17T04:00:00+00:00",
+   "end": "2026-12-24T23:45:00+00:00",
+   "rows": 327454,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "BTCUSDT spot on Binance used as BTCUSD proxy",
+    "after the 2018-02-08 outage, bars from 2018-02-09 09:28:14.789 UTC are offset by 14.789 s from the grid (source artefact)",
+    "missing bars: 562 (0.171%); exchange maintenance gaps, largest 2018-02-08..09"
+   ]
+  },
+  {
+   "symbol": "BTCUSD",
+   "timeframe": "H1",
+   "path": "parquet/binance/BTCUSD/BTCUSD_H1.parquet",
+   "source": "Binance public klines BTCUSDT",
+   "price_side": "last trade",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2017-08-17T04:00:00+00:00",
+   "end": "2026-12-24T23:00:00+00:00",
+   "rows": 81877,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "BTCUSDT spot on Binance used as BTCUSD proxy",
+    "after the 2018-02-08 outage, bars from 2018-02-09 09:28:14.789 UTC are offset by 14.789 s from the grid (source artefact)",
+    "missing bars: 127 (0.155%); exchange maintenance gaps, largest 2018-02-08..09"
+   ]
+  },
+  {
+   "symbol": "BTCUSD",
+   "timeframe": "H4",
+   "path": "parquet/binance/BTCUSD/BTCUSD_H4.parquet",
+   "source": "Binance public klines BTCUSDT resampled from H1",
+   "price_side": "last trade",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2017-08-17T04:00:00+00:00",
+   "end": "2026-12-24T20:00:00+00:00",
+   "rows": 20484,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "BTCUSDT spot on Binance used as BTCUSD proxy",
+    "missing bars: 17 (0.083%); exchange maintenance gaps, largest 2018-02-08..09"
+   ]
+  },
+  {
+   "symbol": "BTCUSD",
+   "timeframe": "D1",
+   "path": "parquet/binance/BTCUSD/BTCUSD_D1.parquet",
+   "source": "Binance public klines BTCUSDT",
+   "price_side": "last trade",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2017-08-17T00:00:00+00:00",
+   "end": "2026-12-24T00:00:00+00:00",
+   "rows": 3417,
+   "canonical": true,
+   "bar_label": "bar open time, UTC (UTC calendar day)",
+   "issues": [
+    "BTCUSDT spot on Binance used as BTCUSD proxy"
+   ]
+  },
+  {
+   "symbol": "CADCHF",
+   "timeframe": "M1",
+   "path": "parquet/histdata/CADCHF/CADCHF_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 6801101,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "CADCHF",
+   "timeframe": "M15",
+   "path": "parquet/histdata/CADCHF/CADCHF_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 459890,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 2934 (0.634% of expected); internal gaps: 120",
+    "spike bars flagged (not removed): 8"
+   ]
+  },
+  {
+   "symbol": "CADCHF",
+   "timeframe": "H1",
+   "path": "parquet/histdata/CADCHF/CADCHF_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 115004,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1315 (1.131% of expected); internal gaps: 709",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "CADCHF",
+   "timeframe": "H4",
+   "path": "parquet/histdata/CADCHF/CADCHF_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 29938,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 112 (0.373% of expected); internal gaps: 24"
+   ]
+  },
+  {
+   "symbol": "CADCHF",
+   "timeframe": "D1",
+   "path": "parquet/histdata/CADCHF/CADCHF_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4842,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 18; thin days (<300 M1 bars): 9"
+   ]
+  },
+  {
+   "symbol": "CADJPY",
+   "timeframe": "M1",
+   "path": "parquet/histdata/CADJPY/CADJPY_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-03-18T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 7204565,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "CADJPY",
+   "timeframe": "M15",
+   "path": "parquet/histdata/CADJPY/CADJPY_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-03-18T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 485881,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 2852 (0.584% of expected); internal gaps: 113",
+    "spike bars flagged (not removed): 18"
+   ]
+  },
+  {
+   "symbol": "CADJPY",
+   "timeframe": "H1",
+   "path": "parquet/histdata/CADJPY/CADJPY_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-03-18T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 121485,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1316 (1.072% of expected); internal gaps: 721",
+    "spike bars flagged (not removed): 4"
+   ]
+  },
+  {
+   "symbol": "CADJPY",
+   "timeframe": "H4",
+   "path": "parquet/histdata/CADJPY/CADJPY_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-03-18T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 31615,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 110 (0.347% of expected); internal gaps: 23",
+    "spike bars flagged (not removed): 1"
+   ]
+  },
+  {
+   "symbol": "CADJPY",
+   "timeframe": "D1",
+   "path": "parquet/histdata/CADJPY/CADJPY_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-03-18T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 5110,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 20; thin days (<300 M1 bars): 4"
+   ]
+  },
+  {
+   "symbol": "CARRY_3M_DIFF",
+   "timeframe": "D1",
+   "path": "parquet/macro/CARRY_3M_DIFF.parquet",
+   "source": "derived: FRED OECD 3-month interbank rates, base minus quote, monthly, percent p.a.",
+   "price_side": "n/a (rate differential)",
+   "has_spread": false,
+   "start": "1957-01-01",
+   "end": "2026-11-01",
+   "rows": 12888,
+   "canonical": true,
+   "kind": "monthly_long_table",
+   "frequency": "monthly",
+   "issues": [
+    "not OHLC: columns symbol, date (naive), base_rate, quote_rate, diff_base_minus_quote",
+    "timeframe label D1 is a lookup key only; observations are monthly",
+    "ends 2026-01 for EUR/GBP pairs, 2026-11 otherwise"
+   ]
+  },
+  {
+   "symbol": "CHFJPY",
+   "timeframe": "M1",
+   "path": "parquet/histdata/CHFJPY/CHFJPY_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:39:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 8733296,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "CHFJPY",
+   "timeframe": "M15",
+   "path": "parquet/histdata/CHFJPY/CHFJPY_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:30:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 596769,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 4116 (0.685% of expected); internal gaps: 149",
+    "spike bars flagged (not removed): 19"
+   ]
+  },
+  {
+   "symbol": "CHFJPY",
+   "timeframe": "H1",
+   "path": "parquet/histdata/CHFJPY/CHFJPY_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 149559,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1606 (1.062% of expected); internal gaps: 759",
+    "spike bars flagged (not removed): 7"
+   ]
+  },
+  {
+   "symbol": "CHFJPY",
+   "timeframe": "H4",
+   "path": "parquet/histdata/CHFJPY/CHFJPY_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 38897,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 162 (0.415% of expected); internal gaps: 44",
+    "spike bars flagged (not removed): 4"
+   ]
+  },
+  {
+   "symbol": "CHFJPY",
+   "timeframe": "D1",
+   "path": "parquet/histdata/CHFJPY/CHFJPY_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6293,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 31; thin days (<300 M1 bars): 4"
+   ]
+  },
+  {
+   "symbol": "EURAUD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/EURAUD/EURAUD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:38:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 8792852,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "EURAUD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/EURAUD/EURAUD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:30:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 595733,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 4546 (0.757% of expected); internal gaps: 183",
+    "spike bars flagged (not removed): 7"
+   ]
+  },
+  {
+   "symbol": "EURAUD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/EURAUD/EURAUD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 149270,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1660 (1.1% of expected); internal gaps: 746",
+    "spike bars flagged (not removed): 3"
+   ]
+  },
+  {
+   "symbol": "EURAUD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/EURAUD/EURAUD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 38824,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 172 (0.441% of expected); internal gaps: 47",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "EURAUD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/EURAUD/EURAUD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6286,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 38; thin days (<300 M1 bars): 9"
+   ]
+  },
+  {
+   "symbol": "EURCAD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/EURCAD/EURCAD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-03-18T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 7211831,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "EURCAD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/EURCAD/EURCAD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-03-18T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 485875,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 2929 (0.599% of expected); internal gaps: 125",
+    "spike bars flagged (not removed): 7"
+   ]
+  },
+  {
+   "symbol": "EURCAD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/EURCAD/EURCAD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-03-18T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 121493,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1302 (1.06% of expected); internal gaps: 702"
+   ]
+  },
+  {
+   "symbol": "EURCAD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/EURCAD/EURCAD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-03-18T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 31614,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 109 (0.344% of expected); internal gaps: 22"
+   ]
+  },
+  {
+   "symbol": "EURCAD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/EURCAD/EURCAD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-03-18T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 5110,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 20; thin days (<300 M1 bars): 7"
+   ]
+  },
+  {
+   "symbol": "EURCHF",
+   "timeframe": "M1",
+   "path": "parquet/histdata/EURCHF/EURCHF_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-01-14T17:37:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 8246397,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "EURCHF",
+   "timeframe": "M15",
+   "path": "parquet/histdata/EURCHF/EURCHF_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-01-14T17:30:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 603309,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 4293 (0.707% of expected); internal gaps: 170",
+    "spike bars flagged (not removed): 50"
+   ]
+  },
+  {
+   "symbol": "EURCHF",
+   "timeframe": "H1",
+   "path": "parquet/histdata/EURCHF/EURCHF_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-01-14T17:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 151491,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1626 (1.062% of expected); internal gaps: 759",
+    "spike bars flagged (not removed): 25"
+   ]
+  },
+  {
+   "symbol": "EURCHF",
+   "timeframe": "H4",
+   "path": "parquet/histdata/EURCHF/EURCHF_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-01-14T16:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 39400,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 161 (0.407% of expected); internal gaps: 42",
+    "spike bars flagged (not removed): 9"
+   ]
+  },
+  {
+   "symbol": "EURCHF",
+   "timeframe": "D1",
+   "path": "parquet/histdata/EURCHF/EURCHF_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-01-13T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6391,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 89; thin days (<300 M1 bars): 28"
+   ]
+  },
+  {
+   "symbol": "EURGBP",
+   "timeframe": "M1",
+   "path": "parquet/histdata/EURGBP/EURGBP_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-03-04T00:04:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 8322360,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "EURGBP",
+   "timeframe": "M15",
+   "path": "parquet/histdata/EURGBP/EURGBP_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-03-04T00:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 604978,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 4003 (0.657% of expected); internal gaps: 143",
+    "spike bars flagged (not removed): 20"
+   ]
+  },
+  {
+   "symbol": "EURGBP",
+   "timeframe": "H1",
+   "path": "parquet/histdata/EURGBP/EURGBP_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-03-04T00:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 151647,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1577 (1.029% of expected); internal gaps: 743",
+    "spike bars flagged (not removed): 7"
+   ]
+  },
+  {
+   "symbol": "EURGBP",
+   "timeframe": "H4",
+   "path": "parquet/histdata/EURGBP/EURGBP_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-03-04T00:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 39424,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 159 (0.402% of expected); internal gaps: 41",
+    "spike bars flagged (not removed): 3"
+   ]
+  },
+  {
+   "symbol": "EURGBP",
+   "timeframe": "D1",
+   "path": "parquet/histdata/EURGBP/EURGBP_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-03-03T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6395,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 50; thin days (<300 M1 bars): 23"
+   ]
+  },
+  {
+   "symbol": "EURJPY",
+   "timeframe": "M1",
+   "path": "parquet/histdata/EURJPY/EURJPY_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-03-04T00:03:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 8888644,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "EURJPY",
+   "timeframe": "M15",
+   "path": "parquet/histdata/EURJPY/EURJPY_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-03-04T00:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 605585,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 4200 (0.689% of expected); internal gaps: 154",
+    "spike bars flagged (not removed): 25"
+   ]
+  },
+  {
+   "symbol": "EURJPY",
+   "timeframe": "H1",
+   "path": "parquet/histdata/EURJPY/EURJPY_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-03-04T00:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 151643,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1613 (1.052% of expected); internal gaps: 742",
+    "spike bars flagged (not removed): 9"
+   ]
+  },
+  {
+   "symbol": "EURJPY",
+   "timeframe": "H4",
+   "path": "parquet/histdata/EURJPY/EURJPY_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-03-04T00:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 39427,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 167 (0.422% of expected); internal gaps: 44",
+    "spike bars flagged (not removed): 5"
+   ]
+  },
+  {
+   "symbol": "EURJPY",
+   "timeframe": "D1",
+   "path": "parquet/histdata/EURJPY/EURJPY_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-03-03T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6396,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 49; thin days (<300 M1 bars): 15"
+   ]
+  },
+  {
+   "symbol": "EURNZD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/EURNZD/EURNZD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 6846832,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "EURNZD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/EURNZD/EURNZD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 459485,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3003 (0.649% of expected); internal gaps: 118",
+    "spike bars flagged (not removed): 10"
+   ]
+  },
+  {
+   "symbol": "EURNZD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/EURNZD/EURNZD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 114968,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1345 (1.156% of expected); internal gaps: 724",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "EURNZD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/EURNZD/EURNZD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 29933,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 114 (0.379% of expected); internal gaps: 23",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "EURNZD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/EURNZD/EURNZD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4840,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 20; thin days (<300 M1 bars): 11"
+   ]
+  },
+  {
+   "symbol": "EURUSD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/EURUSD/EURUSD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-05-30T21:27:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 9043298,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "EURUSD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/EURUSD/EURUSD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/EURUSD/EURUSD_M15_spread.parquet",
+   "start": "2000-05-30T21:15:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 642079,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 4916 (0.76% of expected); internal gaps: 171",
+    "spike bars flagged (not removed): 41"
+   ]
+  },
+  {
+   "symbol": "EURUSD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/EURUSD/EURUSD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/EURUSD/EURUSD_H1_spread.parquet",
+   "start": "2000-05-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 160954,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1806 (1.11% of expected); internal gaps: 786",
+    "spike bars flagged (not removed): 9"
+   ]
+  },
+  {
+   "symbol": "EURUSD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/EURUSD/EURUSD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-05-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 41879,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 194 (0.461% of expected); internal gaps: 57",
+    "spike bars flagged (not removed): 1"
+   ]
+  },
+  {
+   "symbol": "EURUSD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/EURUSD/EURUSD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/EURUSD/EURUSD_D1_spread.parquet",
+   "start": "2000-05-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6814,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 89; thin days (<300 M1 bars): 46"
+   ]
+  },
+  {
+   "symbol": "GBPAUD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/GBPAUD/GBPAUD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 7016120,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "GBPAUD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/GBPAUD/GBPAUD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 470612,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3298 (0.696% of expected); internal gaps: 121",
+    "spike bars flagged (not removed): 5"
+   ]
+  },
+  {
+   "symbol": "GBPAUD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/GBPAUD/GBPAUD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 117719,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1408 (1.182% of expected); internal gaps: 718",
+    "spike bars flagged (not removed): 1"
+   ]
+  },
+  {
+   "symbol": "GBPAUD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/GBPAUD/GBPAUD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 30648,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 131 (0.426% of expected); internal gaps: 26",
+    "spike bars flagged (not removed): 1"
+   ]
+  },
+  {
+   "symbol": "GBPAUD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/GBPAUD/GBPAUD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4957,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 33; thin days (<300 M1 bars): 11"
+   ]
+  },
+  {
+   "symbol": "GBPCAD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/GBPCAD/GBPCAD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 6978508,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "GBPCAD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/GBPCAD/GBPCAD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 470430,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3217 (0.679% of expected); internal gaps: 122",
+    "spike bars flagged (not removed): 5"
+   ]
+  },
+  {
+   "symbol": "GBPCAD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/GBPCAD/GBPCAD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 117673,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1395 (1.172% of expected); internal gaps: 724",
+    "spike bars flagged (not removed): 1"
+   ]
+  },
+  {
+   "symbol": "GBPCAD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/GBPCAD/GBPCAD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 30636,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 127 (0.413% of expected); internal gaps: 26"
+   ]
+  },
+  {
+   "symbol": "GBPCAD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/GBPCAD/GBPCAD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2007-09-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4956,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 34; thin days (<300 M1 bars): 12"
+   ]
+  },
+  {
+   "symbol": "GBPCHF",
+   "timeframe": "M1",
+   "path": "parquet/histdata/GBPCHF/GBPCHF_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:37:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 8775171,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "GBPCHF",
+   "timeframe": "M15",
+   "path": "parquet/histdata/GBPCHF/GBPCHF_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:30:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 595500,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 4328 (0.722% of expected); internal gaps: 164",
+    "spike bars flagged (not removed): 7"
+   ]
+  },
+  {
+   "symbol": "GBPCHF",
+   "timeframe": "H1",
+   "path": "parquet/histdata/GBPCHF/GBPCHF_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 149231,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1649 (1.093% of expected); internal gaps: 770",
+    "spike bars flagged (not removed): 3"
+   ]
+  },
+  {
+   "symbol": "GBPCHF",
+   "timeframe": "H4",
+   "path": "parquet/histdata/GBPCHF/GBPCHF_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 38818,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 165 (0.423% of expected); internal gaps: 48",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "GBPCHF",
+   "timeframe": "D1",
+   "path": "parquet/histdata/GBPCHF/GBPCHF_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-08-19T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6283,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 41; thin days (<300 M1 bars): 6"
+   ]
+  },
+  {
+   "symbol": "GBPJPY",
+   "timeframe": "M1",
+   "path": "parquet/histdata/GBPJPY/GBPJPY_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-05-01T14:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 8877857,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "GBPJPY",
+   "timeframe": "M15",
+   "path": "parquet/histdata/GBPJPY/GBPJPY_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-05-01T14:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 601716,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 4177 (0.689% of expected); internal gaps: 159",
+    "spike bars flagged (not removed): 11"
+   ]
+  },
+  {
+   "symbol": "GBPJPY",
+   "timeframe": "H1",
+   "path": "parquet/histdata/GBPJPY/GBPJPY_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-05-01T14:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 150743,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1607 (1.055% of expected); internal gaps: 746",
+    "spike bars flagged (not removed): 6"
+   ]
+  },
+  {
+   "symbol": "GBPJPY",
+   "timeframe": "H4",
+   "path": "parquet/histdata/GBPJPY/GBPJPY_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-05-01T12:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 39204,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 160 (0.406% of expected); internal gaps: 42",
+    "spike bars flagged (not removed): 1"
+   ]
+  },
+  {
+   "symbol": "GBPJPY",
+   "timeframe": "D1",
+   "path": "parquet/histdata/GBPJPY/GBPJPY_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2002-04-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6354,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 49; thin days (<300 M1 bars): 15"
+   ]
+  },
+  {
+   "symbol": "GBPNZD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/GBPNZD/GBPNZD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 6818776,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "GBPNZD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/GBPNZD/GBPNZD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 458841,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3225 (0.698% of expected); internal gaps: 126",
+    "spike bars flagged (not removed): 7"
+   ]
+  },
+  {
+   "symbol": "GBPNZD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/GBPNZD/GBPNZD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 114876,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1393 (1.198% of expected); internal gaps: 728",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "GBPNZD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/GBPNZD/GBPNZD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 29919,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 125 (0.416% of expected); internal gaps: 27",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "GBPNZD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/GBPNZD/GBPNZD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4839,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 21; thin days (<300 M1 bars): 11"
+   ]
+  },
+  {
+   "symbol": "GBPUSD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/GBPUSD/GBPUSD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-05-30T21:59:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 8927979,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "GBPUSD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/GBPUSD/GBPUSD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/GBPUSD/GBPUSD_M15_spread.parquet",
+   "start": "2000-05-30T21:45:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 641452,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 5027 (0.778% of expected); internal gaps: 185",
+    "spike bars flagged (not removed): 53"
+   ]
+  },
+  {
+   "symbol": "GBPUSD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/GBPUSD/GBPUSD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/GBPUSD/GBPUSD_H1_spread.parquet",
+   "start": "2000-05-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 160955,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1825 (1.121% of expected); internal gaps: 791",
+    "spike bars flagged (not removed): 6"
+   ]
+  },
+  {
+   "symbol": "GBPUSD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/GBPUSD/GBPUSD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-05-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 41881,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 193 (0.459% of expected); internal gaps: 57",
+    "spike bars flagged (not removed): 1"
+   ]
+  },
+  {
+   "symbol": "GBPUSD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/GBPUSD/GBPUSD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/GBPUSD/GBPUSD_D1_spread.parquet",
+   "start": "2000-05-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6815,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 88; thin days (<300 M1 bars): 54"
+   ]
+  },
+  {
+   "symbol": "NATGAS",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/NATGAS/NATGAS_D1.parquet",
+   "source": "Yahoo Finance NG=F (NYMEX Henry Hub continuous front-month futures)",
+   "price_side": "last trade (futures)",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-08-30T04:00:00+00:00",
+   "end": "2026-12-24T14:30:00+00:00",
+   "rows": 6611,
+   "canonical": true,
+   "bar_label": "Yahoo daily bar timestamp (exchange session)",
+   "issues": [
+    "only daily data; no intraday NATGAS in the free data set",
+    "continuous futures: roll jumps possible; not a spot/CFD price",
+    "OHLC envelope violations (high < max(open, close) or low > min(open, close)): 32"
+   ]
+  },
+  {
+   "symbol": "NZDCAD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/NZDCAD/NZDCAD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 6769946,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "NZDCAD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/NZDCAD/NZDCAD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 459854,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 2869 (0.62% of expected); internal gaps: 112",
+    "spike bars flagged (not removed): 8"
+   ]
+  },
+  {
+   "symbol": "NZDCAD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/NZDCAD/NZDCAD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 115000,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1314 (1.13% of expected); internal gaps: 717",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "NZDCAD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/NZDCAD/NZDCAD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 29936,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 112 (0.373% of expected); internal gaps: 23",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "NZDCAD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/NZDCAD/NZDCAD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4841,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 19; thin days (<300 M1 bars): 9"
+   ]
+  },
+  {
+   "symbol": "NZDCHF",
+   "timeframe": "M1",
+   "path": "parquet/histdata/NZDCHF/NZDCHF_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 6802495,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "NZDCHF",
+   "timeframe": "M15",
+   "path": "parquet/histdata/NZDCHF/NZDCHF_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 459866,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3021 (0.653% of expected); internal gaps: 130",
+    "spike bars flagged (not removed): 35"
+   ]
+  },
+  {
+   "symbol": "NZDCHF",
+   "timeframe": "H1",
+   "path": "parquet/histdata/NZDCHF/NZDCHF_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 114998,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1325 (1.139% of expected); internal gaps: 707",
+    "spike bars flagged (not removed): 8"
+   ]
+  },
+  {
+   "symbol": "NZDCHF",
+   "timeframe": "H4",
+   "path": "parquet/histdata/NZDCHF/NZDCHF_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 29939,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 113 (0.376% of expected); internal gaps: 24",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "NZDCHF",
+   "timeframe": "D1",
+   "path": "parquet/histdata/NZDCHF/NZDCHF_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2008-03-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4841,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 19; thin days (<300 M1 bars): 8"
+   ]
+  },
+  {
+   "symbol": "NZDJPY",
+   "timeframe": "M1",
+   "path": "parquet/histdata/NZDJPY/NZDJPY_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2006-09-03T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 7348439,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "NZDJPY",
+   "timeframe": "M15",
+   "path": "parquet/histdata/NZDJPY/NZDJPY_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2006-09-03T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 498710,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3322 (0.662% of expected); internal gaps: 143",
+    "spike bars flagged (not removed): 23"
+   ]
+  },
+  {
+   "symbol": "NZDJPY",
+   "timeframe": "H1",
+   "path": "parquet/histdata/NZDJPY/NZDJPY_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2006-09-03T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 124716,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1380 (1.094% of expected); internal gaps: 700",
+    "spike bars flagged (not removed): 3"
+   ]
+  },
+  {
+   "symbol": "NZDJPY",
+   "timeframe": "H4",
+   "path": "parquet/histdata/NZDJPY/NZDJPY_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2006-09-03T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 32455,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 123 (0.378% of expected); internal gaps: 25",
+    "spike bars flagged (not removed): 2"
+   ]
+  },
+  {
+   "symbol": "NZDJPY",
+   "timeframe": "D1",
+   "path": "parquet/histdata/NZDJPY/NZDJPY_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2006-09-03T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 5248,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 22; thin days (<300 M1 bars): 8"
+   ]
+  },
+  {
+   "symbol": "NZDUSD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/NZDUSD/NZDUSD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2005-08-15T16:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 7301409,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "NZDUSD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/NZDUSD/NZDUSD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/NZDUSD/NZDUSD_M15_spread.parquet",
+   "start": "2005-08-15T16:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 524604,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3018 (0.572% of expected); internal gaps: 129",
+    "spike bars flagged (not removed): 11"
+   ]
+  },
+  {
+   "symbol": "NZDUSD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/NZDUSD/NZDUSD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/NZDUSD/NZDUSD_H1_spread.parquet",
+   "start": "2005-08-15T16:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 131273,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1322 (0.997% of expected); internal gaps: 703",
+    "spike bars flagged (not removed): 3"
+   ]
+  },
+  {
+   "symbol": "NZDUSD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/NZDUSD/NZDUSD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2005-08-15T16:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 34141,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 113 (0.33% of expected); internal gaps: 25",
+    "spike bars flagged (not removed): 3"
+   ]
+  },
+  {
+   "symbol": "NZDUSD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/NZDUSD/NZDUSD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/NZDUSD/NZDUSD_D1_spread.parquet",
+   "start": "2005-08-14T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 5520,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 25; thin days (<300 M1 bars): 10"
+   ]
+  },
+  {
+   "symbol": "USDCAD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/USDCAD/USDCAD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-06-12T17:25:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 8115169,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "source gap 2000-06-13..2001-01-02",
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "USDCAD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/USDCAD/USDCAD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/USDCAD/USDCAD_M15_spread.parquet",
+   "start": "2000-06-12T17:15:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 623319,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 5042 (0.802% of expected); internal gaps: 197",
+    "spike bars flagged (not removed): 69",
+    "source gap 2000-06-13..2001-01-02"
+   ]
+  },
+  {
+   "symbol": "USDCAD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/USDCAD/USDCAD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/USDCAD/USDCAD_H1_spread.parquet",
+   "start": "2000-06-12T17:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 157455,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1831 (1.15% of expected); internal gaps: 811",
+    "spike bars flagged (not removed): 19",
+    "source gap 2000-06-13..2001-01-02"
+   ]
+  },
+  {
+   "symbol": "USDCAD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/USDCAD/USDCAD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-06-12T16:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 40975,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 192 (0.466% of expected); internal gaps: 55",
+    "source gap 2000-06-13..2001-01-02"
+   ]
+  },
+  {
+   "symbol": "USDCAD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/USDCAD/USDCAD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/USDCAD/USDCAD_D1_spread.parquet",
+   "start": "2000-06-11T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6667,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 228; thin days (<300 M1 bars): 72",
+    "source gap 2000-06-13..2001-01-02"
+   ]
+  },
+  {
+   "symbol": "USDCHF",
+   "timeframe": "M1",
+   "path": "parquet/histdata/USDCHF/USDCHF_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-05-30T21:23:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 9020785,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "USDCHF",
+   "timeframe": "M15",
+   "path": "parquet/histdata/USDCHF/USDCHF_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/USDCHF/USDCHF_M15_spread.parquet",
+   "start": "2000-05-30T21:15:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 641344,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 5007 (0.775% of expected); internal gaps: 178",
+    "spike bars flagged (not removed): 65"
+   ]
+  },
+  {
+   "symbol": "USDCHF",
+   "timeframe": "H1",
+   "path": "parquet/histdata/USDCHF/USDCHF_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/USDCHF/USDCHF_H1_spread.parquet",
+   "start": "2000-05-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 160776,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1812 (1.114% of expected); internal gaps: 779",
+    "spike bars flagged (not removed): 12"
+   ]
+  },
+  {
+   "symbol": "USDCHF",
+   "timeframe": "H4",
+   "path": "parquet/histdata/USDCHF/USDCHF_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-05-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 41838,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 194 (0.462% of expected); internal gaps: 56",
+    "spike bars flagged (not removed): 7"
+   ]
+  },
+  {
+   "symbol": "USDCHF",
+   "timeframe": "D1",
+   "path": "parquet/histdata/USDCHF/USDCHF_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/USDCHF/USDCHF_D1_spread.parquet",
+   "start": "2000-05-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6807,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 96; thin days (<300 M1 bars): 43"
+   ]
+  },
+  {
+   "symbol": "USDJPY",
+   "timeframe": "M1",
+   "path": "parquet/histdata/USDJPY/USDJPY_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-05-30T21:58:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 9005838,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "USDJPY",
+   "timeframe": "M15",
+   "path": "parquet/histdata/USDJPY/USDJPY_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/USDJPY/USDJPY_M15_spread.parquet",
+   "start": "2000-05-30T21:45:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 642465,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 4889 (0.755% of expected); internal gaps: 164",
+    "spike bars flagged (not removed): 94"
+   ]
+  },
+  {
+   "symbol": "USDJPY",
+   "timeframe": "H1",
+   "path": "parquet/histdata/USDJPY/USDJPY_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/USDJPY/USDJPY_H1_spread.parquet",
+   "start": "2000-05-30T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 161032,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 1815 (1.115% of expected); internal gaps: 794",
+    "spike bars flagged (not removed): 12"
+   ]
+  },
+  {
+   "symbol": "USDJPY",
+   "timeframe": "H4",
+   "path": "parquet/histdata/USDJPY/USDJPY_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2000-05-30T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 41894,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 196 (0.466% of expected); internal gaps: 58",
+    "spike bars flagged (not removed): 5"
+   ]
+  },
+  {
+   "symbol": "USDJPY",
+   "timeframe": "D1",
+   "path": "parquet/histdata/USDJPY/USDJPY_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/USDJPY/USDJPY_D1_spread.parquet",
+   "start": "2000-05-30T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 6817,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 86; thin days (<300 M1 bars): 31"
+   ]
+  },
+  {
+   "symbol": "WTI",
+   "timeframe": "M1",
+   "path": "parquet/histdata/WTI/WTI_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2010-11-15T01:15:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 4341307,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "HistData gap 2023-12-01..2026-06-28 (no HistData WTI files for 2024-01..2026-05); NOT patched in the canonical file",
+    "gap 2017-02-17..2017-02-26",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid",
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "WTI",
+   "timeframe": "M15",
+   "path": "parquet/histdata/WTI/WTI_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2010-11-15T01:15:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 312949,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 6314 (1.978% of expected); internal gaps: 470",
+    "spike bars flagged (not removed): 11",
+    "HistData gap 2023-12-01..2026-06-28 (no HistData WTI files for 2024-01..2026-05); NOT patched in the canonical file",
+    "gap 2017-02-17..2017-02-26",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "WTI",
+   "timeframe": "H1",
+   "path": "parquet/histdata/WTI/WTI_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2010-11-15T01:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 79081,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3338 (4.05% of expected); internal gaps: 2323",
+    "spike bars flagged (not removed): 1",
+    "HistData gap 2023-12-01..2026-06-28 (no HistData WTI files for 2024-01..2026-05); NOT patched in the canonical file",
+    "gap 2017-02-17..2017-02-26",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "WTI",
+   "timeframe": "H4",
+   "path": "parquet/histdata/WTI/WTI_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2010-11-15T00:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 21357,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 76 (0.355% of expected); internal gaps: 18",
+    "HistData gap 2023-12-01..2026-06-28 (no HistData WTI files for 2024-01..2026-05); NOT patched in the canonical file",
+    "gap 2017-02-17..2017-02-26",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "WTI",
+   "timeframe": "D1",
+   "path": "parquet/histdata/WTI/WTI_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2010-11-14T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 3470,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 705; thin days (<300 M1 bars): 7",
+    "HistData gap 2023-12-01..2026-06-28 (no HistData WTI files for 2024-01..2026-05); NOT patched in the canonical file",
+    "gap 2017-02-17..2017-02-26",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "XAGUSD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/XAGUSD/XAGUSD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2009-05-03T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 5909333,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid",
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "XAGUSD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/XAGUSD/XAGUSD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2009-05-03T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 413223,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 5051 (1.208% of expected); internal gaps: 269",
+    "spike bars flagged (not removed): 20",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "XAGUSD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/XAGUSD/XAGUSD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2009-05-03T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 104214,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3822 (3.538% of expected); internal gaps: 2884",
+    "spike bars flagged (not removed): 4",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "XAGUSD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/XAGUSD/XAGUSD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2009-05-03T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 28039,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 101 (0.359% of expected); internal gaps: 21",
+    "spike bars flagged (not removed): 2",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "XAGUSD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/XAGUSD/XAGUSD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2009-05-03T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4534,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 41; thin days (<300 M1 bars): 9",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "XAUUSD",
+   "timeframe": "M1",
+   "path": "parquet/histdata/XAUUSD/XAUUSD_M1.parquet",
+   "source": "HistData.com ASCII M1 (bid)",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2009-03-15T21:00:00+00:00",
+   "end": "2026-11-13T21:58:00+00:00",
+   "rows": 6189760,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid",
+    "volume column is all-NaN (HistData volume is always 0)"
+   ]
+  },
+  {
+   "symbol": "XAUUSD",
+   "timeframe": "M15",
+   "path": "parquet/histdata/XAUUSD/XAUUSD_M15.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/XAUUSD/XAUUSD_M15_spread.parquet",
+   "start": "2009-03-15T21:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 416915,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 4582 (1.087% of expected); internal gaps: 236",
+    "spike bars flagged (not removed): 11",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "XAUUSD",
+   "timeframe": "H1",
+   "path": "parquet/histdata/XAUUSD/XAUUSD_H1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/XAUUSD/XAUUSD_H1_spread.parquet",
+   "start": "2009-03-15T21:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 105094,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 3761 (3.455% of expected); internal gaps: 2900",
+    "spike bars flagged (not removed): 2",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "XAUUSD",
+   "timeframe": "H4",
+   "path": "parquet/histdata/XAUUSD/XAUUSD_H4.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": null,
+   "start": "2009-03-15T20:00:00+00:00",
+   "end": "2026-11-13T20:00:00+00:00",
+   "rows": 28254,
+   "canonical": true,
+   "bar_label": "bar open time, UTC",
+   "issues": [
+    "missing bars excl. closures: 98 (0.346% of expected); internal gaps: 20",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  },
+  {
+   "symbol": "XAUUSD",
+   "timeframe": "D1",
+   "path": "parquet/histdata/XAUUSD/XAUUSD_D1.parquet",
+   "source": "HistData.com ASCII M1 (bid) resampled",
+   "price_side": "bid",
+   "has_spread": false,
+   "spread_sidecar": "parquet/spreads/XAUUSD/XAUUSD_D1_spread.parquet",
+   "start": "2009-03-15T21:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 4568,
+   "canonical": true,
+   "bar_label": "session open 17:00 America/New_York (trading_date = session end date)",
+   "issues": [
+    "missing weekdays: 42; thin days (<300 M1 bars): 8",
+    "commodity CFD session breaks (daily ~1h break) counted partly as missing by the generic FX grid"
+   ]
+  }
+ ],
+ "alternates": [
+  {
+   "symbol": "AUDCAD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/AUDCAD/AUDCAD_D1.parquet",
+   "source": "Yahoo Finance AUDCAD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6006,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 128",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "AUDCHF",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/AUDCHF/AUDCHF_D1.parquet",
+   "source": "Yahoo Finance AUDCHF=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 5977,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 292",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "AUDJPY",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/AUDJPY/AUDJPY_D1.parquet",
+   "source": "Yahoo Finance AUDJPY=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6005,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 233",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "AUDNZD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/AUDNZD/AUDNZD_D1.parquet",
+   "source": "Yahoo Finance AUDNZD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6005,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 161",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "AUDUSD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/AUDUSD/AUDUSD_D1.parquet",
+   "source": "Yahoo Finance AUDUSD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2006-05-15T23:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 5362,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 150",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "BRENT",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/BRENT/BRENT_D1.parquet",
+   "source": "Yahoo Finance BZ=F",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2007-07-30T04:00:00+00:00",
+   "end": "2026-12-24T14:30:00+00:00",
+   "rows": 4832,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 69",
+    "high < low rows: 6",
+    "futures continuous front-month proxy, not spot"
+   ]
+  },
+  {
+   "symbol": "BTCUSD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/BTCUSD/BTCUSD_D1.parquet",
+   "source": "Yahoo Finance BTC-USD",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2014-09-17T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 4483,
+   "canonical": false,
+   "role": "second-source cross-check; longer history than canonical",
+   "issues": [
+    "OHLC envelope violations: 1"
+   ]
+  },
+  {
+   "symbol": "CADCHF",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/CADCHF/CADCHF_D1.parquet",
+   "source": "Yahoo Finance CADCHF=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6002,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 98",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "CADJPY",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/CADJPY/CADJPY_D1.parquet",
+   "source": "Yahoo Finance CADJPY=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2004-08-19T23:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 5815,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 175",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "CHFJPY",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/CHFJPY/CHFJPY_D1.parquet",
+   "source": "Yahoo Finance CHFJPY=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6004,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 182",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "EURAUD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/EURAUD/EURAUD_D1.parquet",
+   "source": "Yahoo Finance EURAUD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6003,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 147",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "EURCAD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/EURCAD/EURCAD_D1.parquet",
+   "source": "Yahoo Finance EURCAD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 5989,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 85",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "EURCHF",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/EURCHF/EURCHF_D1.parquet",
+   "source": "Yahoo Finance EURCHF=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-01-23T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6209,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 81",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "EURGBP",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/EURGBP/EURGBP_D1.parquet",
+   "source": "Yahoo Finance EURGBP=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "1999-01-04T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 7286,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 70",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "EURJPY",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/EURJPY/EURJPY_D1.parquet",
+   "source": "Yahoo Finance EURJPY=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-01-23T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6211,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 237",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "EURNZD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/EURNZD/EURNZD_D1.parquet",
+   "source": "Yahoo Finance EURNZD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6003,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 200",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "EURUSD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/EURUSD/EURUSD_D1.parquet",
+   "source": "Yahoo Finance EURUSD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 5986,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 134",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "GBPAUD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/GBPAUD/GBPAUD_D1.parquet",
+   "source": "Yahoo Finance GBPAUD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-06-02T23:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6132,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 169",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "GBPCAD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/GBPCAD/GBPCAD_D1.parquet",
+   "source": "Yahoo Finance GBPCAD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6003,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 99",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "GBPCHF",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/GBPCHF/GBPCHF_D1.parquet",
+   "source": "Yahoo Finance GBPCHF=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-09-30T23:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6044,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 99",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "GBPJPY",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/GBPJPY/GBPJPY_D1.parquet",
+   "source": "Yahoo Finance GBPJPY=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6002,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 191",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "GBPNZD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/GBPNZD/GBPNZD_D1.parquet",
+   "source": "Yahoo Finance GBPNZD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-06-02T23:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6131,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 178",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "GBPUSD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/GBPUSD/GBPUSD_D1.parquet",
+   "source": "Yahoo Finance GBPUSD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 5998,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 108",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "NZDCAD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/NZDCAD/NZDCAD_D1.parquet",
+   "source": "Yahoo Finance NZDCAD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6002,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 155",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "NZDCHF",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/NZDCHF/NZDCHF_D1.parquet",
+   "source": "Yahoo Finance NZDCHF=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 5975,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 133",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "NZDJPY",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/NZDJPY/NZDJPY_D1.parquet",
+   "source": "Yahoo Finance NZDJPY=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6002,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 242",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "NZDUSD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/NZDUSD/NZDUSD_D1.parquet",
+   "source": "Yahoo Finance NZDUSD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-12-01T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 5987,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 370",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "USDCAD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/USDCAD/USDCAD_D1.parquet",
+   "source": "Yahoo Finance USDCAD=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-09-16T23:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6054,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 118",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "USDCHF",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/USDCHF/USDCHF_D1.parquet",
+   "source": "Yahoo Finance USDCHF=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2003-09-16T23:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 6052,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 106",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "USDJPY",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/USDJPY/USDJPY_D1.parquet",
+   "source": "Yahoo Finance USDJPY=X",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "1996-10-30T00:00:00+00:00",
+   "end": "2026-12-25T00:00:00+00:00",
+   "rows": 7820,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 279",
+    "contains Sunday-stamped bars; daily return correlation with HistData is weak before 2015"
+   ]
+  },
+  {
+   "symbol": "WTI",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/WTI/WTI_D1.parquet",
+   "source": "Yahoo Finance CL=F",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2000-08-23T04:00:00+00:00",
+   "end": "2026-12-24T14:30:00+00:00",
+   "rows": 6614,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 7",
+    "non-positive prices: 2 (apexbt loader rejects these)",
+    "futures continuous front-month proxy, not spot"
+   ]
+  },
+  {
+   "symbol": "XAGUSD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/XAGUSD/XAGUSD_D1.parquet",
+   "source": "Yahoo Finance SI=F",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2000-08-30T04:00:00+00:00",
+   "end": "2026-12-24T14:30:00+00:00",
+   "rows": 6607,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 243",
+    "futures continuous front-month proxy, not spot"
+   ]
+  },
+  {
+   "symbol": "XAUUSD",
+   "timeframe": "D1",
+   "path": "parquet/yahoo/XAUUSD/XAUUSD_D1.parquet",
+   "source": "Yahoo Finance GC=F",
+   "price_side": "last trade",
+   "has_spread": false,
+   "start": "2000-08-30T04:00:00+00:00",
+   "end": "2026-12-24T14:30:00+00:00",
+   "rows": 6606,
+   "canonical": false,
+   "role": "second-source cross-check",
+   "issues": [
+    "OHLC envelope violations: 441",
+    "high < low rows: 1",
+    "futures continuous front-month proxy, not spot"
+   ]
+  },
+  {
+   "symbol": "WTI",
+   "timeframe": "H1",
+   "path": "parquet/yahoo_intraday/WTI/WTI_FUT_H1.parquet",
+   "source": "Yahoo Finance CL=F hourly continuous front-month futures",
+   "price_side": "last trade (futures)",
+   "has_spread": false,
+   "start": "2024-08-04T22:00:00+00:00",
+   "end": "2026-12-24T18:00:00+00:00",
+   "rows": 13582,
+   "canonical": false,
+   "role": "covers most of the HistData WTI gap from 2024-08-04 (gap 2023-12-01..2026-06-28 remains uncovered 2023-12-01..2024-08-04)",
+   "issues": [
+    "continuous futures, roll jumps possible",
+    "not spliced into the canonical HistData series"
+   ]
+  },
+  {
+   "symbol": "WTI",
+   "timeframe": "H4",
+   "path": "parquet/yahoo_intraday/WTI/WTI_FUT_H4.parquet",
+   "source": "Yahoo Finance CL=F hourly continuous front-month futures",
+   "price_side": "last trade (futures)",
+   "has_spread": false,
+   "start": "2024-08-04T20:00:00+00:00",
+   "end": "2026-12-24T16:00:00+00:00",
+   "rows": 3693,
+   "canonical": false,
+   "role": "covers most of the HistData WTI gap from 2024-08-04 (gap 2023-12-01..2026-06-28 remains uncovered 2023-12-01..2024-08-04)",
+   "issues": [
+    "continuous futures, roll jumps possible",
+    "not spliced into the canonical HistData series"
+   ]
+  },
+  {
+   "symbol": "BRENT",
+   "timeframe": "H1",
+   "path": "parquet/yahoo_intraday/BRENT/BRENT_FUT_H1.parquet",
+   "source": "Yahoo Finance BZ=F hourly continuous front-month futures",
+   "price_side": "last trade (futures)",
+   "has_spread": false,
+   "start": "2024-08-04T22:00:00+00:00",
+   "end": "2026-12-24T18:00:00+00:00",
+   "rows": 13693,
+   "canonical": false,
+   "role": "cross-check / optional extension",
+   "issues": [
+    "continuous futures, roll jumps possible",
+    "not spliced into the canonical HistData series"
+   ]
+  },
+  {
+   "symbol": "BRENT",
+   "timeframe": "H4",
+   "path": "parquet/yahoo_intraday/BRENT/BRENT_FUT_H4.parquet",
+   "source": "Yahoo Finance BZ=F hourly continuous front-month futures",
+   "price_side": "last trade (futures)",
+   "has_spread": false,
+   "start": "2024-08-04T20:00:00+00:00",
+   "end": "2026-12-24T16:00:00+00:00",
+   "rows": 3713,
+   "canonical": false,
+   "role": "cross-check / optional extension",
+   "issues": [
+    "continuous futures, roll jumps possible",
+    "not spliced into the canonical HistData series"
+   ]
+  }
+ ],
+ "spread_sidecars": [
+  {
+   "missing_months_through_202611": [],
+   "symbol": "AUDUSD",
+   "timeframe": "M15",
+   "path": "parquet/spreads/AUDUSD/AUDUSD_M15_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 292157,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 9.00000000000345e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "AUDUSD",
+   "timeframe": "H1",
+   "path": "parquet/spreads/AUDUSD/AUDUSD_H1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 73046,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 9.00000000000345e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "AUDUSD",
+   "timeframe": "D1",
+   "path": "parquet/spreads/AUDUSD/AUDUSD_D1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2014-12-31T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 3087,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 9.00000000000345e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "EURUSD",
+   "timeframe": "M15",
+   "path": "parquet/spreads/EURUSD/EURUSD_M15_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 292236,
+   "ohlc_bar_coverage_in_window": 0.9998,
+   "median_spread_price_units": 3.0000000000196536e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "EURUSD",
+   "timeframe": "H1",
+   "path": "parquet/spreads/EURUSD/EURUSD_H1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 73066,
+   "ohlc_bar_coverage_in_window": 0.9998,
+   "median_spread_price_units": 3.0000000000196536e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "EURUSD",
+   "timeframe": "D1",
+   "path": "parquet/spreads/EURUSD/EURUSD_D1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2014-12-31T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 3102,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 2.999999999997449e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "GBPUSD",
+   "timeframe": "M15",
+   "path": "parquet/spreads/GBPUSD/GBPUSD_M15_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 292147,
+   "ohlc_bar_coverage_in_window": 0.9998,
+   "median_spread_price_units": 8.999999999992347e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "GBPUSD",
+   "timeframe": "H1",
+   "path": "parquet/spreads/GBPUSD/GBPUSD_H1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 73043,
+   "ohlc_bar_coverage_in_window": 0.9998,
+   "median_spread_price_units": 8.999999999992347e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "GBPUSD",
+   "timeframe": "D1",
+   "path": "parquet/spreads/GBPUSD/GBPUSD_D1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2014-12-31T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 3100,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 8.000000000008001e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "NZDUSD",
+   "timeframe": "M15",
+   "path": "parquet/spreads/NZDUSD/NZDUSD_M15_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 292142,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 9.999999999998899e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "NZDUSD",
+   "timeframe": "H1",
+   "path": "parquet/spreads/NZDUSD/NZDUSD_H1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 73052,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 9.999999999998899e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "NZDUSD",
+   "timeframe": "D1",
+   "path": "parquet/spreads/NZDUSD/NZDUSD_D1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2014-12-31T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 3087,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 9.999999999998899e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "USDCAD",
+   "timeframe": "M15",
+   "path": "parquet/spreads/USDCAD/USDCAD_M15_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 292187,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 0.0001100000000000545,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "USDCAD",
+   "timeframe": "H1",
+   "path": "parquet/spreads/USDCAD/USDCAD_H1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 73057,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 0.0001100000000000545,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "USDCAD",
+   "timeframe": "D1",
+   "path": "parquet/spreads/USDCAD/USDCAD_D1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2014-12-31T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 3087,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 0.0001100000000000545,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "USDCHF",
+   "timeframe": "M15",
+   "path": "parquet/spreads/USDCHF/USDCHF_M15_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 292136,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 9.00000000000345e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "USDCHF",
+   "timeframe": "H1",
+   "path": "parquet/spreads/USDCHF/USDCHF_H1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 73053,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 9.00000000000345e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "USDCHF",
+   "timeframe": "D1",
+   "path": "parquet/spreads/USDCHF/USDCHF_D1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2014-12-31T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 3088,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 8.999999999992347e-05,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "USDJPY",
+   "timeframe": "M15",
+   "path": "parquet/spreads/USDJPY/USDJPY_M15_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:45:00+00:00",
+   "rows": 292180,
+   "ohlc_bar_coverage_in_window": 0.9998,
+   "median_spread_price_units": 0.0049999999999954525,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "USDJPY",
+   "timeframe": "H1",
+   "path": "parquet/spreads/USDJPY/USDJPY_H1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2015-01-01T18:00:00+00:00",
+   "end": "2026-11-13T21:00:00+00:00",
+   "rows": 73050,
+   "ohlc_bar_coverage_in_window": 0.9998,
+   "median_spread_price_units": 0.0049999999999954525,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [],
+   "symbol": "USDJPY",
+   "timeframe": "D1",
+   "path": "parquet/spreads/USDJPY/USDJPY_D1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 143,
+   "first_month": "201501",
+   "last_month": "202611",
+   "complete_2015_2026": true,
+   "start": "2014-12-31T22:00:00+00:00",
+   "end": "2026-11-12T22:00:00+00:00",
+   "rows": 3099,
+   "ohlc_bar_coverage_in_window": 1.0,
+   "median_spread_price_units": 0.0049999999999954525,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [
+    "202103",
+    "202105",
+    "202106",
+    "202109",
+    "202110",
+    "202111",
+    "202112",
+    "202201",
+    "202202",
+    "202203",
+    "202204",
+    "202205",
+    "202206",
+    "202207",
+    "202208",
+    "202209",
+    "202210",
+    "202211",
+    "202212",
+    "202301",
+    "202302",
+    "202303",
+    "202304",
+    "202305",
+    "202306",
+    "202307",
+    "202308",
+    "202309",
+    "202310",
+    "202311",
+    "202312",
+    "202401",
+    "202402",
+    "202403",
+    "202404",
+    "202405",
+    "202406",
+    "202407",
+    "202408",
+    "202409",
+    "202410",
+    "202411",
+    "202412",
+    "202501",
+    "202502",
+    "202503",
+    "202504",
+    "202505",
+    "202506",
+    "202507",
+    "202508",
+    "202509",
+    "202510",
+    "202511",
+    "202512",
+    "202601",
+    "202602",
+    "202603",
+    "202604",
+    "202605",
+    "202606",
+    "202607",
+    "202608",
+    "202609",
+    "202610",
+    "202611"
+   ],
+   "symbol": "XAUUSD",
+   "timeframe": "M15",
+   "path": "parquet/spreads/XAUUSD/XAUUSD_M15_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 77,
+   "first_month": "201501",
+   "last_month": "202108",
+   "complete_2015_2026": false,
+   "start": "2015-01-01T23:00:00+00:00",
+   "end": "2020-10-30T20:45:00+00:00",
+   "rows": 129959,
+   "ohlc_bar_coverage_in_window": 0.9418,
+   "median_spread_price_units": 0.34999999999990905,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [
+    "202103",
+    "202105",
+    "202106",
+    "202109",
+    "202110",
+    "202111",
+    "202112",
+    "202201",
+    "202202",
+    "202203",
+    "202204",
+    "202205",
+    "202206",
+    "202207",
+    "202208",
+    "202209",
+    "202210",
+    "202211",
+    "202212",
+    "202301",
+    "202302",
+    "202303",
+    "202304",
+    "202305",
+    "202306",
+    "202307",
+    "202308",
+    "202309",
+    "202310",
+    "202311",
+    "202312",
+    "202401",
+    "202402",
+    "202403",
+    "202404",
+    "202405",
+    "202406",
+    "202407",
+    "202408",
+    "202409",
+    "202410",
+    "202411",
+    "202412",
+    "202501",
+    "202502",
+    "202503",
+    "202504",
+    "202505",
+    "202506",
+    "202507",
+    "202508",
+    "202509",
+    "202510",
+    "202511",
+    "202512",
+    "202601",
+    "202602",
+    "202603",
+    "202604",
+    "202605",
+    "202606",
+    "202607",
+    "202608",
+    "202609",
+    "202610",
+    "202611"
+   ],
+   "symbol": "XAUUSD",
+   "timeframe": "H1",
+   "path": "parquet/spreads/XAUUSD/XAUUSD_H1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 77,
+   "first_month": "201501",
+   "last_month": "202108",
+   "complete_2015_2026": false,
+   "start": "2015-01-01T23:00:00+00:00",
+   "end": "2020-10-30T20:00:00+00:00",
+   "rows": 32680,
+   "ohlc_bar_coverage_in_window": 0.9421,
+   "median_spread_price_units": 0.34999999999990905,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  },
+  {
+   "missing_months_through_202611": [
+    "202103",
+    "202105",
+    "202106",
+    "202109",
+    "202110",
+    "202111",
+    "202112",
+    "202201",
+    "202202",
+    "202203",
+    "202204",
+    "202205",
+    "202206",
+    "202207",
+    "202208",
+    "202209",
+    "202210",
+    "202211",
+    "202212",
+    "202301",
+    "202302",
+    "202303",
+    "202304",
+    "202305",
+    "202306",
+    "202307",
+    "202308",
+    "202309",
+    "202310",
+    "202311",
+    "202312",
+    "202401",
+    "202402",
+    "202403",
+    "202404",
+    "202405",
+    "202406",
+    "202407",
+    "202408",
+    "202409",
+    "202410",
+    "202411",
+    "202412",
+    "202501",
+    "202502",
+    "202503",
+    "202504",
+    "202505",
+    "202506",
+    "202507",
+    "202508",
+    "202509",
+    "202510",
+    "202511",
+    "202512",
+    "202601",
+    "202602",
+    "202603",
+    "202604",
+    "202605",
+    "202606",
+    "202607",
+    "202608",
+    "202609",
+    "202610",
+    "202611"
+   ],
+   "symbol": "XAUUSD",
+   "timeframe": "D1",
+   "path": "parquet/spreads/XAUUSD/XAUUSD_D1_spread.parquet",
+   "source": "HistData.com tick files (ask - bid), aggregated per bar",
+   "months": 77,
+   "first_month": "201501",
+   "last_month": "202108",
+   "complete_2015_2026": false,
+   "start": "2015-01-01T22:00:00+00:00",
+   "end": "2020-10-29T21:00:00+00:00",
+   "rows": 1420,
+   "ohlc_bar_coverage_in_window": 0.9429,
+   "median_spread_price_units": 0.34999999999990905,
+   "columns": [
+    "ts",
+    "spread_mean",
+    "spread_median",
+    "spread_min",
+    "spread_max",
+    "spread_close",
+    "n_ticks"
+   ]
+  }
+ ],
+ "reference_series": [
+  {
+   "series": "CARRY_3M_DIFF",
+   "path": "parquet/macro/CARRY_3M_DIFF.parquet",
+   "rows": 12888,
+   "start": "1957-01-01",
+   "end": "2026-11-01",
+   "columns": [
+    "symbol",
+    "date",
+    "base_rate",
+    "quote_rate",
+    "diff_base_minus_quote"
+   ],
+   "time_tz": "naive",
+   "source": "derived from FRED OECD 3M interbank rates"
+  },
+  {
+   "series": "EIA_BRENT_SPOT",
+   "path": "parquet/macro/EIA_BRENT_SPOT.parquet",
+   "rows": 9157,
+   "start": "1987-05-20",
+   "end": "2026-12-22",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "EIA"
+  },
+  {
+   "series": "EIA_HENRYHUB_SPOT",
+   "path": "parquet/macro/EIA_HENRYHUB_SPOT.parquet",
+   "rows": 5756,
+   "start": "1997-01-07",
+   "end": "2026-12-22",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "EIA"
+  },
+  {
+   "series": "EIA_WTI_FUT_C1",
+   "path": "parquet/macro/EIA_WTI_FUT_C1.parquet",
+   "rows": 10183,
+   "start": "1983-04-04",
+   "end": "2024-04-05",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "EIA"
+  },
+  {
+   "series": "EIA_WTI_FUT_C2",
+   "path": "parquet/macro/EIA_WTI_FUT_C2.parquet",
+   "rows": 9594,
+   "start": "1985-01-02",
+   "end": "2024-04-05",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "EIA"
+  },
+  {
+   "series": "EIA_WTI_FUT_C3",
+   "path": "parquet/macro/EIA_WTI_FUT_C3.parquet",
+   "rows": 10219,
+   "start": "1983-03-30",
+   "end": "2024-04-05",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "EIA"
+  },
+  {
+   "series": "EIA_WTI_FUT_C4",
+   "path": "parquet/macro/EIA_WTI_FUT_C4.parquet",
+   "rows": 9551,
+   "start": "1985-01-02",
+   "end": "2024-04-05",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "EIA"
+  },
+  {
+   "series": "EIA_WTI_SPOT",
+   "path": "parquet/macro/EIA_WTI_SPOT.parquet",
+   "rows": 9571,
+   "start": "1986-01-02",
+   "end": "2026-12-22",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "EIA"
+  },
+  {
+   "series": "FRED_BRENT_SPOT",
+   "path": "parquet/macro/FRED_BRENT_SPOT.parquet",
+   "rows": 9157,
+   "start": "1987-05-20",
+   "end": "2026-12-22",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "FRED_WTI_SPOT",
+   "path": "parquet/macro/FRED_WTI_SPOT.parquet",
+   "rows": 9571,
+   "start": "1986-01-02",
+   "end": "2026-12-22",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_AUD_3M",
+   "path": "parquet/macro/RATE_AUD_3M.parquet",
+   "rows": 707,
+   "start": "1968-01-01",
+   "end": "2026-11-01",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_CAD_3M",
+   "path": "parquet/macro/RATE_CAD_3M.parquet",
+   "rows": 851,
+   "start": "1956-01-01",
+   "end": "2026-11-01",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_CHF_3M",
+   "path": "parquet/macro/RATE_CHF_3M.parquet",
+   "rows": 329,
+   "start": "1999-07-01",
+   "end": "2026-11-01",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_EUR_3M",
+   "path": "parquet/macro/RATE_EUR_3M.parquet",
+   "rows": 385,
+   "start": "1994-01-01",
+   "end": "2026-01-01",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_EUR_EONIA",
+   "path": "parquet/macro/RATE_EUR_EONIA.parquet",
+   "rows": 5888,
+   "start": "1999-01-04",
+   "end": "2021-12-29",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_EUR_ESTR",
+   "path": "parquet/macro/RATE_EUR_ESTR.parquet",
+   "rows": 1853,
+   "start": "2019-10-01",
+   "end": "2026-12-23",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_GBP_3M",
+   "path": "parquet/macro/RATE_GBP_3M.parquet",
+   "rows": 829,
+   "start": "1957-01-01",
+   "end": "2026-01-01",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_GBP_SONIA",
+   "path": "parquet/macro/RATE_GBP_SONIA.parquet",
+   "rows": 7575,
+   "start": "1997-01-02",
+   "end": "2026-12-22",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_JPY_3M",
+   "path": "parquet/macro/RATE_JPY_3M.parquet",
+   "rows": 296,
+   "start": "2002-04-01",
+   "end": "2026-11-01",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_NZD_3M",
+   "path": "parquet/macro/RATE_NZD_3M.parquet",
+   "rows": 636,
+   "start": "1973-12-01",
+   "end": "2026-11-01",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_USD_3M",
+   "path": "parquet/macro/RATE_USD_3M.parquet",
+   "rows": 749,
+   "start": "1964-06-01",
+   "end": "2026-11-01",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_USD_EFFR",
+   "path": "parquet/macro/RATE_USD_EFFR.parquet",
+   "rows": 6647,
+   "start": "2000-07-03",
+   "end": "2026-12-23",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "RATE_USD_TB3M",
+   "path": "parquet/macro/RATE_USD_TB3M.parquet",
+   "rows": 18234,
+   "start": "1954-01-04",
+   "end": "2026-12-22",
+   "columns": [
+    "date",
+    "value"
+   ],
+   "time_tz": "naive",
+   "source": "FRED"
+  },
+  {
+   "series": "WTI_CURVE_EIA",
+   "path": "parquet/macro/WTI_CURVE_EIA.parquet",
+   "rows": 9492,
+   "start": "1985-01-02",
+   "end": "2024-04-05",
+   "columns": [
+    "date",
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "spread_c2_c1",
+    "slope_c2_c1_pct",
+    "backwardation"
+   ],
+   "time_tz": "naive",
+   "source": "EIA"
+  }
+ ]
+}

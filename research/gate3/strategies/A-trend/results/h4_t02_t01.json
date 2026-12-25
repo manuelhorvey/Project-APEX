@@ -1,0 +1,1333 @@
+{
+  "horizon": "H4",
+  "dev_start": "2015-01-01T00:00:00Z",
+  "holdout_start": "2025-01-01T00:00:00+00:00",
+  "wf_config": {
+    "mode": "rolling",
+    "is_bars": 4680,
+    "oos_bars": 1560,
+    "step_bars": 1560,
+    "warmup_bars": 1550
+  },
+  "profiles": {
+    "exness-standard-cent": {
+      "n_symbols": 20,
+      "symbols": [
+        "EURUSD",
+        "GBPUSD",
+        "USDJPY",
+        "USDCHF",
+        "AUDUSD",
+        "NZDUSD",
+        "USDCAD",
+        "EURGBP",
+        "GBPJPY",
+        "EURJPY",
+        "AUDJPY",
+        "AUDCAD",
+        "GBPCHF",
+        "CHFJPY",
+        "NZDJPY",
+        "XAUUSD",
+        "XAGUSD",
+        "WTI",
+        "BRENT",
+        "BTCUSD"
+      ],
+      "t02_wf": {
+        "nominated_params": {
+          "lookbacks": [
+            126,
+            378,
+            1512
+          ],
+          "rebalance_every_bars": 30,
+          "stop_atr_mult": 2.5,
+          "slot_strength": 1.0
+        },
+        "n_folds": 10,
+        "n_is_trials": 80,
+        "holdout_bars_excluded": 4338,
+        "oos_metrics": {
+          "final_equity_usd": 513.99,
+          "total_return_pct": 2.8,
+          "cagr_pct": 0.27,
+          "sharpe": 0.105,
+          "sortino": 0.093,
+          "calmar": 0.006,
+          "max_dd_pct": 43.59,
+          "profit_factor": 0.424,
+          "expectancy_usd": -1.435,
+          "win_rate_pct": 5.03,
+          "trades": 338,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.61,
+          "cvar_95_pct": -1.2026,
+          "total_costs_usd": 41.19,
+          "total_swap_usd": -87.37,
+          "skipped_total": 5842,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 1765,
+            "MAX_POSITIONS_REACHED": 4061,
+            "DAILY_DD_HALT": 16
+          }
+        },
+        "stat_tests": {
+          "n_trials_for_dsr": 120,
+          "dsr": 0.0121,
+          "dsr_expected_max_sr": 0.8079,
+          "mc_max_dd_p95_pct": 136.21,
+          "mc_max_dd_p50_pct": 97.79,
+          "mc_final_eq_p05_usd": 14.92,
+          "sharpe_95ci": [
+            -0.475,
+            0.733
+          ],
+          "vs_benchmarks": {
+            "T03_HISTORICAL_MEAN": {
+              "white_rc_p": 0.564,
+              "hansen_spa_p_consistent": 1.0,
+              "hansen_spa_p_lower": 1.0
+            },
+            "T01_TSMOM": {
+              "white_rc_p": 0.664,
+              "hansen_spa_p_consistent": 1.0,
+              "hansen_spa_p_lower": 1.0
+            },
+            "BUY_AND_HOLD": {
+              "white_rc_p": 0.58,
+              "hansen_spa_p_consistent": 1.0,
+              "hansen_spa_p_lower": 1.0
+            },
+            "FLAT_CASH": {
+              "white_rc_p": 0.36,
+              "hansen_spa_p_consistent": 0.36,
+              "hansen_spa_p_lower": 0.36
+            }
+          }
+        },
+        "folds": [
+          {
+            "fold_idx": 0,
+            "is_start": "2015-01-01T16:00:00+00:00",
+            "is_end": "2017-10-31T16:00:00+00:00",
+            "oos_start": "2017-10-31T20:00:00+00:00",
+            "oos_end": "2018-07-18T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 1.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": -0.5255,
+            "oos_sharpe": 1.0184,
+            "oos_return_pct": 28.669,
+            "oos_max_dd_pct": 19.72,
+            "oos_trades": 38,
+            "oos_skipped": 816
+          },
+          {
+            "fold_idx": 1,
+            "is_start": "2015-12-21T04:00:00+00:00",
+            "is_end": "2018-07-18T16:00:00+00:00",
+            "oos_start": "2018-07-18T20:00:00+00:00",
+            "oos_end": "2019-04-04T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 126,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": -0.0363,
+            "oos_sharpe": -1.3216,
+            "oos_return_pct": -14.209,
+            "oos_max_dd_pct": 19.816,
+            "oos_trades": 24,
+            "oos_skipped": 216
+          },
+          {
+            "fold_idx": 2,
+            "is_start": "2016-12-09T00:00:00+00:00",
+            "is_end": "2019-04-04T16:00:00+00:00",
+            "oos_start": "2019-04-04T20:00:00+00:00",
+            "oos_end": "2019-12-20T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": -0.36,
+            "oos_sharpe": 0.0629,
+            "oos_return_pct": -0.512,
+            "oos_max_dd_pct": 19.559,
+            "oos_trades": 43,
+            "oos_skipped": 846
+          },
+          {
+            "fold_idx": 3,
+            "is_start": "2017-10-31T20:00:00+00:00",
+            "is_end": "2019-12-20T16:00:00+00:00",
+            "oos_start": "2019-12-20T20:00:00+00:00",
+            "oos_end": "2020-09-05T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": 0.8596,
+            "oos_sharpe": -0.4697,
+            "oos_return_pct": -9.637,
+            "oos_max_dd_pct": 25.561,
+            "oos_trades": 42,
+            "oos_skipped": 846
+          },
+          {
+            "fold_idx": 4,
+            "is_start": "2018-07-18T20:00:00+00:00",
+            "is_end": "2020-09-05T16:00:00+00:00",
+            "oos_start": "2020-09-05T20:00:00+00:00",
+            "oos_end": "2021-05-23T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": 0.7295,
+            "oos_sharpe": 0.9828,
+            "oos_return_pct": 23.719,
+            "oos_max_dd_pct": 17.426,
+            "oos_trades": 31,
+            "oos_skipped": 852
+          },
+          {
+            "fold_idx": 5,
+            "is_start": "2019-04-04T20:00:00+00:00",
+            "is_end": "2021-05-23T16:00:00+00:00",
+            "oos_start": "2021-05-23T20:00:00+00:00",
+            "oos_end": "2022-02-07T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": 0.6687,
+            "oos_sharpe": -0.6785,
+            "oos_return_pct": -10.216,
+            "oos_max_dd_pct": 16.044,
+            "oos_trades": 45,
+            "oos_skipped": 846
+          },
+          {
+            "fold_idx": 6,
+            "is_start": "2019-12-20T20:00:00+00:00",
+            "is_end": "2022-02-07T16:00:00+00:00",
+            "oos_start": "2022-02-07T20:00:00+00:00",
+            "oos_end": "2022-10-25T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 126,
+              "stop_atr_mult": 1.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": 0.5891,
+            "oos_sharpe": 0.0574,
+            "oos_return_pct": -0.879,
+            "oos_max_dd_pct": 17.017,
+            "oos_trades": 21,
+            "oos_skipped": 211
+          },
+          {
+            "fold_idx": 7,
+            "is_start": "2020-09-05T20:00:00+00:00",
+            "is_end": "2022-10-25T16:00:00+00:00",
+            "oos_start": "2022-10-25T20:00:00+00:00",
+            "oos_end": "2023-07-12T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 126,
+              "stop_atr_mult": 1.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": 1.1584,
+            "oos_sharpe": -1.4898,
+            "oos_return_pct": -13.787,
+            "oos_max_dd_pct": 15.89,
+            "oos_trades": 28,
+            "oos_skipped": 220
+          },
+          {
+            "fold_idx": 8,
+            "is_start": "2021-05-23T20:00:00+00:00",
+            "is_end": "2023-07-12T16:00:00+00:00",
+            "oos_start": "2023-07-12T20:00:00+00:00",
+            "oos_end": "2024-03-28T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 126,
+              "stop_atr_mult": 1.5,
+              "slot_strength": 0.5
+            },
+            "is_sharpe": 0.1619,
+            "oos_sharpe": -0.0083,
+            "oos_return_pct": -1.124,
+            "oos_max_dd_pct": 15.599,
+            "oos_trades": 30,
+            "oos_skipped": 202
+          },
+          {
+            "fold_idx": 9,
+            "is_start": "2022-02-07T20:00:00+00:00",
+            "is_end": "2024-03-28T16:00:00+00:00",
+            "oos_start": "2024-03-28T20:00:00+00:00",
+            "oos_end": "2024-12-13T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": 0.4267,
+            "oos_sharpe": 0.6608,
+            "oos_return_pct": 10.37,
+            "oos_max_dd_pct": 16.751,
+            "oos_trades": 36,
+            "oos_skipped": 787
+          }
+        ]
+      },
+      "t01_wf": {
+        "nominated_params": {
+          "stop_atr_mult": 1.5
+        },
+        "oos_metrics": {
+          "final_equity_usd": 639.25,
+          "total_return_pct": 27.85,
+          "cagr_pct": 2.41,
+          "sharpe": 0.218,
+          "sortino": 0.195,
+          "calmar": 0.045,
+          "max_dd_pct": 53.97,
+          "profit_factor": 0.182,
+          "expectancy_usd": -2.085,
+          "win_rate_pct": 2.97,
+          "trades": 269,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": 0.08,
+          "cvar_95_pct": -1.4833,
+          "total_costs_usd": 37.32,
+          "total_swap_usd": -31.64,
+          "skipped_total": 2094,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 784,
+            "MAX_POSITIONS_REACHED": 1292,
+            "DAILY_DD_HALT": 18
+          }
+        }
+      },
+      "benchmarks_oos": {
+        "T03_HISTORICAL_MEAN": {
+          "final_equity_usd": 611.02,
+          "total_return_pct": 22.2,
+          "cagr_pct": 1.96,
+          "sharpe": 0.2,
+          "sortino": 0.17,
+          "calmar": 0.05,
+          "max_dd_pct": 39.26,
+          "profit_factor": 0.008,
+          "expectancy_usd": -2.396,
+          "win_rate_pct": 0.41,
+          "trades": 242,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.676,
+          "cvar_95_pct": -1.138,
+          "total_costs_usd": 24.71,
+          "total_swap_usd": -19.0,
+          "skipped_total": 2093,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 802,
+            "MAX_POSITIONS_REACHED": 1275,
+            "DAILY_DD_HALT": 16
+          }
+        },
+        "BUY_AND_HOLD": {
+          "final_equity_usd": 628.71,
+          "total_return_pct": 25.74,
+          "cagr_pct": 2.24,
+          "sharpe": 0.224,
+          "sortino": 0.085,
+          "calmar": 0.051,
+          "max_dd_pct": 43.6,
+          "profit_factor": 0.0,
+          "expectancy_usd": -4.217,
+          "win_rate_pct": 0.0,
+          "trades": 27,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.071,
+          "cvar_95_pct": -0.8969,
+          "total_costs_usd": 10.9,
+          "total_swap_usd": -19.4,
+          "skipped_total": 171,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 171
+          }
+        },
+        "FLAT_CASH": {
+          "final_equity_usd": 500.0,
+          "total_return_pct": 0.0,
+          "cagr_pct": 0.0,
+          "sharpe": 0.0,
+          "sortino": 0.0,
+          "calmar": 0.0,
+          "max_dd_pct": 0.0,
+          "profit_factor": 0.0,
+          "expectancy_usd": 0.0,
+          "win_rate_pct": 0.0,
+          "trades": 0,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": 0.0,
+          "cvar_95_pct": 0.0,
+          "total_costs_usd": 0.0,
+          "total_swap_usd": 0.0,
+          "skipped_total": 0,
+          "skipped_by_reason": {}
+        }
+      },
+      "cost_sensitivity_t02": {
+        "1.0x": {
+          "final_equity_usd": 1101.44,
+          "total_return_pct": 120.29,
+          "cagr_pct": 7.96,
+          "sharpe": 0.472,
+          "sortino": 0.447,
+          "calmar": 0.152,
+          "max_dd_pct": 52.27,
+          "profit_factor": 1.238,
+          "expectancy_usd": 0.906,
+          "win_rate_pct": 13.44,
+          "trades": 387,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.118,
+          "cvar_95_pct": -1.3455,
+          "total_costs_usd": 69.27,
+          "total_swap_usd": -214.35,
+          "skipped_total": 8267,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 1087,
+            "MAX_POSITIONS_REACHED": 7119,
+            "DAILY_DD_HALT": 61
+          }
+        },
+        "1.5x": {
+          "final_equity_usd": 1010.3,
+          "total_return_pct": 102.06,
+          "cagr_pct": 7.06,
+          "sharpe": 0.44,
+          "sortino": 0.416,
+          "calmar": 0.139,
+          "max_dd_pct": 50.79,
+          "profit_factor": 1.21,
+          "expectancy_usd": 0.744,
+          "win_rate_pct": 13.58,
+          "trades": 383,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.121,
+          "cvar_95_pct": -1.3008,
+          "total_costs_usd": 92.19,
+          "total_swap_usd": -193.44,
+          "skipped_total": 8263,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 995,
+            "MAX_POSITIONS_REACHED": 7206,
+            "DAILY_DD_HALT": 62
+          }
+        },
+        "2.0x": {
+          "final_equity_usd": 832.79,
+          "total_return_pct": 66.56,
+          "cagr_pct": 5.07,
+          "sharpe": 0.35,
+          "sortino": 0.331,
+          "calmar": 0.098,
+          "max_dd_pct": 51.52,
+          "profit_factor": 1.145,
+          "expectancy_usd": 0.483,
+          "win_rate_pct": 13.37,
+          "trades": 389,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.078,
+          "cvar_95_pct": -1.2716,
+          "total_costs_usd": 116.7,
+          "total_swap_usd": -180.16,
+          "skipped_total": 8265,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 1081,
+            "MAX_POSITIONS_REACHED": 7122,
+            "DAILY_DD_HALT": 62
+          }
+        }
+      },
+      "dr04_vol_overlay_t02": {
+        "unscaled": {
+          "final_equity_usd": 1101.44,
+          "total_return_pct": 120.29,
+          "cagr_pct": 7.96,
+          "sharpe": 0.472,
+          "sortino": 0.447,
+          "calmar": 0.152,
+          "max_dd_pct": 52.27,
+          "profit_factor": 1.238,
+          "expectancy_usd": 0.906,
+          "win_rate_pct": 13.44,
+          "trades": 387,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.118,
+          "cvar_95_pct": -1.3455,
+          "total_costs_usd": 69.27,
+          "total_swap_usd": -214.35,
+          "skipped_total": 8267,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 1087,
+            "MAX_POSITIONS_REACHED": 7119,
+            "DAILY_DD_HALT": 61
+          }
+        },
+        "ewma_vol_10pct": {
+          "final_equity_usd": 445.2,
+          "total_return_pct": -10.96,
+          "cagr_pct": -1.12,
+          "sharpe": 0.002,
+          "sortino": 0.002,
+          "calmar": -0.023,
+          "max_dd_pct": 49.5,
+          "profit_factor": 0.878,
+          "expectancy_usd": -0.268,
+          "win_rate_pct": 12.44,
+          "trades": 394,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.604,
+          "cvar_95_pct": -0.9861,
+          "total_costs_usd": 37.84,
+          "total_swap_usd": -153.62,
+          "skipped_total": 8234,
+          "skipped_by_reason": {
+            "MAX_POSITIONS_REACHED": 7676,
+            "AGGREGATE_RISK_CAP": 525,
+            "DAILY_DD_HALT": 31,
+            "MIN_LOT_EXCEEDS_BUDGET": 2
+          }
+        }
+      },
+      "holdout": {
+        "T02": {
+          "final_equity_usd": 622.27,
+          "total_return_pct": 24.45,
+          "cagr_pct": 7.92,
+          "sharpe": 0.465,
+          "sortino": 0.397,
+          "calmar": 0.188,
+          "max_dd_pct": 42.17,
+          "profit_factor": 1.332,
+          "expectancy_usd": 0.848,
+          "win_rate_pct": 18.6,
+          "trades": 86,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -2.711,
+          "cvar_95_pct": -1.3841,
+          "total_costs_usd": 5.44,
+          "total_swap_usd": -45.96,
+          "skipped_total": 2206,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 337,
+            "MAX_POSITIONS_REACHED": 1840,
+            "DAILY_DD_HALT": 29
+          }
+        },
+        "T01_baseline": {
+          "final_equity_usd": 484.38,
+          "total_return_pct": -3.12,
+          "cagr_pct": -1.1,
+          "sharpe": 0.143,
+          "sortino": 0.121,
+          "calmar": -0.017,
+          "max_dd_pct": 64.06,
+          "profit_factor": 0.882,
+          "expectancy_usd": -0.363,
+          "win_rate_pct": 6.82,
+          "trades": 44,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -1.435,
+          "cvar_95_pct": -2.2688,
+          "total_costs_usd": 5.22,
+          "total_swap_usd": -29.59,
+          "skipped_total": 503,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 27,
+            "MAX_POSITIONS_REACHED": 476
+          }
+        },
+        "T03_HISTORICAL_MEAN": {
+          "final_equity_usd": 426.57,
+          "total_return_pct": -14.69,
+          "cagr_pct": -5.39,
+          "sharpe": -0.075,
+          "sortino": -0.062,
+          "calmar": -0.097,
+          "max_dd_pct": 55.35,
+          "profit_factor": 0.0,
+          "expectancy_usd": -4.366,
+          "win_rate_pct": 2.94,
+          "trades": 34,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -1.942,
+          "cvar_95_pct": -1.7496,
+          "total_costs_usd": 5.04,
+          "total_swap_usd": -5.95,
+          "skipped_total": 504,
+          "skipped_by_reason": {
+            "MAX_POSITIONS_REACHED": 463,
+            "AGGREGATE_RISK_CAP": 41
+          }
+        },
+        "BUY_AND_HOLD": {
+          "final_equity_usd": 484.3,
+          "total_return_pct": -3.14,
+          "cagr_pct": -1.11,
+          "sharpe": -0.299,
+          "sortino": -0.055,
+          "calmar": -0.103,
+          "max_dd_pct": 10.69,
+          "profit_factor": 0.0,
+          "expectancy_usd": -3.141,
+          "win_rate_pct": 0.0,
+          "trades": 5,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -6.69,
+          "cvar_95_pct": -0.0044,
+          "total_costs_usd": 0.88,
+          "total_swap_usd": -1.25,
+          "skipped_total": 15,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 15
+          }
+        }
+      }
+    },
+    "exness-standard": {
+      "n_symbols": 20,
+      "symbols": [
+        "EURUSD",
+        "GBPUSD",
+        "USDJPY",
+        "USDCHF",
+        "AUDUSD",
+        "NZDUSD",
+        "USDCAD",
+        "EURGBP",
+        "GBPJPY",
+        "EURJPY",
+        "AUDJPY",
+        "AUDCAD",
+        "GBPCHF",
+        "CHFJPY",
+        "NZDJPY",
+        "XAUUSD",
+        "XAGUSD",
+        "WTI",
+        "BRENT",
+        "BTCUSD"
+      ],
+      "t02_wf": {
+        "nominated_params": {
+          "lookbacks": [
+            126,
+            378,
+            1512
+          ],
+          "rebalance_every_bars": 30,
+          "stop_atr_mult": 2.5,
+          "slot_strength": 0.5
+        },
+        "n_folds": 10,
+        "n_is_trials": 80,
+        "holdout_bars_excluded": 4338,
+        "oos_metrics": {
+          "final_equity_usd": 239.35,
+          "total_return_pct": -52.13,
+          "cagr_pct": -6.89,
+          "sharpe": -0.874,
+          "sortino": -0.463,
+          "calmar": -0.118,
+          "max_dd_pct": 58.49,
+          "profit_factor": 0.15,
+          "expectancy_usd": -2.723,
+          "win_rate_pct": 3.73,
+          "trades": 134,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -1.262,
+          "cvar_95_pct": -0.5503,
+          "total_costs_usd": 35.27,
+          "total_swap_usd": -35.03,
+          "skipped_total": 6954,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 6557,
+            "AGGREGATE_RISK_CAP": 376,
+            "MAX_POSITIONS_REACHED": 21
+          }
+        },
+        "stat_tests": {
+          "n_trials_for_dsr": 247,
+          "dsr": 0.0,
+          "dsr_expected_max_sr": 0.8825,
+          "mc_max_dd_p95_pct": 77.95,
+          "mc_max_dd_p50_pct": 72.98,
+          "mc_final_eq_p05_usd": 135.11,
+          "sharpe_95ci": [
+            -1.504,
+            -0.257
+          ],
+          "vs_benchmarks": {
+            "T03_HISTORICAL_MEAN": {
+              "white_rc_p": 0.728,
+              "hansen_spa_p_consistent": 1.0,
+              "hansen_spa_p_lower": 1.0
+            },
+            "T01_TSMOM": {
+              "white_rc_p": 0.994,
+              "hansen_spa_p_consistent": 1.0,
+              "hansen_spa_p_lower": 1.0
+            },
+            "BUY_AND_HOLD": {
+              "white_rc_p": 0.97,
+              "hansen_spa_p_consistent": 1.0,
+              "hansen_spa_p_lower": 1.0
+            },
+            "FLAT_CASH": {
+              "white_rc_p": 0.996,
+              "hansen_spa_p_consistent": 1.0,
+              "hansen_spa_p_lower": 1.0
+            }
+          }
+        },
+        "folds": [
+          {
+            "fold_idx": 0,
+            "is_start": "2015-01-01T16:00:00+00:00",
+            "is_end": "2017-10-31T16:00:00+00:00",
+            "oos_start": "2017-10-31T20:00:00+00:00",
+            "oos_end": "2018-07-18T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 1.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": -0.2526,
+            "oos_sharpe": -1.996,
+            "oos_return_pct": -30.896,
+            "oos_max_dd_pct": 37.147,
+            "oos_trades": 47,
+            "oos_skipped": 898
+          },
+          {
+            "fold_idx": 1,
+            "is_start": "2015-12-21T04:00:00+00:00",
+            "is_end": "2018-07-18T16:00:00+00:00",
+            "oos_start": "2018-07-18T20:00:00+00:00",
+            "oos_end": "2019-04-04T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 1.5,
+              "slot_strength": 0.5
+            },
+            "is_sharpe": -0.4992,
+            "oos_sharpe": -1.5092,
+            "oos_return_pct": -11.075,
+            "oos_max_dd_pct": 15.466,
+            "oos_trades": 34,
+            "oos_skipped": 970
+          },
+          {
+            "fold_idx": 2,
+            "is_start": "2016-12-09T00:00:00+00:00",
+            "is_end": "2019-04-04T16:00:00+00:00",
+            "oos_start": "2019-04-04T20:00:00+00:00",
+            "oos_end": "2019-12-20T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 0.5
+            },
+            "is_sharpe": 1.018,
+            "oos_sharpe": 0.7525,
+            "oos_return_pct": 6.749,
+            "oos_max_dd_pct": 8.344,
+            "oos_trades": 9,
+            "oos_skipped": 1005
+          },
+          {
+            "fold_idx": 3,
+            "is_start": "2017-10-31T20:00:00+00:00",
+            "is_end": "2019-12-20T16:00:00+00:00",
+            "oos_start": "2019-12-20T20:00:00+00:00",
+            "oos_end": "2020-09-05T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 126,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 0.5
+            },
+            "is_sharpe": 0.7687,
+            "oos_sharpe": -1.0715,
+            "oos_return_pct": -0.329,
+            "oos_max_dd_pct": 0.363,
+            "oos_trades": 1,
+            "oos_skipped": 259
+          },
+          {
+            "fold_idx": 4,
+            "is_start": "2018-07-18T20:00:00+00:00",
+            "is_end": "2020-09-05T16:00:00+00:00",
+            "oos_start": "2020-09-05T20:00:00+00:00",
+            "oos_end": "2021-05-23T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 0.5
+            },
+            "is_sharpe": 0.4771,
+            "oos_sharpe": -1.7561,
+            "oos_return_pct": -0.388,
+            "oos_max_dd_pct": 0.388,
+            "oos_trades": 1,
+            "oos_skipped": 1039
+          },
+          {
+            "fold_idx": 5,
+            "is_start": "2019-04-04T20:00:00+00:00",
+            "is_end": "2021-05-23T16:00:00+00:00",
+            "oos_start": "2021-05-23T20:00:00+00:00",
+            "oos_end": "2022-02-07T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 0.5
+            },
+            "is_sharpe": 1.2269,
+            "oos_sharpe": 0.0,
+            "oos_return_pct": 0.0,
+            "oos_max_dd_pct": 0.0,
+            "oos_trades": 0,
+            "oos_skipped": 1040
+          },
+          {
+            "fold_idx": 6,
+            "is_start": "2019-12-20T20:00:00+00:00",
+            "is_end": "2022-02-07T16:00:00+00:00",
+            "oos_start": "2022-02-07T20:00:00+00:00",
+            "oos_end": "2022-10-25T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 30,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 0.5
+            },
+            "is_sharpe": 0.9436,
+            "oos_sharpe": 0.0,
+            "oos_return_pct": 0.0,
+            "oos_max_dd_pct": 0.0,
+            "oos_trades": 0,
+            "oos_skipped": 1040
+          },
+          {
+            "fold_idx": 7,
+            "is_start": "2020-09-05T20:00:00+00:00",
+            "is_end": "2022-10-25T16:00:00+00:00",
+            "oos_start": "2022-10-25T20:00:00+00:00",
+            "oos_end": "2023-07-12T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 126,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": 1.3168,
+            "oos_sharpe": -2.7694,
+            "oos_return_pct": -11.769,
+            "oos_max_dd_pct": 12.333,
+            "oos_trades": 13,
+            "oos_skipped": 246
+          },
+          {
+            "fold_idx": 8,
+            "is_start": "2021-05-23T20:00:00+00:00",
+            "is_end": "2023-07-12T16:00:00+00:00",
+            "oos_start": "2023-07-12T20:00:00+00:00",
+            "oos_end": "2024-03-28T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 126,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": 0.629,
+            "oos_sharpe": -2.3165,
+            "oos_return_pct": -13.72,
+            "oos_max_dd_pct": 15.805,
+            "oos_trades": 17,
+            "oos_skipped": 235
+          },
+          {
+            "fold_idx": 9,
+            "is_start": "2022-02-07T20:00:00+00:00",
+            "is_end": "2024-03-28T16:00:00+00:00",
+            "oos_start": "2024-03-28T20:00:00+00:00",
+            "oos_end": "2024-12-13T16:00:00+00:00",
+            "selected_params": {
+              "lookbacks": [
+                126,
+                378,
+                1512
+              ],
+              "rebalance_every_bars": 126,
+              "stop_atr_mult": 2.5,
+              "slot_strength": 1.0
+            },
+            "is_sharpe": 0.0032,
+            "oos_sharpe": -0.2491,
+            "oos_return_pct": -3.447,
+            "oos_max_dd_pct": 12.939,
+            "oos_trades": 12,
+            "oos_skipped": 222
+          }
+        ]
+      },
+      "t01_wf": {
+        "nominated_params": {
+          "stop_atr_mult": 2.5
+        },
+        "oos_metrics": {
+          "final_equity_usd": 765.24,
+          "total_return_pct": 53.05,
+          "cagr_pct": 4.21,
+          "sharpe": 0.327,
+          "sortino": 0.274,
+          "calmar": 0.125,
+          "max_dd_pct": 33.81,
+          "profit_factor": 0.043,
+          "expectancy_usd": -3.791,
+          "win_rate_pct": 2.78,
+          "trades": 108,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.083,
+          "cvar_95_pct": -1.0887,
+          "total_costs_usd": 25.63,
+          "total_swap_usd": -58.21,
+          "skipped_total": 2304,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 1767,
+            "AGGREGATE_RISK_CAP": 494,
+            "DAILY_DD_HALT": 16,
+            "MAX_POSITIONS_REACHED": 27
+          }
+        }
+      },
+      "benchmarks_oos": {
+        "T03_HISTORICAL_MEAN": {
+          "final_equity_usd": 299.73,
+          "total_return_pct": -40.05,
+          "cagr_pct": -4.84,
+          "sharpe": -0.247,
+          "sortino": -0.193,
+          "calmar": -0.075,
+          "max_dd_pct": 64.16,
+          "profit_factor": 0.0,
+          "expectancy_usd": -4.311,
+          "win_rate_pct": 0.0,
+          "trades": 145,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.401,
+          "cvar_95_pct": -0.9786,
+          "total_costs_usd": 30.88,
+          "total_swap_usd": -81.05,
+          "skipped_total": 2301,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 1637,
+            "AGGREGATE_RISK_CAP": 626,
+            "DAILY_DD_HALT": 17,
+            "MAX_POSITIONS_REACHED": 21
+          }
+        },
+        "BUY_AND_HOLD": {
+          "final_equity_usd": 583.01,
+          "total_return_pct": 16.6,
+          "cagr_pct": 1.5,
+          "sharpe": 0.182,
+          "sortino": 0.069,
+          "calmar": 0.039,
+          "max_dd_pct": 38.38,
+          "profit_factor": 0.0,
+          "expectancy_usd": -3.773,
+          "win_rate_pct": 0.0,
+          "trades": 27,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.369,
+          "cvar_95_pct": -0.752,
+          "total_costs_usd": 9.5,
+          "total_swap_usd": -16.31,
+          "skipped_total": 171,
+          "skipped_by_reason": {
+            "AGGREGATE_RISK_CAP": 128,
+            "MIN_LOT_EXCEEDS_BUDGET": 43
+          }
+        },
+        "FLAT_CASH": {
+          "final_equity_usd": 500.0,
+          "total_return_pct": 0.0,
+          "cagr_pct": 0.0,
+          "sharpe": 0.0,
+          "sortino": 0.0,
+          "calmar": 0.0,
+          "max_dd_pct": 0.0,
+          "profit_factor": 0.0,
+          "expectancy_usd": 0.0,
+          "win_rate_pct": 0.0,
+          "trades": 0,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": 0.0,
+          "cvar_95_pct": 0.0,
+          "total_costs_usd": 0.0,
+          "total_swap_usd": 0.0,
+          "skipped_total": 0,
+          "skipped_by_reason": {}
+        }
+      },
+      "cost_sensitivity_t02": {
+        "1.0x": {
+          "final_equity_usd": 867.72,
+          "total_return_pct": 73.54,
+          "cagr_pct": 5.49,
+          "sharpe": 0.465,
+          "sortino": 0.34,
+          "calmar": 0.172,
+          "max_dd_pct": 31.97,
+          "profit_factor": 1.558,
+          "expectancy_usd": 1.936,
+          "win_rate_pct": 9.25,
+          "trades": 173,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": 0.001,
+          "cvar_95_pct": -0.8567,
+          "total_costs_usd": 36.32,
+          "total_swap_usd": -124.21,
+          "skipped_total": 9593,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 8410,
+            "MAX_POSITIONS_REACHED": 1134,
+            "DAILY_DD_HALT": 49
+          }
+        },
+        "1.5x": {
+          "final_equity_usd": 883.85,
+          "total_return_pct": 76.77,
+          "cagr_pct": 5.68,
+          "sharpe": 0.484,
+          "sortino": 0.352,
+          "calmar": 0.183,
+          "max_dd_pct": 31.1,
+          "profit_factor": 1.604,
+          "expectancy_usd": 2.128,
+          "win_rate_pct": 9.09,
+          "trades": 165,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.001,
+          "cvar_95_pct": -0.8412,
+          "total_costs_usd": 51.41,
+          "total_swap_usd": -122.49,
+          "skipped_total": 9607,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 8443,
+            "MAX_POSITIONS_REACHED": 1115,
+            "DAILY_DD_HALT": 49
+          }
+        },
+        "2.0x": {
+          "final_equity_usd": 740.6,
+          "total_return_pct": 48.12,
+          "cagr_pct": 3.88,
+          "sharpe": 0.413,
+          "sortino": 0.27,
+          "calmar": 0.109,
+          "max_dd_pct": 35.71,
+          "profit_factor": 1.614,
+          "expectancy_usd": 1.935,
+          "win_rate_pct": 10.71,
+          "trades": 112,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": 0.756,
+          "cvar_95_pct": -0.6225,
+          "total_costs_usd": 47.1,
+          "total_swap_usd": -78.38,
+          "skipped_total": 9807,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 9163,
+            "DAILY_DD_HALT": 34,
+            "MAX_POSITIONS_REACHED": 610
+          }
+        }
+      },
+      "dr04_vol_overlay_t02": {
+        "unscaled": {
+          "final_equity_usd": 867.72,
+          "total_return_pct": 73.54,
+          "cagr_pct": 5.49,
+          "sharpe": 0.465,
+          "sortino": 0.34,
+          "calmar": 0.172,
+          "max_dd_pct": 31.97,
+          "profit_factor": 1.558,
+          "expectancy_usd": 1.936,
+          "win_rate_pct": 9.25,
+          "trades": 173,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": 0.001,
+          "cvar_95_pct": -0.8567,
+          "total_costs_usd": 36.32,
+          "total_swap_usd": -124.21,
+          "skipped_total": 9593,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 8410,
+            "MAX_POSITIONS_REACHED": 1134,
+            "DAILY_DD_HALT": 49
+          }
+        },
+        "ewma_vol_10pct": {
+          "final_equity_usd": 548.03,
+          "total_return_pct": 9.61,
+          "cagr_pct": 0.89,
+          "sharpe": 0.302,
+          "sortino": 0.107,
+          "calmar": 0.076,
+          "max_dd_pct": 11.7,
+          "profit_factor": 2.243,
+          "expectancy_usd": 2.825,
+          "win_rate_pct": 11.76,
+          "trades": 17,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": 0.15,
+          "cvar_95_pct": -0.154,
+          "total_costs_usd": 3.65,
+          "total_swap_usd": -7.51,
+          "skipped_total": 10207,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 10207
+          }
+        }
+      },
+      "holdout": {
+        "T02": {
+          "final_equity_usd": 494.17,
+          "total_return_pct": -1.17,
+          "cagr_pct": -0.41,
+          "sharpe": -0.092,
+          "sortino": -0.019,
+          "calmar": -0.065,
+          "max_dd_pct": 6.24,
+          "profit_factor": 0.0,
+          "expectancy_usd": -5.827,
+          "win_rate_pct": 0.0,
+          "trades": 1,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -37.122,
+          "cvar_95_pct": -0.0056,
+          "total_costs_usd": 0.1,
+          "total_swap_usd": -3.49,
+          "skipped_total": 2733,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 2733
+          }
+        },
+        "T01_baseline": {
+          "final_equity_usd": 457.13,
+          "total_return_pct": -8.57,
+          "cagr_pct": -3.08,
+          "sharpe": -0.234,
+          "sortino": -0.192,
+          "calmar": -0.202,
+          "max_dd_pct": 15.23,
+          "profit_factor": 0.356,
+          "expectancy_usd": -2.528,
+          "win_rate_pct": 21.05,
+          "trades": 19,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": 0.202,
+          "cvar_95_pct": -0.7208,
+          "total_costs_usd": 3.18,
+          "total_swap_usd": -33.11,
+          "skipped_total": 602,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 494,
+            "AGGREGATE_RISK_CAP": 108
+          }
+        },
+        "T03_HISTORICAL_MEAN": {
+          "final_equity_usd": 384.55,
+          "total_return_pct": -23.09,
+          "cagr_pct": -8.74,
+          "sharpe": -0.951,
+          "sortino": -0.767,
+          "calmar": -0.319,
+          "max_dd_pct": 27.45,
+          "profit_factor": 0.0,
+          "expectancy_usd": -4.995,
+          "win_rate_pct": 0.0,
+          "trades": 28,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -0.357,
+          "cvar_95_pct": -0.618,
+          "total_costs_usd": 4.52,
+          "total_swap_usd": -35.96,
+          "skipped_total": 599,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 472,
+            "AGGREGATE_RISK_CAP": 127
+          }
+        },
+        "BUY_AND_HOLD": {
+          "final_equity_usd": 491.12,
+          "total_return_pct": -1.78,
+          "cagr_pct": -0.62,
+          "sharpe": -0.145,
+          "sortino": -0.015,
+          "calmar": -0.077,
+          "max_dd_pct": 8.13,
+          "profit_factor": 0.0,
+          "expectancy_usd": -2.961,
+          "win_rate_pct": 0.0,
+          "trades": 3,
+          "turnover_lots": 0.0,
+          "exposure_pct": 0.0,
+          "skewness": -2.878,
+          "cvar_95_pct": -0.004,
+          "total_costs_usd": 0.7,
+          "total_swap_usd": -1.12,
+          "skipped_total": 17,
+          "skipped_by_reason": {
+            "MIN_LOT_EXCEEDS_BUDGET": 5,
+            "AGGREGATE_RISK_CAP": 12
+          }
+        }
+      }
+    }
+  }
+}

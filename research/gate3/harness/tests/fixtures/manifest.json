@@ -1,0 +1,25 @@
+{
+  "files": [
+    {
+      "symbol": "EURUSD",
+      "timeframe": "D1",
+      "path": "EURUSD_D1.parquet",
+      "source": "yahoo_finance_5y_d1_fixture",
+      "rows": 1300
+    },
+    {
+      "symbol": "USDJPY",
+      "timeframe": "D1",
+      "path": "USDJPY_D1.parquet",
+      "source": "yahoo_finance_5y_d1_fixture",
+      "rows": 1300
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "D1",
+      "path": "XAUUSD_D1.parquet",
+      "source": "yahoo_finance_5y_d1_fixture",
+      "rows": 1258
+    }
+  ]
+}
