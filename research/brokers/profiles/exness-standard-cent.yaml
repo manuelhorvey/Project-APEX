@@ -1,0 +1,837 @@
+profile_schema_version: 0.1-draft
+profile_id: exness-standard-cent
+profile_origin: public_documentation_snapshot
+retrieved: 2026-12-25
+account:
+  broker: Exness
+  entity: null
+  entity_note: "Kenyan entity: leverage capped 1:400, BTCUSDc unavailable, cent currencies USC/EUC/GBC/AUC only."
+  account_type: Standard Cent
+  platform: MT5
+  account_currency: USC
+  account_currency_note: "Balance displayed in cents (e.g. 5 USD deposit shows as 500 USC). $500 = 50,000 USC."
+  account_currency_unit_factor: 100
+  cent_rule: "1 cent lot = 1,000 USD = 0.01 standard lot (EX_CENT). Contract sizes of cent symbols are 1/100 of the standard symbol."
+  leverage: "1:Unlimited"
+  margin_call_level_pct: 60
+  stop_out_level_pct: 0
+  commission_model:
+    type: none
+    per_lot_per_side_account_ccy: 0
+    note: "Standard Cent: no trading commission (EX_CENT)."
+  symbol_suffix: c
+  symbol_suffix_note: "-c appended to every symbol, e.g. EURUSDc, XAUUSDc (EX_CENT, EX_SUF)."
+  balance_unit: cents of the base currency
+  offered_instrument_list_published:
+    - AUDCAD
+    - AUDCHF
+    - AUDJPY
+    - AUDNZD
+    - AUDUSD
+    - BTCUSD
+    - CADJPY
+    - CHFJPY
+    - ETHUSD
+    - EURAUD
+    - EURCAD
+    - EURCHF
+    - EURGBP
+    - EURJPY
+    - EURNZD
+    - EURUSD
+    - GBPAUD
+    - GBPCAD
+    - GBPCHF
+    - GBPJPY
+    - GBPNZD
+    - GBPUSD
+    - NZDJPY
+    - NZDUSD
+    - UKOIL
+    - US30
+    - US500
+    - USDCAD
+    - USDCHF
+    - USDHKD
+    - USDJPY
+    - USOIL
+    - USTEC
+    - XAGUSD
+    - XAUUSD
+symbols:
+  EURUSD:
+    canonical: EURUSD
+    broker_symbol: EURUSDc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: EUR
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  GBPUSD:
+    canonical: GBPUSD
+    broker_symbol: GBPUSDc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: GBP
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  USDJPY:
+    canonical: USDJPY
+    broker_symbol: USDJPYc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: USD
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  USDCHF:
+    canonical: USDCHF
+    broker_symbol: USDCHFc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: USD
+    SYMBOL_CURRENCY_PROFIT: CHF
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  AUDUSD:
+    canonical: AUDUSD
+    broker_symbol: AUDUSDc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: AUD
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  NZDUSD:
+    canonical: NZDUSD
+    broker_symbol: NZDUSDc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: NZD
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  USDCAD:
+    canonical: USDCAD
+    broker_symbol: USDCADc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Thursday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: USD
+    SYMBOL_CURRENCY_PROFIT: CAD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  EURGBP:
+    canonical: EURGBP
+    broker_symbol: EURGBPc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: EUR
+    SYMBOL_CURRENCY_PROFIT: GBP
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  GBPJPY:
+    canonical: GBPJPY
+    broker_symbol: GBPJPYc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: GBP
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  EURJPY:
+    canonical: EURJPY
+    broker_symbol: EURJPYc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: EUR
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  AUDJPY:
+    canonical: AUDJPY
+    broker_symbol: AUDJPYc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: AUD
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  AUDCAD:
+    canonical: AUDCAD
+    broker_symbol: AUDCADc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: AUD
+    SYMBOL_CURRENCY_PROFIT: CAD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  GBPCHF:
+    canonical: GBPCHF
+    broker_symbol: GBPCHFc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: GBP
+    SYMBOL_CURRENCY_PROFIT: CHF
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  CHFJPY:
+    canonical: CHFJPY
+    broker_symbol: CHFJPYc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: CHF
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  NZDJPY:
+    canonical: NZDJPY
+    broker_symbol: NZDJPYc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: NZD
+    SYMBOL_CURRENCY_PROFIT: JPY
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  XAUUSD:
+    canonical: XAUUSD
+    broker_symbol: XAUUSDc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: Not published as a typical value.
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: null
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields: []
+    notes:
+      - "Cent contract 1 oz per cent lot: secondary source MG_GOLD, consistent with 0.01 x 100 oz."
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_TRADE_CONTRACT_SIZE: MG_GOLD
+      offered: EX_CENT / EX_COMM
+  XAGUSD:
+    canonical: XAGUSD
+    broker_symbol: XAGUSDc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 50
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: null
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: Not published as a typical value.
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: null
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract DERIVED: 0.01 x 5,000 oz standard (EX_COMM) = 50 oz. Not published per cent symbol."
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_TRADE_CONTRACT_SIZE: derived
+      offered: EX_CENT / EX_COMM
+  WTI:
+    canonical: WTI
+    broker_symbol: USOILc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 10
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: null
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: Not published as a typical value.
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Friday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: null
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "USOILc is listed on Standard Cent (EX_CENT full instrument list; EX_COMM footnote: Standard Cent on MT5 and Exness platforms only)."
+      - "Cent contract DERIVED: 0.01 x 1,000 BBL = 10 BBL."
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_TRADE_CONTRACT_SIZE: derived
+      offered: EX_CENT / EX_COMM
+  BRENT:
+    canonical: BRENT
+    broker_symbol: UKOILc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 10
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: null
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: Not published as a typical value.
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Friday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: null
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "UKOILc is listed on Standard Cent (EX_CENT, EX_COMM)."
+      - "Cent contract DERIVED: 0.01 x 1,000 BBL = 10 BBL."
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_TRADE_CONTRACT_SIZE: derived
+      offered: EX_CENT / EX_COMM
+  NATGAS:
+    canonical: NATGAS
+    broker_symbol: null
+    offered: false
+    SYMBOL_TRADE_CONTRACT_SIZE: null
+    SYMBOL_VOLUME_MIN: null
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: null
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: Not published as a typical value.
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: null
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: null
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields: []
+    notes:
+      - "XNGUSD account types listed by EX_COMM: Standard, Pro, Raw Spread, Zero - Standard Cent NOT listed; no XNGUSDc in the EX_CENT instrument list. Treated as NOT OFFERED on Standard Cent."
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_TRADE_CONTRACT_SIZE: derived
+      offered: EX_CENT / EX_COMM
+  BTCUSD:
+    canonical: BTCUSD
+    broker_symbol: BTCUSDc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 0.01
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: Not published as a typical value.
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Friday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: null
+    SYMBOL_CURRENCY_PROFIT: USD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields: []
+    notes:
+      - BTCUSDc contract size 0.01 BTC published (EX_CRYPTO). MT5 Standard Cent only; unavailable for Kenyan entity clients.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_TRADE_CONTRACT_SIZE: EX_CRYPTO
+      offered: EX_CENT / EX_COMM
+sources:
+  EX_CENT: "https://get.exness.help/hc/en-us/articles/17537782786588-Standard-Cent-account (updated 2026-12-08)"
+  EX_STD: "https://get.exness.help/hc/en-us/articles/17537782738460-Standard-account (updated 2026-09-26)"
+  EX_TYPES: "https://get.exness.help/hc/en-us/articles/360013782240-Trading-account-types (updated 2026-12-21)"
+  EX_MC: "https://get.exness.help/hc/en-us/articles/360014693340-Margin-call-and-stop-out-levels-by-account-type (updated 2026-09-29)"
+  EX_SUF: "https://get.exness.help/hc/en-us/articles/360014560220-Account-type-suffixes (updated 2026-12-03)"
+  EX_COMM: "https://get.exness.help/hc/en-us/articles/17854173039388-Commodities (updated 2026-11-23)"
+  EX_FX: "https://get.exness.help/hc/en-us/articles/17854278192284 (Forex, updated 2026-11-24)"
+  EX_CRYPTO: "https://get.exness.help/hc/en-us/articles/17854191888540 (Cryptocurrencies, updated 2026-11-09)"
+  EX_SWAP: "https://get.exness.help/hc/en-us/articles/360014709151-About-swap (updated 2026-11-30)"
+  MG_GOLD: "https://midasgrid.com/blog/xauusd-lot-size-contract-pip-value.html (secondary broker-spec comparison, checked 2026-10-26)"
+  IC_FX: "https://cdn.icmarkets.com/uploads/Forex+Product+Specification+Sheet.pdf (copy in sources/)"
+  IC_CMD: "https://cdn.icmarkets.com/uploads/SCB/Commodity-Specification-Sheet.pdf (Bahamas entity, modified 2024-07-25; copy in sources/)"
+  IC_CRYPTO: "https://cdn.icmarkets.com/uploads/Cryptocurrency-CFD-Product-Specification-Sheet.pdf (copy of text in sources/)"
+  IC_ACC: "https://www.icmarkets.com/global/en/trading-accounts/overview (copy in sources/)"
+  IC_SPR: "https://www.icmarkets.com/global/en/trading-pricing/spreads (copy in sources/)"
+  IC_SWAP: IC Markets swap rates page (saved by E-risk-execution as src/icswap.html)
+  IC_CENT: "https://www.icmarkets.com/global/en/trading-accounts/cent-account"
