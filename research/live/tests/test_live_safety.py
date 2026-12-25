@@ -161,3 +161,179 @@ def test_existing_ledger_records_config_change_event_idempotently(tmp_path: Path
     ver2 = verify_ledger(ledger_path)
     assert ver2.valid is True
     assert ver2.record_count == 3
+
+
+def test_dq_gate_blocks_open_market_gap_skew_stale_bad_ohlc_and_unhealthy_feed() -> None:
+    from apexlive.feed import evaluate_bar_data_quality, validate_bars
+
+    now = datetime(2026, 3, 10, 12, 0, tzinfo=UTC)
+    good_bar = FeedBar(
+        symbol="BTCUSD",
+        timeframe="H1",
+        open_time=datetime(2026, 3, 10, 11, 0, tzinfo=UTC),
+        close_time=datetime(2026, 3, 10, 11, 59, 59, tzinfo=UTC),
+        open=100.0,
+        high=105.0,
+        low=99.0,
+        close=102.0,
+        volume=5.0,
+    )
+    # Healthy bar passes
+    g_ok = evaluate_bar_data_quality(
+        bar=good_bar,
+        dq=None,
+        prev_open_time=datetime(2026, 3, 10, 10, 0, tzinfo=UTC),
+        timeframe="H1",
+        symbol="BTCUSD",
+        clock_skew_ms=250.0,
+        now_utc=now,
+        feed_healthy=True,
+    )
+    assert g_ok.allowed is True
+    assert g_ok.reason_codes == ()
+
+    # Open-market gap (2h gap on 24/7 BTC H1)
+    g_gap = evaluate_bar_data_quality(
+        bar=good_bar,
+        dq=None,
+        prev_open_time=datetime(2026, 3, 10, 8, 0, tzinfo=UTC),
+        timeframe="H1",
+        symbol="BTCUSD",
+        clock_skew_ms=0.0,
+        now_utc=now,
+    )
+    assert g_gap.allowed is False
+    assert "DQ_GAP_OPEN_MARKET" in g_gap.reason_codes
+
+    # Normal FX weekend gap (Fri 20:00 UTC -> Sun 21:00 UTC) is NOT flagged
+    fx_sun = FeedBar(
+        symbol="NZDJPY",
+        timeframe="H4",
+        open_time=datetime(2026, 3, 8, 21, 0, tzinfo=UTC),
+        close_time=datetime(2026, 3, 9, 1, 0, tzinfo=UTC),
+        open=90.0,
+        high=91.0,
+        low=89.5,
+        close=90.5,
+        volume=10.0,
+    )
+    g_wk = evaluate_bar_data_quality(
+        bar=fx_sun,
+        dq=None,
+        prev_open_time=datetime(2026, 3, 6, 20, 0, tzinfo=UTC),
+        timeframe="H4",
+        symbol="NZDJPY",
+        now_utc=datetime(2026, 3, 9, 1, 5, tzinfo=UTC),
+    )
+    assert g_wk.allowed is True
+
+    # Clock skew beyond threshold
+    g_skew = evaluate_bar_data_quality(
+        bar=good_bar,
+        dq=None,
+        prev_open_time=datetime(2026, 3, 10, 10, 0, tzinfo=UTC),
+        timeframe="H1",
+        symbol="BTCUSD",
+        clock_skew_ms=25_000.0,
+        now_utc=now,
+    )
+    assert g_skew.allowed is False
+    assert "DQ_CLOCK_SKEW" in g_skew.reason_codes
+
+    # Stale feed
+    g_stale = evaluate_bar_data_quality(
+        bar=good_bar,
+        dq=None,
+        prev_open_time=datetime(2026, 3, 10, 10, 0, tzinfo=UTC),
+        timeframe="H1",
+        symbol="BTCUSD",
+        now_utc=datetime(2026, 3, 10, 16, 0, tzinfo=UTC),
+    )
+    assert g_stale.allowed is False
+    assert "DQ_STALE_FEED" in g_stale.reason_codes
+
+    # Bad OHLC
+    bad_bar = FeedBar(
+        symbol="BTCUSD",
+        timeframe="H1",
+        open_time=datetime(2026, 3, 10, 11, 0, tzinfo=UTC),
+        close_time=datetime(2026, 3, 10, 11, 59, 59, tzinfo=UTC),
+        open=100.0,
+        high=90.0,  # high < open
+        low=99.0,
+        close=102.0,
+        volume=5.0,
+    )
+    _, dq_bad = validate_bars([bad_bar], "H1")
+    g_bad = evaluate_bar_data_quality(
+        bar=bad_bar,
+        dq=dq_bad,
+        prev_open_time=datetime(2026, 3, 10, 10, 0, tzinfo=UTC),
+        timeframe="H1",
+        symbol="BTCUSD",
+        now_utc=now,
+    )
+    assert g_bad.allowed is False
+    assert "DQ_BAD_OHLC" in g_bad.reason_codes
+
+    # Feed health fail
+    g_unhealthy = evaluate_bar_data_quality(
+        bar=good_bar,
+        dq=None,
+        prev_open_time=datetime(2026, 3, 10, 10, 0, tzinfo=UTC),
+        timeframe="H1",
+        symbol="BTCUSD",
+        now_utc=now,
+        feed_healthy=False,
+        feed_health_detail="bridge timeout",
+    )
+    assert g_unhealthy.allowed is False
+    assert "DQ_FEED_UNHEALTHY" in g_unhealthy.reason_codes
+
+
+def test_runner_logs_no_trade_on_dq_failure_and_unhealthy_feed(tmp_path: Path) -> None:
+    class _UnhealthyFeed(_StubFeed):
+        def __init__(self, bars: list[FeedBar]) -> None:
+            super().__init__(bars, skew_ms=0.0)
+            self.healthy = True
+
+        def check_health(self) -> tuple[bool, str]:
+            return (True, "ok") if self.healthy else (False, "simulated outage")
+
+    bars = _make_bars(5, start=datetime(2026, 1, 1, 0, 0, tzinfo=UTC))
+    feed = _UnhealthyFeed(bars)
+    svc = ShadowService(
+        output_dir=tmp_path,
+        profile_path=PROFILE_PATH,
+        forecast_path=FORECAST_PATH,
+        forecast_commit_sha="test-sha",
+        feed=feed,
+        config_ids=["T09_BTC_D1_CENT"],
+    )
+    # Bootstrap first
+    svc.run_once()
+
+    # Now append a bar with huge clock skew -> decision must be NO_TRADE with DQ_CLOCK_SKEW
+    feed._skew_ms = 30_000.0
+    extra_bar = _make_bars(1, start=datetime(2026, 1, 6, 0, 0, tzinfo=UTC))[0]
+    feed._bars.append(extra_bar)
+    svc.run_once()
+
+    # Now mark feed unhealthy -> logs dq_block event
+    feed.healthy = False
+    svc.run_once()
+
+    ledger_path = tmp_path / "ledgers" / "T09_BTC_D1_CENT.jsonl"
+    ver = verify_ledger(ledger_path)
+    assert ver.valid is True
+    recs = HashChainLedger(ledger_path).read_records()
+    decisions = [r for r in recs if r.get("record_type") == "decision"]
+    assert decisions[-1]["decision_action"] == "NO_TRADE"
+    assert decisions[-1]["dq_blocked"] is True
+    assert "DQ_CLOCK_SKEW" in decisions[-1]["blocked_reason_codes"]
+    assert decisions[-1]["opened_positions"] == []
+
+    dq_blocks = [r for r in recs if r.get("record_type") == "dq_block"]
+    assert len(dq_blocks) == 1
+    assert dq_blocks[0]["decision_action"] == "NO_TRADE"
+    assert "DQ_FEED_UNHEALTHY" in dq_blocks[0]["blocked_reason_codes"]

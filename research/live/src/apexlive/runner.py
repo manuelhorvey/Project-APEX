@@ -14,7 +14,13 @@ from apexbt.broker import BrokerProfile, load_profile
 from apexbt.config import ResearchOverrides
 
 from apexlive.engine import ShadowDecisionLoop
-from apexlive.feed import BarStore, DataFeedAdapter, FeedBar, validate_bars
+from apexlive.feed import (
+    BarStore,
+    DataFeedAdapter,
+    FeedBar,
+    evaluate_bar_data_quality,
+    validate_bars,
+)
 from apexlive.ledger import HashChainLedger
 from apexlive.monitor import evaluate_shadow_dir, render_daily_summary_markdown
 from apexlive.monitor_candidates import evaluate_all
@@ -60,6 +66,7 @@ class _ConfigRuntime:
         self.feed: DataFeedAdapter | None = None
         self.aux_bars: dict[str, dict[datetime, FeedBar]] = {}
         self.aux_last: dict[str, datetime] = {}
+        self.last_dq_unhealthy_log: datetime | None = None
 
 
 class ShadowService:
@@ -332,32 +339,119 @@ class ShadowService:
         rt.initialized = True
         return logged_now
 
+    def _log_dq_block_event(
+        self,
+        rt: _ConfigRuntime,
+        reason_codes: tuple[str, ...],
+        details: dict[str, Any],
+    ) -> None:
+        now = datetime.now(UTC)
+        if (
+            "DQ_FEED_UNHEALTHY" in reason_codes
+            and rt.last_dq_unhealthy_log is not None
+            and (now - rt.last_dq_unhealthy_log).total_seconds() < 300.0
+        ):
+            return
+        if "DQ_FEED_UNHEALTHY" in reason_codes:
+            rt.last_dq_unhealthy_log = now
+        rt.ledger.append_event(
+            "dq_block",
+            {
+                "config_id": rt.config_id,
+                "symbol": rt.symbol,
+                "timeframe": rt.timeframe,
+                "decision_action": "NO_TRADE",
+                "dq_blocked": True,
+                "blocked_reason_codes": list(reason_codes),
+                "details": details,
+            },
+        )
+
     def _poll_runtime(self, rt: _ConfigRuntime) -> int:
         if not rt.initialized:
             return self._bootstrap_runtime(rt)
 
+        feed = rt.feed or self.feed
+        feed_ok, feed_msg = feed.check_health()
+        if not feed_ok:
+            LOGGER.warning("Feed health check failed for %s: %s", rt.config_id, feed_msg)
+            self._log_dq_block_event(
+                rt,
+                ("DQ_FEED_UNHEALTHY",),
+                {"feed_source": feed.source_name, "error": feed_msg},
+            )
+            return 0
+
         last_ts = rt.loop.last_processed_open_time(rt.symbol)
-        new_bars: list[FeedBar] = (rt.feed or self.feed).poll_new_closed_bars(
-            rt.symbol,
-            rt.timeframe,
-            last_open_time=last_ts,
-            warmup_bars=rt.warmup_bars,
-        )
+        try:
+            new_bars: list[FeedBar] = feed.poll_new_closed_bars(
+                rt.symbol,
+                rt.timeframe,
+                last_open_time=last_ts,
+                warmup_bars=rt.warmup_bars,
+            )
+        except Exception as exc:
+            LOGGER.warning("Feed poll error for %s: %s", rt.config_id, exc)
+            self._log_dq_block_event(
+                rt,
+                ("DQ_FEED_UNHEALTHY",),
+                {"feed_source": feed.source_name, "error": str(exc)},
+            )
+            raise
+
         if not new_bars:
             return 0
-        skew = (rt.feed or self.feed).measure_clock_skew_ms()
+        skew = feed.measure_clock_skew_ms()
         cleaned, dq = validate_bars(new_bars, rt.timeframe, clock_skew_ms=skew)
         if not cleaned:
+            gate = evaluate_bar_data_quality(
+                bar=None,
+                dq=dq,
+                prev_open_time=last_ts,
+                timeframe=rt.timeframe,
+                symbol=rt.symbol,
+                clock_skew_ms=skew,
+                feed_healthy=feed_ok,
+                feed_health_detail=feed_msg,
+                check_staleness=False,
+            )
+            reasons = gate.reason_codes or ("DQ_BAD_OHLC",)
+            LOGGER.warning("DQ gate blocked all bars for %s: %s", rt.config_id, reasons)
+            self._log_dq_block_event(rt, reasons, gate.details)
             return 0
         self.store.upsert_bars(cleaned, export_parquet=True)
         count = 0
         if rt.aux_symbols:
             self._load_aux(rt, since=cleaned[0].open_time)
+        prev_ts = last_ts
         for bar in cleaned:
             if last_ts is not None and bar.open_time <= last_ts:
                 continue
+            gate = evaluate_bar_data_quality(
+                bar=bar,
+                dq=dq,
+                prev_open_time=prev_ts,
+                timeframe=rt.timeframe,
+                symbol=rt.symbol,
+                clock_skew_ms=skew,
+                feed_healthy=feed_ok,
+                feed_health_detail=feed_msg,
+                check_staleness=True,
+            )
+            if not gate.allowed:
+                LOGGER.warning(
+                    "DQ gate NO_TRADE for %s @ %s: %s",
+                    rt.config_id,
+                    bar.open_time.isoformat(),
+                    gate.reason_codes,
+                )
             self._feed_aux(rt, bar.open_time, include_current=False)
-            rt.loop.on_closed_bars(self._slice(rt, bar), record_to_ledger=True)
+            rt.loop.on_closed_bars(
+                self._slice(rt, bar),
+                record_to_ledger=True,
+                entry_block_reasons=gate.reason_codes,
+            )
+            prev_ts = bar.open_time
             count += 1
         if count > 0:
             LOGGER.info(

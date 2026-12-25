@@ -239,6 +239,7 @@ class ShadowDecisionLoop:
         bars: list[FeedBar],
         *,
         record_to_ledger: bool = True,
+        entry_block_reasons: tuple[str, ...] = (),
     ) -> BarDecisionEvent:
         """Process one timestamp slice (1+ symbols sharing the same bar open_time)."""
         if not bars:
@@ -356,6 +357,9 @@ class ShadowDecisionLoop:
                     self.open_positions.remove(pos)
 
             if order.direction == 0:
+                continue
+
+            if entry_block_reasons:
                 continue
 
             if not cfg.allow_multiple_positions_per_symbol and any(
@@ -537,6 +541,8 @@ class ShadowDecisionLoop:
         for sig in signals:
             if sig.symbol not in self._buffers:
                 continue
+            if entry_block_reasons and sig.direction != 0:
+                continue
             buf = self._buffers[sig.symbol]
             n = buf._len
             atr_val = compute_atr(
@@ -590,6 +596,10 @@ class ShadowDecisionLoop:
                     "rolling_5d_dd_pct": round(dd_5d, 6),
                     "rolling_20d_dd_pct": round(dd_20d, 6),
                     "daily_halted": daily_halted,
+                    "rolling_dd_halted": self._rolling_halted,
+                    "decision_action": "NO_TRADE" if entry_block_reasons else "NORMAL",
+                    "dq_blocked": any(r.startswith("DQ_") for r in entry_block_reasons),
+                    "blocked_reason_codes": list(entry_block_reasons),
                     "open_positions_count": len(self.open_positions),
                     "open_risk_usd": round(eq_pt.open_risk_usd, 6),
                     "signals": [
