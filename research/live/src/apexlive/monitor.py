@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
-from apexlive.feed import get_timeframe_spec
+from apexlive.feed import CRYPTO_24_7_SYMBOLS, get_timeframe_spec
 from apexlive.ledger import HashChainLedger, verify_ledger
 
 
@@ -63,15 +63,26 @@ class ConfigMonitorReport:
     alarms: tuple[Alarm, ...]
 
 
-def _fx_market_closed(last_close: datetime, now: datetime) -> bool:
-    """True when an FX/metals feed is stale only because of the weekly close or Dec 25 / Jan 1.
+def _fx_market_closed(
+    last_close: datetime,
+    now: datetime,
+    *,
+    symbol: str = "",
+    feed_alive: bool | None = None,
+) -> bool:
+    """True only when an FX/metals feed is stale due to a weekend or Dec 25 / Jan 1 closure.
 
-    Only applies when the latest closed bar ended at or after Thursday 20:00 UTC of the
-    current closure window and ``now`` is before the Sunday reopen plus one bar.
+    Never returns True for 24/7 crypto symbols, and never masks a confirmed feed outage
+    (``feed_alive is False``) as MARKET_CLOSED. On Dec 25 / Jan 1, requires ``last_close``
+    to come from the immediately preceding pre-holiday session (< 2.5 days old).
     """
+    if symbol.upper() in CRYPTO_24_7_SYMBOLS:
+        return False
+    if feed_alive is False:
+        return False
     wd = now.weekday()
     if wd == 5 or (wd == 6 and now.hour < 23) or (wd == 4 and now.hour >= 22):
-        # Weekend window; require the last bar to be from the preceding Friday session.
+        # Weekend window; require the last bar to be from the preceding Thu/Fri session.
         return (now - last_close).total_seconds() < 3.2 * 86400 and last_close.weekday() in (
             3,
             4,
@@ -79,7 +90,8 @@ def _fx_market_closed(last_close: datetime, now: datetime) -> bool:
     holiday_today = (now.month, now.day) in ((12, 25), (1, 1))
     holiday_last = (last_close.month, last_close.day) in ((12, 24), (12, 25), (12, 31), (1, 1))
     recent = (now - last_close).total_seconds() < 2.5 * 86400
-    return holiday_today or (holiday_last and recent)
+    # Require a recent pre-holiday last bar AND holiday/immediate-reopen day
+    return recent and holiday_last and (holiday_today or (now.month, now.day) in ((12, 26), (1, 2)))
 
 
 def _select_horizon(elapsed_days: float) -> str:
@@ -133,6 +145,7 @@ def evaluate_config_ledger(
     forecast_data: dict[str, Any],
     config_id: str,
     now_utc: datetime | None = None,
+    feed_alive: bool | None = None,
 ) -> ConfigMonitorReport:
     """Evaluate a single hash-chained shadow ledger against its pre-registered forecast bands."""
     now = (now_utc or datetime.now(UTC)).astimezone(UTC)
@@ -274,8 +287,11 @@ def evaluate_config_ledger(
             )
         )
 
+    header_sym = str(records[0].get("symbol", "")).upper() if records else ""
     stale_threshold_s = 2.5 * tf_spec.duration_seconds
-    if age_s > stale_threshold_s and _fx_market_closed(last_close, now):
+    if age_s > stale_threshold_s and _fx_market_closed(
+        last_close, now, symbol=header_sym, feed_alive=feed_alive
+    ):
         alarms.append(
             Alarm(
                 severity="WARN",

@@ -130,6 +130,19 @@ class Mt5BridgeAdapter(DataFeedAdapter):
     def source_name(self) -> str:
         return "exness_mt5_bridge"
 
+    def check_health(self) -> tuple[bool, str]:
+        """Active read probe against the MT5 bridge to detect hung connections."""
+        try:
+            bridge = self._connect()
+            tick = bridge.symbol_info_tick(self.reference_symbol)
+            if tick is None:
+                self._reset()
+                return False, f"symbol_info_tick({self.reference_symbol}) returned None"
+            return True, "ok"
+        except Exception as exc:
+            self._reset()
+            return False, str(exc)
+
     def close(self) -> None:
         if self._bridge is not None:
             try:

@@ -16,6 +16,8 @@ import os
 
 DEFAULT_HOST = os.environ.get("APEX_MT5_BRIDGE_HOST", "127.0.0.1")
 DEFAULT_PORT = int(os.environ.get("APEX_MT5_BRIDGE_PORT", "18812"))
+DEFAULT_BATCH_PORT = int(os.environ.get("APEX_MT5_BATCH_BRIDGE_PORT", "18813"))
+DEFAULT_TIMEOUT_S = float(os.environ.get("APEX_MT5_BRIDGE_TIMEOUT", "30.0"))
 
 TRADING_PREFIXES = ("order_send", "order_check", "market_book")
 
@@ -36,7 +38,12 @@ def _plain(obj: object) -> object:
 class ReadOnlyBridgeClient:
     """Read-only subset of the MetaTrader5 API over the RPyC bridge."""
 
-    def __init__(self, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> None:
+    def __init__(
+        self,
+        host: str = DEFAULT_HOST,
+        port: int = DEFAULT_PORT,
+        timeout: float = DEFAULT_TIMEOUT_S,
+    ) -> None:
         import rpyc  # local import: optional dependency
 
         self._conn = rpyc.connect(

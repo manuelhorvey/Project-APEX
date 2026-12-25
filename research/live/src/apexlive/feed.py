@@ -94,6 +94,126 @@ class BarGap:
 
 
 @dataclass(frozen=True, slots=True)
+class DataQualityGateResult:
+    """Blocking data-quality gate verdict for a bar/poll cycle."""
+
+    allowed: bool
+    reason_codes: tuple[str, ...]
+    details: dict[str, Any]
+
+
+CRYPTO_24_7_SYMBOLS: frozenset[str] = frozenset({"BTCUSD", "BTCUSDT", "ETHUSD", "ETHUSDT"})
+
+
+def is_expected_market_closure_gap(symbol: str, prev_open: datetime, curr_open: datetime) -> bool:
+    """Return True only for normal FX/metals weekend or Dec 25 / Jan 1 closures."""
+    if symbol.upper() in CRYPTO_24_7_SYMBOLS:
+        return False
+    prev_u = prev_open.astimezone(UTC)
+    curr_u = curr_open.astimezone(UTC)
+    delta_h = (curr_u - prev_u).total_seconds() / 3600.0
+    if delta_h <= 0.0:
+        return False
+    # Normal FX/metals weekend close: Fri (>= 17:00 UTC) -> Sun (>= 20:00) or Mon (<= 04:00)
+    if (
+        prev_u.weekday() == 4
+        and prev_u.hour >= 17
+        and (
+            (curr_u.weekday() == 6 and curr_u.hour >= 20)
+            or (curr_u.weekday() == 0 and curr_u.hour <= 4)
+        )
+        and delta_h <= 60.0
+    ):
+        return True
+    # Christmas / New Year holiday closures (Dec 24-26 or Dec 31-Jan 2)
+    holiday_days = {(12, 24), (12, 25), (12, 26), (12, 31), (1, 1), (1, 2)}
+    return (
+        (prev_u.month, prev_u.day) in holiday_days
+        and (curr_u.month, curr_u.day) in holiday_days
+        and delta_h <= 96.0
+    )
+
+
+def evaluate_bar_data_quality(
+    *,
+    bar: FeedBar | None,
+    dq: DataQualityReport | None,
+    prev_open_time: datetime | None,
+    timeframe: str,
+    symbol: str,
+    clock_skew_ms: float = 0.0,
+    max_allowed_skew_ms: float = 10_000.0,
+    now_utc: datetime | None = None,
+    feed_healthy: bool = True,
+    feed_health_detail: str = "ok",
+    check_staleness: bool = True,
+    market_closed: bool = False,
+    max_staleness_mult: float = 2.0,
+) -> DataQualityGateResult:
+    """Evaluate blocking data-quality checks. Any failure yields allowed=False (NO_TRADE)."""
+    spec = get_timeframe_spec(timeframe)
+    step_s = spec.duration_seconds
+    now = (now_utc or datetime.now(UTC)).astimezone(UTC)
+    reasons: list[str] = []
+    details: dict[str, Any] = {
+        "symbol": symbol,
+        "timeframe": spec.name,
+        "clock_skew_ms": round(float(clock_skew_ms), 2),
+        "feed_healthy": feed_healthy,
+        "feed_health_detail": feed_health_detail,
+    }
+
+    if not feed_healthy:
+        reasons.append("DQ_FEED_UNHEALTHY")
+
+    if dq is not None and dq.invalid_ohlc_count > 0:
+        reasons.append("DQ_BAD_OHLC")
+        details["invalid_ohlc_count"] = dq.invalid_ohlc_count
+
+    if bar is not None:
+        vals = (bar.open, bar.high, bar.low, bar.close, bar.volume)
+        ohlc_ok = (
+            all(math.isfinite(v) for v in vals)
+            and bar.open > 0.0
+            and bar.high >= max(bar.open, bar.close)
+            and bar.low <= min(bar.open, bar.close)
+            and bar.low > 0.0
+            and bar.volume >= 0.0
+        )
+        if not ohlc_ok and "DQ_BAD_OHLC" not in reasons:
+            reasons.append("DQ_BAD_OHLC")
+
+    if abs(clock_skew_ms) > max_allowed_skew_ms:
+        reasons.append("DQ_CLOCK_SKEW")
+        details["max_allowed_skew_ms"] = max_allowed_skew_ms
+
+    if bar is not None and prev_open_time is not None:
+        delta_s = int(
+            round((bar.open_time.astimezone(UTC) - prev_open_time.astimezone(UTC)).total_seconds())
+        )
+        if delta_s > step_s and not is_expected_market_closure_gap(
+            symbol, prev_open_time, bar.open_time
+        ):
+            reasons.append("DQ_GAP_OPEN_MARKET")
+            details["gap_seconds"] = delta_s
+            details["expected_step_seconds"] = step_s
+
+    if bar is not None and check_staleness and not market_closed:
+        age_s = (now - bar.close_time.astimezone(UTC)).total_seconds()
+        max_age_s = max(float(step_s) * max_staleness_mult, 1800.0)
+        details["bar_age_seconds"] = round(age_s, 2)
+        details["max_allowed_age_seconds"] = max_age_s
+        if age_s > max_age_s:
+            reasons.append("DQ_STALE_FEED")
+
+    return DataQualityGateResult(
+        allowed=len(reasons) == 0,
+        reason_codes=tuple(reasons),
+        details=details,
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class DataQualityReport:
     """Summary of bar-series quality checks."""
 
@@ -139,6 +259,14 @@ class DataFeedAdapter(ABC):
         limit: int = 500,
     ) -> list[FeedBar]:
         """Fetch strictly closed bars for symbol and timeframe."""
+
+    def check_health(self) -> tuple[bool, str]:
+        """Lightweight liveness check for this feed. Override for broker-specific probes."""
+        try:
+            self.fetch_server_time_ms()
+            return True, "ok"
+        except Exception as exc:
+            return False, str(exc)
 
     @abstractmethod
     def poll_new_closed_bars(

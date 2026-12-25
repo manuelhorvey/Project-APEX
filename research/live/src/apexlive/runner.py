@@ -6,6 +6,7 @@ import json
 import logging
 import signal
 import time
+from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -13,8 +14,20 @@ from typing import Any
 from apexbt.broker import BrokerProfile, load_profile
 from apexbt.config import ResearchOverrides
 
+from apexlive.controls import (
+    is_book_suspended,
+    read_kill_switch,
+    read_suspended_books,
+    suspend_book,
+)
 from apexlive.engine import ShadowDecisionLoop
-from apexlive.feed import BarStore, DataFeedAdapter, FeedBar, validate_bars
+from apexlive.feed import (
+    BarStore,
+    DataFeedAdapter,
+    FeedBar,
+    evaluate_bar_data_quality,
+    validate_bars,
+)
 from apexlive.ledger import HashChainLedger
 from apexlive.monitor import evaluate_shadow_dir, render_daily_summary_markdown
 from apexlive.monitor_candidates import evaluate_all
@@ -60,6 +73,7 @@ class _ConfigRuntime:
         self.feed: DataFeedAdapter | None = None
         self.aux_bars: dict[str, dict[datetime, FeedBar]] = {}
         self.aux_last: dict[str, datetime] = {}
+        self.last_dq_unhealthy_log: datetime | None = None
 
 
 class ShadowService:
@@ -138,7 +152,27 @@ class ShadowService:
         if feed is None:
             raise RuntimeError(f"Config {cid} needs feed '{spec.feed}', which is not configured")
         ledger = HashChainLedger(self.output_dir / "ledgers" / f"{cid}.jsonl")
-        extra: dict[str, Any] = {"feed_source": feed.source_name}
+        had_existing_header = ledger.has_header
+        desired_breaker: list[list[float | int]] | str = (
+            [[int(d), float(p)] for d, p in spec.rolling_dd_windows]
+            if spec.rolling_dd_windows is not None
+            else "off"
+        )
+        extra: dict[str, Any] = {
+            "feed_source": feed.source_name,
+            "rolling_dd_breaker": desired_breaker,
+            "owner_limits": {
+                "max_risk_per_trade": bt_cfg.risk.risk_per_trade_pct,
+                "max_concurrent_positions": bt_cfg.risk.max_concurrent_positions,
+                "max_aggregate_open_risk": bt_cfg.risk.max_aggregate_open_risk_pct,
+                "daily_dd_halt": bt_cfg.risk.daily_dd_halt_pct,
+            },
+            "forecast_calibration_note": (
+                "Standalone forecast bands were calibrated without rolling drawdown breakers; "
+                "forecasts are unchanged."
+            ),
+            "orders": "none (paper shadow only)",
+        }
         if spec.forecast_commit_sha is not None:
             extra.update(
                 {
@@ -147,13 +181,7 @@ class ShadowService:
                     "price_source": spec.price_source,
                     "sizing_profile_id": spec.profile_id,
                     "risk_per_trade_pct": spec.risk_per_trade_pct,
-                    "rolling_dd_breaker": (
-                        [list(w) for w in spec.rolling_dd_windows]
-                        if spec.rolling_dd_windows is not None
-                        else "off"
-                    ),
                     "aux_symbols": list(spec.aux_symbols),
-                    "orders": "none (paper shadow only)",
                 }
             )
         ledger.write_header(
@@ -168,6 +196,8 @@ class ShadowService:
             code_commit_sha=self.code_commit_sha,
             extra=extra,
         )
+        if had_existing_header:
+            self._maybe_record_breaker_config_change(ledger, cid, desired_breaker)
         loop = ShadowDecisionLoop(
             profile=profile,
             config=bt_cfg,
@@ -185,6 +215,45 @@ class ShadowService:
         rt.aux_symbols = tuple(spec.aux_symbols)
         rt.feed = feed
         self.runtimes[cid] = rt
+
+    def _maybe_record_breaker_config_change(
+        self,
+        ledger: HashChainLedger,
+        config_id: str,
+        desired_breaker: list[list[float | int]] | str,
+    ) -> None:
+        records = ledger.read_records()
+        recorded_breaker: Any = "off"
+        for rec in records:
+            rtype = rec.get("record_type")
+            if rtype == "header":
+                hdr_extra = rec.get("extra") or {}
+                if "rolling_dd_breaker" in hdr_extra:
+                    recorded_breaker = hdr_extra["rolling_dd_breaker"]
+            elif rtype == "config_change":
+                changes = rec.get("changes") or {}
+                if "rolling_dd_breaker" in changes:
+                    val = changes["rolling_dd_breaker"]
+                    recorded_breaker = val.get("new") if isinstance(val, dict) else val
+        if recorded_breaker != desired_breaker:
+            ledger.append_config_change(
+                config_id=config_id,
+                changes={
+                    "rolling_dd_breaker": {
+                        "previous": recorded_breaker,
+                        "new": desired_breaker,
+                    }
+                },
+                reason=(
+                    "Owner-approved rolling drawdown breakers (5d 4%, 20d 6%) "
+                    "enabled on all shadow books"
+                ),
+                code_commit_sha=self.code_commit_sha,
+                note=(
+                    "Standalone forecast bands were calibrated without rolling drawdown breakers; "
+                    "pre-registered forecasts are unchanged."
+                ),
+            )
 
     def request_stop(self) -> None:
         self._stop_requested = True
@@ -277,32 +346,130 @@ class ShadowService:
         rt.initialized = True
         return logged_now
 
+    def _log_dq_block_event(
+        self,
+        rt: _ConfigRuntime,
+        reason_codes: tuple[str, ...],
+        details: dict[str, Any],
+    ) -> None:
+        now = datetime.now(UTC)
+        if (
+            "DQ_FEED_UNHEALTHY" in reason_codes
+            and rt.last_dq_unhealthy_log is not None
+            and (now - rt.last_dq_unhealthy_log).total_seconds() < 300.0
+        ):
+            return
+        if "DQ_FEED_UNHEALTHY" in reason_codes:
+            rt.last_dq_unhealthy_log = now
+        rt.ledger.append_event(
+            "dq_block",
+            {
+                "config_id": rt.config_id,
+                "symbol": rt.symbol,
+                "timeframe": rt.timeframe,
+                "decision_action": "NO_TRADE",
+                "dq_blocked": True,
+                "blocked_reason_codes": list(reason_codes),
+                "details": details,
+            },
+        )
+
     def _poll_runtime(self, rt: _ConfigRuntime) -> int:
         if not rt.initialized:
             return self._bootstrap_runtime(rt)
 
+        feed = rt.feed or self.feed
+        feed_ok, feed_msg = feed.check_health()
+        if not feed_ok:
+            LOGGER.warning("Feed health check failed for %s: %s", rt.config_id, feed_msg)
+            self._log_dq_block_event(
+                rt,
+                ("DQ_FEED_UNHEALTHY",),
+                {"feed_source": feed.source_name, "error": feed_msg},
+            )
+            return 0
+
         last_ts = rt.loop.last_processed_open_time(rt.symbol)
-        new_bars: list[FeedBar] = (rt.feed or self.feed).poll_new_closed_bars(
-            rt.symbol,
-            rt.timeframe,
-            last_open_time=last_ts,
-            warmup_bars=rt.warmup_bars,
-        )
+        try:
+            new_bars: list[FeedBar] = feed.poll_new_closed_bars(
+                rt.symbol,
+                rt.timeframe,
+                last_open_time=last_ts,
+                warmup_bars=rt.warmup_bars,
+            )
+        except Exception as exc:
+            LOGGER.warning("Feed poll error for %s: %s", rt.config_id, exc)
+            self._log_dq_block_event(
+                rt,
+                ("DQ_FEED_UNHEALTHY",),
+                {"feed_source": feed.source_name, "error": str(exc)},
+            )
+            raise
+
         if not new_bars:
             return 0
-        skew = (rt.feed or self.feed).measure_clock_skew_ms()
+        skew = feed.measure_clock_skew_ms()
         cleaned, dq = validate_bars(new_bars, rt.timeframe, clock_skew_ms=skew)
         if not cleaned:
+            gate = evaluate_bar_data_quality(
+                bar=None,
+                dq=dq,
+                prev_open_time=last_ts,
+                timeframe=rt.timeframe,
+                symbol=rt.symbol,
+                clock_skew_ms=skew,
+                feed_healthy=feed_ok,
+                feed_health_detail=feed_msg,
+                check_staleness=False,
+            )
+            reasons = gate.reason_codes or ("DQ_BAD_OHLC",)
+            LOGGER.warning("DQ gate blocked all bars for %s: %s", rt.config_id, reasons)
+            self._log_dq_block_event(rt, reasons, gate.details)
             return 0
         self.store.upsert_bars(cleaned, export_parquet=True)
         count = 0
         if rt.aux_symbols:
             self._load_aux(rt, since=cleaned[0].open_time)
+        prev_ts = last_ts
+        ks = read_kill_switch(self.output_dir)
+        susp = is_book_suspended(self.output_dir, rt.config_id)
+        control_reasons: list[str] = []
+        if ks.active:
+            control_reasons.append("KILL_SWITCH_ACTIVE")
+            if ks.flatten_paper_positions and rt.loop.open_positions:
+                rt.loop.flatten_open_positions(reason=ks.reason or "kill_switch")
+        if susp is not None:
+            control_reasons.append(f"BOOK_{susp.state}")
+
         for bar in cleaned:
             if last_ts is not None and bar.open_time <= last_ts:
                 continue
+            gate = evaluate_bar_data_quality(
+                bar=bar,
+                dq=dq,
+                prev_open_time=prev_ts,
+                timeframe=rt.timeframe,
+                symbol=rt.symbol,
+                clock_skew_ms=skew,
+                feed_healthy=feed_ok,
+                feed_health_detail=feed_msg,
+                check_staleness=True,
+            )
+            if not gate.allowed:
+                LOGGER.warning(
+                    "DQ gate NO_TRADE for %s @ %s: %s",
+                    rt.config_id,
+                    bar.open_time.isoformat(),
+                    gate.reason_codes,
+                )
             self._feed_aux(rt, bar.open_time, include_current=False)
-            rt.loop.on_closed_bars(self._slice(rt, bar), record_to_ledger=True)
+            combined_blocks = tuple(control_reasons) + gate.reason_codes
+            rt.loop.on_closed_bars(
+                self._slice(rt, bar),
+                record_to_ledger=True,
+                entry_block_reasons=combined_blocks,
+            )
+            prev_ts = bar.open_time
             count += 1
         if count > 0:
             LOGGER.info(
@@ -316,6 +483,17 @@ class ShadowService:
 
     def run_once(self) -> dict[str, Any]:
         """Run one full poll + decision + monitor cycle across all registered configs."""
+        feed_health: dict[str, dict[str, Any]] = {}
+        feed_health_bool: dict[str, bool] = {}
+        for fname, fadapter in self.feeds.items():
+            ok, detail = fadapter.check_health()
+            feed_health[fname] = {
+                "ok": ok,
+                "detail": detail,
+                "checked_at_utc": datetime.now(UTC).isoformat(),
+            }
+            feed_health_bool[fname] = ok
+
         processed: dict[str, int] = {}
         errors: dict[str, str] = {}
         for cid, rt in self.runtimes.items():
@@ -341,8 +519,28 @@ class ShadowService:
         ids = list(self.runtimes.keys())
         if self.portfolio is not None:
             ids.append("PORTFOLIO_EQW_M6")
+        ks_now = read_kill_switch(self.output_dir)
+        if ks_now.active and ks_now.flatten_paper_positions:
+            for rt in self.runtimes.values():
+                if rt.loop.open_positions:
+                    rt.loop.flatten_open_positions(reason=ks_now.reason or "kill_switch")
+
         if any(not cid.startswith("T09_BTC_") for cid in ids):
-            summary = evaluate_all(self.output_dir, config_ids=ids)
+            summary = evaluate_all(self.output_dir, config_ids=ids, feed_health=feed_health_bool)
+            for c_rep in summary.get("configs", []):
+                rec_state = str(c_rep.get("recommended_state", "ACTIVE"))
+                if rec_state in ("DISABLE", "SUSPEND"):
+                    al_codes = [str(a.get("code", "")) for a in c_rep.get("alarms", [])]
+                    suspend_book(
+                        self.output_dir,
+                        str(c_rep["config_id"]),
+                        state=rec_state,
+                        reason=(
+                            f"Monitor recommended {rec_state} due to alarms: {', '.join(al_codes)}"
+                        ),
+                        alarms=al_codes,
+                        source="monitor",
+                    )
         else:
             summary = evaluate_shadow_dir(
                 shadow_dir=self.output_dir,
@@ -360,6 +558,9 @@ class ShadowService:
             "updated_at_utc": datetime.now(UTC).isoformat(),
             "overall_status": summary["overall_status"],
             "processed_bars": processed,
+            "feed_health": feed_health,
+            "kill_switch": asdict(read_kill_switch(self.output_dir)),
+            "suspended_books": sorted(read_suspended_books(self.output_dir).keys()),
             "errors": errors,
             "forecast_commit_sha": self.forecast_commit_sha,
             "configs": list(self.runtimes.keys()),

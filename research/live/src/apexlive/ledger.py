@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 from dataclasses import dataclass
@@ -44,6 +45,8 @@ class HashChainLedger:
         self._seq: int = -1
         self._last_hash: str = GENESIS_PREV_HASH
         self._has_header: bool = False
+        self._last_size: int = 0
+        self._lock_path: Path = self.path.with_suffix(self.path.suffix + ".lock")
         if self.path.exists() and self.path.stat().st_size > 0:
             self._resume()
 
@@ -66,6 +69,7 @@ class HashChainLedger:
         self._seq = result.record_count - 1
         self._last_hash = result.last_hash
         self._has_header = result.record_count > 0
+        self._last_size = self.path.stat().st_size
 
     def write_header(
         self,
@@ -104,16 +108,75 @@ class HashChainLedger:
             payload["extra"] = extra
         return self._append(payload)
 
+    def _sync_tail_locked(self) -> None:
+        """Refresh seq/last_hash if another process (e.g. kill_switch CLI) appended to the file."""
+        if not self.path.exists():
+            return
+        sz = self.path.stat().st_size
+        if sz == 0 or sz == self._last_size:
+            return
+        last_line = ""
+        with self.path.open("r", encoding="utf-8") as fh:
+            for line in fh:
+                s = line.strip()
+                if s:
+                    last_line = s
+        if last_line:
+            rec = json.loads(last_line)
+            self._seq = int(rec["seq"])
+            self._last_hash = str(rec["record_hash"])
+            self._has_header = True
+            self._last_size = sz
+
+    def _append_locked(self, payload: dict[str, Any], *, require_header: bool) -> dict[str, Any]:
+        with self._lock_path.open("a+", encoding="utf-8") as lfh:
+            fcntl.flock(lfh.fileno(), fcntl.LOCK_EX)
+            try:
+                self._sync_tail_locked()
+                if require_header and not self._has_header:
+                    raise RuntimeError("Ledger header must be written before appending records")
+                rec_no_hash = dict(payload)
+                rec_no_hash["seq"] = self._seq + 1
+                rec_no_hash["prev_hash"] = self._last_hash
+                return self._append(rec_no_hash)
+            finally:
+                fcntl.flock(lfh.fileno(), fcntl.LOCK_UN)
+
     def append_decision(self, decision_payload: dict[str, Any]) -> dict[str, Any]:
         """Append a timestamped decision record chained to the previous record hash."""
-        if not self._has_header:
-            raise RuntimeError("Ledger header must be written before appending decisions")
         payload = dict(decision_payload)
         payload["record_type"] = "decision"
-        payload["seq"] = self._seq + 1
-        payload["prev_hash"] = self._last_hash
         payload.setdefault("written_at_utc", datetime.now(UTC).isoformat())
-        return self._append(payload)
+        return self._append_locked(payload, require_header=True)
+
+    def append_event(self, record_type: str, event_payload: dict[str, Any]) -> dict[str, Any]:
+        """Append a non-decision, hash-chained audit event (e.g. config_change, kill_switch)."""
+        if record_type in ("header", "decision"):
+            raise ValueError(f"Use dedicated method for record_type='{record_type}'")
+        payload = dict(event_payload)
+        payload["record_type"] = record_type
+        payload.setdefault("written_at_utc", datetime.now(UTC).isoformat())
+        return self._append_locked(payload, require_header=True)
+
+    def append_config_change(
+        self,
+        *,
+        config_id: str,
+        changes: dict[str, Any],
+        reason: str,
+        code_commit_sha: str | None = None,
+        note: str | None = None,
+    ) -> dict[str, Any]:
+        """Append a hash-chained config_change event without rewriting prior ledger history."""
+        payload: dict[str, Any] = {
+            "config_id": config_id,
+            "changes": changes,
+            "reason": reason,
+            "code_commit_sha": code_commit_sha,
+        }
+        if note is not None:
+            payload["note"] = note
+        return self.append_event("config_change", payload)
 
     def _append(self, record_without_hash: dict[str, Any]) -> dict[str, Any]:
         record_hash = compute_record_hash(record_without_hash)
@@ -125,6 +188,7 @@ class HashChainLedger:
             fh.flush()
         self._seq = int(full["seq"])
         self._last_hash = record_hash
+        self._last_size = self.path.stat().st_size
         if full.get("record_type") == "header":
             self._has_header = True
         return full

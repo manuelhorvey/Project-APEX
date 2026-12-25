@@ -22,6 +22,8 @@ from apexbt.types import Signal
 
 from apexlive.feed import get_timeframe_spec
 
+APPROVED_ROLLING_DD_WINDOWS: tuple[tuple[int, float], ...] = ((5, 0.04), (20, 0.06))
+
 
 def _atr(view: BarHistoryView, period: int = 14) -> float:
     n = len(view)
@@ -145,7 +147,7 @@ class StrategySpec:
     feed: str = "binance"  # "binance" | "mt5"
     aux_symbols: tuple[str, ...] = ()  # conversion series fed alongside (never traded)
     risk_per_trade_pct: float = 0.01
-    rolling_dd_windows: tuple[tuple[int, float], ...] | None = None  # None = breaker off
+    rolling_dd_windows: tuple[tuple[int, float], ...] | None = APPROVED_ROLLING_DD_WINDOWS
     swap: tuple[float, float, float] | None = None  # (base, quote, markup) annual; None = BTC 5%
     forecast_file: str = "T09_btc_cent_forecast.json"
     forecast_commit_sha: str | None = None  # None = service default (BTC T09 forecast)
@@ -184,6 +186,7 @@ def build_btc_cent_backtest_config(
     initial_equity_usd: float = 500.0,
     spread_stress_mult: float = 1.0,
     btc_swap_markup_annual: float = 0.05,
+    rolling_dd_windows: tuple[tuple[int, float], ...] | None = APPROVED_ROLLING_DD_WINDOWS,
 ) -> BacktestConfig:
     """Build exact Gate 3 BacktestConfig for BTCUSD on Exness Standard Cent."""
     spec = get_timeframe_spec(timeframe)
@@ -204,6 +207,12 @@ def build_btc_cent_backtest_config(
         max_aggregate_open_risk_pct=0.02,
         max_concurrent_positions=4,
         daily_dd_halt_pct=0.025,
+        rolling_dd_breaker_enabled=rolling_dd_windows is not None,
+        rolling_dd_windows=(
+            tuple(RollingDrawdownWindow(d, p) for d, p in rolling_dd_windows)
+            if rolling_dd_windows is not None
+            else RiskConfig().rolling_dd_windows
+        ),
     )
     return BacktestConfig(
         timeframe=spec.name,
@@ -409,7 +418,7 @@ def build_shadow_candidates_registry() -> StrategyRegistry:
             builder=rs.build_usdjpy_orb_london,
             feed="mt5",
             swap=USDJPY_SWAP,
-            rolling_dd_windows=((20, 0.06),),
+            rolling_dd_windows=APPROVED_ROLLING_DD_WINDOWS,
             price_source=MT5_PRICE_SOURCE,
             forecast_config_id="P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20",
             **common,
@@ -448,8 +457,8 @@ def build_config_backtest_config(
 ) -> BacktestConfig:
     """BacktestConfig for a registered config, matching its research protocol costs/risk."""
     tf = timeframe or spec.timeframe
-    if spec.swap is None and spec.risk_per_trade_pct == 0.01 and spec.rolling_dd_windows is None:
-        return build_btc_cent_backtest_config(tf)
+    if spec.swap is None and spec.risk_per_trade_pct == 0.01:
+        return build_btc_cent_backtest_config(tf, rolling_dd_windows=spec.rolling_dd_windows)
     base, quote, markup = spec.swap if spec.swap is not None else (0.0, 0.0, 0.05)
     tfs = get_timeframe_spec(tf)
     costs = CostConfig(
