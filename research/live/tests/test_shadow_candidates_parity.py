@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import shutil
 import subprocess
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -164,20 +166,127 @@ def test_registered_params_match_forecast() -> None:
         assert spec.forecast_commit_sha == "74e68a40f4222f19bae60e06b44c57ab2f75d4fa"
 
 
-def test_research_code_unchanged_since_forecast() -> None:
-    fc = json.loads(FORECAST.read_text())["configs"]
-    for cid in CASES:
-        for ref in fc[cid]["code"]:
-            path = rs.REPO_ROOT / ref["path"]
-            if not path.exists():
-                pytest.skip("research sources not present")
-            out = subprocess.run(
-                ["git", "log", "-1", "--format=%H", "--", ref["path"]],
-                cwd=rs.REPO_ROOT,
-                capture_output=True,
-                text=True,
-                check=False,
+PINS = (
+    Path(__file__).resolve().parents[1] / "forecasts" / "shadow_candidates_p1_p3_pinned_hashes.json"
+)
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def check_pinned_research_code(repo_root: Path, forecast_path: Path, pins_path: Path) -> list[str]:
+    """Return a list of pin violations (empty == research code matches the pre-registration).
+
+    Uses only file contents, so it works in a shallow CI checkout with no git history.
+    Checks:
+      1. the forecast file is byte-identical to the one the pins were generated for;
+      2. every ``code`` reference recorded in every forecast config (portfolio included) has a
+         pin with the same ``git_sha``;
+      3. every pinned file exists and its sha256 equals the sha256 recorded at the commit the
+         forecast names.
+    """
+    problems: list[str] = []
+    pins = json.loads(pins_path.read_text())
+    if pins.get("hash_algorithm") != "sha256":
+        problems.append(f"unsupported hash algorithm {pins.get('hash_algorithm')!r}")
+    fc_sha = _sha256(forecast_path)
+    if fc_sha != pins["forecast_sha256"]:
+        problems.append(
+            f"forecast file changed since pinning: {forecast_path.name} sha256 {fc_sha} "
+            f"!= pinned {pins['forecast_sha256']}"
+        )
+    pinned: dict[str, dict[str, str]] = pins["files"]
+    configs = json.loads(forecast_path.read_text())["configs"]
+    referenced: set[str] = set()
+    for cid, cfg in configs.items():
+        for ref in cfg.get("code", []):
+            referenced.add(ref["path"])
+            pin = pinned.get(ref["path"])
+            if pin is None:
+                problems.append(f"{cid}: {ref['path']} is recorded in the forecast but not pinned")
+            elif pin["recorded_git_sha"] != ref["git_sha"]:
+                problems.append(
+                    f"{cid}: {ref['path']} pin was taken at {pin['recorded_git_sha']} but the "
+                    f"forecast records {ref['git_sha']}"
+                )
+    for rel in sorted(pinned):
+        if rel not in referenced:
+            problems.append(f"{rel} is pinned but no longer referenced by the forecast")
+        path = repo_root / rel
+        if not path.is_file():
+            problems.append(f"{rel} is missing")
+            continue
+        actual = _sha256(path)
+        expected = pinned[rel]["sha256_at_recorded_commit"]
+        if actual != expected:
+            problems.append(
+                f"{rel} content changed since forecast commit "
+                f"{pinned[rel]['recorded_git_sha'][:7]}: sha256 {actual} != pinned {expected}"
             )
-            if out.returncode not in (0, 1):
-                pytest.skip("recorded commit unavailable in this clone")
-            assert out.returncode == 0, ref["path"]
+    return problems
+
+
+def test_research_code_unchanged_since_forecast() -> None:
+    assert PINS.is_file(), "pinned content hashes missing"
+    pins = json.loads(PINS.read_text())
+    assert len(pins["files"]) >= 14
+    problems = check_pinned_research_code(rs.REPO_ROOT, FORECAST, PINS)
+    assert problems == [], "\n".join(problems)
+
+
+def _copy_pinned_tree(tmp_path: Path) -> tuple[Path, Path, Path]:
+    root = tmp_path / "repo"
+    pins = json.loads(PINS.read_text())
+    for rel in [*pins["files"], pins["forecast_file"]]:
+        dst = root / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(rs.REPO_ROOT / rel, dst)
+    pins_dst = root / PINS.relative_to(rs.REPO_ROOT)
+    pins_dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(PINS, pins_dst)
+    return root, root / pins["forecast_file"], pins_dst
+
+
+def test_pinned_research_code_copy_passes(tmp_path: Path) -> None:
+    root, fc, pins = _copy_pinned_tree(tmp_path)
+    assert check_pinned_research_code(root, fc, pins) == []
+
+
+PINNED_PATHS = sorted(json.loads(PINS.read_text())["files"])
+
+
+@pytest.mark.parametrize("rel", PINNED_PATHS)
+def test_pinned_research_code_detects_change(tmp_path: Path, rel: str) -> None:
+    """Negative test: a small change to any pinned research file must be reported."""
+    root, fc, pins = _copy_pinned_tree(tmp_path)
+    target = root / rel
+    target.write_bytes(target.read_bytes() + b"\n# tampered\n")
+    problems = check_pinned_research_code(root, fc, pins)
+    assert any(p.startswith(f"{rel} content changed") for p in problems), problems
+
+
+def test_pinned_research_code_detects_missing_file(tmp_path: Path) -> None:
+    root, fc, pins = _copy_pinned_tree(tmp_path)
+    rel = PINNED_PATHS[0]
+    (root / rel).unlink()
+    problems = check_pinned_research_code(root, fc, pins)
+    assert f"{rel} is missing" in problems
+
+
+def test_pinned_research_code_detects_forecast_edit(tmp_path: Path) -> None:
+    root, fc, pins = _copy_pinned_tree(tmp_path)
+    fc.write_text(fc.read_text().replace('"schema_version"', '"schema_version" ', 1))
+    problems = check_pinned_research_code(root, fc, pins)
+    assert any(p.startswith("forecast file changed") for p in problems), problems
+
+
+def test_pinned_research_code_needs_no_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The check must not depend on git history (CI uses a shallow checkout)."""
+
+    def _no_git(*_a: object, **_k: object) -> None:
+        raise AssertionError("pin check must not call git")
+
+    monkeypatch.setattr(subprocess, "run", _no_git)
+    root, fc, pins = _copy_pinned_tree(tmp_path)
+    assert check_pinned_research_code(root, fc, pins) == []

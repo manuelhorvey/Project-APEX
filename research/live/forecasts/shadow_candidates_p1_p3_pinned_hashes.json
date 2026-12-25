@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "purpose": "WP-02 / CODE-18: content pins for the research code recorded in the pre-registered P1-P3 shadow forecast. The forecast JSON itself is NOT modified; this file references it by commit and content hash.",
+  "forecast_file": "research/live/forecasts/shadow_candidates_p1_p3_forecast.json",
+  "forecast_commit_sha": "95f91831df5452b846b3adf4819d36a189b5ff8c",
+  "forecast_sha256": "4c688d140b20e14c94771d17bbddd154ccf913553109049b1ee626e81b7492cb",
+  "hash_algorithm": "sha256",
+  "hash_input": "raw file bytes as stored in git at recorded_git_sha (verified identical to the working tree at migration time)",
+  "generated_by": "migration for audit fix WP-02 (2026-12-25)",
+  "files": {
+    "research/gate3b/btc/post.py": {
+      "recorded_git_sha": "a70475a9237c0cbc2d4f58b445be2739fefa0e04",
+      "sha256_at_recorded_commit": "15576e35fdb764beb88ebb83bbf6ee39101ef52fc48744ce493b1a9c201cc5aa",
+      "size_bytes": 4522
+    },
+    "research/gate3b/btc/run_dev.py": {
+      "recorded_git_sha": "a70475a9237c0cbc2d4f58b445be2739fefa0e04",
+      "sha256_at_recorded_commit": "dad987c1c55437159c4fd8914e0f1089ac441184f18e9a4d0942eca195414e21",
+      "size_bytes": 11984
+    },
+    "research/gate3b/btc/strategies_btc.py": {
+      "recorded_git_sha": "a70475a9237c0cbc2d4f58b445be2739fefa0e04",
+      "sha256_at_recorded_commit": "d4a15a5e8d135447ca02ce8fd7357e7b30f346d2a5497845fa0c40fd2025e0bb",
+      "size_bytes": 18894
+    },
+    "research/gate3b/fixes/fx-majors/strategies.py": {
+      "recorded_git_sha": "ba7bc5eed74cfa619658200b1c4167b54a6381c8",
+      "sha256_at_recorded_commit": "0e7ba42554cf6abb4bb1614f40f21651f5b99075d789b18538cc2bdd4dae4cb8",
+      "size_bytes": 46766
+    },
+    "research/gate3b/fixes/metals/strategies.py": {
+      "recorded_git_sha": "ba7bc5eed74cfa619658200b1c4167b54a6381c8",
+      "sha256_at_recorded_commit": "c371f1b50f903120f661babf5ae75c444652bb6fb874d95389b81a168060591b",
+      "size_bytes": 28625
+    },
+    "research/gate3b/fixes/rerun_dev.py": {
+      "recorded_git_sha": "ba7bc5eed74cfa619658200b1c4167b54a6381c8",
+      "sha256_at_recorded_commit": "2284b779766ea301781b919855529441131ba9ba9f8041eb8a921b164827e590",
+      "size_bytes": 13453
+    },
+    "research/gate3b/fx-crosses/runner.py": {
+      "recorded_git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3",
+      "sha256_at_recorded_commit": "f378c48d251693417c62b80279aa778f4c004927bb7ad7d916734f8e0b592015",
+      "size_bytes": 50136
+    },
+    "research/gate3b/fx-crosses/strategies.py": {
+      "recorded_git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3",
+      "sha256_at_recorded_commit": "339459fb2ea5ae7bb6409eafbb5e3e4ed65c9545b33f341bc84cebb2bfb60b57",
+      "size_bytes": 28700
+    },
+    "research/gate3b/fx-majors/code/data_loader.py": {
+      "recorded_git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3",
+      "sha256_at_recorded_commit": "3bde0ac87988db4bf247ed3129f8e8d2b4baf8d7beb5d21e0532e25d21547251",
+      "size_bytes": 10959
+    },
+    "research/gate3b/metals/common.py": {
+      "recorded_git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3",
+      "sha256_at_recorded_commit": "179e8a47944e27c199366b71968483c5245844fcba6a704baee014d9da2b6d6a",
+      "size_bytes": 13103
+    },
+    "research/gate3b/metals/run_discovery.py": {
+      "recorded_git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3",
+      "sha256_at_recorded_commit": "0fc3d0bdf7034a3b986dc68a1623a0566f0e9873e0ceab6e229c91515d4bb0d6",
+      "size_bytes": 28625
+    },
+    "research/gate3b/metals/strategies.py": {
+      "recorded_git_sha": "de87bff1e46828247751df9cea47bfdc3513a6f3",
+      "sha256_at_recorded_commit": "92616cf634d9045f243a533e1b216ffa5a817661d63df93ff34b63f5698b542b",
+      "size_bytes": 27444
+    },
+    "research/gate3c/selection/stage1_generate_components.py": {
+      "recorded_git_sha": "3727bff0a4e6877d5b2e98479b8ecc22e1698187",
+      "sha256_at_recorded_commit": "aadda4358ae0a39cdfeb3010fe9a3e7927afaab8a8153f2956c5687cec66f2f5",
+      "size_bytes": 21467
+    },
+    "research/gate3c/selection/stage2_selection_engine.py": {
+      "recorded_git_sha": "3727bff0a4e6877d5b2e98479b8ecc22e1698187",
+      "sha256_at_recorded_commit": "e1648c1359cd47a28d272e8085660ba67f704bf543f1e8feccc4f5b4d5884dce",
+      "size_bytes": 42849
+    }
+  }
+}

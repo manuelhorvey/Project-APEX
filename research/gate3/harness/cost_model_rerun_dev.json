@@ -1,0 +1,916 @@
+{
+  "P1_NZDJPY_SQZ_H4_STD": {
+    "baseline": {
+      "sharpe": 0.4679,
+      "equity_change_pct": 30.925,
+      "max_dd_pct_from_series": 11.5586,
+      "trades": 243,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.4679,
+        "reproduced_dev_oos_sharpe": 0.4679,
+        "reported_trades": 243,
+        "reproduced_trades": 243,
+        "reported_source": "research/gate3b/fx-crosses/results/NZDJPY.json (Standard H4)",
+        "sharpe_basis": "H4 bar returns, annualised sqrt(252*6), as in fx-crosses/runner.py"
+      }
+    },
+    "bid_basis": {
+      "sharpe": 0.4092,
+      "equity_change_pct": 26.7482,
+      "max_dd_pct_from_series": 11.3114,
+      "trades": 242,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.4679,
+        "reproduced_dev_oos_sharpe": 0.4092,
+        "reported_trades": 243,
+        "reproduced_trades": 242,
+        "reported_source": "research/gate3b/fx-crosses/results/NZDJPY.json (Standard H4)",
+        "sharpe_basis": "H4 bar returns, annualised sqrt(252*6), as in fx-crosses/runner.py"
+      }
+    },
+    "swap_fix": {
+      "sharpe": 0.4679,
+      "equity_change_pct": 30.925,
+      "max_dd_pct_from_series": 11.5586,
+      "trades": 243,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.4679,
+        "reproduced_dev_oos_sharpe": 0.4679,
+        "reported_trades": 243,
+        "reproduced_trades": 243,
+        "reported_source": "research/gate3b/fx-crosses/results/NZDJPY.json (Standard H4)",
+        "sharpe_basis": "H4 bar returns, annualised sqrt(252*6), as in fx-crosses/runner.py"
+      }
+    },
+    "corrected": {
+      "sharpe": 0.4092,
+      "equity_change_pct": 26.7482,
+      "max_dd_pct_from_series": 11.3114,
+      "trades": 242,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.4679,
+        "reproduced_dev_oos_sharpe": 0.4092,
+        "reported_trades": 243,
+        "reproduced_trades": 242,
+        "reported_source": "research/gate3b/fx-crosses/results/NZDJPY.json (Standard H4)",
+        "sharpe_basis": "H4 bar returns, annualised sqrt(252*6), as in fx-crosses/runner.py"
+      }
+    },
+    "corrected_median_live_spread": {
+      "sharpe": 0.4092,
+      "equity_change_pct": 26.7482,
+      "max_dd_pct_from_series": 11.3114,
+      "trades": 242,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.4679,
+        "reproduced_dev_oos_sharpe": 0.4092,
+        "reported_trades": 243,
+        "reproduced_trades": 242,
+        "reported_source": "research/gate3b/fx-crosses/results/NZDJPY.json (Standard H4)",
+        "sharpe_basis": "H4 bar returns, annualised sqrt(252*6), as in fx-crosses/runner.py"
+      }
+    }
+  },
+  "P1_XAUUSD_T09_H4_CENT": {
+    "baseline": {
+      "sharpe": 0.4722,
+      "equity_change_pct": 100.5738,
+      "max_dd_pct_from_series": 21.8751,
+      "trades": 865,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.4722,
+        "reproduced_dev_oos_sharpe": 0.4722,
+        "reported_trades": 865,
+        "reproduced_trades": 865,
+        "reported_source": "research/gate3b/metals/results/XAUUSD.json (Cent H4 nomination)",
+        "sharpe_basis": "stitched block walk-forward OOS (1512-bar blocks), apexbt metrics",
+        "oos_start": "2011-06-17 08:00:00+00:00"
+      }
+    },
+    "bid_basis": {
+      "sharpe": 0.4369,
+      "equity_change_pct": 88.543,
+      "max_dd_pct_from_series": 21.4425,
+      "trades": 866,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.4722,
+        "reproduced_dev_oos_sharpe": 0.4369,
+        "reported_trades": 865,
+        "reproduced_trades": 866,
+        "reported_source": "research/gate3b/metals/results/XAUUSD.json (Cent H4 nomination)",
+        "sharpe_basis": "stitched block walk-forward OOS (1512-bar blocks), apexbt metrics",
+        "oos_start": "2011-06-17 08:00:00+00:00"
+      }
+    },
+    "swap_fix": {
+      "sharpe": 0.4722,
+      "equity_change_pct": 100.5738,
+      "max_dd_pct_from_series": 21.8751,
+      "trades": 865,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.4722,
+        "reproduced_dev_oos_sharpe": 0.4722,
+        "reported_trades": 865,
+        "reproduced_trades": 865,
+        "reported_source": "research/gate3b/metals/results/XAUUSD.json (Cent H4 nomination)",
+        "sharpe_basis": "stitched block walk-forward OOS (1512-bar blocks), apexbt metrics",
+        "oos_start": "2011-06-17 08:00:00+00:00"
+      }
+    },
+    "corrected": {
+      "sharpe": 0.4369,
+      "equity_change_pct": 88.543,
+      "max_dd_pct_from_series": 21.4425,
+      "trades": 866,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.4722,
+        "reproduced_dev_oos_sharpe": 0.4369,
+        "reported_trades": 865,
+        "reproduced_trades": 866,
+        "reported_source": "research/gate3b/metals/results/XAUUSD.json (Cent H4 nomination)",
+        "sharpe_basis": "stitched block walk-forward OOS (1512-bar blocks), apexbt metrics",
+        "oos_start": "2011-06-17 08:00:00+00:00"
+      }
+    },
+    "corrected_median_live_spread": {
+      "sharpe": 0.4369,
+      "equity_change_pct": 88.543,
+      "max_dd_pct_from_series": 21.4425,
+      "trades": 866,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.4722,
+        "reproduced_dev_oos_sharpe": 0.4369,
+        "reported_trades": 865,
+        "reproduced_trades": 866,
+        "reported_source": "research/gate3b/metals/results/XAUUSD.json (Cent H4 nomination)",
+        "sharpe_basis": "stitched block walk-forward OOS (1512-bar blocks), apexbt metrics",
+        "oos_start": "2011-06-17 08:00:00+00:00"
+      }
+    }
+  },
+  "P2_BTCUSD_ROC_H4_CENT": {
+    "baseline": {
+      "sharpe": 1.4109,
+      "equity_change_pct": 144.5662,
+      "max_dd_pct_from_series": 9.8669,
+      "trades": 250,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.4109,
+        "reproduced_dev_oos_sharpe": 1.4109,
+        "reported_trades": 250,
+        "reproduced_trades": 250,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.2117
+      }
+    },
+    "bid_basis": {
+      "sharpe": 1.4109,
+      "equity_change_pct": 144.5662,
+      "max_dd_pct_from_series": 9.8669,
+      "trades": 250,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.4109,
+        "reproduced_dev_oos_sharpe": 1.4109,
+        "reported_trades": 250,
+        "reproduced_trades": 250,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.2117
+      }
+    },
+    "swap_fix": {
+      "sharpe": 1.4446,
+      "equity_change_pct": 150.2248,
+      "max_dd_pct_from_series": 9.799,
+      "trades": 250,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.4109,
+        "reproduced_dev_oos_sharpe": 1.4446,
+        "reported_trades": 250,
+        "reproduced_trades": 250,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.2117
+      }
+    },
+    "corrected": {
+      "sharpe": 1.4446,
+      "equity_change_pct": 150.2248,
+      "max_dd_pct_from_series": 9.799,
+      "trades": 250,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.4109,
+        "reproduced_dev_oos_sharpe": 1.4446,
+        "reported_trades": 250,
+        "reproduced_trades": 250,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.2117
+      }
+    },
+    "corrected_median_live_spread": {
+      "sharpe": 1.4446,
+      "equity_change_pct": 150.2248,
+      "max_dd_pct_from_series": 9.799,
+      "trades": 250,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.4109,
+        "reproduced_dev_oos_sharpe": 1.4446,
+        "reported_trades": 250,
+        "reproduced_trades": 250,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.2117
+      }
+    }
+  },
+  "P3_BTCUSD_VOLEXP_H4_CENT": {
+    "baseline": {
+      "sharpe": 1.8242,
+      "equity_change_pct": 169.9446,
+      "max_dd_pct_from_series": 10.3143,
+      "trades": 65,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.8242,
+        "reproduced_dev_oos_sharpe": 1.8242,
+        "reported_trades": 65,
+        "reproduced_trades": 65,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.3997
+      }
+    },
+    "bid_basis": {
+      "sharpe": 1.8242,
+      "equity_change_pct": 169.9446,
+      "max_dd_pct_from_series": 10.3143,
+      "trades": 65,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.8242,
+        "reproduced_dev_oos_sharpe": 1.8242,
+        "reported_trades": 65,
+        "reproduced_trades": 65,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.3997
+      }
+    },
+    "swap_fix": {
+      "sharpe": 1.8635,
+      "equity_change_pct": 176.1483,
+      "max_dd_pct_from_series": 10.0785,
+      "trades": 65,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.8242,
+        "reproduced_dev_oos_sharpe": 1.8635,
+        "reported_trades": 65,
+        "reproduced_trades": 65,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.3997
+      }
+    },
+    "corrected": {
+      "sharpe": 1.8635,
+      "equity_change_pct": 176.1483,
+      "max_dd_pct_from_series": 10.0785,
+      "trades": 65,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.8242,
+        "reproduced_dev_oos_sharpe": 1.8635,
+        "reported_trades": 65,
+        "reproduced_trades": 65,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.3997
+      }
+    },
+    "corrected_median_live_spread": {
+      "sharpe": 1.8635,
+      "equity_change_pct": 176.1483,
+      "max_dd_pct_from_series": 10.0785,
+      "trades": 65,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.8242,
+        "reproduced_dev_oos_sharpe": 1.8635,
+        "reported_trades": 65,
+        "reproduced_trades": 65,
+        "reported_source": "research/gate3b/btc/results/holdout_results.json dev_fixed.base (fixed modal config, 15% financing)",
+        "sharpe_basis": "daily returns, annualised sqrt(365), as in btc/run_dev.py perf()",
+        "walk_forward_fold_selected_dev_oos_sharpe": 1.3997
+      }
+    }
+  },
+  "P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20": {
+    "baseline": {
+      "sharpe": 1.4791,
+      "equity_change_pct": 173.9996,
+      "max_dd_pct_from_series": 20.555,
+      "trades": 557,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.48,
+        "reproduced_dev_oos_sharpe": 1.4791,
+        "reported_trades": 557,
+        "reproduced_trades": 557,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10"
+      }
+    },
+    "bid_basis": {
+      "sharpe": 1.5297,
+      "equity_change_pct": 185.2871,
+      "max_dd_pct_from_series": 20.2209,
+      "trades": 570,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.48,
+        "reproduced_dev_oos_sharpe": 1.5297,
+        "reported_trades": 557,
+        "reproduced_trades": 570,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10"
+      }
+    },
+    "swap_fix": {
+      "sharpe": 1.4791,
+      "equity_change_pct": 173.9996,
+      "max_dd_pct_from_series": 20.555,
+      "trades": 557,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.48,
+        "reproduced_dev_oos_sharpe": 1.4791,
+        "reported_trades": 557,
+        "reproduced_trades": 557,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10"
+      }
+    },
+    "corrected": {
+      "sharpe": 1.5297,
+      "equity_change_pct": 185.2871,
+      "max_dd_pct_from_series": 20.2209,
+      "trades": 570,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.48,
+        "reproduced_dev_oos_sharpe": 1.5297,
+        "reported_trades": 557,
+        "reproduced_trades": 570,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10"
+      }
+    },
+    "corrected_median_live_spread": {
+      "sharpe": 1.5297,
+      "equity_change_pct": 185.2871,
+      "max_dd_pct_from_series": 20.2209,
+      "trades": 570,
+      "reported": {
+        "reported_dev_oos_sharpe": 1.48,
+        "reproduced_dev_oos_sharpe": 1.5297,
+        "reported_trades": 557,
+        "reproduced_trades": 570,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10"
+      }
+    }
+  },
+  "P3_USDJPY_ORBASIA_M15_STD": {
+    "baseline": {
+      "sharpe": 0.707,
+      "equity_change_pct": 25.8727,
+      "max_dd_pct_from_series": 12.5364,
+      "trades": 464,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.71,
+        "reproduced_dev_oos_sharpe": 0.707,
+        "reported_trades": 464,
+        "reproduced_trades": 464,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10"
+      }
+    },
+    "bid_basis": {
+      "sharpe": 0.7072,
+      "equity_change_pct": 25.6861,
+      "max_dd_pct_from_series": 12.0507,
+      "trades": 466,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.71,
+        "reproduced_dev_oos_sharpe": 0.7072,
+        "reported_trades": 464,
+        "reproduced_trades": 466,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10"
+      }
+    },
+    "swap_fix": {
+      "sharpe": 0.707,
+      "equity_change_pct": 25.8727,
+      "max_dd_pct_from_series": 12.5364,
+      "trades": 464,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.71,
+        "reproduced_dev_oos_sharpe": 0.707,
+        "reported_trades": 464,
+        "reproduced_trades": 464,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10"
+      }
+    },
+    "corrected": {
+      "sharpe": 0.7072,
+      "equity_change_pct": 25.6861,
+      "max_dd_pct_from_series": 12.0507,
+      "trades": 466,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.71,
+        "reproduced_dev_oos_sharpe": 0.7072,
+        "reported_trades": 464,
+        "reproduced_trades": 466,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10"
+      }
+    },
+    "corrected_median_live_spread": {
+      "sharpe": 0.7072,
+      "equity_change_pct": 25.6861,
+      "max_dd_pct_from_series": 12.0507,
+      "trades": 466,
+      "reported": {
+        "reported_dev_oos_sharpe": 0.71,
+        "reproduced_dev_oos_sharpe": 0.7072,
+        "reported_trades": 464,
+        "reproduced_trades": 466,
+        "reported_source": "research/gate3b/fixes/REPORT.md section 4",
+        "sharpe_basis": "apexbt compute_metrics on M15 equity from OOS start",
+        "oos_start": "2021-12-10"
+      }
+    }
+  },
+  "PORTFOLIO_EQW_M6": {
+    "baseline": {
+      "sharpe": 1.0655,
+      "equity_change_pct": 161.068,
+      "max_dd_pct_from_series": 20.0263,
+      "trades": 1050,
+      "reported": {
+        "dev_oos_sharpe": 1.0655,
+        "dev_oos_total_return_pct": 161.068,
+        "dev_oos_max_dd_pct": 20.0263,
+        "dev_oos_trades_by_entry": 1050,
+        "skipped_by_risk_limits": 72,
+        "slots": {
+          "BTC_T09_H4_STOP3": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "channels": [
+                20,
+                40,
+                80,
+                160
+              ],
+              "stop_atr_mult": 3.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 0.317478,
+              "cagr": 0.032205,
+              "sharpe": 0.7024,
+              "max_dd": 0.061077
+            }
+          },
+          "XAU_T09_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "target_symbol": "XAUUSD",
+              "channels": [
+                [
+                  20,
+                  10
+                ]
+              ],
+              "exit_mode": "atr_trail",
+              "stop_atr_mult": 2.0
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1860,
+              "total_return": 0.455671,
+              "cagr": 0.052186,
+              "sharpe": 0.4961,
+              "max_dd": 0.172693
+            }
+          },
+          "NZDJPY_SQZ_H4": {
+            "profile": "exness-standard",
+            "params": {
+              "pct_win": 60,
+              "bo_n": 10,
+              "exit_mode": "fixed_2p5r",
+              "stop_atr_mult": 1.5
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1876,
+              "total_return": 0.230191,
+              "cagr": 0.02822,
+              "sharpe": 0.6227,
+              "max_dd": 0.067196
+            }
+          },
+          "BTC_ROC_EXITS_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "roc_d": 20,
+              "exit_mode": "trail",
+              "trail_k": 2.5,
+              "stop_atr_mult": 2.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 1.620996,
+              "cagr": 0.117142,
+              "sharpe": 1.0461,
+              "max_dd": 0.132328
+            }
+          }
+        },
+        "btc_t09_stop_atr_mult": 3.0,
+        "sharpe_basis": "daily returns, annualised sqrt(252), as in gate3c stage2"
+      }
+    },
+    "bid_basis": {
+      "sharpe": 1.0687,
+      "equity_change_pct": 160.8858,
+      "max_dd_pct_from_series": 19.7231,
+      "trades": 1051,
+      "reported": {
+        "dev_oos_sharpe": 1.0687,
+        "dev_oos_total_return_pct": 160.8857,
+        "dev_oos_max_dd_pct": 19.7231,
+        "dev_oos_trades_by_entry": 1051,
+        "skipped_by_risk_limits": 72,
+        "slots": {
+          "BTC_T09_H4_STOP3": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "channels": [
+                20,
+                40,
+                80,
+                160
+              ],
+              "stop_atr_mult": 3.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 0.317478,
+              "cagr": 0.032205,
+              "sharpe": 0.7024,
+              "max_dd": 0.061077
+            }
+          },
+          "XAU_T09_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "target_symbol": "XAUUSD",
+              "channels": [
+                [
+                  20,
+                  10
+                ]
+              ],
+              "exit_mode": "atr_trail",
+              "stop_atr_mult": 2.0
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1860,
+              "total_return": 0.459582,
+              "cagr": 0.052568,
+              "sharpe": 0.5004,
+              "max_dd": 0.170869
+            }
+          },
+          "NZDJPY_SQZ_H4": {
+            "profile": "exness-standard",
+            "params": {
+              "pct_win": 60,
+              "bo_n": 10,
+              "exit_mode": "fixed_2p5r",
+              "stop_atr_mult": 1.5
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1876,
+              "total_return": 0.170171,
+              "cagr": 0.021334,
+              "sharpe": 0.4835,
+              "max_dd": 0.065946
+            }
+          },
+          "BTC_ROC_EXITS_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "roc_d": 20,
+              "exit_mode": "trail",
+              "trail_k": 2.5,
+              "stop_atr_mult": 2.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 1.620996,
+              "cagr": 0.117142,
+              "sharpe": 1.0461,
+              "max_dd": 0.132328
+            }
+          }
+        },
+        "btc_t09_stop_atr_mult": 3.0,
+        "sharpe_basis": "daily returns, annualised sqrt(252), as in gate3c stage2"
+      }
+    },
+    "swap_fix": {
+      "sharpe": 1.0993,
+      "equity_change_pct": 171.8276,
+      "max_dd_pct_from_series": 20.2881,
+      "trades": 1050,
+      "reported": {
+        "dev_oos_sharpe": 1.0993,
+        "dev_oos_total_return_pct": 171.8276,
+        "dev_oos_max_dd_pct": 20.2881,
+        "dev_oos_trades_by_entry": 1050,
+        "skipped_by_risk_limits": 72,
+        "slots": {
+          "BTC_T09_H4_STOP3": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "channels": [
+                20,
+                40,
+                80,
+                160
+              ],
+              "stop_atr_mult": 3.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 0.348093,
+              "cagr": 0.034935,
+              "sharpe": 0.7584,
+              "max_dd": 0.060059
+            }
+          },
+          "XAU_T09_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "target_symbol": "XAUUSD",
+              "channels": [
+                [
+                  20,
+                  10
+                ]
+              ],
+              "exit_mode": "atr_trail",
+              "stop_atr_mult": 2.0
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1860,
+              "total_return": 0.455671,
+              "cagr": 0.052186,
+              "sharpe": 0.4961,
+              "max_dd": 0.172693
+            }
+          },
+          "NZDJPY_SQZ_H4": {
+            "profile": "exness-standard",
+            "params": {
+              "pct_win": 60,
+              "bo_n": 10,
+              "exit_mode": "fixed_2p5r",
+              "stop_atr_mult": 1.5
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1876,
+              "total_return": 0.230191,
+              "cagr": 0.02822,
+              "sharpe": 0.6227,
+              "max_dd": 0.067196
+            }
+          },
+          "BTC_ROC_EXITS_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "roc_d": 20,
+              "exit_mode": "trail",
+              "trail_k": 2.5,
+              "stop_atr_mult": 2.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 1.694815,
+              "cagr": 0.120715,
+              "sharpe": 1.0745,
+              "max_dd": 0.131173
+            }
+          }
+        },
+        "btc_t09_stop_atr_mult": 3.0,
+        "sharpe_basis": "daily returns, annualised sqrt(252), as in gate3c stage2"
+      }
+    },
+    "corrected": {
+      "sharpe": 1.1025,
+      "equity_change_pct": 171.6341,
+      "max_dd_pct_from_series": 19.9859,
+      "trades": 1051,
+      "reported": {
+        "dev_oos_sharpe": 1.1025,
+        "dev_oos_total_return_pct": 171.6341,
+        "dev_oos_max_dd_pct": 19.9859,
+        "dev_oos_trades_by_entry": 1051,
+        "skipped_by_risk_limits": 72,
+        "slots": {
+          "BTC_T09_H4_STOP3": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "channels": [
+                20,
+                40,
+                80,
+                160
+              ],
+              "stop_atr_mult": 3.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 0.348093,
+              "cagr": 0.034935,
+              "sharpe": 0.7584,
+              "max_dd": 0.060059
+            }
+          },
+          "XAU_T09_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "target_symbol": "XAUUSD",
+              "channels": [
+                [
+                  20,
+                  10
+                ]
+              ],
+              "exit_mode": "atr_trail",
+              "stop_atr_mult": 2.0
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1860,
+              "total_return": 0.459582,
+              "cagr": 0.052568,
+              "sharpe": 0.5004,
+              "max_dd": 0.170869
+            }
+          },
+          "NZDJPY_SQZ_H4": {
+            "profile": "exness-standard",
+            "params": {
+              "pct_win": 60,
+              "bo_n": 10,
+              "exit_mode": "fixed_2p5r",
+              "stop_atr_mult": 1.5
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1876,
+              "total_return": 0.170171,
+              "cagr": 0.021334,
+              "sharpe": 0.4835,
+              "max_dd": 0.065946
+            }
+          },
+          "BTC_ROC_EXITS_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "roc_d": 20,
+              "exit_mode": "trail",
+              "trail_k": 2.5,
+              "stop_atr_mult": 2.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 1.694815,
+              "cagr": 0.120715,
+              "sharpe": 1.0745,
+              "max_dd": 0.131173
+            }
+          }
+        },
+        "btc_t09_stop_atr_mult": 3.0,
+        "sharpe_basis": "daily returns, annualised sqrt(252), as in gate3c stage2"
+      }
+    },
+    "corrected_median_live_spread": {
+      "sharpe": 1.1025,
+      "equity_change_pct": 171.6341,
+      "max_dd_pct_from_series": 19.9859,
+      "trades": 1051,
+      "reported": {
+        "dev_oos_sharpe": 1.1025,
+        "dev_oos_total_return_pct": 171.6341,
+        "dev_oos_max_dd_pct": 19.9859,
+        "dev_oos_trades_by_entry": 1051,
+        "skipped_by_risk_limits": 72,
+        "slots": {
+          "BTC_T09_H4_STOP3": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "channels": [
+                20,
+                40,
+                80,
+                160
+              ],
+              "stop_atr_mult": 3.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 0.348093,
+              "cagr": 0.034935,
+              "sharpe": 0.7584,
+              "max_dd": 0.060059
+            }
+          },
+          "XAU_T09_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "target_symbol": "XAUUSD",
+              "channels": [
+                [
+                  20,
+                  10
+                ]
+              ],
+              "exit_mode": "atr_trail",
+              "stop_atr_mult": 2.0
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1860,
+              "total_return": 0.459582,
+              "cagr": 0.052568,
+              "sharpe": 0.5004,
+              "max_dd": 0.170869
+            }
+          },
+          "NZDJPY_SQZ_H4": {
+            "profile": "exness-standard",
+            "params": {
+              "pct_win": 60,
+              "bo_n": 10,
+              "exit_mode": "fixed_2p5r",
+              "stop_atr_mult": 1.5
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 1876,
+              "total_return": 0.170171,
+              "cagr": 0.021334,
+              "sharpe": 0.4835,
+              "max_dd": 0.065946
+            }
+          },
+          "BTC_ROC_EXITS_H4": {
+            "profile": "exness-standard-cent",
+            "params": {
+              "roc_d": 20,
+              "exit_mode": "trail",
+              "trail_k": 2.5,
+              "stop_atr_mult": 2.0,
+              "mode": "long_short"
+            },
+            "standalone_dev_2019_2024": {
+              "n_days": 2192,
+              "total_return": 1.694815,
+              "cagr": 0.120715,
+              "sharpe": 1.0745,
+              "max_dd": 0.131173
+            }
+          }
+        },
+        "btc_t09_stop_atr_mult": 3.0,
+        "sharpe_basis": "daily returns, annualised sqrt(252), as in gate3c stage2"
+      }
+    }
+  }
+}
