@@ -32,11 +32,11 @@ def test_single_slot_book_matches_standalone_loop() -> None:
         book.on_bars([b], record_to_ledger=False)
     assert len(loop.trades) >= 10
     assert len(loop.trades) == len(book.trades)
-    for a, (_, b) in zip(loop.trades, book.trades, strict=True):
-        assert a.entry_ts == b.entry_ts and a.exit_ts == b.exit_ts
-        assert math.isclose(a.net_pnl_usd, b.net_pnl_usd, abs_tol=1e-9)
-    for a, b in zip(loop.equity_curve, book.equity_curve, strict=True):
-        assert math.isclose(a.equity_usd, b.equity_usd, abs_tol=1e-9)
+    for a, (_, t) in zip(loop.trades, book.trades, strict=True):
+        assert a.entry_ts == t.entry_ts and a.exit_ts == t.exit_ts
+        assert math.isclose(a.net_pnl_usd, t.net_pnl_usd, abs_tol=1e-9)
+    for ea, eb in zip(loop.equity_curve, book.equity_curve, strict=True):
+        assert math.isclose(ea.equity_usd, eb.equity_usd, abs_tol=1e-9)
 
 
 def _portfolio_replay(tmp_path: Path) -> EqualWeightPortfolioBook:
