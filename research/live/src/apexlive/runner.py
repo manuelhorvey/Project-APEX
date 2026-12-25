@@ -76,6 +76,7 @@ class ShadowService:
         registry: StrategyRegistry | None = None,
         code_commit_sha: str | None = None,
         feeds: dict[str, DataFeedAdapter] | None = None,
+        enable_portfolio: bool = False,
     ) -> None:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -103,6 +104,21 @@ class ShadowService:
         for cid in selected:
             spec = self.registry.get(cid)
             self._add_runtime(spec)
+
+        self.portfolio = None
+        self.challengers = None
+        if enable_portfolio:
+            from apexlive.challengers import ChallengerLogger
+            from apexlive.portfolio_runtime import PortfolioRuntime
+
+            self.portfolio = PortfolioRuntime(
+                output_dir=self.output_dir,
+                feeds=self.feeds,
+                code_commit_sha=self.code_commit_sha,
+            )
+            self.challengers = ChallengerLogger(
+                self.output_dir, code_commit_sha=self.code_commit_sha
+            )
 
         self._stop_requested = False
 
@@ -307,6 +323,19 @@ class ShadowService:
             except Exception as exc:
                 LOGGER.exception("Poll error for %s: %s", cid, exc)
                 errors[cid] = str(exc)
+
+        if self.portfolio is not None:
+            try:
+                processed["PORTFOLIO_EQW_M6"] = self.portfolio.poll()
+            except Exception as exc:
+                LOGGER.exception("Portfolio poll error: %s", exc)
+                errors["PORTFOLIO_EQW_M6"] = str(exc)
+        if self.challengers is not None:
+            try:
+                self.challengers.maybe_log()
+            except Exception as exc:
+                LOGGER.exception("Challenger logging error: %s", exc)
+                errors["CHALLENGERS_M3_M4"] = str(exc)
 
         summary = evaluate_shadow_dir(
             shadow_dir=self.output_dir,
