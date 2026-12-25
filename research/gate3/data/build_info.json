@@ -1,0 +1,846 @@
+{
+ "histdata": {
+  "AUDCHF": {
+   "files": 29,
+   "bad_files": [],
+   "raw_rows": 6849105,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 428,
+   "duplicate_conflicting": 6,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 17,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 6848660
+  },
+  "AUDNZD": {
+   "files": 30,
+   "bad_files": [],
+   "raw_rows": 6997418,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 472,
+   "duplicate_conflicting": 49,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 10,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 6996936
+  },
+  "AUDCAD": {
+   "files": 30,
+   "bad_files": [],
+   "raw_rows": 6983090,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 466,
+   "duplicate_conflicting": 44,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 16,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 6982608
+  },
+  "AUDJPY": {
+   "files": 35,
+   "bad_files": [],
+   "raw_rows": 8392450,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 531,
+   "duplicate_conflicting": 103,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 757,
+   "bad_tick_rows_dropped": 14295,
+   "bad_tick_examples": [
+    "2005-05-01 21:00:00+00:00",
+    "2005-05-01 21:01:00+00:00",
+    "2005-05-01 21:02:00+00:00",
+    "2005-05-01 21:03:00+00:00",
+    "2005-05-01 21:04:00+00:00",
+    "2005-05-01 21:05:00+00:00",
+    "2005-05-01 21:06:00+00:00",
+    "2005-05-01 21:09:00+00:00",
+    "2005-05-01 21:11:00+00:00",
+    "2005-05-01 21:12:00+00:00",
+    "2005-05-01 21:13:00+00:00",
+    "2005-05-01 21:14:00+00:00"
+   ],
+   "m1_rows": 8376867
+  },
+  "BRENT": {
+   "files": 27,
+   "bad_files": [],
+   "raw_rows": 4852190,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 448,
+   "duplicate_conflicting": 32,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 4,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 4851738
+  },
+  "CADCHF": {
+   "files": 29,
+   "bad_files": [],
+   "raw_rows": 6801543,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 421,
+   "duplicate_conflicting": 2,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 21,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 6801101
+  },
+  "AUDUSD": {
+   "files": 37,
+   "bad_files": [],
+   "raw_rows": 8403731,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 432,
+   "duplicate_conflicting": 12,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 810,
+   "bad_tick_rows_dropped": 5,
+   "bad_tick_examples": [
+    "2000-08-06 21:24:00+00:00",
+    "2000-08-06 21:29:00+00:00",
+    "2000-08-06 21:31:00+00:00",
+    "2004-11-24 15:05:00+00:00",
+    "2005-11-21 20:12:00+00:00"
+   ],
+   "m1_rows": 8402484
+  },
+  "CADJPY": {
+   "files": 30,
+   "bad_files": [],
+   "raw_rows": 7205064,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 476,
+   "duplicate_conflicting": 49,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 23,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 7204565
+  },
+  "CHFJPY": {
+   "files": 35,
+   "bad_files": [],
+   "raw_rows": 8734924,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 882,
+   "duplicate_conflicting": 431,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 742,
+   "bad_tick_rows_dropped": 4,
+   "bad_tick_examples": [
+    "2003-02-25 16:45:00+00:00",
+    "2003-06-03 08:55:00+00:00",
+    "2004-06-15 00:28:00+00:00",
+    "2015-01-15 10:17:00+00:00"
+   ],
+   "m1_rows": 8733296
+  },
+  "EURCAD": {
+   "files": 30,
+   "bad_files": [],
+   "raw_rows": 7212368,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 508,
+   "duplicate_conflicting": 81,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 29,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 7211831
+  },
+  "EURAUD": {
+   "files": 35,
+   "bad_files": [],
+   "raw_rows": 8794093,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 476,
+   "duplicate_conflicting": 54,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 764,
+   "bad_tick_rows_dropped": 1,
+   "bad_tick_examples": [
+    "2004-07-27 00:25:00+00:00"
+   ],
+   "m1_rows": 8792852
+  },
+  "EURCHF": {
+   "files": 35,
+   "bad_files": [],
+   "raw_rows": 8248076,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 428,
+   "duplicate_conflicting": 8,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 1250,
+   "bad_tick_rows_dropped": 1,
+   "bad_tick_examples": [
+    "2004-03-26 21:21:00+00:00"
+   ],
+   "m1_rows": 8246397
+  },
+  "EURGBP": {
+   "files": 35,
+   "bad_files": [],
+   "raw_rows": 8324058,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 430,
+   "duplicate_conflicting": 10,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 1266,
+   "bad_tick_rows_dropped": 2,
+   "bad_tick_examples": [
+    "2004-03-26 21:23:00+00:00",
+    "2004-09-01 21:01:00+00:00"
+   ],
+   "m1_rows": 8322360
+  },
+  "EURNZD": {
+   "files": 29,
+   "bad_files": [],
+   "raw_rows": 6847494,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 646,
+   "duplicate_conflicting": 207,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 16,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 6846832
+  },
+  "EURJPY": {
+   "files": 35,
+   "bad_files": [],
+   "raw_rows": 8890523,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 675,
+   "duplicate_conflicting": 227,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 1199,
+   "bad_tick_rows_dropped": 5,
+   "bad_tick_examples": [
+    "2004-05-20 16:00:00+00:00",
+    "2004-08-13 10:01:00+00:00",
+    "2004-08-13 10:02:00+00:00",
+    "2004-08-17 13:04:00+00:00",
+    "2004-09-13 08:25:00+00:00"
+   ],
+   "m1_rows": 8888644
+  },
+  "EURUSD": {
+   "files": 37,
+   "bad_files": [],
+   "raw_rows": 9044440,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 370,
+   "duplicate_conflicting": 10,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 1,
+   "weekend_window_rows_dropped": 770,
+   "bad_tick_rows_dropped": 1,
+   "bad_tick_examples": [
+    "2001-06-08 03:32:00+00:00"
+   ],
+   "m1_rows": 9043298
+  },
+  "GBPAUD": {
+   "files": 30,
+   "bad_files": [],
+   "raw_rows": 7016627,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 488,
+   "duplicate_conflicting": 64,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 19,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 7016120
+  },
+  "GBPCAD": {
+   "files": 30,
+   "bad_files": [],
+   "raw_rows": 6979077,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 540,
+   "duplicate_conflicting": 113,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 29,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 6978508
+  },
+  "GBPCHF": {
+   "files": 35,
+   "bad_files": [],
+   "raw_rows": 8776384,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 466,
+   "duplicate_conflicting": 45,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 744,
+   "bad_tick_rows_dropped": 3,
+   "bad_tick_examples": [
+    "2004-03-26 21:28:00+00:00",
+    "2007-08-06 12:05:00+00:00",
+    "2007-08-06 12:06:00+00:00"
+   ],
+   "m1_rows": 8775171
+  },
+  "GBPJPY": {
+   "files": 35,
+   "bad_files": [],
+   "raw_rows": 8879342,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 743,
+   "duplicate_conflicting": 305,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 742,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 8877857
+  },
+  "GBPNZD": {
+   "files": 29,
+   "bad_files": [],
+   "raw_rows": 6819269,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 488,
+   "duplicate_conflicting": 67,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 5,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 6818776
+  },
+  "GBPUSD": {
+   "files": 37,
+   "bad_files": [],
+   "raw_rows": 8929168,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 442,
+   "duplicate_conflicting": 20,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 746,
+   "bad_tick_rows_dropped": 1,
+   "bad_tick_examples": [
+    "2000-11-24 14:57:00+00:00"
+   ],
+   "m1_rows": 8927979
+  },
+  "NZDCAD": {
+   "files": 29,
+   "bad_files": [],
+   "raw_rows": 6770397,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 444,
+   "duplicate_conflicting": 22,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 7,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 6769946
+  },
+  "NZDCHF": {
+   "files": 29,
+   "bad_files": [],
+   "raw_rows": 6802928,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 422,
+   "duplicate_conflicting": 2,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 10,
+   "bad_tick_rows_dropped": 1,
+   "bad_tick_examples": [
+    "2008-12-23 10:35:00+00:00"
+   ],
+   "m1_rows": 6802495
+  },
+  "NZDJPY": {
+   "files": 31,
+   "bad_files": [],
+   "raw_rows": 7348978,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 526,
+   "duplicate_conflicting": 85,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 13,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 7348439
+  },
+  "NZDUSD": {
+   "files": 32,
+   "bad_files": [],
+   "raw_rows": 7301877,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 444,
+   "duplicate_conflicting": 22,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 23,
+   "bad_tick_rows_dropped": 1,
+   "bad_tick_examples": [
+    "2008-12-23 10:35:00+00:00"
+   ],
+   "m1_rows": 7301409
+  },
+  "USDCAD": {
+   "files": 37,
+   "bad_files": [],
+   "raw_rows": 8116246,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 447,
+   "duplicate_conflicting": 27,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 630,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 8115169
+  },
+  "WTI": {
+   "files": 20,
+   "bad_files": [],
+   "raw_rows": 4341639,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 328,
+   "duplicate_conflicting": 43,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 4,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 4341307
+  },
+  "USDCHF": {
+   "files": 37,
+   "bad_files": [],
+   "raw_rows": 9021968,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 429,
+   "duplicate_conflicting": 10,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 751,
+   "bad_tick_rows_dropped": 3,
+   "bad_tick_examples": [
+    "2004-03-30 14:59:00+00:00",
+    "2004-05-17 15:37:00+00:00",
+    "2005-01-11 12:49:00+00:00"
+   ],
+   "m1_rows": 9020785
+  },
+  "USDJPY": {
+   "files": 37,
+   "bad_files": [],
+   "raw_rows": 9007141,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 539,
+   "duplicate_conflicting": 108,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 764,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 9005838
+  },
+  "XAGUSD": {
+   "files": 28,
+   "bad_files": [],
+   "raw_rows": 5910078,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 739,
+   "duplicate_conflicting": 312,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 6,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 5909333
+  },
+  "XAUUSD": {
+   "files": 28,
+   "bad_files": [],
+   "raw_rows": 6192226,
+   "unparsable_ts": 0,
+   "duplicate_source_ts": 2456,
+   "duplicate_conflicting": 1877,
+   "dst_unresolved_dropped": 0,
+   "duplicate_utc_ts": 0,
+   "nonpositive_rows_dropped": 0,
+   "weekend_window_rows_dropped": 10,
+   "bad_tick_rows_dropped": 0,
+   "bad_tick_examples": [],
+   "m1_rows": 6189760
+  }
+ },
+ "binance": {
+  "M15": {
+   "rows": 327454,
+   "duplicates_removed": 0
+  },
+  "H1": {
+   "rows": 81877,
+   "duplicates_removed": 0
+  },
+  "D1": {
+   "rows": 3417,
+   "duplicates_removed": 0
+  }
+ },
+ "yahoo": {
+  "AUDCAD": {
+   "rows": 6006,
+   "yahoo_symbol": "AUDCAD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "AUDCHF": {
+   "rows": 5977,
+   "yahoo_symbol": "AUDCHF=X",
+   "exchange_tz": "Europe/London"
+  },
+  "AUDJPY": {
+   "rows": 6005,
+   "yahoo_symbol": "AUDJPY=X",
+   "exchange_tz": "Europe/London"
+  },
+  "AUDNZD": {
+   "rows": 6005,
+   "yahoo_symbol": "AUDNZD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "AUDUSD": {
+   "rows": 5362,
+   "yahoo_symbol": "AUDUSD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "BRENT": {
+   "rows": 4832,
+   "yahoo_symbol": "BZ=F",
+   "exchange_tz": "America/New_York"
+  },
+  "BTCUSD": {
+   "rows": 4483,
+   "yahoo_symbol": "BTC-USD",
+   "exchange_tz": "UTC"
+  },
+  "CADCHF": {
+   "rows": 6002,
+   "yahoo_symbol": "CADCHF=X",
+   "exchange_tz": "Europe/London"
+  },
+  "CADJPY": {
+   "rows": 5815,
+   "yahoo_symbol": "CADJPY=X",
+   "exchange_tz": "Europe/London"
+  },
+  "CHFJPY": {
+   "rows": 6004,
+   "yahoo_symbol": "CHFJPY=X",
+   "exchange_tz": "Europe/London"
+  },
+  "EURAUD": {
+   "rows": 6003,
+   "yahoo_symbol": "EURAUD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "EURCAD": {
+   "rows": 5989,
+   "yahoo_symbol": "EURCAD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "EURCHF": {
+   "rows": 6209,
+   "yahoo_symbol": "EURCHF=X",
+   "exchange_tz": "Europe/London"
+  },
+  "EURGBP": {
+   "rows": 7286,
+   "yahoo_symbol": "EURGBP=X",
+   "exchange_tz": "Europe/London"
+  },
+  "EURJPY": {
+   "rows": 6211,
+   "yahoo_symbol": "EURJPY=X",
+   "exchange_tz": "Europe/London"
+  },
+  "EURNZD": {
+   "rows": 6003,
+   "yahoo_symbol": "EURNZD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "EURUSD": {
+   "rows": 5986,
+   "yahoo_symbol": "EURUSD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "GBPAUD": {
+   "rows": 6132,
+   "yahoo_symbol": "GBPAUD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "GBPCAD": {
+   "rows": 6003,
+   "yahoo_symbol": "GBPCAD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "GBPCHF": {
+   "rows": 6044,
+   "yahoo_symbol": "GBPCHF=X",
+   "exchange_tz": "Europe/London"
+  },
+  "GBPJPY": {
+   "rows": 6002,
+   "yahoo_symbol": "GBPJPY=X",
+   "exchange_tz": "Europe/London"
+  },
+  "GBPNZD": {
+   "rows": 6131,
+   "yahoo_symbol": "GBPNZD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "GBPUSD": {
+   "rows": 5998,
+   "yahoo_symbol": "GBPUSD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "NATGAS": {
+   "rows": 6611,
+   "yahoo_symbol": "NG=F",
+   "exchange_tz": "America/New_York"
+  },
+  "NZDCAD": {
+   "rows": 6002,
+   "yahoo_symbol": "NZDCAD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "NZDCHF": {
+   "rows": 5975,
+   "yahoo_symbol": "NZDCHF=X",
+   "exchange_tz": "Europe/London"
+  },
+  "NZDJPY": {
+   "rows": 6002,
+   "yahoo_symbol": "NZDJPY=X",
+   "exchange_tz": "Europe/London"
+  },
+  "NZDUSD": {
+   "rows": 5987,
+   "yahoo_symbol": "NZDUSD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "USDCAD": {
+   "rows": 6054,
+   "yahoo_symbol": "USDCAD=X",
+   "exchange_tz": "Europe/London"
+  },
+  "USDCHF": {
+   "rows": 6052,
+   "yahoo_symbol": "USDCHF=X",
+   "exchange_tz": "Europe/London"
+  },
+  "USDJPY": {
+   "rows": 7820,
+   "yahoo_symbol": "USDJPY=X",
+   "exchange_tz": "Europe/London"
+  },
+  "WTI": {
+   "rows": 6614,
+   "yahoo_symbol": "CL=F",
+   "exchange_tz": "America/New_York"
+  },
+  "XAGUSD": {
+   "rows": 6607,
+   "yahoo_symbol": "SI=F",
+   "exchange_tz": "America/New_York"
+  },
+  "XAUUSD": {
+   "rows": 6606,
+   "yahoo_symbol": "GC=F",
+   "exchange_tz": "America/New_York"
+  }
+ },
+ "macro": {
+  "EIA_BRENT_SPOT": {
+   "rows": 9157,
+   "start": "1987-05-20",
+   "end": "2026-12-22"
+  },
+  "EIA_HENRYHUB_SPOT": {
+   "rows": 5756,
+   "start": "1997-01-07",
+   "end": "2026-12-22"
+  },
+  "EIA_WTI_FUT_C1": {
+   "rows": 10183,
+   "start": "1983-04-04",
+   "end": "2024-04-05"
+  },
+  "EIA_WTI_FUT_C2": {
+   "rows": 9594,
+   "start": "1985-01-02",
+   "end": "2024-04-05"
+  },
+  "EIA_WTI_FUT_C3": {
+   "rows": 10219,
+   "start": "1983-03-30",
+   "end": "2024-04-05"
+  },
+  "EIA_WTI_FUT_C4": {
+   "rows": 9551,
+   "start": "1985-01-02",
+   "end": "2024-04-05"
+  },
+  "EIA_WTI_SPOT": {
+   "rows": 9571,
+   "start": "1986-01-02",
+   "end": "2026-12-22"
+  },
+  "FRED_BRENT_SPOT": {
+   "rows": 9157,
+   "start": "1987-05-20",
+   "end": "2026-12-22"
+  },
+  "FRED_WTI_SPOT": {
+   "rows": 9571,
+   "start": "1986-01-02",
+   "end": "2026-12-22"
+  },
+  "RATE_AUD_3M": {
+   "rows": 707,
+   "start": "1968-01-01",
+   "end": "2026-11-01"
+  },
+  "RATE_CAD_3M": {
+   "rows": 851,
+   "start": "1956-01-01",
+   "end": "2026-11-01"
+  },
+  "RATE_CHF_3M": {
+   "rows": 329,
+   "start": "1999-07-01",
+   "end": "2026-11-01"
+  },
+  "RATE_EUR_3M": {
+   "rows": 385,
+   "start": "1994-01-01",
+   "end": "2026-01-01"
+  },
+  "RATE_EUR_EONIA": {
+   "rows": 5888,
+   "start": "1999-01-04",
+   "end": "2021-12-29"
+  },
+  "RATE_EUR_ESTR": {
+   "rows": 1853,
+   "start": "2019-10-01",
+   "end": "2026-12-23"
+  },
+  "RATE_GBP_3M": {
+   "rows": 829,
+   "start": "1957-01-01",
+   "end": "2026-01-01"
+  },
+  "RATE_GBP_SONIA": {
+   "rows": 7575,
+   "start": "1997-01-02",
+   "end": "2026-12-22"
+  },
+  "RATE_JPY_3M": {
+   "rows": 296,
+   "start": "2002-04-01",
+   "end": "2026-11-01"
+  },
+  "RATE_NZD_3M": {
+   "rows": 636,
+   "start": "1973-12-01",
+   "end": "2026-11-01"
+  },
+  "RATE_USD_3M": {
+   "rows": 749,
+   "start": "1964-06-01",
+   "end": "2026-11-01"
+  },
+  "RATE_USD_EFFR": {
+   "rows": 6647,
+   "start": "2000-07-03",
+   "end": "2026-12-23"
+  },
+  "RATE_USD_TB3M": {
+   "rows": 18234,
+   "start": "1954-01-04",
+   "end": "2026-12-22"
+  },
+  "WTI_CURVE_EIA": {
+   "rows": 9492,
+   "start": "1985-01-02",
+   "end": "2024-04-05"
+  },
+  "CARRY_3M_DIFF": {
+   "rows": 12888,
+   "pairs": 28,
+   "start": "1957-01-01",
+   "end": "2026-11-01"
+  }
+ }
+}

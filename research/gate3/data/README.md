@@ -1,0 +1,84 @@
+# Project APEX Gate 3 free historical data set
+
+Free historical prices for Gate 3 backtests, stored as Parquet. Nothing here was purchased.
+The backtest harness (`../harness`, package `apexbt`) finds series through `manifest.json` in this folder.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `manifest.json` | Index read by `apexbt.data.load_manifest`. `files` = canonical series only (one entry per symbol × timeframe, paths relative to this folder). `alternates`, `spread_sidecars` and `reference_series` are separate lists the loader ignores, so they cannot override a canonical entry. |
+| `inventory.json` | Validation record for every Parquet file (schema, timezone, rows, start/end, duplicates, ordering, price sanity). |
+| `QUALITY.md` | Quality summary: coverage, gaps, spikes, duplicates, timezone/DST, WTI gap, spreads, limitations. |
+| `quality_report.json`, `build_info.json` | Outputs of the previous run's quality checks and build. |
+| `parquet/histdata/<SYM>/<SYM>_<TF>.parquet` | 28 FX pairs, XAUUSD, XAGUSD, BRENT, WTI at M1, M15, H1, H4, D1. HistData bid prices. |
+| `parquet/binance/BTCUSD/BTCUSD_<TF>.parquet` | BTCUSD (Binance BTCUSDT spot) at M15, H1, H4, D1. |
+| `parquet/yahoo/<SYM>/<SYM>_D1.parquet` | Yahoo daily, second source. Alternate, except NATGAS (Yahoo NG=F), which is canonical because it is the only source. |
+| `parquet/yahoo_intraday/<SYM>/<SYM>_FUT_<TF>.parquet` | Yahoo CL=F / BZ=F hourly and 4-hourly, 2024-08 to 2026-12. Alternate; covers most of the HistData WTI gap. |
+| `parquet/spreads/<SYM>/<SYM>_<TF>_spread.parquet` | Tick-derived bid/ask spread statistics per M15, H1, D1 bar, from 2015. |
+| `parquet/macro/*.parquet` | EIA oil and gas spot, EIA WTI futures C1-C4 and curve, FRED mirrors, 3M rates per currency, `CARRY_3M_DIFF`. |
+| `raw/` | Original downloads (HistData zips, Binance zips, Yahoo JSON, EIA/FRED files, monthly spread reductions). |
+| `scripts/` | Build scripts. `scripts/scratch/` holds the exploratory `_probe*.sh` scripts. |
+
+Columns: price files have `ts` (bar open, tz-aware UTC), `open`, `high`, `low`, `close`; M1 and Binance files also have `volume` (NaN for HistData); resampled files have `n_m1` (or `n_h1`); HistData D1 has `trading_date`. No price file has a `spread` column.
+
+## Using it from the harness
+
+```bash
+cd ../harness
+uv run python -c "
+from apexbt.data import load_universe, resolve_parquet_path
+print(resolve_parquet_path('EURUSD', 'H1'))
+data = load_universe(['EURUSD', 'USDJPY', 'XAUUSD'], 'D1')
+print({k: len(v) for k, v in data.items()})
+"
+```
+
+Timeframes: `M1`, `M15`, `H1`, `H4`, `D1`. `CARRY_3M_DIFF` is listed under timeframe `D1` so the path resolves, but it is a monthly table, not OHLC; read it with `pandas.read_parquet`.
+
+## Rebuilding
+
+Run from this folder. The virtualenv `.venv` already has the dependencies (pandas, pyarrow, requests, xlrd). Downloads skip files that already exist.
+
+```bash
+cd research/gate3/data   # from the repository root
+
+# 1. Download raw data (free sources)
+.venv/bin/python scripts/fetch_histdata.py --start 2000 --workers 6      # -> raw/histdata/
+.venv/bin/python scripts/fetch_binance.py                                 # -> raw/binance/
+.venv/bin/python scripts/fetch_yahoo_daily.py                             # -> raw/yahoo/
+.venv/bin/python scripts/fetch_macro.py                                   # -> raw/macro/
+.venv/bin/python scripts/fetch_histdata_ticks_spreads.py --start 2015-01 --end 2026-11 --workers 6   # -> raw/spreads/ (slow)
+# Yahoo CL=F / BZ=F hourly JSON (raw/yahoo_intraday/) was downloaded by hand; see scripts/scratch/_probe9.sh
+
+# 2. Build Parquet
+.venv/bin/python scripts/build_dataset.py            # -> parquet/{histdata,binance,yahoo,macro}, build_info.json
+.venv/bin/python scripts/build_supplemental.py       # -> parquet/yahoo_intraday/, parquet/spreads/
+
+# 3. Quality checks
+.venv/bin/python scripts/quality_checks.py           # -> quality_report.json
+
+# 4. Index and docs
+.venv/bin/python scripts/build_manifest.py           # -> manifest.json, inventory.json
+.venv/bin/python scripts/build_quality_md.py         # -> QUALITY.md
+```
+
+## Disk usage
+
+Measured 25 Dec 2026, about 10:57 GMT. Sizes grow slightly while the background spread download continues.
+
+| Path | Size |
+|---|---|
+| Whole folder | 6.0 GB |
+| `parquet/` | 3.6 GB |
+| `parquet/histdata/` | 3.5 GB, of which the 32 M1 files are 3.1 GB and M15+H1+H4+D1 together are 379 MB |
+| `parquet/spreads/` | 53 MB (snapshot) |
+| `parquet/binance/` | 15 MB |
+| `parquet/yahoo/` | 6.2 MB |
+| `parquet/macro/` | 1.9 MB |
+| `parquet/yahoo_intraday/` | 0.8 MB |
+| `raw/` | 2.2 GB (HistData zips 2.1 GB) |
+| `.venv/` | 309 MB |
+
+
+The M1 files are the bulk of the Parquet data. The harness and the Gate 3 candidates use M15, H1, H4 and D1; M1 is kept because it is the source the other HistData timeframes are resampled from and may be useful for finer execution checks. `raw/` can be regenerated by the download scripts but is needed to rebuild without downloading again.

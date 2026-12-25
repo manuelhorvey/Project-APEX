@@ -40,7 +40,11 @@ htmlcov/
 
 # ---- Data and datasets ----
 # Market data and derived datasets are not stored in Git. Record sources instead.
+# The Gate 3 data pipeline (scripts, manifest, quality report) is tracked; its data is not.
 data/
+!research/gate3/data/
+research/gate3/data/parquet/
+research/gate3/data/raw/
 datasets/
 research/datasets/*
 !research/datasets/README.md

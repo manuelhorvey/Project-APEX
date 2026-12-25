@@ -48,6 +48,12 @@ ignore = []
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]  # asserts are the point of tests
 
+# Gate 3 research scripts are kept as run (formatting only); style-only rules are not enforced on them.
+"research/gate3/data/scripts/**" = [
+    "ANN001", "ANN201", "B007", "B905", "E401", "E402", "E501", "E741", "I001",
+    "PTH", "RUF015", "RUF046", "SIM115",
+]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
