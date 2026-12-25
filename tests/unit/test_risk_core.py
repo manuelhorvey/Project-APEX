@@ -405,12 +405,16 @@ def test_independent_risk_authority_approve_resize_veto_and_signatures(
     pstate = PortfolioState(timestamp=NOW, equity_usd=500.0, peak_equity_usd=500.0)
 
     # 1. Clean approval (requested 2.0 lots <= budget 2.50 lots)
-    d_ok = auth.evaluate(_make_intent(lots=2.0), pstate)
+    intent_ok = _make_intent(lots=2.0)
+    d_ok = auth.evaluate(intent_ok, pstate)
     assert d_ok.is_approved is True
     assert d_ok.approved_lots == 2.0
     assert d_ok.reasons == (RiskReasonCode.APPROVED.value,)
     assert verify_decision_signature(
-        d_ok, authority_id=auth.authority_id, signing_key=signing_key
+        d_ok,
+        intent=intent_ok,
+        authority_id=auth.authority_id,
+        signing_key=signing_key,
     )
 
     # 2. Resize down (requested 5.0 lots -> budget allows 2.50 lots)

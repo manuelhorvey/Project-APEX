@@ -25,6 +25,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import math
+import secrets
 import time
 import uuid
 import warnings
@@ -73,11 +74,17 @@ from apex.risk.state import FileRiskStateStore, RiskStateCorruptionError
 
 __all__ = [
     "IndependentRiskAuthority",
+    "generate_signing_key",
     "sign_decision",
     "verify_decision_signature",
 ]
 
 _LOGGER = get_logger("apex.risk.authority")
+
+
+def generate_signing_key() -> bytes:
+    """Return a cryptographically random 32-byte HMAC key."""
+    return secrets.token_bytes(32)
 
 
 def sign_decision(
@@ -90,13 +97,26 @@ def sign_decision(
     reasons: tuple[str, ...],
     authority_id: str,
     signing_key: bytes,
+    intent: OrderIntent,
 ) -> str:
-    """Compute an HMAC-SHA256 signature binding a `RiskDecision` to this authority."""
+    """Compute an HMAC-SHA256 signature binding a decision to its order intent.
+
+    The canonical payload includes `strategy_id`, `symbol`, `side`, `order_type`,
+    and requested `lots` so post-approval tampering of those fields fails closed.
+    """
+    if not signing_key:
+        msg = "Risk decision signing_key must be non-empty"
+        raise ValueError(msg)
     payload = "|".join(
         [
             authority_id,
             decision_id,
             intent_id,
+            intent.strategy_id,
+            intent.symbol,
+            intent.side.value,
+            intent.order_type.value,
+            f"{intent.lots:.8f}",
             verdict.value,
             decided_at.astimezone(UTC).isoformat(),
             f"{approved_lots:.8f}",
@@ -109,10 +129,13 @@ def sign_decision(
 def verify_decision_signature(
     decision: RiskDecision,
     *,
+    intent: OrderIntent,
     authority_id: str,
     signing_key: bytes,
 ) -> bool:
-    """Verify that `decision.authority_signature` was produced by `authority_id`."""
+    """Verify that `decision.authority_signature` binds `intent` to this authority."""
+    if decision.intent_id != intent.intent_id:
+        return False
     expected = sign_decision(
         decision_id=decision.decision_id,
         intent_id=decision.intent_id,
@@ -122,6 +145,7 @@ def verify_decision_signature(
         reasons=decision.reasons,
         authority_id=authority_id,
         signing_key=signing_key,
+        intent=intent,
     )
     return hmac.compare_digest(decision.authority_signature, expected)
 
@@ -169,10 +193,11 @@ class IndependentRiskAuthority(RiskAuthority):
         self._clock = clock if clock is not None else lambda: datetime.now(UTC)
         self._enforce_wall_clock = enforce_wall_clock
         self._authority_id = authority_id
+        if signing_key is not None and not signing_key:
+            msg = "IndependentRiskAuthority signing_key must be non-empty"
+            raise ValueError(msg)
         self._signing_key = (
-            signing_key
-            if signing_key is not None
-            else hashlib.sha256(authority_id.encode("utf-8")).digest()
+            signing_key if signing_key is not None else generate_signing_key()
         )
         self._lock = RLock()
 
@@ -203,6 +228,11 @@ class IndependentRiskAuthority(RiskAuthority):
     def authority_id(self) -> str:
         """Return the identifier of this risk authority instance."""
         return self._authority_id
+
+    @property
+    def signing_key(self) -> bytes:
+        """Return the HMAC signing key shared with the OMS verifier."""
+        return self._signing_key
 
     @property
     def metrics(self) -> MetricsRegistry:
@@ -301,6 +331,7 @@ class IndependentRiskAuthority(RiskAuthority):
             reasons=reason_strings,
             authority_id=self._authority_id,
             signing_key=self._signing_key,
+            intent=intent,
         )
         decision = RiskDecision(
             decision_id=decision_id,

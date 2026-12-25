@@ -13,8 +13,10 @@ from apex.execution.interfaces import (
 from apex.execution.live_adapter import Mt5LiveBrokerAdapter, ReadOnlyMt5Bridge
 from apex.execution.oms import (
     DefaultOrderManagementSystem,
+    FlattenReport,
     OmsLifecycleState,
     TrackedOrder,
+    flatten_persisted_oms_positions,
     generate_client_order_id,
 )
 from apex.execution.store import (
@@ -36,6 +38,7 @@ __all__ = [
     "DefaultOrderManagementSystem",
     "ExecutionInterlock",
     "ExecutionMode",
+    "FlattenReport",
     "InMemoryOmsStateStore",
     "JsonOmsStateStore",
     "LiveBrokerAdapter",
@@ -50,6 +53,7 @@ __all__ = [
     "TrackedOrder",
     "build_audit_event",
     "compute_risk_decision_signature",
+    "flatten_persisted_oms_positions",
     "generate_client_order_id",
     "sign_risk_decision",
     "verify_audit_chain",

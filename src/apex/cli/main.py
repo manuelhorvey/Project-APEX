@@ -19,8 +19,12 @@ from typing import Any
 
 from apex import __version__
 from apex.config import ApexSettings, load_config_file
-from apex.domain import ConfigError, GovernanceError
-from apex.execution import ExecutionInterlock
+from apex.domain import ApexError, ConfigError, ExecutionInterlockError, GovernanceError
+from apex.execution import (
+    ExecutionInterlock,
+    ExecutionMode,
+    flatten_persisted_oms_positions,
+)
 from apex.governance import LifecycleStatus
 from apex.governance.audit import HashChainedAuditTrail
 from apex.governance.registry import FileModelRegistry, TransitionRequest
@@ -37,7 +41,7 @@ from apex.monitoring.controls import (
     FileRiskControl,
     ShadowKillSwitchAdapter,
 )
-from apex.monitoring.ledger import verify_ledger_file
+from apex.monitoring.ledger import HashChainedLedgerStore, verify_ledger_file
 from apex.monitoring.supervisor import FeedLivenessCheck, HeartbeatCheck
 from apex.observability import configure_logging, get_logger
 from apex.risk import KillSwitch
@@ -152,7 +156,14 @@ def build_parser() -> argparse.ArgumentParser:
     _shadow_dir_arg(ks)
     ks.add_argument("--reason", default="")
     ks.add_argument("--actor", default="cli")
-    ks.add_argument("--flatten", action="store_true")
+    ks.add_argument(
+        "--flatten",
+        action="store_true",
+        help=(
+            "Flatten recorded simulated/paper positions after engaging the halt. "
+            "Live broker execution remains hard-locked."
+        ),
+    )
 
     susp = sub.add_parser("suspend", help="Suspend new entries for one strategy.")
     susp.add_argument("strategy_id")
@@ -315,8 +326,62 @@ def _cmd_backup(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _flatten_shadow_positions(
+    shadow_dir: Path, *, reason: str, actor: str
+) -> dict[str, Any]:
+    """Flatten persisted simulated positions; refuse any live-broker path."""
+    settings = ApexSettings()
+    interlock = ExecutionInterlock(settings.execution_safety)
+    live_unlocked = interlock.mode is ExecutionMode.LIVE_BROKER
+    if live_unlocked or settings.execution_safety.live_broker_enabled:
+        msg = (
+            "kill-switch --flatten refused: live broker execution is not available "
+            "for flattening while ExecutionInterlock is unlocked or "
+            "live_broker_enabled is True. Wave 2 flattens simulated positions only."
+        )
+        raise ExecutionInterlockError(msg)
+
+    report = flatten_persisted_oms_positions(
+        shadow_dir / "oms_state.json",
+        reason=reason,
+        actor=actor,
+    )
+    portfolio_ledger = shadow_dir / "ledgers" / "PORTFOLIO.jsonl"
+    ledger_written = False
+    if portfolio_ledger.exists():
+        HashChainedLedgerStore(portfolio_ledger).append_record(
+            "kill_switch_flatten",
+            {
+                "reason": reason,
+                "actor": actor,
+                "positions_flattened": len(report.positions_flattened),
+                "position_ids": [p.position_id for p in report.positions_flattened],
+                "execution_mode": str(interlock.mode),
+                "live_broker_unlocked": False,
+                "timestamp_utc": datetime.now(UTC).isoformat(),
+            },
+        )
+        ledger_written = True
+    return {
+        "requested": True,
+        "execution_mode": str(interlock.mode),
+        "live_broker_unlocked": False,
+        "live_broker_report": (
+            "Live broker execution is hard-locked; flattened simulated/paper "
+            "positions recorded in OMS state."
+        ),
+        "positions_flattened": len(report.positions_flattened),
+        "position_ids": [p.position_id for p in report.positions_flattened],
+        "remaining_positions": report.remaining_positions,
+        "oms_state_path": report.oms_state_path,
+        "oms_audit_written": report.audit_event_written,
+        "portfolio_ledger_written": ledger_written,
+    }
+
+
 def _cmd_kill(args: argparse.Namespace) -> int:
-    adapter = ShadowKillSwitchAdapter(_resolve_shadow_dir(args))
+    shadow_dir = _resolve_shadow_dir(args)
+    adapter = ShadowKillSwitchAdapter(shadow_dir)
     ks: KillSwitch = adapter
     if args.action == "status":
         st = ks.status()
@@ -329,21 +394,27 @@ def _cmd_kill(args: argparse.Namespace) -> int:
             }
         )
         return EXIT_OK
+    flatten_report: dict[str, Any] | None = None
     if args.action == "engage":
         st = adapter.halt_all(args.reason, actor=args.actor, flatten=args.flatten)
+        if args.flatten:
+            flatten_report = _flatten_shadow_positions(
+                shadow_dir, reason=args.reason, actor=args.actor
+            )
     else:
         st = adapter.release(args.reason, actor=args.actor)
-    _print(
-        {
-            "kill_switch": {
-                "global_halted": st.global_halted,
-                "reason": st.reason,
-                "updated_at": st.updated_at.isoformat(),
-                "suspended_strategies": sorted(st.suspended_strategies),
-            },
-            "ledgers_recorded": adapter.last_ledgers_recorded,
-        }
-    )
+    payload: dict[str, Any] = {
+        "kill_switch": {
+            "global_halted": st.global_halted,
+            "reason": st.reason,
+            "updated_at": st.updated_at.isoformat(),
+            "suspended_strategies": sorted(st.suspended_strategies),
+        },
+        "ledgers_recorded": adapter.last_ledgers_recorded,
+    }
+    if flatten_report is not None:
+        payload["flatten"] = flatten_report
+    _print(payload)
     return EXIT_OK
 
 
@@ -549,7 +620,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ConfigError as exc:
         logger.error("%s", exc)
         return EXIT_USAGE_OR_CONFIG
-    except (GovernanceError, ControlStateError, AnchorError) as exc:
+    except (
+        GovernanceError,
+        ControlStateError,
+        AnchorError,
+        ApexError,
+        ExecutionInterlockError,
+    ) as exc:
         logger.error("%s: %s", type(exc).__name__, exc)
         return EXIT_CHECK_FAILED
 

@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from enum import StrEnum
+from pathlib import Path
 from types import MappingProxyType
 
 from apex.domain import (
@@ -31,9 +32,11 @@ from apex.execution.interfaces import BrokerAdapter
 from apex.execution.store import (
     GENESIS_HASH,
     InMemoryOmsStateStore,
+    JsonOmsStateStore,
     OmsSnapshot,
     OmsStateStore,
     build_audit_event,
+    verify_audit_chain,
 )
 from apex.execution.verification import RiskDecisionVerifier
 from apex.observability import (
@@ -44,8 +47,10 @@ from apex.observability import (
 
 __all__ = [
     "DefaultOrderManagementSystem",
+    "FlattenReport",
     "OmsLifecycleState",
     "TrackedOrder",
+    "flatten_persisted_oms_positions",
     "generate_client_order_id",
 ]
 
@@ -125,6 +130,16 @@ class TrackedOrder:
             return None
         weighted = sum(f.fill_price * f.lots for f in self.fills)
         return weighted / total_lots
+
+
+@dataclass(frozen=True, slots=True)
+class FlattenReport:
+    """Outcome of flattening persisted simulated OMS positions."""
+
+    positions_flattened: tuple[Position, ...]
+    oms_state_path: str
+    audit_event_written: bool
+    remaining_positions: int
 
 
 def generate_client_order_id(intent: OrderIntent) -> str:
@@ -395,6 +410,30 @@ class DefaultOrderManagementSystem:
         """Return all currently open local positions."""
         return tuple(self._positions.values())
 
+    def flatten_all_positions(
+        self, *, reason: str = "kill_switch_flatten"
+    ) -> tuple[Position, ...]:
+        """Close every local OMS position and append a hash-chained audit event."""
+        flattened = tuple(self._positions.values())
+        if not flattened:
+            return ()
+        now = self._clock().astimezone(UTC)
+        self._positions.clear()
+        self._append_audit(
+            "POSITIONS_FLATTENED",
+            {
+                "reason": reason,
+                "positions_flattened": len(flattened),
+                "position_ids": [pos.position_id for pos in flattened],
+                "symbols": [pos.symbol for pos in flattened],
+            },
+            now=now,
+            correlation_id=get_correlation_id() or "",
+        )
+        self._metrics.inc("oms.positions.flattened", len(flattened))
+        self._persist()
+        return flattened
+
     def audit_events(self) -> tuple[LedgerEvent, ...]:
         """Return the immutable hash-chained OMS audit ledger."""
         return tuple(self._audit_events)
@@ -557,3 +596,84 @@ class DefaultOrderManagementSystem:
             audit_events=tuple(self._audit_events),
         )
         self._store.save(snapshot)
+
+
+def flatten_persisted_oms_positions(
+    oms_state_path: Path,
+    *,
+    reason: str,
+    actor: str = "cli",
+) -> FlattenReport:
+    """Flatten positions recorded in a JSON OMS state file and persist the audit.
+
+    Fail-closed: a corrupt or tampered OMS snapshot raises `ApexError` and is
+    left unmodified.
+    """
+    path = Path(oms_state_path)
+    if not path.exists():
+        return FlattenReport(
+            positions_flattened=(),
+            oms_state_path=str(path),
+            audit_event_written=False,
+            remaining_positions=0,
+        )
+
+    store = JsonOmsStateStore(path)
+    try:
+        snapshot = store.load()
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        msg = f"OMS state unreadable; flatten refused (fail-closed): {exc}"
+        raise ApexError(msg) from exc
+
+    if snapshot.audit_events and not verify_audit_chain(snapshot.audit_events):
+        msg = f"OMS audit chain invalid at {path}; flatten refused (fail-closed)"
+        raise ApexError(msg)
+
+    flattened = snapshot.positions
+    if not flattened:
+        return FlattenReport(
+            positions_flattened=(),
+            oms_state_path=str(path),
+            audit_event_written=False,
+            remaining_positions=0,
+        )
+
+    now = datetime.now(UTC)
+    prev_hash = (
+        snapshot.audit_events[-1].event_hash if snapshot.audit_events else GENESIS_HASH
+    )
+    event = build_audit_event(
+        sequence=len(snapshot.audit_events),
+        event_type="POSITIONS_FLATTENED",
+        timestamp=now,
+        payload={
+            "reason": reason,
+            "actor": actor,
+            "positions_flattened": len(flattened),
+            "position_ids": [pos.position_id for pos in flattened],
+            "symbols": [pos.symbol for pos in flattened],
+        },
+        prev_hash=prev_hash,
+    )
+    store.save(
+        OmsSnapshot(
+            orders=snapshot.orders,
+            client_order_ids=snapshot.client_order_ids,
+            intent_to_order_id=snapshot.intent_to_order_id,
+            lifecycle_states=snapshot.lifecycle_states,
+            order_strategy_ids=snapshot.order_strategy_ids,
+            fills=snapshot.fills,
+            positions=(),
+            audit_events=(*snapshot.audit_events, event),
+        )
+    )
+    reloaded = store.load()
+    if reloaded.positions:
+        msg = f"OMS flatten failed to clear positions in {path}"
+        raise ApexError(msg)
+    return FlattenReport(
+        positions_flattened=flattened,
+        oms_state_path=str(path),
+        audit_event_written=True,
+        remaining_positions=len(reloaded.positions),
+    )
