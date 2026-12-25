@@ -27,7 +27,7 @@ class RollingDrawdownWindow:
         return f"ROLLING_{self.days}D_DD_HALT"
 
 
-# Proposed defaults (pending owner approval): 4% over 5 calendar days, 6% over 20 calendar days.
+# Defaults approved by the owner on 2026-12-25: 4% over 5 calendar days, 6% over 20 calendar days.
 PROPOSED_ROLLING_DD_WINDOWS: tuple[RollingDrawdownWindow, ...] = (
     RollingDrawdownWindow(days=5, limit_pct=0.04),
     RollingDrawdownWindow(days=20, limit_pct=0.06),
@@ -50,7 +50,7 @@ class RiskConfig:
     include_costs_in_risk_budget: bool = True
     enforce_stops_level: bool = True
     # Rolling multi-day drawdown circuit breaker (Gate 3B audit recommendation).
-    # PROPOSED defaults pending owner approval; owner limits above are unchanged.
+    # Defaults approved by the owner on 2026-12-25; owner limits above are unchanged.
     # Default OFF so previously published backtest results reproduce exactly.
     rolling_dd_breaker_enabled: bool = False
     rolling_dd_windows: tuple[RollingDrawdownWindow, ...] = field(
@@ -175,7 +175,7 @@ class ValidationConfig:
 def recommended_risk_config(**overrides: object) -> RiskConfig:
     """RiskConfig with the rolling multi-day drawdown breaker switched ON (halt entries only).
 
-    Owner limits are identical to RiskConfig(); only the proposed rolling breaker is enabled.
+    Owner limits are identical to RiskConfig(); only the owner-approved rolling breaker is enabled.
     Keyword overrides are passed to dataclasses.replace for research variants.
     """
     cfg = RiskConfig(rolling_dd_breaker_enabled=True)
