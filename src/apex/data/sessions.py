@@ -8,9 +8,12 @@ from datetime import UTC, datetime
 __all__ = [
     "CRYPTO_24_7_SYMBOLS",
     "DEFAULT_FX_METALS_SCHEDULE",
+    "EXNESS_METALS_SCHEDULE",
     "SessionSchedule",
+    "is_bar_in_session",
     "is_expected_closure_gap",
     "is_market_closed_for_staleness",
+    "resolve_broker_session_schedule",
 ]
 
 CRYPTO_24_7_SYMBOLS: frozenset[str] = frozenset(
@@ -50,9 +53,22 @@ class SessionSchedule:
     max_weekend_gap_hours: float = 60.0
     holiday_days: frozenset[tuple[int, int]] = _DEFAULT_HOLIDAY_DAYS
     max_holiday_gap_hours: float = 96.0
+    session_close_hour_utc: int = 22
+    session_reopen_sunday_hour_utc: int = 21
+    allow_friday_close_boundary_bar: bool = False
 
 
 DEFAULT_FX_METALS_SCHEDULE = SessionSchedule()
+
+# Exness XAUUSD/XAGUSD H4/H1 bars emit UTC-aligned boundary bars at Friday 22:00 UTC
+# (settlement/DST boundary) and Sunday 20:00 UTC (H4 bucket spanning reopen).
+EXNESS_METALS_SCHEDULE = SessionSchedule(
+    session_close_hour_utc=23,
+    session_reopen_sunday_hour_utc=20,
+    allow_friday_close_boundary_bar=True,
+)
+
+_METALS_SYMBOLS: frozenset[str] = frozenset({"XAUUSD", "XAGUSD", "XPTUSD", "XPDUSD"})
 
 
 def _resolve_schedule(
@@ -151,3 +167,69 @@ def is_market_closed_for_staleness(
         (1, 1),
     )
     return recent and holiday_last and (holiday_today or holiday_reopen)
+
+
+def resolve_broker_session_schedule(
+    symbol: str,
+    broker_name: str | None = None,
+) -> SessionSchedule:
+    """Resolve the broker-specific trading session schedule for `symbol`.
+
+    Maps 24/7 crypto to continuous trading, Exness precious metals (XAUUSD/XAGUSD)
+    to `EXNESS_METALS_SCHEDULE` (resolving Friday 22:00 UTC / Sunday 20:00 UTC H4
+    boundary bars observed in WP-10), and standard FX/commodities to
+    `DEFAULT_FX_METALS_SCHEDULE`.
+    """
+    sym = symbol.strip().upper()
+    if sym in CRYPTO_24_7_SYMBOLS:
+        return SessionSchedule(trades_24_7=True)
+    broker_norm = (broker_name or "exness").strip().lower()
+    if sym in _METALS_SYMBOLS and ("exness" in broker_norm or not broker_name):
+        return EXNESS_METALS_SCHEDULE
+    return DEFAULT_FX_METALS_SCHEDULE
+
+
+def is_bar_in_session(
+    symbol: str,
+    bar_open_utc: datetime,
+    *,
+    bar_duration_hours: float = 0.0,
+    schedule: SessionSchedule | None = None,
+    broker_name: str | None = None,
+) -> bool:
+    """Return True if a bar at `bar_open_utc` overlaps an open trading session.
+
+    When `bar_duration_hours > 0` (e.g. 4.0 for H4), a Sunday 20:00 UTC bar whose
+    interval `[20:00, 24:00)` overlaps the Sunday reopen hour is treated as open.
+    Saturday bars and deep Sunday-morning bars remain closed.
+    """
+    sched = (
+        schedule
+        if schedule is not None
+        else resolve_broker_session_schedule(symbol, broker_name)
+    )
+    if sched.trades_24_7:
+        return True
+
+    ts = bar_open_utc.astimezone(UTC)
+    wd = ts.weekday()
+    if wd == 5:  # Saturday is always closed for non-24/7 symbols
+        return False
+
+    end_hour = float(ts.hour) + float(ts.minute) / 60.0 + max(0.0, bar_duration_hours)
+    if wd == 6:  # Sunday
+        if ts.hour >= sched.session_reopen_sunday_hour_utc:
+            return True
+        return (
+            bar_duration_hours > 0.0 and end_hour > sched.session_reopen_sunday_hour_utc
+        )
+
+    if wd == 4:  # Friday
+        if ts.hour < sched.session_close_hour_utc:
+            return True
+        return (
+            sched.allow_friday_close_boundary_bar
+            and ts.hour == sched.session_close_hour_utc
+        )
+
+    return True
