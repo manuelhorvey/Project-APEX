@@ -64,41 +64,62 @@ class RollingDrawdownTracker:
 
 
 class _LiveSymbolBuffer:
-    """Append-only bar history buffer convertible to apexbt.strategy.BarHistoryView."""
+    """Append-only O(1)-amortized numpy bar history buffer convertible to BarHistoryView."""
 
-    __slots__ = ("ts_ns", "open", "high", "low", "close", "volume", "spread")
+    __slots__ = ("_cap", "_len", "ts_ns", "open", "high", "low", "close", "volume", "spread")
 
-    def __init__(self) -> None:
-        self.ts_ns: list[int] = []
-        self.open: list[float] = []
-        self.high: list[float] = []
-        self.low: list[float] = []
-        self.close: list[float] = []
-        self.volume: list[float] = []
-        self.spread: list[float] = []
+    def __init__(self, initial_cap: int = 1024) -> None:
+        self._cap = initial_cap
+        self._len = 0
+        self.ts_ns: np.ndarray = np.empty(initial_cap, dtype=np.int64)
+        self.open: np.ndarray = np.empty(initial_cap, dtype=np.float64)
+        self.high: np.ndarray = np.empty(initial_cap, dtype=np.float64)
+        self.low: np.ndarray = np.empty(initial_cap, dtype=np.float64)
+        self.close: np.ndarray = np.empty(initial_cap, dtype=np.float64)
+        self.volume: np.ndarray = np.empty(initial_cap, dtype=np.float64)
+        self.spread: np.ndarray = np.empty(initial_cap, dtype=np.float64)
+
+    def _grow(self) -> None:
+        new_cap = self._cap * 2
+        for attr, dtype in (
+            ("ts_ns", np.int64),
+            ("open", np.float64),
+            ("high", np.float64),
+            ("low", np.float64),
+            ("close", np.float64),
+            ("volume", np.float64),
+            ("spread", np.float64),
+        ):
+            old_arr: np.ndarray = getattr(self, attr)
+            new_arr = np.empty(new_cap, dtype=dtype)
+            new_arr[: self._len] = old_arr[: self._len]
+            setattr(self, attr, new_arr)
+        self._cap = new_cap
 
     def append(self, bar: FeedBar) -> int:
-        ts_ns = int(pd.Timestamp(bar.open_time).tz_convert("UTC").as_unit("ns").value)
-        self.ts_ns.append(ts_ns)
-        self.open.append(float(bar.open))
-        self.high.append(float(bar.high))
-        self.low.append(float(bar.low))
-        self.close.append(float(bar.close))
-        self.volume.append(float(bar.volume))
-        self.spread.append(float("nan") if bar.spread is None else float(bar.spread))
-        return len(self.ts_ns) - 1
+        if self._len >= self._cap:
+            self._grow()
+        i = self._len
+        self.ts_ns[i] = int(pd.Timestamp(bar.open_time).tz_convert("UTC").as_unit("ns").value)
+        self.open[i] = float(bar.open)
+        self.high[i] = float(bar.high)
+        self.low[i] = float(bar.low)
+        self.close[i] = float(bar.close)
+        self.volume[i] = float(bar.volume)
+        self.spread[i] = float("nan") if bar.spread is None else float(bar.spread)
+        self._len += 1
+        return i
 
     def to_view(self) -> BarHistoryView:
-        n = len(self.ts_ns)
         return BarHistoryView(
-            ts=np.asarray(self.ts_ns, dtype=np.int64),
-            open_=np.asarray(self.open, dtype=np.float64),
-            high=np.asarray(self.high, dtype=np.float64),
-            low=np.asarray(self.low, dtype=np.float64),
-            close=np.asarray(self.close, dtype=np.float64),
-            volume=np.asarray(self.volume, dtype=np.float64),
-            spread=np.asarray(self.spread, dtype=np.float64),
-            end_exclusive=n,
+            ts=self.ts_ns,
+            open_=self.open,
+            high=self.high,
+            low=self.low,
+            close=self.close,
+            volume=self.volume,
+            spread=self.spread,
+            end_exclusive=self._len,
         )
 
 
@@ -479,15 +500,14 @@ class ShadowDecisionLoop:
             if sig.symbol not in self._buffers:
                 continue
             buf = self._buffers[sig.symbol]
+            n = buf._len
             atr_val = compute_atr(
-                np.asarray(buf.high, dtype=np.float64),
-                np.asarray(buf.low, dtype=np.float64),
-                np.asarray(buf.close, dtype=np.float64),
+                buf.high[:n],
+                buf.low[:n],
+                buf.close[:n],
                 period=cfg.risk.atr_period,
             )
-            vol_scale = compute_ewma_vol_scale(
-                np.asarray(buf.close, dtype=np.float64), cfg.vol_overlay
-            )
+            vol_scale = compute_ewma_vol_scale(buf.close[:n], cfg.vol_overlay)
             self.pending_orders.append(
                 PendingOrder(
                     signal_ts=ts_dt,
