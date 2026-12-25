@@ -5,7 +5,7 @@
 | Project | Project APEX |
 | Repository | https://github.com/manuelhorvey/Project-APEX |
 | Owner and approving authority | manuelhorvey |
-| Status | Foundation initialized. Gate 1 research in progress. |
+| Status | Research Gates 1–3C complete and independently audited (2026-12-25). Live paper shadow running with exploratory, unvalidated candidates. No execution layer; no strategy validated; no demo or live trading authorized. |
 | Version of this charter | 0.1 (initial) |
 
 ## 1. Objective
