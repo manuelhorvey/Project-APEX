@@ -124,6 +124,10 @@ class FileKillSwitch(KillSwitch):
             )
             return updated
 
+    def release(self, reason: str, *, actor: str | None = None) -> KillSwitchState:
+        """Release the global kill switch (implements `KillSwitch.release`)."""
+        return self.clear_halt(reason, actor=actor)
+
     def clear_halt(self, reason: str, *, actor: str | None = None) -> KillSwitchState:
         """Clear the global kill switch with an explicit reason and audit record."""
         clean_reason = reason.strip()

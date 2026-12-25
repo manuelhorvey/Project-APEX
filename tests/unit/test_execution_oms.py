@@ -273,7 +273,7 @@ def test_oms_cancel_expire_and_position_flip() -> None:
     i_exp = _make_intent("int-expire", lots=0.05)
     o_exp = oms.submit_intent(i_exp, _make_decision(i_exp, verifier))
     expired = oms.expire_order(o_exp.order_id, reason="bar_ttl")
-    assert expired.status is OrderStatus.CANCELLED
+    assert expired.status is OrderStatus.EXPIRED
     assert oms.get_order(o_exp.order_id).lifecycle_state is OmsLifecycleState.EXPIRED
     with pytest.raises(ApexError, match="terminal state"):
         oms.expire_order(o_exp.order_id)

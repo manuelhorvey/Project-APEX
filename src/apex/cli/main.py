@@ -9,7 +9,6 @@ shadow directory. Nothing in this CLI can place orders.
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import json
 import os
 import sys
@@ -32,10 +31,15 @@ from apex.monitoring.anchor import (
     anchor_ledgers,
     verify_shadow_anchors,
 )
-from apex.monitoring.controls import ControlStateError, FileRiskControl
+from apex.monitoring.controls import (
+    ControlStateError,
+    FileRiskControl,
+    ShadowKillSwitchAdapter,
+)
 from apex.monitoring.ledger import verify_ledger_file
 from apex.monitoring.supervisor import FeedLivenessCheck, HeartbeatCheck
 from apex.observability import configure_logging, get_logger
+from apex.risk import KillSwitch
 
 __all__ = ["build_parser", "main"]
 
@@ -245,15 +249,34 @@ def _cmd_backup(args: argparse.Namespace) -> int:
 
 
 def _cmd_kill(args: argparse.Namespace) -> int:
-    ctl = FileRiskControl(_resolve_shadow_dir(args))
+    adapter = ShadowKillSwitchAdapter(_resolve_shadow_dir(args))
+    ks: KillSwitch = adapter
     if args.action == "status":
-        _print(ctl.snapshot())
+        st = ks.status()
+        _print(
+            {
+                "global_halted": st.global_halted,
+                "reason": st.reason,
+                "updated_at": st.updated_at.isoformat(),
+                "suspended_strategies": sorted(st.suspended_strategies),
+            }
+        )
         return EXIT_OK
     if args.action == "engage":
-        state, ledgers = ctl.engage(args.reason, actor=args.actor, flatten=args.flatten)
+        st = adapter.halt_all(args.reason, actor=args.actor, flatten=args.flatten)
     else:
-        state, ledgers = ctl.release(args.reason, actor=args.actor)
-    _print({"kill_switch": dataclasses.asdict(state), "ledgers_recorded": ledgers})
+        st = adapter.release(args.reason, actor=args.actor)
+    _print(
+        {
+            "kill_switch": {
+                "global_halted": st.global_halted,
+                "reason": st.reason,
+                "updated_at": st.updated_at.isoformat(),
+                "suspended_strategies": sorted(st.suspended_strategies),
+            },
+            "ledgers_recorded": adapter.last_ledgers_recorded,
+        }
+    )
     return EXIT_OK
 
 
@@ -323,16 +346,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "kill-switch":
             return _cmd_kill(args)
         if args.command == "suspend":
-            changed = FileRiskControl(_resolve_shadow_dir(args)).suspend(
-                args.strategy_id, reason=args.reason, state=args.state
+            adapter = ShadowKillSwitchAdapter(_resolve_shadow_dir(args))
+            st = adapter.suspend_strategy(
+                args.strategy_id, args.reason, state=args.state
             )
-            _print({"strategy_id": args.strategy_id, "changed": changed})
+            _print(
+                {
+                    "strategy_id": args.strategy_id,
+                    "changed": adapter.last_changed,
+                    "suspended_strategies": sorted(st.suspended_strategies),
+                }
+            )
             return EXIT_OK
         if args.command == "resume":
-            resumed = FileRiskControl(_resolve_shadow_dir(args)).resume(
-                args.strategy_id, reason=args.reason, actor=args.actor
+            adapter = ShadowKillSwitchAdapter(_resolve_shadow_dir(args))
+            st = adapter.resume_strategy(
+                args.strategy_id, args.reason, actor=args.actor
             )
-            _print({"strategy_id": args.strategy_id, "resumed": resumed})
+            _print(
+                {
+                    "strategy_id": args.strategy_id,
+                    "resumed": adapter.last_changed,
+                    "suspended_strategies": sorted(st.suspended_strategies),
+                }
+            )
             return EXIT_OK
         if args.command == "registry":
             return _cmd_registry(args)

@@ -218,6 +218,8 @@ class EqualWeightPortfolioConstructor:
             raise ValueError(msg)
 
         prices = dict(self._default_entry_prices)
+        if state.mark_prices:
+            prices.update(state.mark_prices)
         if entry_prices is not None:
             prices.update(entry_prices)
         fx_override = fx_rates or {}

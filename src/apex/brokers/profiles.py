@@ -407,6 +407,8 @@ class JsonBrokerProfileLoader:
                     typical_spread_pips=float(ext.spread_typical or 0.0),
                     commission_per_lot_usd=comm_usd,
                     stops_level_points=int(ext.stops_level or 0),
+                    point_size=ext.point_size,
+                    max_lot=ext.volume_max,
                 )
 
         profile = BrokerProfile(

@@ -66,8 +66,16 @@ class _KillSwitch:
         self.reason = reason
         return self.status()
 
+    def release(self, reason: str) -> KillSwitchState:
+        self.halted = False
+        self.reason = reason
+        return KillSwitchState(False, reason, NOW)
+
     def suspend_strategy(self, strategy_id: str, reason: str) -> KillSwitchState:
         return KillSwitchState(self.halted, reason, NOW, frozenset({strategy_id}))
+
+    def resume_strategy(self, strategy_id: str, reason: str) -> KillSwitchState:
+        return KillSwitchState(self.halted, reason, NOW)
 
 
 @pytest.mark.integration

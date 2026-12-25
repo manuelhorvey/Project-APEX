@@ -81,7 +81,7 @@ _LIFECYCLE_TO_DOMAIN: Mapping[OmsLifecycleState, OrderStatus] = MappingProxyType
         OmsLifecycleState.FILLED: OrderStatus.FILLED,
         OmsLifecycleState.CANCELLED: OrderStatus.CANCELLED,
         OmsLifecycleState.REJECTED: OrderStatus.REJECTED,
-        OmsLifecycleState.EXPIRED: OrderStatus.CANCELLED,
+        OmsLifecycleState.EXPIRED: OrderStatus.EXPIRED,
     }
 )
 
@@ -342,7 +342,7 @@ class DefaultOrderManagementSystem:
         return cancelled
 
     def expire_order(self, order_id: str, *, reason: str = "ttl_expired") -> Order:
-        """Transition a non-terminal order to EXPIRED (domain status: CANCELLED)."""
+        """Transition a non-terminal order to EXPIRED (domain status: EXPIRED)."""
         order = self._require_order(order_id)
         state = self._lifecycle_states[order_id]
         if state in _TERMINAL_STATES:

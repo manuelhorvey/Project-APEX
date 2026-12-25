@@ -28,6 +28,8 @@ class SymbolSpec:
     typical_spread_pips: float
     commission_per_lot_usd: float = 0.0
     stops_level_points: int = 0
+    point_size: float | None = None
+    max_lot: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
