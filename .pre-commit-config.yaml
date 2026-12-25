@@ -1,0 +1,33 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.6
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (strict src/apex + tests)
+        entry: uv run --no-sync mypy
+        language: system
+        pass_filenames: false
+        types: [python]
+
+      - id: architecture-boundaries
+        name: architecture dependency boundaries
+        entry: uv run --no-sync pytest tests/unit/test_architecture_boundaries.py
+        language: system
+        pass_filenames: false
+        types: [python]
