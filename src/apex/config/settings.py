@@ -97,6 +97,13 @@ class ApexSettings(BaseSettings):
         default_factory=ExecutionSafetyConfig
     )
     observability: ObservabilityConfig = Field(default_factory=ObservabilityConfig)
+    trade_management_enabled: bool = Field(
+        default=False,
+        description=(
+            "Advanced trade management is disabled by default. Enabling it never "
+            "unlocks live execution or bypasses the independent risk authority."
+        ),
+    )
 
     # Secrets loaded exclusively from environment / vault (never config files).
     mt5_investor_password: SecretStr | None = Field(default=None)

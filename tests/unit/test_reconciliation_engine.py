@@ -169,6 +169,48 @@ def test_reconciler_detects_fabricated_position_mismatches_and_halts() -> None:
 
 
 @pytest.mark.failure
+@pytest.mark.parametrize("broker_stop", [0.0, -1.0, float("nan")])
+def test_reconciler_flags_broker_sl_zero_as_unprotected_and_halts(
+    broker_stop: float,
+) -> None:
+    hook = _RecordingAlertHook()
+    dispatcher = AlertDispatcher([hook])
+    ks = _RecordingKillSwitch()
+    reconciler = DefaultReconciler(
+        alert_dispatcher=dispatcher,
+        kill_switch=ks,
+        clock=lambda: NOW,
+    )
+    local = _pos(stop=93_000.0)
+    broker = replace(local, stop_price=broker_stop)
+    report = reconciler.reconcile([local], [broker], [], [], 500.0, 500.0)
+    codes = {d.code for d in report.discrepancies}
+    assert "UNPROTECTED_POSITION" in codes
+    unprotected = next(
+        d for d in report.discrepancies if d.code == "UNPROTECTED_POSITION"
+    )
+    assert unprotected.severity is DiscrepancySeverity.CRITICAL
+    assert report.is_clean is False
+    outcome = reconciler.evaluate_report(report)
+    assert outcome.should_halt is True
+    assert ks.halted_reasons
+    assert hook.events
+
+
+@pytest.mark.failure
+def test_reconciler_flags_local_missing_stop_as_unprotected() -> None:
+    reconciler = DefaultReconciler(clock=lambda: NOW)
+    local = _pos(stop=0.0)
+    broker = _pos(stop=93_000.0)
+    report = reconciler.reconcile([local], [broker], [], [], 500.0, 500.0)
+    unprotected = [d for d in report.discrepancies if d.code == "UNPROTECTED_POSITION"]
+    assert unprotected
+    assert all(d.severity is DiscrepancySeverity.CRITICAL for d in unprotected)
+    outcome = reconciler.evaluate_report(report)
+    assert outcome.should_halt is True
+
+
+@pytest.mark.failure
 def test_reconciler_detects_order_and_equity_mismatches() -> None:
     reconciler = DefaultReconciler(
         thresholds=ReconciliationThresholds(halt_on_critical=False),

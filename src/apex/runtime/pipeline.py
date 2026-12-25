@@ -8,6 +8,9 @@ Wires the full production pipeline in strict ADR-0005 order:
   -> DefaultReconciler (mismatch -> kill-switch halt)
   -> HashChainedLedgerStore + Anchor + DriftMonitor + Heartbeat + Alerts
 
+Optional (default OFF): `apex.trade_management` policy, state machine, and
+protection/emergency controller. Enabling it never unlocks live execution.
+
 Safety invariant: `ExecutionInterlock` stays hard-disabled for live execution.
 """
 
@@ -18,7 +21,7 @@ import json
 import os
 import tempfile
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from types import MappingProxyType
@@ -41,6 +44,7 @@ from apex.domain import (
     Fill,
     Order,
     OrderIntent,
+    Position,
     RiskDecision,
     RiskVerdict,
     Side,
@@ -85,6 +89,11 @@ from apex.risk import (
     RiskAuthorityClient,
 )
 from apex.runtime.config import BookRuntimeConfig, RuntimeConfig
+from apex.runtime.trade_management import (
+    ApprovedManagementAction,
+    PipelineTradeManager,
+    broker_spec_from_symbol,
+)
 from apex.selection import (
     BmaSkepticalSelector,
     EqualWeightSelector,
@@ -103,6 +112,7 @@ from apex.strategies import (
     StrategyRegistry,
     build_shadow_strategy_registry,
 )
+from apex.trade_management import ManagementAction, TradeManagementAuditEvent
 
 __all__ = [
     "ApexPipeline",
@@ -372,6 +382,12 @@ class ApexPipeline:
         self._peak_equity_usd = self._recover_peak_equity_usd(self._equity_usd)
         self._broker._equity_usd = self._equity_usd
         self._last_mark_prices: dict[str, float] = {}
+        self._trade_manager: PipelineTradeManager | None = None
+        if config.trade_management_enabled:
+            self._trade_manager = PipelineTradeManager(
+                state_dir=self._state_dir,
+                signing_key=self._signing_key,
+            )
 
     @property
     def kill_switch(self) -> KillSwitch:
@@ -530,6 +546,21 @@ class ApexPipeline:
         # 2. Mark-to-market open positions & check intrabar stop/target exits
         self._update_open_positions(bars_by_symbol, fx_rates or {})
 
+        halted = self._kill_switch.status().global_halted
+
+        # 2b. Optional trade management (default OFF): protect and manage opens
+        if self._trade_manager is not None:
+            tm_events, tm_halted = self._run_trade_management(
+                bars_by_symbol=bars_by_symbol,
+                fx_rates=fx_rates or {},
+                now=now,
+                corr_id=corr_id,
+                halted=halted,
+            )
+            ledger_events += tm_events
+            if tm_halted:
+                halted = True
+
         # 3. Regime classification & strategy signals (DQ-clean symbols only)
         signals: list[Signal] = []
         regimes_by_symbol: dict[str, RegimeState] = {}
@@ -582,7 +613,7 @@ class ApexPipeline:
         decisions: list[RiskDecision] = []
         orders_submitted: list[Order] = []
         fills_recorded: list[Fill] = []
-        halted = self._kill_switch.status().global_halted
+        halted = halted or self._kill_switch.status().global_halted
 
         for intent in allocation.intents:
             if self._in_process_authority is not None:
@@ -621,6 +652,19 @@ class ApexPipeline:
                 for fill in order_fills:
                     self._oms.record_fill(order.order_id, fill)
                     fills_recorded.append(fill)
+
+        # 6b. Register newly filled positions with trade management when enabled
+        if self._trade_manager is not None:
+            tm_events, tm_halted = self._run_trade_management(
+                bars_by_symbol=bars_by_symbol,
+                fx_rates=fx_rates or {},
+                now=now,
+                corr_id=corr_id,
+                halted=halted,
+            )
+            ledger_events += tm_events
+            if tm_halted:
+                halted = True
 
         # 7. Reconciliation against broker snapshot (mismatch -> kill-switch halt)
         broker_snap = self._snapshot_provider.fetch_snapshot()
@@ -748,3 +792,206 @@ class ApexPipeline:
             self._oms._positions.pop(pos.position_id, None)
             self._oms._persist()
             self._broker._positions.pop(pos.position_id, None)
+
+    def _run_trade_management(
+        self,
+        *,
+        bars_by_symbol: Mapping[str, Sequence[Bar]],
+        fx_rates: Mapping[str, float],
+        now: datetime,
+        corr_id: str,
+        halted: bool,
+    ) -> tuple[int, bool]:
+        """Evaluate optional trade management and apply signed simulated mods."""
+        manager = self._trade_manager
+        if manager is None:
+            return 0, False
+
+        events_written = 0
+        sync_events = manager.sync_from_oms(self._oms.list_positions(), now=now)
+        for event in sync_events:
+            self._append_tm_ledger(event, now=now, corr_id=corr_id)
+            events_written += 1
+
+        snapshot = self._snapshot_provider.fetch_snapshot()
+        result = manager.evaluate(
+            local_positions=self._oms.list_positions(),
+            broker_positions=snapshot.positions,
+            bars_by_symbol=bars_by_symbol,
+            specs_by_symbol=self._profile.symbols,
+            now=now,
+            halted=halted,
+        )
+        for event in result.audit_events:
+            self._append_tm_ledger(event, now=now, corr_id=corr_id)
+            events_written += 1
+
+        for action in result.approved_actions:
+            applied = self._apply_approved_management_action(
+                action, fx_rates=fx_rates, bars_by_symbol=bars_by_symbol
+            )
+            if not applied:
+                continue
+            spec = self._profile.symbols.get(action.symbol.upper())
+            if spec is None:
+                continue
+            confirm_ev = manager.confirm_applied(
+                action,
+                self._broker.fetch_open_positions(),
+                now=now,
+                spec=broker_spec_from_symbol(spec),
+            )
+            if confirm_ev is not None:
+                self._append_tm_ledger(confirm_ev, now=now, corr_id=corr_id)
+                events_written += 1
+
+        tm_halted = False
+        if result.halt_new_entries:
+            reason = result.halt_reason or "trade_management_emergency"
+            self._kill_switch.halt_all(reason)
+            tm_halted = True
+            self._portfolio_ledger.append_record(
+                "trade_management_halt",
+                {
+                    "timestamp_utc": now.isoformat(),
+                    "reason": reason,
+                    "correlation_id": corr_id,
+                },
+            )
+            events_written += 1
+        return events_written, tm_halted
+
+    def _append_tm_ledger(
+        self,
+        event: TradeManagementAuditEvent,
+        *,
+        now: datetime,
+        corr_id: str,
+    ) -> None:
+        payload = {
+            "timestamp_utc": now.isoformat(),
+            "correlation_id": corr_id,
+            "event_type": event.event_type,
+            "position_id": event.position_id,
+            "symbol": event.symbol,
+            "reason_code": event.reason_code,
+        }
+        self._portfolio_ledger.append_record("trade_management", payload)
+
+    def _apply_approved_management_action(
+        self,
+        action: ApprovedManagementAction,
+        *,
+        fx_rates: Mapping[str, float],
+        bars_by_symbol: Mapping[str, Sequence[Bar]],
+    ) -> bool:
+        """Apply a signed simulated modification to OMS and the simulated broker."""
+        oms_pos = next(
+            (
+                pos
+                for pos in self._oms.list_positions()
+                if pos.position_id == action.position_id
+            ),
+            None,
+        )
+        if oms_pos is None:
+            return False
+        broker_pos = self._broker._positions.get(oms_pos.symbol)
+        proposal = action.proposal
+        decision = action.decision
+
+        if proposal.action is ManagementAction.MOVE_STOP:
+            new_stop = decision.approved_stop
+            if new_stop is None:
+                return False
+            self._replace_simulated_position(oms_pos, broker_pos, stop_price=new_stop)
+            return True
+
+        if proposal.action is ManagementAction.MOVE_TARGET:
+            new_target = decision.approved_target
+            if new_target is None:
+                return False
+            self._replace_simulated_position(
+                oms_pos, broker_pos, target_price=new_target
+            )
+            return True
+
+        if proposal.action is ManagementAction.PARTIAL_CLOSE:
+            close_lots = decision.approved_close_lots or 0.0
+            remaining = round(oms_pos.lots - close_lots, 8)
+            if close_lots <= 0.0:
+                return False
+            if remaining <= 1e-9:
+                return self._flatten_simulated_position(
+                    oms_pos, fx_rates=fx_rates, bars_by_symbol=bars_by_symbol
+                )
+            self._replace_simulated_position(oms_pos, broker_pos, lots=remaining)
+            return True
+
+        if proposal.action is ManagementAction.CLOSE:
+            return self._flatten_simulated_position(
+                oms_pos, fx_rates=fx_rates, bars_by_symbol=bars_by_symbol
+            )
+        return False
+
+    def _replace_simulated_position(
+        self,
+        oms_pos: Position,
+        broker_pos: Position | None,
+        *,
+        stop_price: float | None = None,
+        target_price: float | None = None,
+        lots: float | None = None,
+    ) -> None:
+        updated_oms = oms_pos
+        updated_broker = broker_pos
+        if stop_price is not None:
+            updated_oms = replace(updated_oms, stop_price=stop_price)
+            if updated_broker is not None:
+                updated_broker = replace(updated_broker, stop_price=stop_price)
+        if target_price is not None:
+            updated_oms = replace(updated_oms, target_price=target_price)
+            if updated_broker is not None:
+                updated_broker = replace(updated_broker, target_price=target_price)
+        if lots is not None:
+            updated_oms = replace(updated_oms, lots=lots)
+            if updated_broker is not None:
+                updated_broker = replace(updated_broker, lots=lots)
+        self._oms._positions[oms_pos.position_id] = updated_oms
+        self._oms._persist()
+        if updated_broker is not None:
+            self._broker._positions[oms_pos.symbol] = updated_broker
+
+    def _flatten_simulated_position(
+        self,
+        pos: Position,
+        *,
+        fx_rates: Mapping[str, float],
+        bars_by_symbol: Mapping[str, Sequence[Bar]],
+    ) -> bool:
+        bars = bars_by_symbol.get(pos.symbol.upper())
+        exit_px = (
+            bars[-1].close
+            if bars
+            else self._last_mark_prices.get(pos.symbol.upper(), pos.entry_price)
+        )
+        spec = self._profile.symbols.get(pos.symbol.upper())
+        contract = spec.instrument.contract_size if spec is not None else 1.0
+        quote_ccy = (
+            spec.instrument.quote_currency.upper() if spec is not None else "USD"
+        )
+        fx_mult = float(fx_rates.get(quote_ccy, 1.0))
+        if quote_ccy == "JPY" and fx_mult == 1.0 and exit_px > 0.0:
+            fx_mult = 1.0 / exit_px
+        price_diff = (
+            (exit_px - pos.entry_price)
+            if pos.side is Side.LONG
+            else (pos.entry_price - exit_px)
+        )
+        pnl_usd = price_diff * contract * pos.lots * fx_mult
+        self._equity_usd = max(0.0, self._equity_usd + pnl_usd)
+        self._broker._equity_usd = self._equity_usd
+        self._oms._positions.pop(pos.position_id, None)
+        self._oms._persist()
+        self._broker._positions.pop(pos.symbol, None)
+        return True

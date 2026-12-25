@@ -28,6 +28,7 @@ def test_default_settings_encode_owner_limits_and_safe_defaults() -> None:
     assert settings.risk.rolling_20d_drawdown_halt_pct == 6.0
     assert settings.risk.min_reward_to_risk == 2.5
     assert settings.execution_safety.live_broker_enabled is False
+    assert settings.trade_management_enabled is False
 
 
 @pytest.mark.unit
