@@ -52,6 +52,8 @@ These constraints describe the intended deployment target. They are requirements
 | Maximum concurrent positions | 4 |
 | Maximum aggregate open risk | 2% of account equity |
 | Daily drawdown ceiling | 2.5% |
+| Rolling 5-day drawdown breaker | 4% (halt new entries; approved 2026-12-25) |
+| Rolling 20-day drawdown breaker | 6% (halt new entries; approved 2026-12-25) |
 | Timeframes under consideration | D1, H4, H1, M15 |
 
 On a USD 500 reference account, 1% risk per trade is USD 5, and 2% aggregate open risk is USD 10. Whether broker minimum lot sizes, contract specifications and spreads allow these limits to be respected on every instrument is an open question to be checked during later gates, not assumed.
