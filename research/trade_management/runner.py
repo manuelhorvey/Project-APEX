@@ -10,8 +10,10 @@ from research.trade_management.checkpoint import (
     completed_checkpoint,
     write_checkpoint,
 )
+from research.trade_management.config import StudyConfig
+from research.trade_management.costs import load_cost_profile
 from research.trade_management.engine import execute_run
-from research.trade_management.hashes import sha256_json
+from research.trade_management.hashes import atomic_write_json, sha256_json
 from research.trade_management.manifest import (
     generate_manifest,
     validate_manifest,
@@ -24,6 +26,7 @@ from research.trade_management.registry import (
     write_registry,
 )
 from research.trade_management.spec import RUN_COUNT
+from research.trade_management.summary import build_study_summary, write_study_summary
 
 
 def run_study(
@@ -35,16 +38,39 @@ def run_study(
     resume: bool = False,
     max_workers: int = 1,
     limit: int | None = None,
+    config: StudyConfig | None = None,
 ) -> dict[str, Any]:
     """Run the pre-registered grid, writing checkpoints, registry, and hashes."""
     if mode not in {"synthetic", "parquet"}:
         raise ValueError("mode must be 'synthetic' or 'parquet'")
     if max_workers < 1:
         raise ValueError("max_workers must be >= 1")
+    study = config or StudyConfig(
+        mode=mode,
+        data_dir=data_dir,
+        fixture_path=fixture_path,
+    )
     output_dir.mkdir(parents=True, exist_ok=True)
     manifest = generate_manifest()
     validate_manifest(manifest)
     write_manifest(output_dir / "manifest.json", manifest)
+    cost_profile = load_cost_profile(study.cost_profile)
+    execution_manifest = {
+        "study_id": manifest["study_id"],
+        "preregistered_manifest_sha256": manifest["manifest_sha256"],
+        "study_config": study.to_payload(),
+        "study_config_sha256": study.sha256(),
+        "cost_profile": cost_profile.to_payload(),
+        "performance_claim": None,
+    }
+    execution_manifest["execution_manifest_sha256"] = sha256_json(
+        {
+            key: value
+            for key, value in execution_manifest.items()
+            if key != "execution_manifest_sha256"
+        }
+    )
+    atomic_write_json(output_dir / "execution_manifest.json", execution_manifest)
 
     runs = list(manifest["runs"])
     if limit is not None:
@@ -54,12 +80,16 @@ def run_study(
     skipped: list[str] = []
     pending: list[dict[str, Any]] = []
     recomputed = 0
+    config_sha = study.sha256()
 
     for run in runs:
         run_id = str(run["run_id"])
         if resume:
             existing = completed_checkpoint(output_dir, run_id)
-            if existing is not None:
+            if (
+                existing is not None
+                and existing["result"].get("study_config_sha256") == config_sha
+            ):
                 results[run_id] = existing["result"]
                 skipped.append(run_id)
                 continue
@@ -68,26 +98,14 @@ def run_study(
     if pending:
         if max_workers == 1:
             for run in pending:
-                result = execute_run(
-                    run,
-                    mode=mode,
-                    data_dir=data_dir,
-                    fixture_path=fixture_path,
-                )
+                result = execute_run(run, config=study)
                 write_checkpoint(output_dir, result)
                 results[str(run["run_id"])] = result
                 recomputed += 1
         else:
             with ProcessPoolExecutor(max_workers=max_workers) as pool:
                 futures = {
-                    pool.submit(
-                        _execute_run_job,
-                        run,
-                        mode,
-                        None if data_dir is None else str(data_dir),
-                        None if fixture_path is None else str(fixture_path),
-                    ): run
-                    for run in pending
+                    pool.submit(_execute_run_job, run, study): run for run in pending
                 }
                 for future in as_completed(futures):
                     result = future.result()
@@ -104,6 +122,13 @@ def run_study(
     write_registry(output_dir, registry)
     write_hash_index(output_dir, results)
     verify_hash_index(output_dir, results)
+    summary_payload = build_study_summary(
+        manifest=manifest,
+        results=results,
+        mode=mode,
+        cost_profile=cost_profile.to_payload(),
+    )
+    write_study_summary(output_dir, summary_payload)
 
     summary = {
         "study_id": manifest["study_id"],
@@ -116,6 +141,8 @@ def run_study(
         "performance_claim": None,
         "manifest_sha256": manifest["manifest_sha256"],
         "registry_sha256": registry["registry_sha256"],
+        "study_summary_sha256": summary_payload["summary_sha256"],
+        "gate_counts": summary_payload["gate_counts"],
     }
     summary["summary_sha256"] = sha256_json(
         {key: value for key, value in summary.items() if key != "summary_sha256"}
@@ -123,16 +150,6 @@ def run_study(
     return summary
 
 
-def _execute_run_job(
-    run: dict[str, Any],
-    mode: str,
-    data_dir: str | None,
-    fixture_path: str | None,
-) -> dict[str, Any]:
+def _execute_run_job(run: dict[str, Any], study: StudyConfig) -> dict[str, Any]:
     """Process-pool entry point."""
-    return execute_run(
-        run,
-        mode=mode,
-        data_dir=None if data_dir is None else Path(data_dir),
-        fixture_path=None if fixture_path is None else Path(fixture_path),
-    )
+    return execute_run(run, config=study)

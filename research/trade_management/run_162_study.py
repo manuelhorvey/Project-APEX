@@ -13,6 +13,8 @@ for path in (str(REPO_ROOT), str(SRC_ROOT)):
     if path not in sys.path:
         sys.path.insert(0, path)
 
+from research.trade_management.config import StudyConfig, parse_cli_datetime  # noqa: E402
+from research.trade_management.costs import load_cost_profile  # noqa: E402
 from research.trade_management.manifest import (  # noqa: E402
     generate_manifest,
     validate_manifest,
@@ -77,6 +79,35 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional cap for smoke execution (does not change the manifest)",
     )
+    parser.add_argument(
+        "--start-date",
+        default=None,
+        help="Inclusive UTC start date or datetime (YYYY-MM-DD or ISO-8601)",
+    )
+    parser.add_argument(
+        "--end-date",
+        default=None,
+        help="Inclusive UTC end date or datetime (YYYY-MM-DD or ISO-8601)",
+    )
+    parser.add_argument(
+        "--trim-to-true-resolution",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help=(
+            "Trim a daily-bar-only prefix from intraday H4/H1/M15 files (default: true)"
+        ),
+    )
+    parser.add_argument(
+        "--contract-specs",
+        type=Path,
+        default=None,
+        help="Optional Exness contract_specs.json with per-symbol tick/digit fields",
+    )
+    parser.add_argument(
+        "--cost-profile",
+        default="realistic",
+        help="Cost profile name ('realistic', 'zero') or path to a JSON profile",
+    )
     return parser
 
 
@@ -107,6 +138,17 @@ def main(argv: list[str] | None = None) -> int:
     if mode == "parquet" and args.data_dir is None:
         print("parquet mode requires --data-dir", file=sys.stderr)
         return 2
+    load_cost_profile(args.cost_profile)
+    config = StudyConfig(
+        mode=mode,
+        data_dir=args.data_dir,
+        fixture_path=args.fixture,
+        start_date=parse_cli_datetime(args.start_date),
+        end_date=parse_cli_datetime(args.end_date),
+        trim_to_true_resolution=bool(args.trim_to_true_resolution),
+        contract_specs_path=args.contract_specs,
+        cost_profile=args.cost_profile,
+    )
     summary = run_study(
         output_dir=args.output_dir,
         mode=mode,
@@ -115,6 +157,7 @@ def main(argv: list[str] | None = None) -> int:
         resume=args.resume,
         max_workers=args.max_workers,
         limit=args.limit,
+        config=config,
     )
     print(json.dumps(summary, indent=2, sort_keys=True))
     return 0
