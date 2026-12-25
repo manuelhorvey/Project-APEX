@@ -1,6 +1,6 @@
 # ADR-0004: Engine 02 Live Shadow Architecture (`apexlive`)
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **Deciders:** Project APEX repository owner
 
@@ -8,7 +8,7 @@
 
 Gate 3 backtesting evaluated 11 shortlisted strategy candidates across ~16,000 logged trials on free historical data. Only one candidate survived with a marginal rating: **T09 BTC Donchian Breakout Ensemble** on the Exness Standard Cent profile (D1, H4, H1). Even with walk-forward validation and a locked 2025–2026 holdout, historical backtests cannot prove that a strategy survives real-time, changing market conditions, live data-feed quirks, or forward regime shifts.
 
-The repository owner's stated goal for the current phase is to prove APEX works on **real-time, changing market data** with **no real accounts, no broker connections, and no order placement**. We therefore need **Engine 02 — Live Shadow Mode**: an independent, append-only shadow execution engine that consumes real-time closed market bars, runs the exact same strategy and risk code as the Gate 3 backtesting harness (`apexbt`), records tamper-evident decisions *before* the next bar closes, and compares realized shadow performance against pre-registered forecast bands.
+The repository owner's stated goal for the current phase is to prove APEX works on **real-time, changing market data** with **no real-money accounts and no order placement** (initially no broker connection at all; a read-only MT5 market-data connection to a demo account was added later, see section 6). We therefore need **Engine 02 — Live Shadow Mode**: an independent, append-only shadow execution engine that consumes real-time closed market bars, runs the exact same strategy and risk code as the Gate 3 backtesting harness (`apexbt`), records tamper-evident decisions *before* the next bar closes, and compares realized shadow performance against pre-registered forecast bands.
 
 ## Decision
 
@@ -47,11 +47,23 @@ A deterministic parity test (`tests/test_parity.py`) and full 2025–2026 BTC re
 - Before starting the live shadow run, 30/60/90-day forecast bands (return, max drawdown, trade count, win rate) are generated from Gate 3 OOS results via block bootstrap, committed to Git under `research/live/forecasts/`, and the resulting Git commit SHA is recorded in the shadow ledger header.
 - `apexlive.monitor` compares live shadow performance against these pre-registered bands, computes z-scores, checks hash-chain integrity, and raises degradation alarms (drawdown beyond p95, trade-frequency anomaly, feed staleness).
 
-### 5. No-broker / no-order safety boundary
+### 5. No-order safety boundary
 
-Engine 02 has no broker SDK dependencies, no credential handling, and no order-routing code paths. All positions are virtual paper positions tracked strictly in local state and append-only logs under `/workspace/apex-shadow/` (outside Git and outside ephemeral build directories).
+Engine 02 has no order-routing code paths. It holds no broker credentials itself; the MT5 bridge process holds the demo credential and exposes only read-only functions. All positions are virtual paper positions tracked strictly in local state and append-only logs under `/workspace/apex-shadow/` (outside Git and outside ephemeral build directories).
 
 ## Consequences
 
 - **Positive:** Gives falsifiable, tamper-evident forward evidence on live market data without risking capital or connecting to a broker. Guarantees 1:1 parity with Gate 3 research code.
 - **Negative / Limitations:** Binance `BTCUSDT` spot klines differ slightly from Exness `BTCUSDc` CFD quotes (basis, USDT/USD peg deviations, broker-specific spread widening, and weekend liquidity). Swap and spread figures remain modelled from the Exness Standard Cent profile until an MT5 demo feed is connected in a later phase.
+
+### 6. Read-only MT5 market-data connection (added in PR #7)
+
+After this ADR was first written, `apexlive.mt5_feed.Mt5BridgeAdapter` was added (PR #7) so FX, gold and other non-BTC candidates can be shadowed on broker prices. It reads closed bars and symbol data from a local bridge to an MT5 demo terminal. The bridge exposes a whitelist of read-only functions and refuses `order_send`, `order_check` and any function not on the whitelist. Engine 02 therefore has a **read-only MT5 market-data connection, and no trading connection**: it cannot place, modify or cancel orders. The bridge server itself is not tracked in this repository (audit CODE-19).
+
+## Decision log
+
+| Date | Event |
+| --- | --- |
+| 2026-12-25 | ADR drafted as Proposed. |
+| 2026-12-25 | Implementation merged in PR #3 (Engine 02 live shadow) and extended in PR #7 (read-only MT5 feed) and PR #8 (P1–P3 candidates and portfolio). The shadow engine is running in paper mode. |
+| 2026-12-25 | Status set to Accepted because the implementation is merged and in use. No separate owner sign-off of this ADR document is recorded in the repository. Owner approvals recorded elsewhere: rolling drawdown breakers approved 2026-12-25 (charter section 4, PR #9). |

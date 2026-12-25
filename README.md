@@ -10,14 +10,21 @@ The project is built in stages. Research comes before design, design comes befor
 
 ## Current status
 
+As of 2026-12-25 (after the independent audit, see [docs/status/AUDIT-2026-12-25.md](docs/status/AUDIT-2026-12-25.md)):
+
 | Item | Status |
 | --- | --- |
-| Repository initialization | Done locally. This is the baseline commit. |
-| Gate 1: Global scouting and research catalogue | In progress |
-| Gates 2–5 | Not started |
-| Trading code (data, regimes, strategies, risk, execution) | None. Not authorized yet. |
-| Backtests or experiments | None run. The repository contains no results. |
-| Live or demo trading | Not authorized |
+| Gate 1: Global scouting and research catalogue | Done (77 candidates) |
+| Gate 2: Evidence and elimination | Done, with an independent audit |
+| Gate 3 / 3B: Quantitative benchmarking and instrument discovery | Done, with independent audits. About 42,000 configurations logged across Gates 3, 3B and 3C. |
+| Gate 3C: Strategy selection and allocation comparison | Done. Equal weight across surviving strategies matched or beat the adaptive methods tested. |
+| Gates 4–5: System synthesis and final ratification | Not started |
+| Research code | Backtest and validation harness `apexbt` (`research/gate3/harness/`), broker profiles (`research/brokers/`), live shadow engine `apexlive` (`research/live/`). `src/apex/` is still a version marker. |
+| Validated strategies | **None.** No strategy passes the cumulative multiple-testing bar (deflated Sharpe ratio >= 0.95). |
+| Live shadow (paper only) | Running since 2026-12-25: BTC T09 Donchian (D1/H4/H1), NZDJPY H4 squeeze, XAUUSD H4 Donchian, BTC H4 momentum and volatility-expansion challengers, two USDJPY M15 breakouts, the equal-weight portfolio, and two zero-authority selection challengers. Lifecycle label: **SHADOW MODE — exploratory (unvalidated; stages 5–6 not passed)**. See [research/registry/strategy_registry.md](research/registry/strategy_registry.md). |
+| Market data connections | Binance public BTCUSDT klines, and a **read-only** MT5 market-data connection to an Exness demo (bridge whitelist refuses every order function). |
+| Order execution and reconciliation | **Not implemented.** No order code exists. |
+| Demo or live trading | Not authorized. Nothing in this repository can place orders. |
 
 ## Research programme
 
@@ -38,17 +45,17 @@ Guiding principles:
 - **Portfolio-level thinking.** Strategies are judged on how they work together, not only on their standalone results.
 - **Separation of concerns.** Research, risk management and execution stay architecturally separate.
 
-## Intended architecture (proposal, not implemented)
+## Architecture
 
-This is the proposed target architecture. None of it exists in code yet, and each part needs its own approval before it is built.
+The target architecture, and where each part stands today:
 
-1. Market data and macroeconomic inputs
-2. Market regime detection (trend, range, volatility, momentum)
-3. Strategy engines: trend and momentum/breakout, statistical mean reversion, volatility expansion/contraction, and other validated models
-4. Signal selection and portfolio construction
-5. Independent risk management engine
-6. MT5 execution and order management
-7. Monitoring, attribution and continuous validation
+1. Market data and macroeconomic inputs: research pipeline and live adapters (Binance public, read-only MT5) exist; data-quality flags do not yet block decisions.
+2. Market regime detection: research scripts only.
+3. Strategy engines: research implementations under `research/`, loaded by the harness and the shadow engine.
+4. Signal selection and portfolio construction: offline Gate 3C study; the live equal-weight book and zero-authority challengers are shadow only.
+5. Independent risk management engine: owner limits and the approved rolling breakers are implemented in `apexbt.risk` and shared by backtests and shadow mode; it is a library call, not a separate authority.
+6. MT5 execution and order management: **not implemented**.
+7. Monitoring, attribution and continuous validation: hash-chained shadow ledger and forecast-band monitor exist.
 
 ## Repository layout
 
@@ -59,13 +66,23 @@ Project-APEX/
 ├── docs/
 │   ├── project-charter.md
 │   ├── governance/        research governance and Git workflow
-│   └── decisions/         architecture decision records (ADRs)
-├── src/apex/              Python package (version marker only at this stage)
+│   ├── decisions/         architecture decision records (ADRs)
+│   └── status/            audit and status summaries
+├── research/
+│   ├── strategy-catalogue/  Gate 1 catalogue
+│   ├── reports/             Gate 2 reports and synthesis
+│   ├── brokers/             broker profiles, feasibility, MT5 read-only export scripts
+│   ├── gate3/               Gate 3 data pipeline, apexbt harness, specialist reports
+│   ├── gate3b/              Gate 3B instrument discovery and audit
+│   ├── gate3c/              Gate 3C selection study
+│   ├── live/                Engine 02 live shadow (apexlive), forecasts, runbook
+│   └── registry/            strategy lifecycle registry
+├── src/apex/              Python package (version marker)
 ├── tests/unit/            smoke test for the tooling baseline
 └── .github/               CI workflow, pull request and issue templates
 ```
 
-Directories for research outputs, strategy code, configs, notebooks and reports will be added only when a gate justifies them. Empty directories are deliberately avoided.
+Market data (Parquet) is not stored in Git.
 
 ## Development setup
 
@@ -79,6 +96,30 @@ uv run mypy             # static type checks
 uv run pytest           # tests
 ```
 
+### Quickstart: backtest harness (`apexbt`)
+
+```bash
+cd research/gate3/harness
+uv sync --locked --extra dev --python 3.11
+uv run --no-sync ruff check src/ tests/ scripts/
+uv run --no-sync mypy src/ tests/ scripts/
+uv run --no-sync pytest
+```
+
+The harness reads market data from `$APEX_DATA_ROOT` (default `<repo>/research/gate3/data`). See [research/gate3/harness/DESIGN.md](research/gate3/harness/DESIGN.md).
+
+### Quickstart: live shadow engine (`apexlive`)
+
+```bash
+cd research/live
+uv sync --locked --extra dev --python 3.11
+uv run --no-sync ruff check src/ tests/ scripts/
+uv run --no-sync mypy src/ tests/ scripts/
+uv run --no-sync pytest
+```
+
+Operations (start, stop, monitor, MT5 supervisor) are described in the [live shadow runbook](research/live/README.md). The shadow engine is paper only and has no order path.
+
 ## Governance
 
 - [Project charter](docs/project-charter.md): objective, scope, deployment constraints and owner authority
@@ -91,4 +132,4 @@ uv run pytest           # tests
 
 Nothing in this repository is financial advice, an offer, or a recommendation to trade any instrument. Trading leveraged products such as forex, CFDs, commodities and cryptocurrencies carries a high risk of loss.
 
-**No live trading, demo trading or order placement is authorized by this repository.** No broker connection, credentials or account access are included. Any future trading activity requires the owner's separate, explicit approval.
+**No live trading, demo trading or order placement is authorized.** The repository contains no order-execution code. The only broker connection is a read-only MT5 market-data link to a demo account, whose bridge refuses every trading function. Shadow mode records virtual paper decisions only. Any trading activity requires the owner's separate, explicit approval.
