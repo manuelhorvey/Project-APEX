@@ -69,7 +69,7 @@ class SerialBridge:
         self._tick()
         return self.client.symbol_info(symbol)
 
-    def h1(self, symbol: str, count: int) -> Any:
+    def h1(self, symbol: str, count: int) -> object:
         self._tick()
         return self.client.copy_rates_from_pos(symbol, "H1", 1, count)
 
@@ -86,11 +86,14 @@ def fx_market_open(
     tick_ts = dt.datetime.fromtimestamp(int(tick["time"]), dt.UTC)
     age_min = (now_utc - tick_ts).total_seconds() / 60.0
     if age_min > max_age_min:
-        return False, f"reference tick is {age_min:.1f} min old (holiday or closed session)"
+        return (
+            False,
+            f"reference tick is {age_min:.1f} min old (holiday or closed session)",
+        )
     return True, f"reference tick {age_min:.1f} min old"
 
 
-def spread_stats(df: Any) -> dict[str, Any]:
+def spread_stats(df: object) -> dict[str, Any]:
     if df is None or len(df) == 0 or "spread" not in df.columns:
         return {"median_points": None, "p90_points": None, "bars": 0}
     sp = df["spread"].astype(float)
@@ -112,7 +115,10 @@ def main() -> int:
     ap.add_argument(
         "--allow-closed",
         action="store_true",
-        help="record even if FX is closed (marks the output as closed-market; not for costs)",
+        help=(
+            "record even if FX is closed "
+            "(marks the output as closed-market; not for costs)"
+        ),
     )
     args = ap.parse_args()
 
