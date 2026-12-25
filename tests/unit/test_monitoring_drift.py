@@ -51,7 +51,7 @@ def _live_reports(
         "now=datetime.fromisoformat(sys.argv[2]) if sys.argv[2] else None;"
         "print(json.dumps(evaluate_all(Path(sys.argv[1]), now_utc=now)))"
     )
-    out = subprocess.run(
+    out = subprocess.run(  # noqa: S603
         [str(py), "-c", code, str(shadow), now.isoformat() if now else ""],
         capture_output=True,
         text=True,
