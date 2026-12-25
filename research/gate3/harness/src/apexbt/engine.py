@@ -352,7 +352,9 @@ class BacktestEngine:
                     prop = qm.proposal
                     act = str(prop.action.value)
                     if act == "MOVE_STOP" and prop.requested_stop is not None:
-                        if (tm_pos.side == Side.LONG and prop.requested_stop > tm_pos.stop_price) or (
+                        if (
+                            tm_pos.side == Side.LONG and prop.requested_stop > tm_pos.stop_price
+                        ) or (
                             tm_pos.side == Side.SHORT and prop.requested_stop < tm_pos.stop_price
                         ):
                             tm_pos.stop_price = float(prop.requested_stop)
@@ -372,7 +374,9 @@ class BacktestEngine:
                         )
                         basis = price_basis_for_symbol(tm_pos.symbol, cfg.costs)
                         exit_px = apply_exit_fill_price(tm_pos.side, b_open, sp, slip, basis)
-                        held = max(1, bar_num - pos_entry_bar_count.get(tm_pos.position_id, bar_num))
+                        held = max(
+                            1, bar_num - pos_entry_bar_count.get(tm_pos.position_id, bar_num)
+                        )
                         req_lots = float(prop.close_lots or tm_pos.lots)
                         if act == "CLOSE" or req_lots >= tm_pos.lots - 1e-9:
                             trade, realized_net = self._close_position(
