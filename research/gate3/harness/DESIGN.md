@@ -62,7 +62,7 @@ Still open (not fixed here): Specialist B's static `SwapRateConfig(mode="rate_di
 hard-coded `BacktestEngine` in the validation runners, and Specialist D's `MISSING_FX_RATE` skips
 for crosses when the USD conversion pair is not loaded.
 
-## 7. Risk: Rolling Multi-Day Drawdown Circuit Breaker (Proposed)
+## 7. Risk: Rolling Multi-Day Drawdown Circuit Breaker (Approved)
 
 The Gate 3 specialists and the Gate 3B audit found that slow, multi-day losses (for example
 carry crashes and the USDJPY M15 London ORB, whose 20-day drawdowns reached 3-13.5%) can pass
@@ -71,7 +71,7 @@ straight through the 2.5% daily drawdown halt, because no single day loses 2.5%.
 `apexbt` therefore has an optional rolling multi-day circuit breaker:
 
 - **Windows:** `RiskConfig.rolling_dd_windows`, a tuple of `RollingDrawdownWindow(days, limit_pct)`.
-  The **proposed defaults, pending owner approval**, are 4% over 5 calendar days and 6% over
+  The defaults, **approved by the owner on 2026-12-25**, are 4% over 5 calendar days and 6% over
   20 calendar days. The windows and limits are configurable. The owner's existing limits
   (1% per trade, 1:2.5 minimum R:R, 4 positions, 2% aggregate risk, 2.5% daily halt) are unchanged.
 - **Measure:** for each window, the drawdown of mark-to-market equity from its peak within the
@@ -87,7 +87,7 @@ straight through the 2.5% daily drawdown halt, because no single day loses 2.5%.
   equity recovered or because the old peak rolled out of the window.
 - **Defaults:** `rolling_dd_breaker_enabled=False` in `RiskConfig`, so every previously published
   backtest reproduces exactly. `recommended_risk_config()` / `recommended_backtest_config()`
-  turn the breaker on with the proposed defaults.
+  turn the breaker on with the approved defaults.
 - **Diagnostics:** `BacktestResult.metadata` records the breaker settings, the halt events
   (time, binding window, equity) and the number of flatten exits. `EquityPoint.halted` is true
   when either the daily halt or the rolling breaker is active.
