@@ -35,29 +35,46 @@ __all__ = ["ApexBtTradeManagementHook", "QueuedModification"]
 
 
 class _BtPositionLike(Protocol):
-    position_id: int
-    symbol: str
-    side: object
-    lots: float
-    entry_ts: datetime
-    entry_price: float
-    stop_price: float
-    target_price: float | None
-    tag: str
+    @property
+    def position_id(self) -> int: ...
+    @property
+    def symbol(self) -> str: ...
+    @property
+    def side(self) -> object: ...
+    @property
+    def lots(self) -> float: ...
+    @property
+    def entry_ts(self) -> datetime: ...
+    @property
+    def entry_price(self) -> float: ...
+    @property
+    def stop_price(self) -> float: ...
+    @property
+    def target_price(self) -> float | None: ...
+    @property
+    def tag(self) -> str: ...
 
 
 class _BtArrayLike(Protocol):
-    ts_ns: Sequence[int]
-    open: Sequence[float]
-    high: Sequence[float]
-    low: Sequence[float]
-    close: Sequence[float]
-    volume: Sequence[float]
-    spread: Sequence[float]
+    @property
+    def ts_ns(self) -> Sequence[int]: ...
+    @property
+    def open(self) -> Sequence[float]: ...
+    @property
+    def high(self) -> Sequence[float]: ...
+    @property
+    def low(self) -> Sequence[float]: ...
+    @property
+    def close(self) -> Sequence[float]: ...
+    @property
+    def volume(self) -> Sequence[float]: ...
+    @property
+    def spread(self) -> Sequence[float]: ...
 
 
 class _BtProfileLike(Protocol):
-    symbols: Mapping[str, object]
+    @property
+    def symbols(self) -> Mapping[str, object]: ...
 
 
 @dataclass(frozen=True, slots=True)

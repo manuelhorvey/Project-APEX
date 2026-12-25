@@ -147,8 +147,9 @@ def test_s02_stop_modification_delayed() -> None:
         spec=SPEC,
         now=b2.timestamp,
     )
-    assert h.managed_positions["p1"].state is PositionMgmtState.BREAKEVEN
-    assert h.managed_positions["p1"].confirmed_stop == pytest.approx(100.0)
+    pos_after = h.managed_positions["p1"]
+    assert pos_after.state is PositionMgmtState.BREAKEVEN
+    assert pos_after.confirmed_stop == pytest.approx(100.0)
 
 
 @pytest.mark.integration

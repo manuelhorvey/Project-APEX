@@ -27,14 +27,14 @@ HARNESS_SRC = (
 if str(HARNESS_SRC) not in sys.path:
     sys.path.insert(0, str(HARNESS_SRC))
 
-from apexbt.broker import BrokerProfile, SymbolSpec  # noqa: E402
-from apexbt.config import BacktestConfig, RiskConfig  # noqa: E402
-from apexbt.engine import BacktestEngine  # noqa: E402
-from apexbt.strategy import BarHistoryView, Strategy  # noqa: E402
-from apexbt.types import Signal  # noqa: E402
+from apexbt.broker import BrokerProfile, SymbolSpec  # type: ignore[import-not-found]  # noqa: E402
+from apexbt.config import BacktestConfig, RiskConfig  # type: ignore[import-not-found]  # noqa: E402
+from apexbt.engine import BacktestEngine  # type: ignore[import-not-found]  # noqa: E402
+from apexbt.strategy import BarHistoryView, Strategy  # type: ignore[import-not-found]  # noqa: E402
+from apexbt.types import Signal  # type: ignore[import-not-found]  # noqa: E402
 
 
-class _OneShotLongStrategy(Strategy):
+class _OneShotLongStrategy(Strategy):  # type: ignore[misc]
     name = "oneshot_long"
 
     def generate_signals(
