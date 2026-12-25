@@ -1,8 +1,11 @@
 """Re-capture Exness Pro spreads and swaps on a normal trading day (read-only).
 
-The committed ``profiles/exness-pro.json`` was snapshotted on Christmas Day 2026, when FX,
-metals and energy markets were closed: its ``SYMBOL_SPREAD`` values are stale holiday quotes
-and several swaps are Swap-Free zeros (audit finding RES-05). This script re-reads, through
+The committed ``profiles/exness-pro.json`` was snapshotted on Christmas Day 2026, when
+FX,
+metals and energy markets were closed: its ``SYMBOL_SPREAD`` values are stale holiday
+quotes
+and several swaps are Swap-Free zeros (audit finding RES-05). This script re-reads,
+through
 the read-only bridge (127.0.0.1:18812), one request at a time:
 
 * ``symbol_info_tick`` for the reference FX symbol, to check the market is open (a tick
@@ -10,10 +13,12 @@ the read-only bridge (127.0.0.1:18812), one request at a time:
 * ``symbol_info`` per symbol (current spread, swap long/short/mode, triple-swap day);
 * ``copy_rates_from_pos`` H1 bars per symbol, for the median / p90 bar spread.
 
-If the FX market is closed (weekend, holiday) it writes nothing and exits with code 3, so
+If the FX market is closed (weekend, holiday) it writes nothing and exits with code 3,
+so
 holiday values are never recorded as normal-day values.
 
-Output: ``profiles/exness-pro-spreads-swaps-<YYYYMMDD>.json`` (a sidecar; the profile itself
+Output: ``profiles/exness-pro-spreads-swaps-<YYYYMMDD>.json`` (a sidecar; the profile
+itself
 is not modified). The harness can use the median live spreads with
 ``CostConfig(spread_source="median_live")`` once they are copied into the profile's
 ``spread_observed_median_price`` field.
@@ -115,10 +120,7 @@ def main() -> int:
     ap.add_argument(
         "--allow-closed",
         action="store_true",
-        help=(
-            "record even if FX is closed "
-            "(marks the output as closed-market; not for costs)"
-        ),
+        help="record even if FX is closed (marks output closed-market; not for costs)",
     )
     args = ap.parse_args()
 
