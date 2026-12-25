@@ -1,0 +1,893 @@
+{
+  "task_id": "APEX-G2-Z",
+  "auditor": "Agent 12 - Independent Research Auditor",
+  "generated": "2026-12-25 (GMT)",
+  "scope": "Gate 2 specialist outputs A-E (77 catalogue entries)",
+  "entries_audited": 77,
+  "verdict_counts": {
+    "CONFIRM": 66,
+    "CHALLENGE": 11
+  },
+  "verdict_counts_by_specialist_rec": {
+    "CONDITIONAL": {
+      "CONFIRM": 18,
+      "CHALLENGE": 8
+    },
+    "ADVANCE": {
+      "CHALLENGE": 2,
+      "CONFIRM": 2
+    },
+    "ELIMINATE": {
+      "CONFIRM": 46,
+      "CHALLENGE": 1
+    }
+  },
+  "citation_notes_not_entries": [
+    {
+      "id": "B-Hutchinson-IRFA-volume",
+      "issue": "B cites Hutchinson et al. (2022) IRFA as volume 76; Crossref gives volume 83 (Oct 2022). Minor."
+    },
+    {
+      "id": "Hutchinson-2022-two-papers",
+      "issue": "A cites Hutchinson et al. 2022 RIBAF 63 'Technical trading rule profitability in currencies: It's all about momentum' (Sharpe 0.66 to 0.06). B cites Hutchinson et al. 2022 IRFA 'Are carry, momentum and value still there in currencies?' (+0.39 to -0.32). Same author team, two different papers: not double counting, but not independent teams either."
+    }
+  ],
+  "items": [
+    {
+      "id": "T01",
+      "specialist": "A",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Correctly kept as Gate 3 baseline rather than a separate survivor.",
+        "Per-asset HLWZ Sharpe figures re-checked: EUR/USD 0.03, GBP/USD 0.00, Gold 0.12 (Table 9, 1986-2015)."
+      ],
+      "evidence_checked": [
+        "HLWZ 2020 Table 9 (auditor copy)"
+      ]
+    },
+    {
+      "id": "T02",
+      "specialist": "A",
+      "specialist_rec": "ADVANCE",
+      "audit_verdict": "CHALLENGE",
+      "issues": [
+        "Quoted HOP figures are accurate (Exh 1 net-of-fees-and-costs Sharpe 0.76 for 1880-2016 and 0.41 for 2010-2016; Exh 2 horizon figures match).",
+        "The 0.76 is a ~67-market portfolio result; HOP puts the average per-market Sharpe at ~0.4. With at most 2 full-risk positions the diversification that produces 0.76 is unavailable.",
+        "HLWZ 2020: asset-level TSM predictability is weak, and the TSM strategy performs about the same as a historical-mean (TSH) strategy. Specialist A records this but still labels T02 ADVANCE.",
+        "Single-asset TSM Sharpe on our instruments is ~0-0.14 (HLWZ Table 9).",
+        "On Exness Standard, D1-scale stops at 0.01 lot exceed $5 on every instrument except USDJPY and EURGBP at 1x ATR; oil fails on Exness (1000 bbl contract).",
+        "Recommendation: relabel T02 'ADVANCE TO GATE 3 AS TREND REFERENCE SPECIFICATION, CONDITIONAL'. It should not be read as validated for APEX's universe or constraints. Gate 3 must benchmark it against the TSH/historical-mean rule and a long-only tilt."
+      ],
+      "evidence_checked": [
+        "HOP 2017 Exhibits 1-2 read as page images from auditor's own download",
+        "HLWZ 2020 abstract, p.775, Table 9"
+      ]
+    },
+    {
+      "id": "T03",
+      "specialist": "A",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Correctly eliminated as a candidate and retained as a mandatory Gate 3 benchmark.",
+        "47/55 t<1.65, pooled t 4.34 vs 12.53/4.83 re-checked."
+      ],
+      "evidence_checked": [
+        "HLWZ 2020"
+      ]
+    },
+    {
+      "id": "T04",
+      "specialist": "A",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Design guidance only; abstract-level. Fold into T02 as A proposes.",
+        "Same paper is P08's source (Baltas & Kosowski); count once."
+      ],
+      "evidence_checked": [
+        "Specialist A abstract notes"
+      ]
+    },
+    {
+      "id": "T05",
+      "specialist": "A",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Practitioner source, unverified; acceptable only as a signal variant inside the trend engine, not a survivor."
+      ],
+      "evidence_checked": [
+        "Specialist A notes"
+      ]
+    },
+    {
+      "id": "T06",
+      "specialist": "A",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Equity DJIA evidence; OOS failure documented by STW."
+      ],
+      "evidence_checked": [
+        "Specialist A verification log"
+      ]
+    },
+    {
+      "id": "T07",
+      "specialist": "A",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Methodology, not a strategy; retain for multiple-testing control."
+      ],
+      "evidence_checked": [
+        "Specialist A verification log"
+      ]
+    },
+    {
+      "id": "T08",
+      "specialist": "A",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CHALLENGE",
+      "issues": [
+        "No verified standalone evidence, and channel-breakout rules sit inside FX technical-rule sets whose performance decayed (HSZ 2016; Hutchinson et al. 2022 RIBAF).",
+        "Inconsistent with B05, the same channel-breakout idea, which A eliminated as a duplicate of T08. Both should be recorded as one trend-signal variant, not as a conditional survivor."
+      ],
+      "evidence_checked": [
+        "Specialist A report"
+      ]
+    },
+    {
+      "id": "T09",
+      "specialist": "A",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CHALLENGE",
+      "issues": [
+        "Abstract only; 20-coin portfolio, not BTC alone.",
+        "BTC infeasible on Exness Standard ($22.69 at 1x D1 ATR). Only testable on a cent account. Treat as parked, not conditional-active."
+      ],
+      "evidence_checked": [
+        "Exness BTC spec"
+      ]
+    },
+    {
+      "id": "T10",
+      "specialist": "A",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Duplicate of T02/T05.",
+        "Citation mismatch confirmed: Gate 1 URL is Man 'The impact of volatility targeting', not a multi-speed trend source. A flagged it."
+      ],
+      "evidence_checked": [
+        "Gate 1 catalogue URL"
+      ]
+    },
+    {
+      "id": "T11",
+      "specialist": "A",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Duplicate single-market MA crossover."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "T12",
+      "specialist": "A",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CHALLENGE",
+      "issues": [
+        "Unverified by A and deferred to B. B did not assess a trend+carry combination directly.",
+        "Should be recorded as a Gate 3 combination hypothesis of T02 + M03, not as a conditional survivor in its own right."
+      ],
+      "evidence_checked": [
+        "A and B reports"
+      ]
+    },
+    {
+      "id": "B01",
+      "specialist": "A",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "US equity 'stocks in play' ORB; not transferable."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "B02",
+      "specialist": "A",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "No verified evidence."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "B03",
+      "specialist": "A",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "No verified evidence. Mahadzva 2026 ORB preprint (SSRN 7435081) found volatility-breakout combinations rejected after holdout/WFE checks; consistent."
+      ],
+      "evidence_checked": [
+        "SSRN API abstract 7435081"
+      ]
+    },
+    {
+      "id": "B04",
+      "specialist": "A",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "No verified evidence."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "B05",
+      "specialist": "A",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Duplicate of T08. See T08 challenge on inconsistent labelling."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "M01",
+      "specialist": "B",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Equity cross-section outside universe.",
+        "Citation mismatch confirmed: DOI 10.1111/jofi.12021 is Asness-Moskowitz-Pedersen 2013 'Value and Momentum Everywhere', not Jegadeesh-Titman 1993."
+      ],
+      "evidence_checked": [
+        "Crossref DOI lookup"
+      ]
+    },
+    {
+      "id": "M02",
+      "specialist": "B",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CHALLENGE",
+      "issues": [
+        "Elimination as a standalone cross-sectional strategy is reasonable (needs many currencies).",
+        "But the stated reason overstates: BIS WP 366 Table A.13 (15 developed countries, after costs) shows MOM(3,1) 3.32% p.a. [t 2.05], significant, alongside MOM(1,1) 0.79% [t 0.44]. B quotes this cell but summarises the result as 'basically non-existent'.",
+        "Minority finding: 3-month formation FX momentum in developed currencies survives costs in-sample. Keep visible; the time-series analogue overlaps T01/T02."
+      ],
+      "evidence_checked": [
+        "BIS WP 366 Table A.13 (specialist B copy, re-read by auditor)"
+      ]
+    },
+    {
+      "id": "M03",
+      "specialist": "B",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "LRV figures re-checked in NBER WP 14082 Table 1: HML net of bid-ask 4.83%, SR 0.54 (all countries); developed 3.46%, SR 0.40.",
+        "Working-paper version; published RFS 2011 not checked.",
+        "Conditions (broker swaps, crash risk, post-2008 decay, horizon vs stop) are appropriate. Single-cross carry is one concentrated bet."
+      ],
+      "evidence_checked": [
+        "LRV NBER WP 14082, auditor download via Wayback"
+      ]
+    },
+    {
+      "id": "M04",
+      "specialist": "B",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Design principle only. Overlaps trend (A) and FX momentum. Do not count as a separate survivor.",
+        "Post-2013 decay evidence is a practitioner blog (Alpha Architect)."
+      ],
+      "evidence_checked": [
+        "Specialist B findings"
+      ]
+    },
+    {
+      "id": "M05",
+      "specialist": "B",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Marginal standalone significance; multi-year horizon incompatible with stops."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "M06",
+      "specialist": "B",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Needs many coins; BTC min-lot infeasible on standard accounts."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "M07",
+      "specialist": "B",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Risk diagnostic, not a strategy. Score 70 reflects evidence quality, not tradability. Keep as a Gate 3 stress-test requirement."
+      ],
+      "evidence_checked": [
+        "Specialist B findings"
+      ]
+    },
+    {
+      "id": "M08",
+      "specialist": "B",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CHALLENGE",
+      "issues": [
+        "Evidence is US equity cross-sectional momentum (Barroso & Santa-Clara 2015), transferred to FX/commodity time-series trend without direct evidence.",
+        "Overlaps P01/P02 volatility scaling. E reports contrary evidence (Cederburg et al. 2020; Barroso & Detzel 2021) that B did not check.",
+        "At 0.01-lot granularity on a standard account, scaling collapses to trade/no-trade. Treat as part of the P01 overlay question, not a separate conditional."
+      ],
+      "evidence_checked": [
+        "Specialist B and E findings"
+      ]
+    },
+    {
+      "id": "M09",
+      "specialist": "B",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CHALLENGE",
+      "issues": [
+        "Condition rests on 'WTI/Brent pass the min-lot check (100-barrel assumption)'. Exness Help Center: USOIL and UKOIL contract size 1000 BBL, min 0.01 lot, so 0.01 lot = 10 bbl; 1x D1 ATR loss about $27.8 (USOIL) / $29.2 (UKOIL) on Exness Standard.",
+        "Exness: oil CFDs have no expiry; curve/roll pass-through is broker-specific.",
+        "Szymanowska full text not checked by B.",
+        "NatGas not offered on Exness Standard Cent.",
+        "Conditional status survives only if the owner uses a cent account (USOILc/UKOILc listed) or changes capital."
+      ],
+      "evidence_checked": [
+        "Exness Help Center commodities page"
+      ]
+    },
+    {
+      "id": "M10",
+      "specialist": "B",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Tutorial; look-ahead in full-sample normalisation."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "M11",
+      "specialist": "B",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Equity factor timing."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "R01",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Equity pairs decay."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "R02",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Do & Faff 2012 abstract re-checked: ~30 bp/month for refined industry pairs after costs; largely unprofitable after 2002. Sample 1963-2009."
+      ],
+      "evidence_checked": [
+        "SSRN 1707125 abstract via SSRN API; OpenAlex abstract of JFR 2012"
+      ]
+    },
+    {
+      "id": "R03",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Secondary replication, negative after costs."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "R04",
+      "specialist": "C",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CHALLENGE",
+      "issues": [
+        "Only supporting FX evidence is a non-peer-reviewed SSRN working paper (Lemishko et al.), ~0.49%/yr unlevered, swaps excluded, no multiple-testing adjustment.",
+        "Two legs use 2 of 4 position slots and double min-lot exposure; hedge ratios not matchable at 0.01 lot.",
+        "Weak conditional; acceptable only as a low-priority Gate 3 hypothesis."
+      ],
+      "evidence_checked": [
+        "Specialist C findings"
+      ]
+    },
+    {
+      "id": "R05",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "R06",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "R07",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Both legs infeasible on standard accounts."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "R08",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "R09",
+      "specialist": "C",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CHALLENGE",
+      "issues": [
+        "Coakley et al. 2016 re-checked: BB rules are contrarian (buy on crossing lower band); abstract says BB and RSI rules remain robustly profitable in 2006-2015.",
+        "Coakley text: 'we do not use transaction costs'. Evidence is gross.",
+        "Coakley RSI rule is continuation, not reversal (supports R10 elimination).",
+        "Sample period differs within the paper: abstract 1996:10-2015:06, introduction 1997:10-2015:06. Minor.",
+        "Mean-reversion exits often target < 2.5R, conflicting with the min 1:2.5 R:R rule (C flags this). Keep conditional only with cost- and R:R-inclusive Gate 3 test."
+      ],
+      "evidence_checked": [
+        "Coakley, Marzano & Nankervis 2016 IRFA, auditor download"
+      ]
+    },
+    {
+      "id": "R10",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Coakley RSI implementation is continuation; verified."
+      ],
+      "evidence_checked": [
+        "Coakley 2016"
+      ]
+    },
+    {
+      "id": "R11",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Negative after costs for takers; retain as execution-timing note."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "R12",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "S01",
+      "specialist": "C",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Osler 2000 re-checked: 60.8% vs 56.2% (Table 8). Informational effect only; filter use is appropriate.",
+        "DEM/JPY/GBP sample from the 1990s; not re-tested on current majors."
+      ],
+      "evidence_checked": [
+        "Osler 2000 FRBNY EPR, auditor download"
+      ]
+    },
+    {
+      "id": "S02",
+      "specialist": "C",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Mechanism for S01; same author; count once."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "S03",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "S04",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Mahadzva 2026 abstract (SSRN API): 'no evidence that ICT/SMC concepts work as literally taught'; CHoCH+FVG fade results fail DSR at every defensible trial count.",
+        "Minority: fade direction significant OOS on EURUSD H1 (p=0.0192) and AUDUSD H1 (p=0.0074) before deflation; keep visible as a hypothesis, not a survivor."
+      ],
+      "evidence_checked": [
+        "SSRN API abstract 7430998; SetupBook summary"
+      ]
+    },
+    {
+      "id": "S05",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Placebo tests negative."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "S06",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Mahadzva: sweep mechanisms chose continuation in 65 of 66 fold-selections.",
+        "Minority: Tangirala (S&P 500 daily) says for the two best-measured liquidity-sweep detectors a 30-50 bp edge cannot be ruled out."
+      ],
+      "evidence_checked": [
+        "SSRN API abstract 7430998; Tangirala project page"
+      ]
+    },
+    {
+      "id": "S07",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "S08",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "S09",
+      "specialist": "C",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Babayans 2026 abstract (SSRN API) re-checked: 'Timing contributes nothing'; net returns positive only in 2021-2026 and never significant; author developed the indicator and teaches SMC courses (conflict declared). Also: 'A trend filter alone is not a viable strategy once financing is charged' (spot gold, 1-minute), minority evidence relevant to intraday trend."
+      ],
+      "evidence_checked": [
+        "SSRN API abstract 7608245"
+      ]
+    },
+    {
+      "id": "Q01",
+      "specialist": "D",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Equity-index evidence only; challenger to simple filters."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "Q02",
+      "specialist": "D",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Equity indices only."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "Q03",
+      "specialist": "D",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Citation mismatch confirmed: DOI 10.1080/14697680903124632 = Avellaneda & Lee (2010) 'Statistical arbitrage in the US equities market'."
+      ],
+      "evidence_checked": [
+        "Crossref"
+      ]
+    },
+    {
+      "id": "Q04",
+      "specialist": "D",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Estimator choice, not a strategy; EWMA default reasonable."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "Q05",
+      "specialist": "D",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Abstract only; estimator, not a strategy."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "Q06",
+      "specialist": "D",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "Q07",
+      "specialist": "D",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Unverified but correctly framed as the baseline complex models must beat."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "L01",
+      "specialist": "D",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "L02",
+      "specialist": "D",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Exhibit 8 (c = 10 bps) re-checked: LSTM+Reg Sharpe 0.912, Sgn(Returns) 0.861, LSTM -5.313."
+      ],
+      "evidence_checked": [
+        "Lim, Zohren & Roberts arXiv 1904.04912, auditor download"
+      ]
+    },
+    {
+      "id": "L03",
+      "specialist": "D",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Exhibit 10 re-checked: Decoder-Only TFT FX 0.28 at 0 bp, -0.02 at 1.5 bp, -0.32 at 3 bp; TFT CPD FX 0.24 to -0.09 at 1.5 bp."
+      ],
+      "evidence_checked": [
+        "Wood et al. arXiv 2112.08534"
+      ]
+    },
+    {
+      "id": "L04",
+      "specialist": "D",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "L05",
+      "specialist": "D",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "L06",
+      "specialist": "D",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "L07",
+      "specialist": "D",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Citation mismatch confirmed: SSRN 2708678 = Lopez de Prado 'Building Diversified Portfolios that Outperform Out-of-Sample', not meta-labelling. Elimination for lack of evidence is acceptable, but the correct source (AFML 2018) was not checked; low priority."
+      ],
+      "evidence_checked": [
+        "Crossref"
+      ]
+    },
+    {
+      "id": "P01",
+      "specialist": "E",
+      "specialist_rec": "ADVANCE",
+      "audit_verdict": "CHALLENGE",
+      "issues": [
+        "Harvey et al. 2018 quotes re-checked: negligible Sharpe effect for 'bonds, currencies, and commodities' (intro) and 'fixed income, currencies, and commodities' (conclusion); reduces likelihood of extreme returns, 'one unambiguous effect'.",
+        "As an alpha claim it fails for APEX markets; as a tail-risk overlay it is plausible but untested on a 1-2 position retail book.",
+        "On standard accounts at 0.01 lot, inverse-vol scaling collapses to trade/no-trade; works as designed only on cent sizing or larger capital.",
+        "Overlaps M08 and P02 and the vol-scaling inside T01/T02 (TSMOM positions are already vol-scaled). HLWZ note Kim et al. (2016) attribute TSM profits partly to volatility scaling, which sits uneasily with Harvey's negligible Sharpe effect for FX/commodities.",
+        "Five of six authors at Man Group (vendor).",
+        "Recommendation: keep as a risk-overlay candidate for Gate 3 testing, labelled CONDITIONAL overlay, and count it once with M08/P02."
+      ],
+      "evidence_checked": [
+        "Harvey et al. 2018 JPM, auditor download"
+      ]
+    },
+    {
+      "id": "P02",
+      "specialist": "E",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Correctly conditional; contrary real-time evidence recorded."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "P03",
+      "specialist": "E",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Only relevant with more than one position."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "P04",
+      "specialist": "E",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Evidence from Wikipedia only, but elimination for <=4 positions is sound."
+      ],
+      "evidence_checked": []
+    },
+    {
+      "id": "P05",
+      "specialist": "E",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Citation mismatch confirmed: pm-research JPM 36(4) 60-70 = Maillard, Roncalli & Teiletche 'The Properties of Equally Weighted Risk Contribution Portfolios'."
+      ],
+      "evidence_checked": [
+        "Crossref"
+      ]
+    },
+    {
+      "id": "P06",
+      "specialist": "E",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Citation mismatch confirmed by URL: Gate 1 URL is the Man volatility-targeting article. Evidence is Kaminski & Lo stop-loss paper, abstract-level."
+      ],
+      "evidence_checked": [
+        "Gate 1 catalogue URL"
+      ]
+    },
+    {
+      "id": "P07",
+      "specialist": "E",
+      "specialist_rec": "ADVANCE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Not an empirical strategy; it is the owner's mandated sizing rule. Advancing it as the baseline sizing mechanism is appropriate, but it must not be counted as one of the 10-15 strategy survivors.",
+        "Evidence score 8/20; practitioner basis. Skip-if-below-min-lot and cost-inclusive risk are necessary additions."
+      ],
+      "evidence_checked": [
+        "Specialist E findings"
+      ]
+    },
+    {
+      "id": "P08",
+      "specialist": "E",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CHALLENGE",
+      "issues": [
+        "Unverified: E identified the source as Baltas & Kosowski but did not open it.",
+        "Same paper as T04, which A read at abstract level and treats as trend design guidance (pairwise-correlation weighting), not an exposure-limit rule.",
+        "Keep only as a portfolio-construction note; do not count separately."
+      ],
+      "evidence_checked": [
+        "A and E findings"
+      ]
+    },
+    {
+      "id": "X01",
+      "specialist": "E",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "X02",
+      "specialist": "E",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "X03",
+      "specialist": "E",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "X04",
+      "specialist": "E",
+      "specialist_rec": "ELIMINATE",
+      "audit_verdict": "CONFIRM",
+      "issues": [],
+      "evidence_checked": []
+    },
+    {
+      "id": "X05",
+      "specialist": "E",
+      "specialist_rec": "ADVANCE",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Novy-Marx & Velikov text re-checked: buy/hold spread most effective mitigation; 'only two of the strategies that have more than 50% one-sided monthly turnover' remain significant; equal-weighted costs 'generally two to three times higher'.",
+        "US equity anomalies; transfer as an evaluation principle is reasonable.",
+        "It is a Gate 3 evaluation rule, not a strategy; do not count it among strategy survivors."
+      ],
+      "evidence_checked": [
+        "Novy-Marx & Velikov working paper Aug 2015, auditor download"
+      ]
+    },
+    {
+      "id": "X06",
+      "specialist": "E",
+      "specialist_rec": "CONDITIONAL",
+      "audit_verdict": "CONFIRM",
+      "issues": [
+        "Practitioner code, no performance evidence; moot at min lot."
+      ],
+      "evidence_checked": []
+    }
+  ]
+}
