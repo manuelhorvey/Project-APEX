@@ -21,6 +21,8 @@ __all__ = [
     "CalendarRuntimeConfig",
     "MonitoringRuntimeConfig",
     "PortfolioSizingRuntimeConfig",
+    "PreTradeHygieneRuntimeConfig",
+    "RegimeRuntimeConfig",
     "RiskRuntimeConfig",
     "RuntimeConfig",
     "SimulationRuntimeConfig",
@@ -128,6 +130,10 @@ class CalendarRuntimeConfig(BaseModel):
     fail_safe_mode: Literal["TREAT_AS_ACTIVE", "RAISE"] = Field(
         default="TREAT_AS_ACTIVE"
     )
+    high_pre_minutes: float = Field(default=30.0, ge=0.0)
+    high_post_minutes: float = Field(default=30.0, ge=0.0)
+    nfp_pre_minutes: float = Field(default=30.0, ge=0.0)
+    nfp_post_minutes: float = Field(default=30.0, ge=0.0)
 
 
 class PortfolioSizingRuntimeConfig(BaseModel):
@@ -173,6 +179,61 @@ class PortfolioSizingRuntimeConfig(BaseModel):
         return self
 
 
+class RegimeRuntimeConfig(BaseModel):
+    """Causal regime-classifier overlays for shadow sizing.
+
+    ``hysteresis_band`` defaults to 0.0 so historical labels stay unchanged.
+    Trend-axis labels remain telemetry-only regardless of these settings.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    hysteresis_band: float = Field(default=0.0, ge=0.0, le=1.0)
+    vol_contraction_half_size: bool = Field(default=False)
+    vol_contraction_multiplier: float = Field(default=0.5, gt=0.0, le=1.0)
+
+
+class PreTradeHygieneRuntimeConfig(BaseModel):
+    """Optional pre-entry spread, rollover, and NFP hygiene gates.
+
+    Defaults are off so existing shadow configs keep historical entry
+    behaviour. Gates apply to new entries only and never flatten positions.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = Field(default=False)
+    spread_caps_enabled: bool = Field(default=False)
+    spread_caps_points: dict[str, float] = Field(
+        default_factory=lambda: {
+            "USDJPY": 15.0,
+            "AUDCAD": 35.0,
+            "NZDJPY": 45.0,
+            "GBPAUD": 45.0,
+            "XAUUSD": 350.0,
+            "BTCUSD": 3500.0,
+        }
+    )
+    rollover_blackout_enabled: bool = Field(default=False)
+    rollover_start_hour_utc: int = Field(default=21, ge=0, le=23)
+    rollover_end_hour_utc: int = Field(default=23, ge=0, le=23)
+    nfp_entry_blackout_enabled: bool = Field(default=False)
+
+    @model_validator(mode="after")
+    def _check_spread_caps(self) -> PreTradeHygieneRuntimeConfig:
+        for symbol, cap in self.spread_caps_points.items():
+            if not symbol.strip():
+                msg = "pretrade_hygiene.spread_caps_points keys must be non-empty"
+                raise ValueError(msg)
+            if cap <= 0.0:
+                msg = (
+                    "pretrade_hygiene.spread_caps_points values must be positive, "
+                    f"got {symbol}={cap}"
+                )
+                raise ValueError(msg)
+        return self
+
+
 class RuntimeConfig(BaseModel):
     """Top-level config-driven specification for `ApexPipeline`."""
 
@@ -199,6 +260,17 @@ class RuntimeConfig(BaseModel):
     risk: RiskRuntimeConfig = Field(default_factory=RiskRuntimeConfig)
     portfolio_sizing: PortfolioSizingRuntimeConfig = Field(
         default_factory=PortfolioSizingRuntimeConfig
+    )
+    shadow_profile: (
+        Literal[
+            "eight_book_static_invvol_1pct",
+            "ten_book_erc_cent_500",
+        ]
+        | None
+    ) = Field(default=None)
+    regime: RegimeRuntimeConfig = Field(default_factory=RegimeRuntimeConfig)
+    pretrade_hygiene: PreTradeHygieneRuntimeConfig = Field(
+        default_factory=PreTradeHygieneRuntimeConfig
     )
     simulation: SimulationRuntimeConfig = Field(default_factory=SimulationRuntimeConfig)
     monitoring: MonitoringRuntimeConfig
@@ -237,6 +309,9 @@ def load_runtime_config(path: Path) -> RuntimeConfig:
         msg = f"Runtime config {path} must contain a mapping at the top level"
         raise ConfigError(msg)
     _check_no_secrets(raw)
+    from apex.runtime.shadow_profiles import merge_shadow_profile_payload
+
+    raw = merge_shadow_profile_payload(raw)
     try:
         cfg = RuntimeConfig.model_validate(raw)
     except ValidationError as exc:

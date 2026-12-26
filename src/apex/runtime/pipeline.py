@@ -27,7 +27,7 @@ import secrets
 import tempfile
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any
@@ -106,6 +106,16 @@ from apex.risk import (
 )
 from apex.runtime.calendar import build_calendar_provider
 from apex.runtime.config import BookRuntimeConfig, RuntimeConfig
+from apex.runtime.hygiene import (
+    NFP_ENTRY_BLACKOUT,
+    ROLLOVER_BLACKOUT,
+    SPREAD_CAP,
+    SPREAD_UNAVAILABLE,
+    is_nfp_event,
+    is_rollover_blackout,
+    spread_points,
+    spread_price_from_bar,
+)
 from apex.runtime.trade_management import (
     ApprovedManagementAction,
     PipelineTradeManager,
@@ -359,9 +369,14 @@ class ApexPipeline:
         self._registry: StrategyRegistry = (
             strategy_registry
             if strategy_registry is not None
-            else build_shadow_strategy_registry(metrics=self._metrics)
+            else build_shadow_strategy_registry(
+                metrics=self._metrics,
+                include_mr_diversifiers=True,
+            )
         )
-        self._regime_classifier = CausalTrendVolRegimeClassifier()
+        self._regime_classifier = CausalTrendVolRegimeClassifier(
+            hysteresis_band=config.regime.hysteresis_band
+        )
 
         # 5. Selection (equal-weight baseline + zero-authority challengers)
         self._selector = EqualWeightSelector(metrics=self._metrics)
@@ -895,6 +910,13 @@ class ApexPipeline:
             open_positions=self._oms.list_positions(),
             mark_prices=MappingProxyType(mark_prices),
         )
+        slot_risk_multipliers = self._vol_contraction_multipliers(regimes_by_symbol)
+        if slot_risk_multipliers:
+            for book in self._config.books:
+                multiplier = float(slot_risk_multipliers.get(book.book_id, 1.0))
+                effective_risk_by_book[book.book_id] = (
+                    float(effective_risk_by_book.get(book.book_id, 0.0)) * multiplier
+                )
         allocation = self._portfolio.build_intents(
             signals,
             weights,
@@ -902,6 +924,7 @@ class ApexPipeline:
             fx_rates=resolved_fx,
             allocation_weights=allocation_weights_for_ctor,
             base_risk_pct=base_risk_for_ctor,
+            slot_risk_multipliers=slot_risk_multipliers or None,
         )
         ledger_events += self._persist_skipped_signals(
             self._portfolio.last_skipped, now=now, corr_id=corr_id
@@ -920,6 +943,14 @@ class ApexPipeline:
             open_positions=portfolio_state.open_positions,
             halt_new_entries=calendar_halt,
         )
+        gated_intents, hygiene_events = self._filter_pretrade_hygiene_entries(
+            gated_intents,
+            bars_by_symbol=bars_by_symbol,
+            open_positions=portfolio_state.open_positions,
+            now=now,
+            corr_id=corr_id,
+        )
+        ledger_events += hygiene_events
 
         # 6. Independent Risk Authority + OMS + SimulatedBroker execution
         decisions: list[RiskDecision] = []
@@ -1476,6 +1507,110 @@ class ApexPipeline:
             written += 1
         return written
 
+    def _vol_contraction_multipliers(
+        self,
+        regimes_by_symbol: Mapping[str, RegimeState],
+    ) -> dict[str, float]:
+        """Return opt-in 0.5x multipliers from the volatility axis only.
+
+        Trend-axis labels are ignored. When the overlay is disabled the mapping
+        is empty and constructor risk is unchanged.
+        """
+        cfg = self._config.regime
+        if not cfg.vol_contraction_half_size:
+            return {}
+        multipliers: dict[str, float] = {}
+        half = float(cfg.vol_contraction_multiplier)
+        for book in self._config.books:
+            state = regimes_by_symbol.get(book.symbol.upper())
+            contraction = False
+            if state is not None:
+                flag = state.features.get("vol_contraction")
+                if flag is not None:
+                    contraction = flag >= 0.5
+                else:
+                    rv20 = state.features.get("rv20")
+                    rv_med = state.features.get("rv_median")
+                    if rv20 is not None and rv_med is not None:
+                        contraction = rv20 < rv_med
+            multipliers[book.book_id] = half if contraction else 1.0
+            multipliers[book.strategy_id] = multipliers[book.book_id]
+        return multipliers
+
+    def _filter_pretrade_hygiene_entries(
+        self,
+        intents: Sequence[OrderIntent],
+        *,
+        bars_by_symbol: Mapping[str, Sequence[Bar]],
+        open_positions: Sequence[Position],
+        now: datetime,
+        corr_id: str,
+    ) -> tuple[tuple[OrderIntent, ...], int]:
+        """Skip new entries that fail spread or rollover hygiene; keep exits."""
+        hygiene = self._config.pretrade_hygiene
+        if not hygiene.enabled:
+            return tuple(intents), 0
+        kept: list[OrderIntent] = []
+        written = 0
+        caps = {
+            str(symbol).upper(): float(cap)
+            for symbol, cap in hygiene.spread_caps_points.items()
+        }
+        for intent in intents:
+            if _is_reducing_intent(intent, open_positions):
+                kept.append(intent)
+                continue
+            symbol = intent.symbol.upper()
+            reason: str | None = None
+            detail: dict[str, Any] = {
+                "timestamp_utc": now.isoformat(),
+                "intent_id": intent.intent_id,
+                "strategy_id": intent.strategy_id,
+                "symbol": symbol,
+                "correlation_id": corr_id,
+                "entries_only": True,
+            }
+            if hygiene.rollover_blackout_enabled and is_rollover_blackout(
+                now,
+                symbol=symbol,
+                start_hour_utc=hygiene.rollover_start_hour_utc,
+                end_hour_utc=hygiene.rollover_end_hour_utc,
+            ):
+                reason = ROLLOVER_BLACKOUT
+                detail["window_utc"] = (
+                    f"{hygiene.rollover_start_hour_utc:02d}:00-"
+                    f"{hygiene.rollover_end_hour_utc:02d}:00"
+                )
+            elif hygiene.spread_caps_enabled and symbol in caps:
+                bars = bars_by_symbol.get(symbol, ())
+                last_bar = bars[-1] if bars else None
+                spec = self._profile.symbols.get(symbol)
+                spread_px = spread_price_from_bar(last_bar, spec)
+                cap = caps[symbol]
+                if spread_px is None:
+                    reason = SPREAD_UNAVAILABLE
+                    detail["cap_points"] = cap
+                else:
+                    points = spread_points(spread_px, symbol=symbol, spec=spec)
+                    detail["spread_points"] = points
+                    detail["cap_points"] = cap
+                    if points > cap + 1e-9:
+                        reason = SPREAD_CAP
+            if reason is None:
+                kept.append(intent)
+                continue
+            detail["reason"] = reason
+            book_cfg = self._books_by_strategy.get(intent.strategy_id)
+            ledger = (
+                self._book_ledgers[book_cfg.book_id]
+                if book_cfg is not None
+                else self._portfolio_ledger
+            )
+            ledger.append_record("pretrade_entry_skip", detail)
+            self._portfolio_ledger.append_record("pretrade_entry_skip", detail)
+            written += 2
+        return tuple(kept), written
+
     def _calendar_pre_entry_gate(
         self,
         *,
@@ -1512,22 +1647,63 @@ class ApexPipeline:
                 if str(win.impact).upper() == "HIGH"
                 or win.event_id == "CALENDAR_FAILSAFE"
             ]
-            if not high_windows:
+            nfp_windows = [
+                win
+                for win in windows
+                if win.event_id != "CALENDAR_FAILSAFE"
+                and is_nfp_event(title=win.title, event_id=win.event_id)
+                and self._nfp_window_active(win, now)
+            ]
+            hygiene = self._config.pretrade_hygiene
+            nfp_enabled = hygiene.enabled and hygiene.nfp_entry_blackout_enabled
+            if not high_windows and not (nfp_enabled and nfp_windows):
                 continue
             blocked.add(symbol)
             failsafe = any(win.event_id == "CALENDAR_FAILSAFE" for win in high_windows)
+            nfp_only = (
+                nfp_enabled
+                and nfp_windows
+                and not failsafe
+                and all(
+                    is_nfp_event(title=win.title, event_id=win.event_id)
+                    for win in high_windows
+                )
+            )
+            if failsafe:
+                record_type = "calendar_failsafe"
+                reason = "CALENDAR_FAILSAFE"
+            elif nfp_only or (nfp_enabled and nfp_windows and not high_windows):
+                record_type = "nfp_entry_blackout"
+                reason = NFP_ENTRY_BLACKOUT
+            else:
+                record_type = "calendar_entry_block"
+                reason = "CALENDAR_HIGH_IMPACT"
+            active = high_windows or nfp_windows
             self._portfolio_ledger.append_record(
-                "calendar_failsafe" if failsafe else "calendar_entry_block",
+                record_type,
                 {
                     "timestamp_utc": now.isoformat(),
                     "symbol": symbol,
-                    "event_ids": [win.event_id for win in high_windows],
+                    "event_ids": [win.event_id for win in active],
+                    "reason": reason,
                     "fail_safe_mode": self._config.calendar.fail_safe_mode,
                     "correlation_id": corr_id,
+                    "entries_only": True,
                 },
             )
             events += 1
         return halt, frozenset(blocked), events
+
+    def _nfp_window_active(self, window: object, now: datetime) -> bool:
+        """Return True when ``now`` is inside the configured ±NFP entry window."""
+        starts_at = getattr(window, "starts_at", None)
+        if not isinstance(starts_at, datetime):
+            return False
+        high_pre = self._config.calendar.high_pre_minutes
+        scheduled = starts_at + timedelta(minutes=high_pre)
+        nfp_pre = timedelta(minutes=self._config.calendar.nfp_pre_minutes)
+        nfp_post = timedelta(minutes=self._config.calendar.nfp_post_minutes)
+        return scheduled - nfp_pre <= now <= scheduled + nfp_post
 
     def _filter_calendar_blocked_entries(
         self,

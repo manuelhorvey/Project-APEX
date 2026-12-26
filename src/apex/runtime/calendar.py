@@ -105,6 +105,8 @@ def build_calendar_provider(
         )
 
     policy = EventRiskPolicy(
+        high_pre=timedelta(minutes=config.high_pre_minutes),
+        high_post=timedelta(minutes=config.high_post_minutes),
         stale_after=timedelta(seconds=config.stale_after_seconds),
         fail_safe_mode=FailSafeMode(config.fail_safe_mode),
     )

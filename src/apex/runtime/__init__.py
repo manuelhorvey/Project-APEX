@@ -8,6 +8,8 @@ from apex.runtime.config import (
     CalendarRuntimeConfig,
     MonitoringRuntimeConfig,
     PortfolioSizingRuntimeConfig,
+    PreTradeHygieneRuntimeConfig,
+    RegimeRuntimeConfig,
     RiskRuntimeConfig,
     RuntimeConfig,
     SimulationRuntimeConfig,
@@ -20,14 +22,24 @@ from apex.runtime.pipeline import (
     latest_causal_close,
 )
 from apex.runtime.replay import ReplaySummary, run_replay, run_shadow_loop
+from apex.runtime.shadow_profiles import (
+    EIGHT_BOOK_STATIC_INVOL_1PCT,
+    TEN_BOOK_ERC_CENT_500,
+    core_8_books,
+    ten_book_books,
+)
 
 __all__ = [
+    "EIGHT_BOOK_STATIC_INVOL_1PCT",
+    "TEN_BOOK_ERC_CENT_500",
     "ApexPipeline",
     "BookRuntimeConfig",
     "CalendarRuntimeConfig",
     "CycleReport",
     "MonitoringRuntimeConfig",
     "PortfolioSizingRuntimeConfig",
+    "PreTradeHygieneRuntimeConfig",
+    "RegimeRuntimeConfig",
     "ReplaySummary",
     "RiskRuntimeConfig",
     "RuntimeConfig",
@@ -35,8 +47,10 @@ __all__ = [
     "build_calendar_provider",
     "build_fx_rates_from_bars",
     "calendar_source_configured",
+    "core_8_books",
     "latest_causal_close",
     "load_runtime_config",
     "run_replay",
     "run_shadow_loop",
+    "ten_book_books",
 ]
