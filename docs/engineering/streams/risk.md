@@ -14,6 +14,7 @@
 | `apex.risk.reasons` | Canonical `RiskReasonCode(StrEnum)` for every approval, resize, owner limit, audit limit, and fail-closed halt. |
 | `apex.risk.drawdown` | Pure-Python port of `apexbt.risk` (`DailyDrawdownTracker`, `RollingDrawdownBreaker`, `compute_atr`, `compute_ewma_vol_scale`, `trading_day_key`) with serialization for restart recovery. |
 | `apex.risk.sizing` | Exact fixed-fractional sizing rounded strictly DOWN to `lot_step`, FX-to-USD conversion (fail-closed), broker `stops_level_points` minimum stop distance, notional & margin math. |
+| `apex.risk.portfolio_sizing` | Shadow risk-budgeting allocator: default `equal_weight`, opt-in inverse-volatility and ERC / risk-parity weights, causal lookbacks, suspended-book zeroing. Authority caps remain independent. |
 | `apex.risk.exposure` | Audit-requested CODE-14 portfolio controls: `ExtendedRiskLimits`, per-currency exposure caps, correlation/concentration cluster caps, and margin/effective-leverage caps against `BrokerProfile`. |
 | `apex.risk.state` | `FileRiskStateStore`: atomic `temp + flush + fsync + os.replace`, `fcntl.flock` + `RLock`, SHA-256 tamper-evident integrity envelope, monotonic revision counter, fail-closed `RiskStateCorruptionError`. |
 | `apex.risk.kill_switch` | `FileKillSwitch`: atomic, file-locked, tamper-evident global kill switch and per-strategy suspension with append-only `kill_switch_audit.jsonl`; fails closed (`global_halted=True`) on any file corruption. |

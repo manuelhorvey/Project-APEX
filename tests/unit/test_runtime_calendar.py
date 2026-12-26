@@ -98,6 +98,8 @@ def test_runtime_config_keeps_trade_management_default_off(tmp_path: Path) -> No
     )
     assert cfg.trade_management_enabled is False
     assert cfg.calendar.snapshot_path is None
+    assert cfg.portfolio_sizing.mode == "equal_weight"
+    assert cfg.execution_safety.live_broker_enabled is False
 
 
 @pytest.mark.unit

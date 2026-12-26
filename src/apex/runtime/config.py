@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from apex.config import (
     SUPPORTED_SCHEMA_VERSION,
@@ -20,6 +20,7 @@ __all__ = [
     "BookRuntimeConfig",
     "CalendarRuntimeConfig",
     "MonitoringRuntimeConfig",
+    "PortfolioSizingRuntimeConfig",
     "RiskRuntimeConfig",
     "RuntimeConfig",
     "SimulationRuntimeConfig",
@@ -129,6 +130,49 @@ class CalendarRuntimeConfig(BaseModel):
     )
 
 
+class PortfolioSizingRuntimeConfig(BaseModel):
+    """Optional shadow risk-budgeting allocator settings.
+
+    Defaults to ``equal_weight`` so existing configs keep historical slot
+    sizing. Inverse-volatility and ERC modes are opt-in and never unlock live
+    execution.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    mode: Literal["equal_weight", "inverse_volatility", "risk_parity_erc"] = Field(
+        default="equal_weight"
+    )
+    base_risk_pct: float = Field(
+        default=0.005,
+        gt=0.0,
+        le=0.01,
+        description=(
+            "Base per-trade risk fraction used when a non-default mode is opted in."
+        ),
+    )
+    min_weight: float = Field(default=0.0, ge=0.0, le=1.0)
+    max_weight: float = Field(default=1.0, gt=0.0, le=1.0)
+    suspended_books: tuple[str, ...] = Field(default=())
+    lookback_mode: Literal["static", "trailing"] = Field(default="trailing")
+    vol_window: int = Field(default=20, ge=2)
+    cov_window: int = Field(default=60, ge=2)
+    cov_ridge: float = Field(default=1e-6, ge=0.0)
+    erc_l2_tolerance: float = Field(default=1e-10, gt=0.0)
+    erc_max_iterations: int = Field(default=500, ge=1)
+    min_observations: int = Field(default=5, ge=2)
+
+    @model_validator(mode="after")
+    def _check_weight_bounds(self) -> PortfolioSizingRuntimeConfig:
+        if self.min_weight > self.max_weight:
+            msg = "portfolio_sizing.min_weight cannot exceed max_weight"
+            raise ValueError(msg)
+        if len(set(self.suspended_books)) != len(self.suspended_books):
+            msg = "portfolio_sizing.suspended_books must not contain duplicates"
+            raise ValueError(msg)
+        return self
+
+
 class RuntimeConfig(BaseModel):
     """Top-level config-driven specification for `ApexPipeline`."""
 
@@ -153,6 +197,9 @@ class RuntimeConfig(BaseModel):
         default_factory=ExecutionSafetyConfig
     )
     risk: RiskRuntimeConfig = Field(default_factory=RiskRuntimeConfig)
+    portfolio_sizing: PortfolioSizingRuntimeConfig = Field(
+        default_factory=PortfolioSizingRuntimeConfig
+    )
     simulation: SimulationRuntimeConfig = Field(default_factory=SimulationRuntimeConfig)
     monitoring: MonitoringRuntimeConfig
     books: tuple[BookRuntimeConfig, ...] = Field(min_length=1)
