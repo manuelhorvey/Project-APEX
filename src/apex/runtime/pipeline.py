@@ -20,6 +20,7 @@ Safety invariant: `ExecutionInterlock` stays hard-disabled for live execution.
 from __future__ import annotations
 
 import json
+import math
 import os
 import secrets
 import tempfile
@@ -50,6 +51,7 @@ from apex.domain import (
     Position,
     RiskDecision,
     RiskVerdict,
+    RiskVetoError,
     Side,
     Signal,
 )
@@ -91,6 +93,8 @@ from apex.risk import (
     KillSwitch,
     RiskAuthority,
     RiskAuthorityClient,
+    resolve_currency_to_usd,
+    value_per_price_unit_per_lot_usd,
 )
 from apex.runtime.calendar import build_calendar_provider
 from apex.runtime.config import BookRuntimeConfig, RuntimeConfig
@@ -127,6 +131,8 @@ from apex.trade_management import (
 __all__ = [
     "ApexPipeline",
     "CycleReport",
+    "build_fx_rates_from_bars",
+    "latest_causal_close",
 ]
 
 _LOGGER = get_logger("apex.runtime.pipeline")
@@ -160,6 +166,86 @@ def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
         fh.flush()
         os.fsync(fh.fileno())
     Path(tmp).replace(path)
+
+
+def latest_causal_close(
+    bars: Sequence[Bar],
+    *,
+    as_of: datetime,
+) -> float | None:
+    """Return the latest finite positive close at or before ``as_of``."""
+    as_of_u = as_of.astimezone(UTC)
+    latest: Bar | None = None
+    for bar in bars:
+        ts = bar.timestamp.astimezone(UTC)
+        if ts > as_of_u:
+            continue
+        if latest is None or ts >= latest.timestamp.astimezone(UTC):
+            latest = bar
+    if latest is None:
+        return None
+    close = float(latest.close)
+    if not math.isfinite(close) or close <= 0.0:
+        return None
+    return close
+
+
+def build_fx_rates_from_bars(
+    bars_by_symbol: Mapping[str, Sequence[Bar]],
+    *,
+    as_of: datetime,
+    books: Sequence[BookRuntimeConfig] = (),
+    provided: Mapping[str, float] | None = None,
+) -> dict[str, float]:
+    """Build a quote-to-USD FX map from causal bars and optional overrides.
+
+    Pair closes are stored under the pair symbol (``USDJPY`` -> 150.0). When a
+    conversion can be resolved, the quote currency is also stored as a
+    multiplier (``JPY`` -> ``1 / USDJPY``). Caller-supplied ``provided`` rates
+    override bar-derived values.
+    """
+    rates: dict[str, float] = {"USD": 1.0}
+    for symbol, bars in bars_by_symbol.items():
+        close = latest_causal_close(bars, as_of=as_of)
+        if close is not None:
+            rates[symbol.upper()] = close
+
+    for book in books:
+        fx_symbol = book.fx_symbol.upper() if book.fx_symbol else None
+        if fx_symbol and fx_symbol not in rates:
+            close = latest_causal_close(bars_by_symbol.get(fx_symbol, ()), as_of=as_of)
+            if close is not None:
+                rates[fx_symbol] = close
+
+    if provided:
+        for key, value in provided.items():
+            rate = float(value)
+            if math.isfinite(rate) and rate > 0.0:
+                rates[str(key).upper()] = rate
+
+    quotes: set[str] = set()
+    for symbol in list(rates):
+        if len(symbol) == 6 and symbol.isalpha():
+            quotes.add(symbol[3:])
+            quotes.add(symbol[:3])
+    for book in books:
+        symbol = book.symbol.upper()
+        if len(symbol) == 6 and symbol.isalpha():
+            quotes.add(symbol[3:])
+        if book.fx_symbol:
+            fx_symbol = book.fx_symbol.upper()
+            if len(fx_symbol) == 6 and fx_symbol.isalpha():
+                quotes.add(fx_symbol[3:])
+                quotes.add(fx_symbol[:3])
+
+    for quote in sorted(quotes):
+        if quote in {"USD", "USC"}:
+            continue
+        try:
+            rates[quote] = resolve_currency_to_usd(quote, rates)
+        except RiskVetoError:
+            continue
+    return rates
 
 
 def _resolve_signing_key(signing_key: bytes | None) -> bytes:
@@ -394,6 +480,7 @@ class ApexPipeline:
         self._peak_equity_usd = self._recover_peak_equity_usd(self._equity_usd)
         self._broker._equity_usd = self._equity_usd
         self._last_mark_prices: dict[str, float] = {}
+        self._last_fx_rates: dict[str, float] = {"USD": 1.0}
         self._calendar_provider: EconomicCalendarProvider = build_calendar_provider(
             config.calendar
         )
@@ -469,7 +556,8 @@ class ApexPipeline:
 
     def _rehydrate_broker_from_oms(self) -> None:
         for pos in self._oms.list_positions():
-            self._broker._positions[pos.position_id] = pos
+            # SimulatedBroker keys open positions by symbol, matching fills.
+            self._broker._positions[pos.symbol] = pos
         for order in self._oms.list_open_orders():
             self._broker._orders[order.order_id] = order
 
@@ -511,6 +599,13 @@ class ApexPipeline:
         now = (latest_ts if latest_ts is not None else datetime.now(UTC)).astimezone(
             UTC
         )
+        resolved_fx = build_fx_rates_from_bars(
+            bars_by_symbol,
+            as_of=now,
+            books=self._config.books,
+            provided=fx_rates,
+        )
+        self._last_fx_rates = dict(resolved_fx)
 
         # 1. Fail-closed Data Quality Gate per symbol
         dq_passed: dict[str, bool] = {}
@@ -565,7 +660,7 @@ class ApexPipeline:
         self._last_mark_prices = dict(mark_prices)
 
         # 2. Mark-to-market open positions & check intrabar stop/target exits
-        self._update_open_positions(bars_by_symbol, fx_rates or {})
+        self._update_open_positions(bars_by_symbol, resolved_fx)
 
         halted = self._kill_switch.status().global_halted
         if self._flatten_requested():
@@ -586,7 +681,7 @@ class ApexPipeline:
         if self._trade_manager is not None:
             tm_events, tm_halted = self._run_trade_management(
                 bars_by_symbol=bars_by_symbol,
-                fx_rates=fx_rates or {},
+                fx_rates=resolved_fx,
                 now=now,
                 corr_id=corr_id,
                 halted=halted,
@@ -641,7 +736,9 @@ class ApexPipeline:
             open_positions=self._oms.list_positions(),
             mark_prices=MappingProxyType(mark_prices),
         )
-        allocation = self._portfolio.build_intents(signals, weights, portfolio_state)
+        allocation = self._portfolio.build_intents(
+            signals, weights, portfolio_state, fx_rates=resolved_fx
+        )
 
         # 6. Independent Risk Authority + OMS + SimulatedBroker execution
         decisions: list[RiskDecision] = []
@@ -652,7 +749,7 @@ class ApexPipeline:
         for intent in allocation.intents:
             if self._in_process_authority is not None:
                 decision = self._in_process_authority.evaluate_with_context(
-                    intent, portfolio_state, fx_to_usd=fx_rates
+                    intent, portfolio_state, fx_to_usd=resolved_fx
                 )
             else:
                 decision = self._risk_authority.evaluate(intent, portfolio_state)
@@ -691,7 +788,7 @@ class ApexPipeline:
         if self._trade_manager is not None:
             tm_events, tm_halted = self._run_trade_management(
                 bars_by_symbol=bars_by_symbol,
-                fx_rates=fx_rates or {},
+                fx_rates=resolved_fx,
                 now=now,
                 corr_id=corr_id,
                 halted=halted,
@@ -798,7 +895,9 @@ class ApexPipeline:
         open_positions = list(self._oms.list_positions())
         flattened = 0
         for pos in open_positions:
-            if self._flatten_simulated_position(pos, fx_rates={}, bars_by_symbol={}):
+            if self._flatten_simulated_position(
+                pos, fx_rates=self._last_fx_rates, bars_by_symbol={}
+            ):
                 flattened += 1
         leftover_oms = self._oms.flatten_all_positions(reason=reason)
         flattened += len(leftover_oms)
@@ -832,26 +931,13 @@ class ApexPipeline:
             if exit_px is None:
                 continue
 
-            spec = self._profile.symbols.get(pos.symbol.upper())
-            contract = spec.instrument.contract_size if spec is not None else 1.0
-            quote_ccy = (
-                spec.instrument.quote_currency.upper() if spec is not None else "USD"
-            )
-            fx_mult = float(fx_rates.get(quote_ccy, 1.0))
-            if quote_ccy == "JPY" and fx_mult == 1.0 and bar.close > 0.0:
-                fx_mult = 1.0 / bar.close
-            price_diff = (
-                (exit_px - pos.entry_price)
-                if pos.side is Side.LONG
-                else (pos.entry_price - exit_px)
-            )
-            pnl_usd = price_diff * contract * pos.lots * fx_mult
+            pnl_usd = self._exit_pnl_usd(pos, exit_px, fx_rates)
             self._equity_usd = max(0.0, self._equity_usd + pnl_usd)
             self._broker._equity_usd = self._equity_usd
             # Remove closed position from both OMS and simulated broker atomically
             self._oms._positions.pop(pos.position_id, None)
             self._oms._persist()
-            self._broker._positions.pop(pos.position_id, None)
+            self._broker._positions.pop(pos.symbol, None)
 
     def _run_trade_management(
         self,
@@ -1048,20 +1134,7 @@ class ApexPipeline:
             if bars
             else self._last_mark_prices.get(pos.symbol.upper(), pos.entry_price)
         )
-        spec = self._profile.symbols.get(pos.symbol.upper())
-        contract = spec.instrument.contract_size if spec is not None else 1.0
-        quote_ccy = (
-            spec.instrument.quote_currency.upper() if spec is not None else "USD"
-        )
-        fx_mult = float(fx_rates.get(quote_ccy, 1.0))
-        if quote_ccy == "JPY" and fx_mult == 1.0 and exit_px > 0.0:
-            fx_mult = 1.0 / exit_px
-        price_diff = (
-            (exit_px - pos.entry_price)
-            if pos.side is Side.LONG
-            else (pos.entry_price - exit_px)
-        )
-        pnl_usd = price_diff * contract * pos.lots * fx_mult
+        pnl_usd = self._exit_pnl_usd(pos, exit_px, fx_rates)
         self._equity_usd = max(0.0, self._equity_usd + pnl_usd)
         self._broker._equity_usd = self._equity_usd
         self._oms._positions.pop(pos.position_id, None)
@@ -1069,3 +1142,30 @@ class ApexPipeline:
         self._broker._positions.pop(pos.symbol, None)
         self._broker._positions.pop(pos.position_id, None)
         return True
+
+    def _exit_pnl_usd(
+        self,
+        pos: Position,
+        exit_px: float,
+        fx_rates: Mapping[str, float],
+    ) -> float:
+        """Convert a stop/target/flatten price move into USD PnL."""
+        spec = self._profile.symbols.get(pos.symbol.upper())
+        price_diff = (
+            (exit_px - pos.entry_price)
+            if pos.side is Side.LONG
+            else (pos.entry_price - exit_px)
+        )
+        if spec is None:
+            return price_diff * pos.lots
+        try:
+            value_per_price = value_per_price_unit_per_lot_usd(spec, fx_rates)
+        except RiskVetoError:
+            quote_ccy = spec.instrument.quote_currency.upper()
+            if quote_ccy == "USD":
+                value_per_price = float(spec.instrument.contract_size)
+            elif quote_ccy == "USC":
+                value_per_price = float(spec.instrument.contract_size) * 0.01
+            else:
+                value_per_price = 0.0
+        return price_diff * pos.lots * value_per_price

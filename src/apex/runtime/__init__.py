@@ -12,7 +12,12 @@ from apex.runtime.config import (
     SimulationRuntimeConfig,
     load_runtime_config,
 )
-from apex.runtime.pipeline import ApexPipeline, CycleReport
+from apex.runtime.pipeline import (
+    ApexPipeline,
+    CycleReport,
+    build_fx_rates_from_bars,
+    latest_causal_close,
+)
 from apex.runtime.replay import ReplaySummary, run_replay, run_shadow_loop
 
 __all__ = [
@@ -26,7 +31,9 @@ __all__ = [
     "RuntimeConfig",
     "SimulationRuntimeConfig",
     "build_calendar_provider",
+    "build_fx_rates_from_bars",
     "calendar_source_configured",
+    "latest_causal_close",
     "load_runtime_config",
     "run_replay",
     "run_shadow_loop",

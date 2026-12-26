@@ -39,19 +39,43 @@ class ReplaySummary:
     reconciliation_failures: int
 
 
+def _fx_data_path(primary: Path, fx_symbol: str, timeframe: str) -> Path | None:
+    """Return a sibling dataset path for ``fx_symbol`` when one exists."""
+    suffix = primary.suffix
+    tf = timeframe.upper()
+    candidates = (
+        primary.parent / f"{fx_symbol}_{tf}{suffix}",
+        primary.parent / fx_symbol / f"{fx_symbol}_{tf}{suffix}",
+        primary.parent.parent / fx_symbol / f"{fx_symbol}_{tf}{suffix}",
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def _load_book_bars(config: RuntimeConfig) -> dict[str, list[Bar]]:
     loader = HistoricalBarLoader()
     result: dict[str, list[Bar]] = {}
     for book in config.books:
-        sym = book.symbol.upper()
-        if sym in result:
-            continue
-        if book.data_path is None:
-            continue
-        bars = loader.load_file(
-            Path(book.data_path), symbol=sym, timeframe=book.timeframe
-        )
-        result[sym] = list(bars)
+        symbols = [book.symbol.upper()]
+        if book.fx_symbol:
+            symbols.append(book.fx_symbol.upper())
+        for sym in symbols:
+            if sym in result:
+                continue
+            if book.data_path is None:
+                continue
+            primary = Path(book.data_path)
+            path = (
+                primary
+                if sym == book.symbol.upper()
+                else _fx_data_path(primary, sym, book.timeframe.value)
+            )
+            if path is None:
+                continue
+            bars = loader.load_file(path, symbol=sym, timeframe=book.timeframe)
+            result[sym] = list(bars)
     return result
 
 
@@ -105,7 +129,11 @@ def run_replay(
                 lo = max(0, idx - warmup_bars)
                 window_by_symbol[sym] = bars[lo:idx]
 
-        report = pipe.step(window_by_symbol, as_of=ts, skip_staleness_check=True)
+        report = pipe.step(
+            window_by_symbol,
+            as_of=ts,
+            skip_staleness_check=True,
+        )
         cycles += 1
         total_signals += len(report.signals_emitted)
         total_intents += len(report.intents_proposed)
@@ -152,17 +180,20 @@ def run_shadow_loop(
     while max_cycles is None or cycle < max_cycles:
         bars_by_symbol: dict[str, Sequence[Bar]] = {}
         for book in config.books:
-            sym = book.symbol.upper()
-            if sym in bars_by_symbol:
-                continue
-            if feeds is not None and sym in feeds:
-                bars_by_symbol[sym] = feeds[sym].fetch_bars(
-                    sym, book.timeframe, lookback_bars
-                )
-            elif sym in historical_cache:
-                bars_by_symbol[sym] = historical_cache[sym][-lookback_bars:]
-            else:
-                bars_by_symbol[sym] = ()
+            needed = [book.symbol.upper()]
+            if book.fx_symbol:
+                needed.append(book.fx_symbol.upper())
+            for sym in needed:
+                if sym in bars_by_symbol:
+                    continue
+                if feeds is not None and sym in feeds:
+                    bars_by_symbol[sym] = feeds[sym].fetch_bars(
+                        sym, book.timeframe, lookback_bars
+                    )
+                elif sym in historical_cache:
+                    bars_by_symbol[sym] = historical_cache[sym][-lookback_bars:]
+                elif sym == book.symbol.upper():
+                    bars_by_symbol[sym] = ()
         reports.append(
             pipe.step(
                 bars_by_symbol,
