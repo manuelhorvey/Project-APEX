@@ -24,9 +24,53 @@ __all__ = [
     "SlotSpec",
     "default_shadow_portfolio_slots",
     "floor_to_lot_step",
+    "resolve_quote_to_usd",
 ]
 
 LOGGER = get_logger("apex.portfolio.constructor")
+
+
+def resolve_quote_to_usd(
+    quote_currency: str,
+    fx_rates: Mapping[str, float],
+    *,
+    fallback: float = 1.0,
+) -> float:
+    """Return USD value of 1 unit of ``quote_currency``.
+
+    Accepts the same key shapes used by runtime FX maps:
+    - currency codes (``JPY`` -> quote-to-USD multiplier)
+    - inverse USD pairs (``USDJPY`` -> ``1 / USDJPY``)
+    - direct USD pairs (``JPYUSD``)
+    Falls back to ``fallback`` when no usable rate is present.
+    """
+    quote = quote_currency.strip().upper()
+    if not quote or quote == "USD":
+        return 1.0
+    if quote == "USC":
+        return 0.01
+
+    direct_ccy = fx_rates.get(quote)
+    if direct_ccy is not None:
+        rate = float(direct_ccy)
+        if math.isfinite(rate) and rate > 0.0:
+            return rate
+
+    inverse_pair = f"USD{quote}"
+    inverse_px = fx_rates.get(inverse_pair)
+    if inverse_px is not None:
+        px = float(inverse_px)
+        if math.isfinite(px) and px > 0.0:
+            return 1.0 / px
+
+    direct_pair = f"{quote}USD"
+    direct_px = fx_rates.get(direct_pair)
+    if direct_px is not None:
+        px = float(direct_px)
+        if math.isfinite(px) and px > 0.0:
+            return px
+
+    return float(fallback)
 
 
 def floor_to_lot_step(raw_lots: float, lot_step: float) -> float:
@@ -371,7 +415,11 @@ class EqualWeightPortfolioConstructor:
                 )
                 continue
 
-            fx = float(fx_override.get(entry_sig.symbol, slot.fx_to_usd))
+            fx = resolve_quote_to_usd(
+                slot.instrument.quote_currency,
+                fx_override,
+                fallback=slot.fx_to_usd,
+            )
             loss_per_lot_usd = (
                 entry_sig.stop_distance * slot.instrument.contract_size * fx
             )

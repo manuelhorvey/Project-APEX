@@ -14,6 +14,7 @@ from apex.runtime import (
     CycleReport,
     MonitoringRuntimeConfig,
     RuntimeConfig,
+    build_fx_rates_from_bars,
 )
 from dual_run.safety import assert_simulated_only
 from dual_run.types import (
@@ -214,9 +215,15 @@ def replay_runtime_book(
             if window:
                 window_by_symbol[symbol] = window
 
+        fx_rates = build_fx_rates_from_bars(
+            window_by_symbol,
+            as_of=ts,
+            books=config.books,
+        )
         report = pipeline.step(
             window_by_symbol,
             as_of=ts,
+            fx_rates=fx_rates,
             skip_staleness_check=True,
         )
         positions = tuple(pipeline.oms.list_positions())

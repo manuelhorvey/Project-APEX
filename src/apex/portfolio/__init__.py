@@ -8,6 +8,7 @@ from apex.portfolio.constructor import (
     SlotSpec,
     default_shadow_portfolio_slots,
     floor_to_lot_step,
+    resolve_quote_to_usd,
 )
 from apex.portfolio.interfaces import (
     PortfolioAllocation,
@@ -24,4 +25,5 @@ __all__ = [
     "SlotSpec",
     "default_shadow_portfolio_slots",
     "floor_to_lot_step",
+    "resolve_quote_to_usd",
 ]
