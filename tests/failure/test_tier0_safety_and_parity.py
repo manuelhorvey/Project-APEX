@@ -983,8 +983,10 @@ def test_defaults_remain_fail_closed(tmp_path: Path) -> None:
     settings = ApexSettings()
     assert settings.execution_safety.live_broker_enabled is False
     assert settings.trade_management_enabled is False
-    assert settings.risk.rolling_5d_drawdown_halt_pct == 4.0
-    assert settings.risk.rolling_20d_drawdown_halt_pct == 6.0
+    assert settings.risk.rolling_5d_drawdown_halt_pct == 6.0
+    assert settings.risk.rolling_20d_drawdown_halt_pct == 8.0
+    assert settings.risk.rolling_drawdown_action == "soft"
+    assert settings.risk.rolling_drawdown_soft_risk_multiplier == 0.5
     cfg = RuntimeConfig(
         monitoring=MonitoringRuntimeConfig(state_dir=str(tmp_path / "state")),
         books=(
@@ -998,8 +1000,10 @@ def test_defaults_remain_fail_closed(tmp_path: Path) -> None:
     )
     assert cfg.trade_management_enabled is False
     assert cfg.execution_safety.live_broker_enabled is False
-    assert cfg.risk.limits.rolling_5d_drawdown_halt_pct == 4.0
-    assert cfg.risk.limits.rolling_20d_drawdown_halt_pct == 6.0
+    assert cfg.risk.limits.rolling_5d_drawdown_halt_pct == 6.0
+    assert cfg.risk.limits.rolling_20d_drawdown_halt_pct == 8.0
+    assert cfg.risk.limits.rolling_drawdown_action == "soft"
+    assert cfg.risk.limits.daily_drawdown_halt_pct == 2.5
 
 
 # Keep imported names live for failure-injection typing checks.

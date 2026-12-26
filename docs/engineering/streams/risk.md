@@ -29,7 +29,7 @@
 - **Concurrency:** Maximum 4 concurrent open positions.
 - **Aggregate open risk:** Maximum 2.0% of equity across all open positions.
 - **Daily drawdown halt:** 2.5% equity-based daily drawdown halt with configurable UTC rollover reset (default 22:00 UTC).
-- **Rolling multi-day circuit breakers:** 4.0% over trailing 5 calendar days and 6.0% over trailing 20 calendar days (non-sticky; recovers when equity recovers or old peak rolls off).
+- **Rolling multi-day circuit breakers:** default soft-scaling at 6.0% over trailing 5 calendar days and 8.0% over trailing 20 calendar days. A breach applies a 0.5x risk multiplier to new entries (non-stacking if both windows breach). The multiplier resets when equity recovers or the prior peak rolls out of the window. Hard-halt mode remains available as an explicit opt-in. The 2.5% daily drawdown ceiling remains a hard halt.
 
 ### Audit-Requested Enterprise Limits (CODE-14)
 - **Per-currency exposure cap:** Maximum aggregate open risk per base/quote currency (default 1.5% of equity).
@@ -45,7 +45,7 @@ Golden reference outputs were generated directly from `research/gate3/harness/sr
 - USDJPY JPY->USD conversion (1.50 lots)
 - `MIN_LOT_EXCEEDS_BUDGET`, `MIN_RR_VIOLATION`, `STOPS_LEVEL_VIOLATION`
 - `DailyDrawdownTracker` 2.5% halt and 22:00 UTC rollover reset
-- `RollingDrawdownBreaker` 5D (4%) and 20D (6%) breach, recovery, and peak roll-off
+- `RollingDrawdownBreaker` hard-halt parity against `apexbt.risk` at 5D (4%) and 20D (6%), plus production soft-scale defaults at 5D (6%) and 20D (8%)
 - `compute_atr` and `compute_ewma_vol_scale`
 
 ## Needs Contract Change (for Director Batching)

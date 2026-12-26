@@ -15,6 +15,7 @@ from apex.risk.drawdown import (
     compute_atr,
     compute_ewma_vol_scale,
     rolling_reason_code,
+    rolling_throttle_reason_code,
     trading_day_key,
 )
 from apex.risk.exposure import (
@@ -144,6 +145,7 @@ __all__ = [
     "resolve_currency_to_usd",
     "risk_contributions",
     "rolling_reason_code",
+    "rolling_throttle_reason_code",
     "round_volume_down",
     "serve_stdio",
     "sign_decision",

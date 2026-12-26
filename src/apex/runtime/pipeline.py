@@ -98,6 +98,7 @@ from apex.risk import (
     PortfolioSizingParams,
     RiskAuthority,
     RiskAuthorityClient,
+    RiskReasonCode,
     allocate_portfolio,
     causal_daily_returns,
     resolve_currency_to_usd,
@@ -957,6 +958,9 @@ class ApexPipeline:
                         "verdict": decision.verdict.value,
                         "approved_lots": decision.approved_lots,
                         "reasons": list(decision.reasons),
+                        "rolling_risk_multiplier": (
+                            self._rolling_risk_multiplier_for_decision(decision)
+                        ),
                         "timestamp_utc": now.isoformat(),
                         "correlation_id": corr_id,
                         "signal_id": intent.signal_id,
@@ -1244,6 +1248,24 @@ class ApexPipeline:
             )
             events_written += 1
         return events_written, tm_halted
+
+    def _rolling_risk_multiplier_for_decision(self, decision: RiskDecision) -> float:
+        """Return the rolling-breaker risk multiplier recorded for `decision`."""
+        throttle_reasons = {
+            RiskReasonCode.ROLLING_5D_DD_THROTTLE.value,
+            RiskReasonCode.ROLLING_20D_DD_THROTTLE.value,
+            RiskReasonCode.ROLLING_DD_THROTTLE.value,
+        }
+        halt_reasons = {
+            RiskReasonCode.ROLLING_5D_DD_HALT.value,
+            RiskReasonCode.ROLLING_20D_DD_HALT.value,
+            RiskReasonCode.ROLLING_DD_HALT.value,
+        }
+        if any(reason in halt_reasons for reason in decision.reasons):
+            return 0.0
+        if any(reason in throttle_reasons for reason in decision.reasons):
+            return float(self._config.risk.limits.rolling_drawdown_soft_risk_multiplier)
+        return 1.0
 
     def _append_tm_ledger(
         self,

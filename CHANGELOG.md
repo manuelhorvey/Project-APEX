@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). Wave 1 follow-ups PRs #21–#24 are also merged (`8d302b2`). GitHub default branch `main` remains the foundation commit `375f662`. Live and demo broker execution stay hard-locked behind `apex.execution.ExecutionInterlock`. Resume notes: [HANDOVER.md](HANDOVER.md).
 
+### Changed
+
+- Production rolling drawdown defaults in `src/apex` are now soft-only: 5-day 6% and 20-day 8% apply a 0.5x risk multiplier to new entries. Multipliers do not stack when both windows breach. The hard 2.5% daily drawdown ceiling is unchanged. Hard rolling halt remains available as an explicit opt-in (`rolling_drawdown_action="hard"`). Reference engines under `research/` are unchanged. Live broker execution and trade management remain default `False`.
+
 ### Fixed
 
 - Tier-0 runtime safety: economic-calendar fail-safe now gates new entries even when `trade_management_enabled=False`; `FailClosedDataQualityGate` rejects duplicate and out-of-order bars; `ApexPipeline` returns a structured `CycleReport` on `BrokerError` / `RiskVetoError` and engages the kill switch on risk-authority IPC failure; failed broker stop modifications emit `TM_BROKER_MOD_FAILED`; fill/position ID lineage is propagated and `SkippedSignal` records are hash-chained. Dual-run parity: closing intents are no longer rejected as `INVALID_STOP`, fill-driven closes book realised PnL into runtime equity, and JPY simulated slippage/commission is converted to USD. Live broker execution and trade management remain default `False`; rolling 5d 4% / 20d 6% breaker defaults are unchanged.

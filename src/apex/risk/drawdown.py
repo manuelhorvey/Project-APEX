@@ -12,16 +12,21 @@ from collections import deque
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 from apex.risk.reasons import RiskReasonCode
 
+RollingDrawdownAction = Literal["soft", "hard"]
+
 __all__ = [
     "DailyDrawdownTracker",
+    "RollingDrawdownAction",
     "RollingDrawdownBreaker",
     "RollingDrawdownWindow",
     "compute_atr",
     "compute_ewma_vol_scale",
     "rolling_reason_code",
+    "rolling_throttle_reason_code",
     "trading_day_key",
 ]
 
@@ -100,9 +105,9 @@ def trading_day_key(ts: datetime, reset_hour_utc: int = 22) -> str:
 
 @dataclass(frozen=True, slots=True)
 class RollingDrawdownWindow:
-    """One rolling drawdown limit: halt when equity falls `limit_pct` below window peak.
+    """One rolling drawdown limit: act when equity falls `limit_pct` below window peak.
 
-    `limit_pct` is expressed as a decimal fraction (e.g. 0.04 for 4.0%).
+    `limit_pct` is expressed as a decimal fraction (e.g. 0.06 for 6.0%).
     """
 
     days: int
@@ -118,12 +123,21 @@ class RollingDrawdownWindow:
 
 
 def rolling_reason_code(window: RollingDrawdownWindow) -> RiskReasonCode:
-    """Map a rolling drawdown window to its canonical `RiskReasonCode`."""
+    """Map a rolling drawdown window to its hard-halt `RiskReasonCode`."""
     if window.days == 5:
         return RiskReasonCode.ROLLING_5D_DD_HALT
     if window.days == 20:
         return RiskReasonCode.ROLLING_20D_DD_HALT
     return RiskReasonCode.ROLLING_DD_HALT
+
+
+def rolling_throttle_reason_code(window: RollingDrawdownWindow) -> RiskReasonCode:
+    """Map a rolling drawdown window to its soft-scale `RiskReasonCode`."""
+    if window.days == 5:
+        return RiskReasonCode.ROLLING_5D_DD_THROTTLE
+    if window.days == 20:
+        return RiskReasonCode.ROLLING_20D_DD_THROTTLE
+    return RiskReasonCode.ROLLING_DD_THROTTLE
 
 
 @dataclass(slots=True)
@@ -204,32 +218,60 @@ class DailyDrawdownTracker:
 
 @dataclass(slots=True)
 class RollingDrawdownBreaker:
-    """Rolling multi-day equity drawdown circuit breaker (parity with apexbt.risk).
+    """Rolling multi-day equity drawdown circuit breaker.
 
     Tracks peak mark-to-market equity observed within each trailing `days`
-    calendar-day window (inclusive). Breached windows halt new entries until
-    equity recovers or the prior peak rolls out of the window.
+    calendar-day window (inclusive). Default production action is soft
+    risk-scaling (`risk_multiplier`, typically 0.5) while any window is
+    breached. Hard-halt mode remains available as an explicit opt-in and
+    blocks new entries until equity recovers or the prior peak rolls out of
+    the window. Soft scaling never stacks: one or both windows apply the
+    same configured multiplier.
     """
 
     windows: tuple[RollingDrawdownWindow, ...] = (
-        RollingDrawdownWindow(days=5, limit_pct=0.04),
-        RollingDrawdownWindow(days=20, limit_pct=0.06),
+        RollingDrawdownWindow(days=5, limit_pct=0.06),
+        RollingDrawdownWindow(days=20, limit_pct=0.08),
     )
     enabled: bool = True
+    action: RollingDrawdownAction = "soft"
+    soft_risk_multiplier: float = 0.5
     _history: deque[tuple[datetime, float]] = field(default_factory=deque)
     breached: tuple[RollingDrawdownWindow, ...] = ()
     drawdowns: dict[int, float] = field(default_factory=dict)
     peaks: dict[int, float] = field(default_factory=dict)
+    risk_multiplier: float = 1.0
+    binding_window: RollingDrawdownWindow | None = None
+
+    def __post_init__(self) -> None:
+        if str(self.action) not in ("soft", "hard"):
+            msg = (
+                f"Rolling drawdown action must be 'soft' or 'hard', got {self.action!r}"
+            )
+            raise ValueError(msg)
+        if not 0.0 < self.soft_risk_multiplier <= 1.0:
+            msg = (
+                "Rolling drawdown soft_risk_multiplier must be in (0, 1], "
+                f"got {self.soft_risk_multiplier}"
+            )
+            raise ValueError(msg)
 
     def update(
         self,
         ts: datetime,
         equity_usd: float,
     ) -> tuple[bool, RollingDrawdownWindow | None]:
-        """Record equity at `ts`; return `(halted, binding_window)`."""
+        """Record equity at `ts`; return `(halted, binding_window)`.
+
+        `halted` is True only in hard-halt mode. In soft mode a breach leaves
+        `halted` False, sets `risk_multiplier` to `soft_risk_multiplier`, and
+        still returns the binding window so callers can record telemetry.
+        """
         utc_ts = _ensure_aware_utc(ts)
         if not self.enabled or not self.windows:
             self.breached = ()
+            self.risk_multiplier = 1.0
+            self.binding_window = None
             return False, None
 
         eq_val = float(equity_usd)
@@ -257,14 +299,26 @@ class RollingDrawdownBreaker:
 
         self.breached = tuple(breached)
         if not breached:
+            self.risk_multiplier = 1.0
+            self.binding_window = None
             return False, None
         binding = max(breached, key=lambda w: w.days)
-        return True, binding
+        self.binding_window = binding
+        if self.action == "hard":
+            self.risk_multiplier = 0.0
+            return True, binding
+        self.risk_multiplier = float(self.soft_risk_multiplier)
+        return False, binding
 
     @property
     def halted(self) -> bool:
-        """Return True if any configured rolling window is currently breached."""
-        return bool(self.breached)
+        """Return True if hard-halt mode is active and any window is breached."""
+        return self.action == "hard" and bool(self.breached)
+
+    @property
+    def throttled(self) -> bool:
+        """Return True if soft-scaling is active and any window is breached."""
+        return self.action == "soft" and bool(self.breached)
 
     def peak_for_days(self, days: int, fallback: float = 0.0) -> float:
         """Return the last computed peak equity for `days`, or `fallback`."""

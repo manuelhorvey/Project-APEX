@@ -44,6 +44,8 @@ class ExtendedRiskLimits:
 
     daily_reset_hour_utc: int = 22
     rolling_breakers_enabled: bool = True
+    rolling_drawdown_action: str = "soft"
+    rolling_drawdown_soft_risk_multiplier: float = 0.5
     enforce_stops_level: bool = True
     point_size_ratio: float = 0.1
     include_costs_in_risk_budget: bool = True
@@ -79,12 +81,28 @@ class ExtendedRiskLimits:
         if self.max_clock_skew_seconds < 0.0:
             msg = "max_clock_skew_seconds must be non-negative"
             raise ValueError(msg)
+        if self.rolling_drawdown_action not in ("soft", "hard"):
+            msg = (
+                "rolling_drawdown_action must be 'soft' or 'hard', "
+                f"got {self.rolling_drawdown_action!r}"
+            )
+            raise ValueError(msg)
+        if not 0.0 < self.rolling_drawdown_soft_risk_multiplier <= 1.0:
+            msg = (
+                "rolling_drawdown_soft_risk_multiplier must be in (0, 1], "
+                f"got {self.rolling_drawdown_soft_risk_multiplier}"
+            )
+            raise ValueError(msg)
 
     @classmethod
     def from_config(cls, limits: RiskLimitsConfig) -> ExtendedRiskLimits:
         """Build extended risk limits from `apex.config.RiskLimitsConfig`."""
         return cls(
             daily_reset_hour_utc=limits.daily_reset_hour_utc,
+            rolling_drawdown_action=limits.rolling_drawdown_action,
+            rolling_drawdown_soft_risk_multiplier=(
+                limits.rolling_drawdown_soft_risk_multiplier
+            ),
             require_target_for_rr=limits.require_target_for_rr,
             max_currency_risk_pct=limits.max_currency_risk_pct,
             max_correlated_risk_pct=limits.max_correlated_risk_pct,
