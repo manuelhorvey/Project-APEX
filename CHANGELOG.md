@@ -18,6 +18,7 @@ Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). 
 
 ### Added
 
+- Tier-1 shadow profile and pre-trade hygiene: opt-in `$500` Exness Standard Cent 10-Book ERC 0.5% profile (Core-8 with `T09_BTC_H1_CENT` suspended plus AUDCAD/GBPAUD H4 mean-reversion diversifiers, Market orders), selectable 8-Book Static InvVol 1% reference core, `max_currency_risk_pct=1.5` parity checks, volatility-axis `±15%` hysteresis with opt-in `VolContraction_HalfSize` 0.5x sizing (trend-axis labels telemetry-only), per-asset spread caps, FX/metals `21:00–23:00` UTC rollover entry blackout (BTCUSD exempt), and `±30m` Tier-1 NFP entry blackout. Default `equal_weight` behaviour, `live_broker_enabled=False`, and `trade_management_enabled=False` are unchanged. Reference engines under `research/backtest/` and `research/live/` are unchanged.
 - Shadow portfolio risk-budgeting allocator (`equal_weight` default, opt-in `inverse_volatility` and `risk_parity_erc`) with causal vol/covariance windows, suspended-book zero weights, and cycle telemetry. Live broker execution and trade management remain default `False`.
 - Handover documentation, Wave 2 truth-up, ADR index, and machine-readable task registry (`HANDOVER.md`, `docs/governance/task-registry.json`, `docs/decisions/README.md`). ADR slot `0006` is recorded as vacant; no unapproved decision was invented.
 - PR #24: trade management wired into `ApexPipeline` behind `trade_management_enabled` (default `False`); `DefaultReconciler` flags missing or non-positive stops as `UNPROTECTED_POSITION`.

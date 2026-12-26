@@ -503,6 +503,43 @@ symbols:
       SYMBOL_VOLUME_MAX: EX_CENT
       broker_symbol: EX_CENT (suffix -c)
       SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
+  GBPAUD:
+    canonical: GBPAUD
+    broker_symbol: GBPAUDc
+    offered: true
+    SYMBOL_TRADE_CONTRACT_SIZE: 1000
+    SYMBOL_VOLUME_MIN: 0.01
+    SYMBOL_VOLUME_STEP: null
+    SYMBOL_VOLUME_MAX: 200
+    SYMBOL_TRADE_TICK_SIZE: null
+    SYMBOL_TRADE_TICK_VALUE: null
+    SYMBOL_DIGITS: null
+    SYMBOL_SPREAD: null
+    SYMBOL_SPREAD_FLOAT: null
+    spread_typical_published: null
+    spread_typical_basis: "Only \"from 0.3 pips\" (account minimum) is published; not a typical spread."
+    SYMBOL_SWAP_LONG: null
+    SYMBOL_SWAP_SHORT: null
+    SYMBOL_SWAP_MODE: null
+    SYMBOL_SWAP_ROLLOVER3DAYS: Wednesday
+    SYMBOL_TRADE_STOPS_LEVEL: null
+    SYMBOL_TRADE_FREEZE_LEVEL: null
+    SYMBOL_CURRENCY_BASE: GBP
+    SYMBOL_CURRENCY_PROFIT: AUD
+    SYMBOL_CURRENCY_MARGIN: null
+    sessions: null
+    commission_override: null
+    derived_fields:
+      - SYMBOL_TRADE_CONTRACT_SIZE
+    notes:
+      - "Cent contract size DERIVED: 1 cent lot = 0.01 standard lot (EX_CENT) x 100,000 standard FX contract (EX_FX) = 1,000."
+      - Profit on a cent symbol is booked in the cent account currency (e.g. USC); values here are per cent lot.
+      - "Tick size/tick value are live MT5 values; public pages give pip/point conventions only. Offline calc uses contract_size x price distance, which equals (distance/tick_size) x tick_value when tick_value = tick_size x contract_size (true for FX, metals, energies, crypto CFDs quoted normally)."
+    field_sources:
+      SYMBOL_VOLUME_MIN: EX_CENT
+      SYMBOL_VOLUME_MAX: EX_CENT
+      broker_symbol: EX_CENT (suffix -c)
+      SYMBOL_SWAP_ROLLOVER3DAYS: EX_SWAP
   GBPCHF:
     canonical: GBPCHF
     broker_symbol: GBPCHFc

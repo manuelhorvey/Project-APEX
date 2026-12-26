@@ -17,6 +17,7 @@ from apex.strategies.donchian import (
     XauT09DonchianStrategy,
 )
 from apex.strategies.interfaces import Strategy
+from apex.strategies.mean_reversion import build_mr_diversifier_strategies
 from apex.strategies.registry import InMemoryStrategyRegistry
 from apex.strategies.session_orb import SessionOrbStrategy
 from apex.strategies.squeeze import VolSqueezeBreakoutStrategy
@@ -29,6 +30,7 @@ def build_shadow_strategy_registry(
     catalog_path: Path | None = None,
     metrics: MetricsRegistry | None = None,
     include_portfolio_replica: bool = True,
+    include_mr_diversifiers: bool = False,
 ) -> InMemoryStrategyRegistry:
     """Build an ``InMemoryStrategyRegistry`` with all pre-registered shadow strategies.
 
@@ -151,6 +153,8 @@ def build_shadow_strategy_registry(
                 status=LifecycleStatus.SHADOW,
             )
         )
+    if include_mr_diversifiers:
+        strategies.extend(build_mr_diversifier_strategies())
     for strategy in strategies:
         registry.register(strategy)
     return registry

@@ -274,6 +274,7 @@ class EqualWeightPortfolioConstructor:
         correlation_id: str = "",
         allocation_weights: Mapping[str, float] | None = None,
         base_risk_pct: float | None = None,
+        slot_risk_multipliers: Mapping[str, float] | None = None,
     ) -> PortfolioAllocation:
         """Translate causal signals and selection weights into candidate intents.
 
@@ -491,7 +492,15 @@ class EqualWeightPortfolioConstructor:
                 else slot.slot_risk_pct
             )
             weight_scale = w * float(n_slots)
-            effective_risk_pct = min(0.01, slot_risk * weight_scale)
+            multiplier = 1.0
+            if slot_risk_multipliers is not None:
+                raw_mult = slot_risk_multipliers.get(slot.slot_id)
+                if raw_mult is None:
+                    raw_mult = slot_risk_multipliers.get(slot.strategy_id, 1.0)
+                multiplier = float(raw_mult)
+                if not math.isfinite(multiplier) or multiplier < 0.0:
+                    multiplier = 0.0
+            effective_risk_pct = min(0.01, slot_risk * weight_scale * multiplier)
             risk_budget_usd = state.equity_usd * effective_risk_pct * entry_sig.strength
             raw_lots = risk_budget_usd / loss_per_lot_usd
             lots = floor_to_lot_step(raw_lots, slot.instrument.lot_step)

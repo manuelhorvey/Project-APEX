@@ -130,10 +130,14 @@ class CausalTrendVolRegimeClassifier:
         shift_by_one: bool = False,
         stress_vol_multiplier: float | None = None,
         unknown_when_unready: bool = True,
+        hysteresis_band: float = 0.0,
         metrics: MetricsRegistry | None = None,
     ) -> None:
         if min(atr_window, fast_sma, slow_sma, vol_window, median_window) <= 0:
             msg = "All regime window lengths must be positive"
+            raise ValueError(msg)
+        if hysteresis_band < 0.0 or not math.isfinite(hysteresis_band):
+            msg = "hysteresis_band must be finite and >= 0"
             raise ValueError(msg)
         self._atr_window = atr_window
         self._atr_min_periods = atr_min_periods
@@ -148,6 +152,7 @@ class CausalTrendVolRegimeClassifier:
         self._shift_by_one = shift_by_one
         self._stress_vol_multiplier = stress_vol_multiplier
         self._unknown_when_unready = unknown_when_unready
+        self._hysteresis_band = float(hysteresis_band)
         self._metrics = metrics
 
     def _compute_series_features(
@@ -199,6 +204,8 @@ class CausalTrendVolRegimeClassifier:
         rv20: Sequence[float | None],
         rv_med: Sequence[float | None],
         atr20: Sequence[float | None],
+        *,
+        prev_hvol: bool | None = None,
     ) -> RegimeState:
         if feat_idx < 0:
             label = (
@@ -250,7 +257,11 @@ class CausalTrendVolRegimeClassifier:
             )
 
         is_trend = ts_val is not None and tm_val is not None and ts_val > tm_val
-        is_hvol = rv_val is not None and rm_val is not None and rv_val > rm_val
+        is_hvol = self._vol_axis_high(rv_val, rm_val, prev_hvol=prev_hvol)
+        if rv_val is not None:
+            feats["vol_axis_high"] = 1.0 if is_hvol else 0.0
+            if rm_val is not None:
+                feats["vol_contraction"] = 0.0 if is_hvol else 1.0
 
         if (
             self._stress_vol_multiplier is not None
@@ -284,23 +295,63 @@ class CausalTrendVolRegimeClassifier:
             features=MappingProxyType(feats),
         )
 
+    def _vol_axis_high(
+        self,
+        rv_val: float | None,
+        rm_val: float | None,
+        *,
+        prev_hvol: bool | None,
+    ) -> bool:
+        """Return the volatility-axis high/low state, optionally with hysteresis."""
+        if rv_val is None or rm_val is None:
+            return False
+        raw_high = rv_val > rm_val
+        band = self._hysteresis_band
+        if band <= 0.0 or prev_hvol is None or rm_val <= 0.0:
+            return raw_high
+        if prev_hvol:
+            return rv_val >= rm_val * (1.0 - band)
+        return rv_val > rm_val * (1.0 + band)
+
+    def _states_for_series(
+        self,
+        bars: Sequence[Bar],
+        trend_score: Sequence[float | None],
+        trend_med: Sequence[float | None],
+        rv20: Sequence[float | None],
+        rv_med: Sequence[float | None],
+        atr20: Sequence[float | None],
+    ) -> tuple[RegimeState, ...]:
+        prev_hvol: bool | None = None
+        states: list[RegimeState] = []
+        for i in range(len(bars)):
+            feat_idx = i - 1 if self._shift_by_one else i
+            state = self._state_at(
+                bars[i],
+                feat_idx,
+                trend_score,
+                trend_med,
+                rv20,
+                rv_med,
+                atr20,
+                prev_hvol=prev_hvol,
+            )
+            high_flag = state.features.get("vol_axis_high")
+            if high_flag is not None:
+                prev_hvol = high_flag >= 0.5
+            states.append(state)
+        return tuple(states)
+
     def classify(self, bars: Sequence[Bar]) -> RegimeState:
         """Classify the regime at the final bar ``t`` using only bars ``<= t``."""
         _validate_bars(bars)
         trend_score, trend_med, rv20, rv_med, atr20 = self._compute_series_features(
             bars
         )
-        last_idx = len(bars) - 1
-        feat_idx = last_idx - 1 if self._shift_by_one else last_idx
-        state = self._state_at(
-            bars[last_idx],
-            feat_idx,
-            trend_score,
-            trend_med,
-            rv20,
-            rv_med,
-            atr20,
+        states = self._states_for_series(
+            bars, trend_score, trend_med, rv20, rv_med, atr20
         )
+        state = states[-1]
         if self._metrics is not None:
             self._metrics.inc("apex.regimes.classifications")
         return state
@@ -311,17 +362,8 @@ class CausalTrendVolRegimeClassifier:
         trend_score, trend_med, rv20, rv_med, atr20 = self._compute_series_features(
             bars
         )
-        states = tuple(
-            self._state_at(
-                bars[i],
-                i - 1 if self._shift_by_one else i,
-                trend_score,
-                trend_med,
-                rv20,
-                rv_med,
-                atr20,
-            )
-            for i in range(len(bars))
+        states = self._states_for_series(
+            bars, trend_score, trend_med, rv20, rv_med, atr20
         )
         if self._metrics is not None:
             self._metrics.inc("apex.regimes.classifications", float(len(states)))

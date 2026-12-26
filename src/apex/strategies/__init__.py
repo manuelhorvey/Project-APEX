@@ -24,6 +24,12 @@ from apex.strategies.interfaces import (
     StrategyMetadata,
     StrategyRegistry,
 )
+from apex.strategies.mean_reversion import (
+    AUDCAD_H4_MR_STRATEGY_ID,
+    GBPAUD_H4_MR_STRATEGY_ID,
+    ZScoreMeanReversionStrategy,
+    build_mr_diversifier_strategies,
+)
 from apex.strategies.registry import (
     InMemoryStrategyRegistry,
     LifecycleCatalogEntry,
@@ -43,6 +49,8 @@ from apex.strategies.session_orb import (
 from apex.strategies.squeeze import VolSqueezeBreakoutStrategy
 
 __all__ = [
+    "AUDCAD_H4_MR_STRATEGY_ID",
+    "GBPAUD_H4_MR_STRATEGY_ID",
     "SESSION_TZ",
     "SUMMER_UTC_OFFSET_H",
     "BtcRocTrendStrategy",
@@ -59,8 +67,10 @@ __all__ = [
     "T09ReplicaStrategy",
     "VolSqueezeBreakoutStrategy",
     "XauT09DonchianStrategy",
+    "ZScoreMeanReversionStrategy",
     "atr",
     "atr_short_window",
+    "build_mr_diversifier_strategies",
     "build_shadow_strategy_registry",
     "compute_file_sha256",
     "compute_strategy_code_hash",
