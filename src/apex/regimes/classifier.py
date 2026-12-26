@@ -6,12 +6,14 @@ Port of the strictly causal 4-state regime baseline from
 
 from __future__ import annotations
 
+import bisect
 import math
-import statistics
 from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
 from types import MappingProxyType
 
-from apex.domain import Bar, DataQualityError
+from apex.domain import Bar, DataQualityError, Timeframe
 from apex.observability import MetricsRegistry, get_logger
 from apex.regimes.interfaces import RegimeLabel, RegimeState
 
@@ -22,6 +24,9 @@ __all__ = [
 ]
 
 LOGGER = get_logger("apex.regimes.classifier")
+
+_BarFingerprint = tuple[str, Timeframe, datetime, float, float, float]
+_CacheKey = tuple[str, Timeframe]
 
 _LABEL_TO_RESEARCH: MappingProxyType[RegimeLabel, str] = MappingProxyType(
     {
@@ -49,46 +54,81 @@ def from_research_regime_code(code: str) -> RegimeLabel:
     return _RESEARCH_TO_LABEL.get(code.strip().upper(), RegimeLabel.UNKNOWN)
 
 
-def _rolling_mean(
-    values: Sequence[float], window: int, min_periods: int
-) -> list[float | None]:
-    out: list[float | None] = []
-    for i in range(len(values)):
-        start = max(0, i - window + 1)
-        chunk = values[start : i + 1]
-        if len(chunk) < min_periods:
-            out.append(None)
-        else:
-            out.append(sum(chunk) / float(len(chunk)))
-    return out
+def _bar_fingerprint(bar: Bar) -> _BarFingerprint:
+    return (bar.symbol, bar.timeframe, bar.timestamp, bar.high, bar.low, bar.close)
 
 
-def _rolling_std_ddof1(
-    values: Sequence[float], window: int, min_periods: int
-) -> list[float | None]:
-    out: list[float | None] = []
-    for i in range(len(values)):
-        start = max(0, i - window + 1)
-        chunk = values[start : i + 1]
-        if len(chunk) < max(2, min_periods):
-            out.append(None)
-        else:
-            out.append(statistics.stdev(chunk))
-    return out
+def _median_from_sorted(ordered: Sequence[float]) -> float:
+    n = len(ordered)
+    if n % 2 == 1:
+        return float(ordered[n // 2])
+    mid = n // 2
+    return float((ordered[mid - 1] + ordered[mid]) / 2)
+
+
+def _sample_stdev(chunk: Sequence[float]) -> float:
+    """Two-pass sample standard deviation (ddof=1) in float64."""
+    n = len(chunk)
+    mean = sum(chunk) / float(n)
+    var = sum((value - mean) ** 2 for value in chunk) / float(n - 1)
+    return math.sqrt(var)
+
+
+def _rolling_mean_at(
+    values: Sequence[float], index: int, window: int, min_periods: int
+) -> float | None:
+    start = max(0, index - window + 1)
+    chunk = values[start : index + 1]
+    if len(chunk) < min_periods:
+        return None
+    return sum(chunk) / float(len(chunk))
+
+
+def _rolling_std_at(
+    values: Sequence[float], index: int, window: int, min_periods: int
+) -> float | None:
+    start = max(0, index - window + 1)
+    chunk = values[start : index + 1]
+    if len(chunk) < max(2, min_periods):
+        return None
+    return _sample_stdev(chunk)
 
 
 def _rolling_median_optional(
     values: Sequence[float | None], window: int, min_periods: int
 ) -> list[float | None]:
+    """Causal rolling median with an ordered window; matches ``statistics.median``."""
     out: list[float | None] = []
-    for i in range(len(values)):
-        start = max(0, i - window + 1)
-        valid = [v for v in values[start : i + 1] if v is not None and math.isfinite(v)]
-        if len(valid) < min_periods:
+    ordered: list[float] = []
+    for i, value in enumerate(values):
+        if value is not None and math.isfinite(value):
+            bisect.insort(ordered, value)
+        drop_idx = i - window
+        if drop_idx >= 0:
+            dropped = values[drop_idx]
+            if dropped is not None and math.isfinite(dropped):
+                pos = bisect.bisect_left(ordered, dropped)
+                del ordered[pos]
+        if len(ordered) < min_periods:
             out.append(None)
         else:
-            out.append(float(statistics.median(valid)))
+            out.append(_median_from_sorted(ordered))
     return out
+
+
+def _rolling_median_at(
+    values: Sequence[float | None], index: int, window: int, min_periods: int
+) -> float | None:
+    start = max(0, index - window + 1)
+    valid = [
+        value
+        for value in values[start : index + 1]
+        if value is not None and math.isfinite(value)
+    ]
+    if len(valid) < min_periods:
+        return None
+    valid.sort()
+    return _median_from_sorted(valid)
 
 
 def _validate_bars(bars: Sequence[Bar]) -> None:
@@ -104,6 +144,39 @@ def _validate_bars(bars: Sequence[Bar]) -> None:
         prev_ts = cur_ts
 
 
+def _true_range(bar: Bar, prev_close: float | None) -> float:
+    if prev_close is None:
+        return bar.high - bar.low
+    return max(
+        bar.high - bar.low, abs(bar.high - prev_close), abs(bar.low - prev_close)
+    )
+
+
+def _pct_return(close: float, prev_close: float | None) -> float:
+    if prev_close is None:
+        return 0.0
+    return (close / prev_close - 1.0) if prev_close != 0.0 else 0.0
+
+
+@dataclass
+class _SeriesCache:
+    """Per-symbol causal feature/state cache keyed by bar fingerprints."""
+
+    fingerprints: list[_BarFingerprint] = field(default_factory=list)
+    closes: list[float] = field(default_factory=list)
+    rets: list[float] = field(default_factory=list)
+    tr: list[float] = field(default_factory=list)
+    atr20: list[float | None] = field(default_factory=list)
+    sma_fast: list[float | None] = field(default_factory=list)
+    sma_slow: list[float | None] = field(default_factory=list)
+    trend_score: list[float | None] = field(default_factory=list)
+    trend_med: list[float | None] = field(default_factory=list)
+    rv20: list[float | None] = field(default_factory=list)
+    rv_med: list[float | None] = field(default_factory=list)
+    states: list[RegimeState] = field(default_factory=list)
+    prev_hvol: bool | None = None
+
+
 class CausalTrendVolRegimeClassifier:
     """Strictly causal 4-state (trend/range x low/high vol) regime classifier.
 
@@ -112,6 +185,12 @@ class CausalTrendVolRegimeClassifier:
     - ``rv = rolling_std(pct_change(close), vol_window)`` vs trailing median
     - Optional ``shift_by_one=True`` uses features strictly at ``t - 1`` for bar ``t``
       decisions (exact Stage 1 parity). ``shift_by_one=False`` uses closed bar ``t``.
+
+    Repeated ``classify`` / ``classify_series`` calls reuse a per-symbol cache when
+    the incoming history is an exact match, a prefix, or a causal extension of the
+    previously seen bars. Cold starts, sliding windows, resets, and mutated OHLC
+    values rebuild from the provided sequence so cached state cannot leak lookahead
+    or stale labels.
     """
 
     def __init__(
@@ -154,46 +233,131 @@ class CausalTrendVolRegimeClassifier:
         self._unknown_when_unready = unknown_when_unready
         self._hysteresis_band = float(hysteresis_band)
         self._metrics = metrics
+        self._caches: dict[_CacheKey, _SeriesCache] = {}
 
-    def _compute_series_features(
-        self, bars: Sequence[Bar]
-    ) -> tuple[
-        list[float | None],
-        list[float | None],
-        list[float | None],
-        list[float | None],
-        list[float | None],
-    ]:
-        closes = [b.close for b in bars]
-        n = len(bars)
-        rets: list[float] = [0.0]
-        tr: list[float] = [bars[0].high - bars[0].low]
-        for i in range(1, n):
-            prev_c = closes[i - 1]
-            rets.append((closes[i] / prev_c - 1.0) if prev_c != 0.0 else 0.0)
-            hi = bars[i].high
-            lo = bars[i].low
-            tr.append(max(hi - lo, abs(hi - prev_c), abs(lo - prev_c)))
+    def _cache_key(self, bars: Sequence[Bar]) -> _CacheKey:
+        first = bars[0]
+        return (first.symbol, first.timeframe)
 
-        atr20 = _rolling_mean(tr, self._atr_window, self._atr_min_periods)
-        sma20 = _rolling_mean(closes, self._fast_sma, self._fast_min_periods)
-        sma60 = _rolling_mean(closes, self._slow_sma, self._slow_min_periods)
+    def _trend_score_at(self, cache: _SeriesCache, index: int) -> float | None:
+        s20 = cache.sma_fast[index]
+        s60 = cache.sma_slow[index]
+        a20 = cache.atr20[index]
+        if s20 is None or s60 is None or a20 is None or a20 == 0.0:
+            return None
+        return abs(s20 - s60) / a20
 
-        trend_score: list[float | None] = []
-        for s20, s60, a20 in zip(sma20, sma60, atr20, strict=True):
-            if s20 is None or s60 is None or a20 is None or a20 == 0.0:
-                trend_score.append(None)
-            else:
-                trend_score.append(abs(s20 - s60) / a20)
-
-        trend_med = _rolling_median_optional(
-            trend_score, self._median_window, self._median_min_periods
+    def _append_bar_features(self, cache: _SeriesCache, bar: Bar) -> None:
+        prev_close = cache.closes[-1] if cache.closes else None
+        cache.closes.append(bar.close)
+        cache.rets.append(_pct_return(bar.close, prev_close))
+        cache.tr.append(_true_range(bar, prev_close))
+        index = len(cache.closes) - 1
+        cache.atr20.append(
+            _rolling_mean_at(cache.tr, index, self._atr_window, self._atr_min_periods)
         )
-        rv20 = _rolling_std_ddof1(rets, self._vol_window, self._vol_min_periods)
-        rv_med = _rolling_median_optional(
-            rv20, self._median_window, self._median_min_periods
+        cache.sma_fast.append(
+            _rolling_mean_at(
+                cache.closes, index, self._fast_sma, self._fast_min_periods
+            )
         )
-        return trend_score, trend_med, rv20, rv_med, atr20
+        cache.sma_slow.append(
+            _rolling_mean_at(
+                cache.closes, index, self._slow_sma, self._slow_min_periods
+            )
+        )
+        cache.trend_score.append(self._trend_score_at(cache, index))
+        cache.trend_med.append(
+            _rolling_median_at(
+                cache.trend_score,
+                index,
+                self._median_window,
+                self._median_min_periods,
+            )
+        )
+        cache.rv20.append(
+            _rolling_std_at(cache.rets, index, self._vol_window, self._vol_min_periods)
+        )
+        cache.rv_med.append(
+            _rolling_median_at(
+                cache.rv20, index, self._median_window, self._median_min_periods
+            )
+        )
+
+    def _append_state(self, cache: _SeriesCache, bar: Bar) -> None:
+        index = len(cache.states)
+        feat_idx = index - 1 if self._shift_by_one else index
+        state = self._state_at(
+            bar,
+            feat_idx,
+            cache.trend_score,
+            cache.trend_med,
+            cache.rv20,
+            cache.rv_med,
+            cache.atr20,
+            prev_hvol=cache.prev_hvol,
+        )
+        high_flag = state.features.get("vol_axis_high")
+        if high_flag is not None:
+            cache.prev_hvol = high_flag >= 0.5
+        cache.states.append(state)
+
+    def _rebuild_cache(self, bars: Sequence[Bar]) -> _SeriesCache:
+        cache = _SeriesCache()
+        for i, bar in enumerate(bars):
+            prev_close = cache.closes[-1] if cache.closes else None
+            cache.fingerprints.append(_bar_fingerprint(bar))
+            cache.closes.append(bar.close)
+            cache.rets.append(_pct_return(bar.close, prev_close))
+            cache.tr.append(_true_range(bar, prev_close))
+            cache.atr20.append(
+                _rolling_mean_at(cache.tr, i, self._atr_window, self._atr_min_periods)
+            )
+            cache.sma_fast.append(
+                _rolling_mean_at(
+                    cache.closes, i, self._fast_sma, self._fast_min_periods
+                )
+            )
+            cache.sma_slow.append(
+                _rolling_mean_at(
+                    cache.closes, i, self._slow_sma, self._slow_min_periods
+                )
+            )
+            cache.trend_score.append(self._trend_score_at(cache, i))
+            cache.rv20.append(
+                _rolling_std_at(cache.rets, i, self._vol_window, self._vol_min_periods)
+            )
+        cache.trend_med = _rolling_median_optional(
+            cache.trend_score, self._median_window, self._median_min_periods
+        )
+        cache.rv_med = _rolling_median_optional(
+            cache.rv20, self._median_window, self._median_min_periods
+        )
+        for bar in bars:
+            self._append_state(cache, bar)
+        self._caches[self._cache_key(bars)] = cache
+        return cache
+
+    def _extend_cache(self, cache: _SeriesCache, bars: Sequence[Bar]) -> None:
+        for bar in bars[len(cache.fingerprints) :]:
+            cache.fingerprints.append(_bar_fingerprint(bar))
+            self._append_bar_features(cache, bar)
+            self._append_state(cache, bar)
+
+    def _resolve_cache(self, bars: Sequence[Bar]) -> _SeriesCache:
+        fingerprints = [_bar_fingerprint(bar) for bar in bars]
+        cached = self._caches.get(self._cache_key(bars))
+        if cached is not None:
+            cached_n = len(cached.fingerprints)
+            new_n = len(fingerprints)
+            if new_n == cached_n and fingerprints == cached.fingerprints:
+                return cached
+            if new_n > cached_n and fingerprints[:cached_n] == cached.fingerprints:
+                self._extend_cache(cached, bars)
+                return cached
+            if new_n < cached_n and fingerprints == cached.fingerprints[:new_n]:
+                return cached
+        return self._rebuild_cache(bars)
 
     def _state_at(
         self,
@@ -313,45 +477,11 @@ class CausalTrendVolRegimeClassifier:
             return rv_val >= rm_val * (1.0 - band)
         return rv_val > rm_val * (1.0 + band)
 
-    def _states_for_series(
-        self,
-        bars: Sequence[Bar],
-        trend_score: Sequence[float | None],
-        trend_med: Sequence[float | None],
-        rv20: Sequence[float | None],
-        rv_med: Sequence[float | None],
-        atr20: Sequence[float | None],
-    ) -> tuple[RegimeState, ...]:
-        prev_hvol: bool | None = None
-        states: list[RegimeState] = []
-        for i in range(len(bars)):
-            feat_idx = i - 1 if self._shift_by_one else i
-            state = self._state_at(
-                bars[i],
-                feat_idx,
-                trend_score,
-                trend_med,
-                rv20,
-                rv_med,
-                atr20,
-                prev_hvol=prev_hvol,
-            )
-            high_flag = state.features.get("vol_axis_high")
-            if high_flag is not None:
-                prev_hvol = high_flag >= 0.5
-            states.append(state)
-        return tuple(states)
-
     def classify(self, bars: Sequence[Bar]) -> RegimeState:
         """Classify the regime at the final bar ``t`` using only bars ``<= t``."""
         _validate_bars(bars)
-        trend_score, trend_med, rv20, rv_med, atr20 = self._compute_series_features(
-            bars
-        )
-        states = self._states_for_series(
-            bars, trend_score, trend_med, rv20, rv_med, atr20
-        )
-        state = states[-1]
+        cache = self._resolve_cache(bars)
+        state = cache.states[len(bars) - 1]
         if self._metrics is not None:
             self._metrics.inc("apex.regimes.classifications")
         return state
@@ -359,12 +489,8 @@ class CausalTrendVolRegimeClassifier:
     def classify_series(self, bars: Sequence[Bar]) -> tuple[RegimeState, ...]:
         """Classify every bar ``t`` in ``bars`` strictly causally."""
         _validate_bars(bars)
-        trend_score, trend_med, rv20, rv_med, atr20 = self._compute_series_features(
-            bars
-        )
-        states = self._states_for_series(
-            bars, trend_score, trend_med, rv20, rv_med, atr20
-        )
+        cache = self._resolve_cache(bars)
+        states = tuple(cache.states[: len(bars)])
         if self._metrics is not None:
             self._metrics.inc("apex.regimes.classifications", float(len(states)))
         return states
