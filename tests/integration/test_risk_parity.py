@@ -227,6 +227,7 @@ def test_parity_drawdown_atr_ewma_against_apexbt_golden() -> None:
     rb = RollingDrawdownBreaker(
         windows=(RollingDrawdownWindow(5, 0.04), RollingDrawdownWindow(20, 0.06)),
         enabled=True,
+        action="hard",
     )
     expected = [
         (0, 500.0, False, None),
@@ -273,7 +274,8 @@ def test_restart_recovery_preserves_daily_and_rolling_halts(tmp_path: Path) -> N
         auth1.evaluate(intent_t0, PortfolioState(T0, 500.0, 500.0)).is_approved is True
     )
 
-    # Day 2: drop to $479 -> 4.2% rolling 5D breach (and >2.5% daily breach)
+    # Day 2: drop to $469 -> 6.2% rolling 5D breach. Daily tracker resets on the
+    # new trading day, so the default action is 0.5x soft-scale rather than halt.
     t_day2 = T0 + timedelta(days=2)
     intent_d2 = OrderIntent(
         "r2",
@@ -281,17 +283,19 @@ def test_restart_recovery_preserves_daily_and_rolling_halts(tmp_path: Path) -> N
         "EURUSD",
         Side.LONG,
         OrderType.MARKET,
-        1.0,
+        10.0,
         1.10,
         1.098,
         1.105,
         2.0,
         t_day2,
     )
-    d_halted = auth1.evaluate(intent_d2, PortfolioState(t_day2, 479.0, 500.0))
-    assert d_halted.verdict is RiskVerdict.HALTED
+    d_throttled = auth1.evaluate(intent_d2, PortfolioState(t_day2, 469.0, 500.0))
+    assert d_throttled.is_approved is True
+    assert RiskReasonCode.ROLLING_5D_DD_THROTTLE.value in d_throttled.reasons
+    assert d_throttled.approved_lots == pytest.approx(1.17)
 
-    # Restart on next trading day: daily DD resets, but 5D peak $500 persists
+    # Restart on next trading day: 5D peak $500 persists and soft-scale remains.
     t_day3 = T0 + timedelta(days=3)
     auth2 = _make_authority(tmp_path)
     intent_d3 = OrderIntent(
@@ -300,16 +304,18 @@ def test_restart_recovery_preserves_daily_and_rolling_halts(tmp_path: Path) -> N
         "EURUSD",
         Side.LONG,
         OrderType.MARKET,
-        1.0,
+        10.0,
         1.10,
         1.098,
         1.105,
         2.0,
         t_day3,
     )
-    d_after_restart = auth2.evaluate(intent_d3, PortfolioState(t_day3, 479.0, 500.0))
-    assert d_after_restart.verdict is RiskVerdict.HALTED
-    assert d_after_restart.reasons == (RiskReasonCode.ROLLING_5D_DD_HALT.value,)
+    d_after_restart = auth2.evaluate(intent_d3, PortfolioState(t_day3, 469.0, 500.0))
+    assert d_after_restart.is_approved is True
+    assert RiskReasonCode.ROLLING_5D_DD_THROTTLE.value in d_after_restart.reasons
+    # $469 * 1% * 0.5 / 0.0020 = 1.1725 -> 1.17 lots
+    assert d_after_restart.approved_lots == pytest.approx(1.17)
 
 
 @pytest.mark.integration

@@ -6,7 +6,7 @@ Deterministic, offline (no network, no live broker) tests covering:
 - Fail-closed DQ block
 - Risk reject and risk resize
 - Kill switch (global halt + per-strategy suspend)
-- Drawdown breaker trip (daily 2.5% / rolling 5D 4% / 20D 6%)
+- Drawdown breaker trip (daily 2.5% hard halt / rolling 5D 6% / 20D 8% soft-scale)
 - Reconciliation mismatch -> immediate kill-switch halt
 - Restart recovery from persisted state
 - IPC RiskAuthorityServer + RiskAuthorityClient mode
@@ -38,6 +38,7 @@ from apex.domain import (
     OrderStatus,
     OrderType,
     Position,
+    RiskDecision,
     RiskVerdict,
     Side,
     Signal,
@@ -383,15 +384,45 @@ def test_e2e_kill_switch_and_breaker_trip(tmp_path: Path) -> None:
     bars = _make_bars("EURUSD", 20)
     # First cycle establishes daily start equity = 10,000
     pipe_dd.step({"EURUSD": bars[:15]}, skip_staleness_check=True)
-    # Drop equity by 5% (> 2.5% daily DD limit) and clear open position
+    # Drop equity by 5% (> 2.5% daily DD limit) on the same trading day and
+    # clear the open position so the next cycle proposes a new entry.
     pipe_dd._oms._positions.clear()
     pipe_dd._broker._positions.clear()
     pipe_dd._equity_usd = 9_500.0
     pipe_dd._broker._equity_usd = 9_500.0
-    rep_dd = pipe_dd.step({"EURUSD": bars}, skip_staleness_check=True)
+    # bars[:18] stays inside the same 22:00 UTC trading day as bars[:15].
+    rep_dd = pipe_dd.step({"EURUSD": bars[:18]}, skip_staleness_check=True)
     assert rep_dd.halted is True
     assert len(rep_dd.orders_submitted) == 0
     assert rep_dd.risk_decisions[0].verdict is RiskVerdict.HALTED
+
+    throttle = RiskDecision(
+        decision_id="d-throttle",
+        intent_id="i-throttle",
+        verdict=RiskVerdict.APPROVED,
+        decided_at=datetime(2026, 6, 3, 12, 0, tzinfo=UTC),
+        reasons=("APPROVED_RESIZED", "ROLLING_5D_DD_THROTTLE"),
+        approved_lots=1.17,
+    )
+    halt = RiskDecision(
+        decision_id="d-halt",
+        intent_id="i-halt",
+        verdict=RiskVerdict.HALTED,
+        decided_at=datetime(2026, 6, 3, 12, 0, tzinfo=UTC),
+        reasons=("ROLLING_5D_DD_HALT",),
+        approved_lots=0.0,
+    )
+    plain = RiskDecision(
+        decision_id="d-plain",
+        intent_id="i-plain",
+        verdict=RiskVerdict.APPROVED,
+        decided_at=datetime(2026, 6, 3, 12, 0, tzinfo=UTC),
+        reasons=("APPROVED",),
+        approved_lots=1.0,
+    )
+    assert pipe_dd._rolling_risk_multiplier_for_decision(throttle) == pytest.approx(0.5)
+    assert pipe_dd._rolling_risk_multiplier_for_decision(halt) == 0.0
+    assert pipe_dd._rolling_risk_multiplier_for_decision(plain) == 1.0
 
 
 @pytest.mark.failure

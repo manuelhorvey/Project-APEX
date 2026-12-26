@@ -25,8 +25,10 @@ def test_default_settings_encode_owner_limits_and_safe_defaults() -> None:
     assert settings.risk.max_risk_per_trade_pct == 1.0
     assert settings.risk.max_aggregate_risk_pct == 2.0
     assert settings.risk.daily_drawdown_halt_pct == 2.5
-    assert settings.risk.rolling_5d_drawdown_halt_pct == 4.0
-    assert settings.risk.rolling_20d_drawdown_halt_pct == 6.0
+    assert settings.risk.rolling_5d_drawdown_halt_pct == 6.0
+    assert settings.risk.rolling_20d_drawdown_halt_pct == 8.0
+    assert settings.risk.rolling_drawdown_action == "soft"
+    assert settings.risk.rolling_drawdown_soft_risk_multiplier == 0.5
     assert settings.risk.min_reward_to_risk == 2.5
     assert settings.execution_safety.live_broker_enabled is False
     assert settings.trade_management_enabled is False

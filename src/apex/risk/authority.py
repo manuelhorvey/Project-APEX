@@ -9,7 +9,8 @@ Architectural invariant (ADR-0005):
   * Max 4 concurrent positions
   * 2.0% aggregate open risk cap
   * 2.5% equity-based daily drawdown halt with UTC rollover reset
-  * Rolling 5-day 4.0% and 20-day 6.0% drawdown circuit breakers
+  * Rolling 5-day 6.0% and 20-day 8.0% drawdown soft-scaling (0.5x risk)
+  * Optional hard-halt mode for the rolling windows when explicitly configured
 - Enforces audit-requested enterprise limits (CODE-14):
   * Per-currency exposure caps
   * Correlation / concentration cluster caps
@@ -57,6 +58,7 @@ from apex.risk.drawdown import (
     RollingDrawdownBreaker,
     RollingDrawdownWindow,
     rolling_reason_code,
+    rolling_throttle_reason_code,
 )
 from apex.risk.exposure import (
     ExtendedRiskLimits,
@@ -218,6 +220,8 @@ class IndependentRiskAuthority(RiskAuthority):
                 ),
             ),
             enabled=self._ext.rolling_breakers_enabled,
+            action=self._limits.rolling_drawdown_action,
+            soft_risk_multiplier=self._limits.rolling_drawdown_soft_risk_multiplier,
         )
         self._last_seen_at: datetime | None = None
         self._state_corrupted_reason: str | None = None
@@ -371,6 +375,11 @@ class IndependentRiskAuthority(RiskAuthority):
             "detail": detail,
             "correlation_id": intent.correlation_id or get_correlation_id(),
             "eval_duration_ms": round(elapsed_ms, 3),
+            "rolling_risk_multiplier": self._rolling_breaker.risk_multiplier,
+            "rolling_drawdown_action": self._rolling_breaker.action,
+            "rolling_breached_windows": [
+                w.days for w in self._rolling_breaker.breached
+            ],
         }
         if verdict is RiskVerdict.APPROVED:
             _LOGGER.info("Risk decision APPROVED", extra={"extra": log_payload})
@@ -487,7 +496,7 @@ class IndependentRiskAuthority(RiskAuthority):
                     start_perf=start_perf,
                 )
 
-            # 3. Equity & drawdown circuit breakers (daily 2.5%, rolling 5d 4%, 20d 6%)
+            # 3. Equity & drawdown: hard 2.5% daily halt; rolling 5d/20d soft-scale
             equity_usd = float(portfolio_state.equity_usd)
             if not math.isfinite(equity_usd) or equity_usd <= 0.0:
                 return self._build_decision(
@@ -515,6 +524,10 @@ class IndependentRiskAuthority(RiskAuthority):
             self._metrics.set_gauge(
                 "risk.rolling_20d_dd_pct",
                 self._rolling_breaker.drawdowns.get(20, 0.0) * 100.0,
+            )
+            self._metrics.set_gauge(
+                "risk.rolling_risk_multiplier",
+                self._rolling_breaker.risk_multiplier,
             )
 
             # Persist updated drawdown state atomically even if subsequent checks reject
@@ -572,6 +585,23 @@ class IndependentRiskAuthority(RiskAuthority):
                         f"(limit {binding_window.limit_pct:.2%})"
                     ),
                     start_perf=start_perf,
+                )
+
+            rolling_multiplier = float(self._rolling_breaker.risk_multiplier)
+            throttle_codes = tuple(
+                rolling_throttle_reason_code(window)
+                for window in self._rolling_breaker.breached
+            )
+            if throttle_codes:
+                self._emit_alert(
+                    AlertSeverity.WARNING,
+                    "Rolling drawdown soft-scale active",
+                    {
+                        "risk_multiplier": rolling_multiplier,
+                        "breached_windows": [
+                            w.days for w in self._rolling_breaker.breached
+                        ],
+                    },
                 )
 
             reducing_pos = self._reducing_position(
@@ -666,7 +696,7 @@ class IndependentRiskAuthority(RiskAuthority):
                 max_risk_per_trade_frac=self._limits.max_risk_per_trade_pct / 100.0,
                 max_aggregate_risk_frac=self._limits.max_aggregate_risk_pct / 100.0,
                 strength=strength,
-                vol_scale=vol_scale,
+                vol_scale=vol_scale * rolling_multiplier,
                 include_costs_in_risk_budget=self._ext.include_costs_in_risk_budget,
                 bar_spread_price=bar_spread_price,
                 rt_cost_per_lot_override_usd=rt_cost_per_lot_override_usd,
@@ -768,13 +798,21 @@ class IndependentRiskAuthority(RiskAuthority):
             self._metrics.set_gauge(
                 "risk.open_risk_usd", open_risk_usd + sizing.risk_usd
             )
+            approval_reasons: tuple[RiskReasonCode, ...] = (sizing.reason_code,)
+            approval_detail = sizing.detail
+            if throttle_codes:
+                approval_reasons = (sizing.reason_code, *throttle_codes)
+                approval_detail = (
+                    f"{sizing.detail}; rolling drawdown soft-scale "
+                    f"{rolling_multiplier:.2f}x"
+                )
             return self._build_decision(
                 intent=intent,
                 verdict=RiskVerdict.APPROVED,
                 decided_at=decided_at,
-                reason_codes=(sizing.reason_code,),
+                reason_codes=approval_reasons,
                 approved_lots=sizing.lots,
-                detail=sizing.detail,
+                detail=approval_detail,
                 start_perf=start_perf,
             )
 
