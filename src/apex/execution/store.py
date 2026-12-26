@@ -232,6 +232,9 @@ def _serialize_order(order: Order) -> dict[str, object]:
         "broker_order_id": order.broker_order_id,
         "stop_price": order.stop_price,
         "target_price": order.target_price,
+        "signal_id": order.signal_id,
+        "portfolio_weight": order.portfolio_weight,
+        "strategy_id": order.strategy_id,
     }
 
 
@@ -252,6 +255,9 @@ def _deserialize_order(data: Mapping[str, object]) -> Order:
         broker_order_id=str(broker_id) if broker_id is not None else None,
         stop_price=_as_float(stop_raw) if stop_raw is not None else None,
         target_price=_as_float(target_raw) if target_raw is not None else None,
+        signal_id=str(data.get("signal_id", "")),
+        portfolio_weight=_as_float(data.get("portfolio_weight", 0.0)),
+        strategy_id=str(data.get("strategy_id", "")),
     )
 
 
@@ -266,6 +272,10 @@ def _serialize_fill(fill: Fill) -> dict[str, object]:
         "commission_usd": fill.commission_usd,
         "slippage_usd": fill.slippage_usd,
         "filled_at": fill.filled_at.astimezone(UTC).isoformat(),
+        "signal_id": fill.signal_id,
+        "intent_id": fill.intent_id,
+        "risk_decision_id": fill.risk_decision_id,
+        "portfolio_weight": fill.portfolio_weight,
     }
 
 
@@ -280,6 +290,10 @@ def _deserialize_fill(data: Mapping[str, object]) -> Fill:
         commission_usd=_as_float(data["commission_usd"]),
         slippage_usd=_as_float(data["slippage_usd"]),
         filled_at=datetime.fromisoformat(str(data["filled_at"])),
+        signal_id=str(data.get("signal_id", "")),
+        intent_id=str(data.get("intent_id", "")),
+        risk_decision_id=str(data.get("risk_decision_id", "")),
+        portfolio_weight=_as_float(data.get("portfolio_weight", 0.0)),
     )
 
 
@@ -296,6 +310,11 @@ def _serialize_position(pos: Position) -> dict[str, object]:
         "target_price": pos.target_price,
         "unrealized_pnl_usd": pos.unrealized_pnl_usd,
         "accumulated_swap_usd": pos.accumulated_swap_usd,
+        "signal_id": pos.signal_id,
+        "intent_id": pos.intent_id,
+        "risk_decision_id": pos.risk_decision_id,
+        "fill_id": pos.fill_id,
+        "portfolio_weight": pos.portfolio_weight,
     }
 
 
@@ -313,6 +332,11 @@ def _deserialize_position(data: Mapping[str, object]) -> Position:
         target_price=_as_float(target_raw) if target_raw is not None else None,
         unrealized_pnl_usd=_as_float(data.get("unrealized_pnl_usd", 0.0)),
         accumulated_swap_usd=_as_float(data.get("accumulated_swap_usd", 0.0)),
+        signal_id=str(data.get("signal_id", "")),
+        intent_id=str(data.get("intent_id", "")),
+        risk_decision_id=str(data.get("risk_decision_id", "")),
+        fill_id=str(data.get("fill_id", "")),
+        portfolio_weight=_as_float(data.get("portfolio_weight", 0.0)),
     )
 
 

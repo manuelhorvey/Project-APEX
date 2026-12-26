@@ -62,6 +62,8 @@ def intent_to_dict(intent: OrderIntent) -> dict[str, object]:
         "risk_usd": intent.risk_usd,
         "created_at": intent.created_at.astimezone(UTC).isoformat(),
         "correlation_id": intent.correlation_id,
+        "signal_id": intent.signal_id,
+        "portfolio_weight": intent.portfolio_weight,
     }
 
 
@@ -81,6 +83,8 @@ def intent_from_dict(data: Mapping[str, object]) -> OrderIntent:
         risk_usd=float(str(data["risk_usd"])),
         created_at=datetime.fromisoformat(str(data["created_at"])),
         correlation_id=str(data.get("correlation_id", "")),
+        signal_id=str(data.get("signal_id", "")),
+        portfolio_weight=float(str(data.get("portfolio_weight", 0.0))),
     )
 
 
@@ -106,6 +110,11 @@ def portfolio_state_to_dict(state: PortfolioState) -> dict[str, object]:
                 "target_price": p.target_price,
                 "unrealized_pnl_usd": p.unrealized_pnl_usd,
                 "accumulated_swap_usd": p.accumulated_swap_usd,
+                "signal_id": p.signal_id,
+                "intent_id": p.intent_id,
+                "risk_decision_id": p.risk_decision_id,
+                "fill_id": p.fill_id,
+                "portfolio_weight": p.portfolio_weight,
             }
             for p in state.open_positions
         ],
@@ -137,6 +146,11 @@ def portfolio_state_from_dict(data: Mapping[str, object]) -> PortfolioState:
                 target_price=float(str(raw_tp)) if raw_tp is not None else None,
                 unrealized_pnl_usd=float(str(item.get("unrealized_pnl_usd", 0.0))),
                 accumulated_swap_usd=float(str(item.get("accumulated_swap_usd", 0.0))),
+                signal_id=str(item.get("signal_id", "")),
+                intent_id=str(item.get("intent_id", "")),
+                risk_decision_id=str(item.get("risk_decision_id", "")),
+                fill_id=str(item.get("fill_id", "")),
+                portfolio_weight=float(str(item.get("portfolio_weight", 0.0))),
             )
         )
     return PortfolioState(

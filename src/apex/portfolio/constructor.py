@@ -122,6 +122,23 @@ class SkippedSignal:
     reason: str
 
 
+def _close_intent_stop_price(
+    close_side: Side, entry_price: float, pos: Position
+) -> float:
+    """Return a protective stop on the correct side of a closing order.
+
+    Open-position stops sit on the opposite side of a flattening order, so
+    copying them verbatim produces RiskAuthority ``INVALID_STOP`` rejections.
+    """
+    offset = abs(float(pos.entry_price) - float(pos.stop_price))
+    if offset <= 0.0 or not math.isfinite(offset):
+        offset = max(abs(entry_price) * 0.001, 1e-6)
+    stop = entry_price + offset if close_side is Side.SHORT else entry_price - offset
+    if stop <= 0.0 or not math.isfinite(stop):
+        stop = entry_price + offset
+    return stop
+
+
 def _deterministic_intent_id(
     slot_id: str, symbol: str, side: Side, ts_iso: str, kind: str
 ) -> str:
@@ -351,11 +368,13 @@ class EqualWeightPortfolioConstructor:
                             order_type=OrderType.MARKET,
                             lots=pos.lots,
                             entry_price=px,
-                            stop_price=pos.stop_price,
+                            stop_price=_close_intent_stop_price(close_side, px, pos),
                             target_price=None,
                             risk_usd=0.0,
                             created_at=state.timestamp,
                             correlation_id=correlation_id,
+                            signal_id=exit_sig.signal_id,
+                            portfolio_weight=slot_weights.get(slot.slot_id, 0.0),
                         )
                     )
                     remaining_positions.remove(pos)
@@ -518,6 +537,8 @@ class EqualWeightPortfolioConstructor:
                     risk_usd=actual_risk_usd,
                     created_at=state.timestamp,
                     correlation_id=correlation_id,
+                    signal_id=entry_sig.signal_id,
+                    portfolio_weight=w,
                 )
             )
             occupied += 1

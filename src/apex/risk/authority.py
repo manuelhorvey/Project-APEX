@@ -37,6 +37,7 @@ from apex.brokers import BrokerProfile, SymbolSpec
 from apex.config import RiskLimitsConfig
 from apex.domain import (
     OrderIntent,
+    Position,
     RiskDecision,
     RiskVerdict,
     RiskVetoError,
@@ -573,6 +574,17 @@ class IndependentRiskAuthority(RiskAuthority):
                     start_perf=start_perf,
                 )
 
+            reducing_pos = self._reducing_position(
+                intent, portfolio_state.open_positions
+            )
+            if reducing_pos is not None:
+                return self._approve_reducing_intent(
+                    intent=intent,
+                    position=reducing_pos,
+                    decided_at=decided_at,
+                    start_perf=start_perf,
+                )
+
             # 4. Concurrent position cap
             open_positions = portfolio_state.open_positions
             if len(open_positions) >= self._limits.max_concurrent_positions:
@@ -807,6 +819,67 @@ class IndependentRiskAuthority(RiskAuthority):
                     f"max {self._ext.max_clock_skew_seconds:.1f}s"
                 )
         return None
+
+    def _reducing_position(
+        self,
+        intent: OrderIntent,
+        open_positions: tuple[Position, ...] | list[Position],
+    ) -> Position | None:
+        """Return the open position this intent would reduce or flatten, if any."""
+        for pos in open_positions:
+            if pos.symbol != intent.symbol:
+                continue
+            if pos.strategy_id and pos.strategy_id != intent.strategy_id:
+                continue
+            if pos.side is intent.side:
+                continue
+            if intent.lots <= pos.lots + 1e-9:
+                return pos
+        return None
+
+    def _approve_reducing_intent(
+        self,
+        *,
+        intent: OrderIntent,
+        position: Position,
+        decided_at: datetime,
+        start_perf: float,
+    ) -> RiskDecision:
+        """Approve a risk-reducing close without applying entry-stop geometry."""
+        entry = float(intent.entry_price)
+        if not math.isfinite(entry) or entry <= 0.0:
+            return self._build_decision(
+                intent=intent,
+                verdict=RiskVerdict.REJECTED,
+                decided_at=decided_at,
+                reason_codes=(RiskReasonCode.INVALID_STOP,),
+                approved_lots=0.0,
+                detail=f"Close intent entry ({entry}) must be finite and positive",
+                start_perf=start_perf,
+            )
+        approved_lots = min(float(intent.lots), float(position.lots))
+        if approved_lots <= 0.0:
+            return self._build_decision(
+                intent=intent,
+                verdict=RiskVerdict.REJECTED,
+                decided_at=decided_at,
+                reason_codes=(RiskReasonCode.INVALID_STOP,),
+                approved_lots=0.0,
+                detail="Close intent lots must be positive",
+                start_perf=start_perf,
+            )
+        return self._build_decision(
+            intent=intent,
+            verdict=RiskVerdict.APPROVED,
+            decided_at=decided_at,
+            reason_codes=(RiskReasonCode.APPROVED,),
+            approved_lots=approved_lots,
+            detail=(
+                f"Approved reducing close of {position.side.value} "
+                f"{position.lots} {position.symbol}"
+            ),
+            start_perf=start_perf,
+        )
 
     def _validate_stop_and_target(
         self,

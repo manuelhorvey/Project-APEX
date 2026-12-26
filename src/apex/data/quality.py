@@ -29,6 +29,7 @@ __all__ = [
     "DQ_EMPTY_BARS",
     "DQ_FEED_UNHEALTHY",
     "DQ_GAP_OPEN_MARKET",
+    "DQ_OUT_OF_ORDER",
     "DQ_STALE_FEED",
     "BarGap",
     "BarValidationResult",
@@ -45,6 +46,7 @@ DQ_CLOCK_SKEW = "DQ_CLOCK_SKEW"
 DQ_GAP_OPEN_MARKET = "DQ_GAP_OPEN_MARKET"
 DQ_STALE_FEED = "DQ_STALE_FEED"
 DQ_DUPLICATE_TIMESTAMPS = "DQ_DUPLICATE_TIMESTAMPS"
+DQ_OUT_OF_ORDER = "DQ_OUT_OF_ORDER"
 
 _LOGGER = get_logger("apex.data.quality")
 
@@ -230,6 +232,11 @@ class FailClosedDataQualityGate:
             self._record_metrics(report)
             return report
 
+        if _has_duplicate_timestamps(bars):
+            reasons.append(DQ_DUPLICATE_TIMESTAMPS)
+        if _has_out_of_order_timestamps(bars):
+            reasons.append(DQ_OUT_OF_ORDER)
+
         validation = validate_bars(bars, resolved_tf, schedule=sched)
         if validation.invalid_ohlc_count > 0:
             reasons.append(DQ_BAD_OHLC)
@@ -306,6 +313,28 @@ class FailClosedDataQualityGate:
                 self._metrics.inc(f"apex.data.dq.reason.{code.lower()}")
         if math.isfinite(report.stale_seconds):
             self._metrics.set_gauge("apex.data.dq.stale_seconds", report.stale_seconds)
+
+
+def _has_duplicate_timestamps(bars: Sequence[Bar]) -> bool:
+    """Return True when two or more bars share the same UTC timestamp."""
+    seen: set[datetime] = set()
+    for bar in bars:
+        ts_utc = bar.timestamp.astimezone(UTC)
+        if ts_utc in seen:
+            return True
+        seen.add(ts_utc)
+    return False
+
+
+def _has_out_of_order_timestamps(bars: Sequence[Bar]) -> bool:
+    """Return True when consecutive bars are not strictly increasing in UTC."""
+    prev: datetime | None = None
+    for bar in bars:
+        ts_utc = bar.timestamp.astimezone(UTC)
+        if prev is not None and ts_utc < prev:
+            return True
+        prev = ts_utc
+    return False
 
 
 def assert_data_healthy(report: DataQualityReport) -> None:

@@ -149,6 +149,7 @@ class Signal:
     stop_distance: float | None = None
     target_distance: float | None = None
     tag: str = ""
+    signal_id: str = ""
 
     def __post_init__(self) -> None:
         if self.direction not in (-1, 0, 1):
@@ -181,6 +182,8 @@ class OrderIntent:
     risk_usd: float
     created_at: datetime
     correlation_id: str = ""
+    signal_id: str = ""
+    portfolio_weight: float = 0.0
 
     def __post_init__(self) -> None:
         if self.lots <= 0:
@@ -225,6 +228,9 @@ class Order:
     broker_order_id: str | None = None
     stop_price: float | None = None
     target_price: float | None = None
+    signal_id: str = ""
+    portfolio_weight: float = 0.0
+    strategy_id: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -240,6 +246,10 @@ class Fill:
     commission_usd: float
     slippage_usd: float
     filled_at: datetime
+    signal_id: str = ""
+    intent_id: str = ""
+    risk_decision_id: str = ""
+    portfolio_weight: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -257,6 +267,11 @@ class Position:
     target_price: float | None = None
     unrealized_pnl_usd: float = 0.0
     accumulated_swap_usd: float = 0.0
+    signal_id: str = ""
+    intent_id: str = ""
+    risk_decision_id: str = ""
+    fill_id: str = ""
+    portfolio_weight: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)

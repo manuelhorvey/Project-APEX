@@ -268,6 +268,10 @@ def test_enabled_trade_management_consumes_valid_snapshot(tmp_path: Path) -> Non
     windows = pipe.calendar_provider.active_windows("EURUSD", first.timestamp)
     assert windows
     assert windows[0].event_id == "test-usd-high-pipeline-001"
+    # HIGH-impact window blocks the new entry; existing book stays flat.
+    assert first.orders_submitted == ()
+    second = pipe.step({"EURUSD": bars[:21]}, skip_staleness_check=True)
+    assert second.halted is False
     ledger = (tmp_path / "state" / "ledgers" / "PORTFOLIO.jsonl").read_text(
         encoding="utf-8"
     )

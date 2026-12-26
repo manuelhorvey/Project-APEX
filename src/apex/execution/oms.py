@@ -142,6 +142,26 @@ class FlattenReport:
     remaining_positions: int
 
 
+def _lineage_fill(fill: Fill, order: Order) -> Fill:
+    """Copy order lineage onto a fill when the broker omitted those fields."""
+    if (
+        fill.signal_id
+        and fill.intent_id
+        and fill.risk_decision_id
+        and fill.portfolio_weight
+    ):
+        return fill
+    return replace(
+        fill,
+        signal_id=fill.signal_id or order.signal_id,
+        intent_id=fill.intent_id or order.intent_id,
+        risk_decision_id=fill.risk_decision_id or order.risk_decision_id,
+        portfolio_weight=(
+            fill.portfolio_weight if fill.portfolio_weight else order.portfolio_weight
+        ),
+    )
+
+
 def generate_client_order_id(intent: OrderIntent) -> str:
     """Derive a deterministic, idempotent client order ID from `intent`."""
     raw = f"{intent.intent_id}|{intent.strategy_id}|{intent.symbol}|{intent.side.value}"
@@ -250,6 +270,9 @@ class DefaultOrderManagementSystem:
             created_at=now,
             stop_price=intent.stop_price,
             target_price=intent.target_price,
+            signal_id=intent.signal_id,
+            portfolio_weight=intent.portfolio_weight,
+            strategy_id=intent.strategy_id,
         )
         self._orders[new_order.order_id] = new_order
         self._client_order_ids[new_order.order_id] = client_order_id
@@ -460,6 +483,7 @@ class DefaultOrderManagementSystem:
             raise ApexError(msg)
 
         order = self._orders[order_id]
+        fill = _lineage_fill(fill, order)
         existing_fills.append(fill)
         total_filled = round(sum(f.lots for f in existing_fills), 8)
         if total_filled >= order.lots - 1e-9:
@@ -519,6 +543,11 @@ class DefaultOrderManagementSystem:
                 opened_at=fill.filled_at,
                 stop_price=stop_price,
                 target_price=order.target_price,
+                signal_id=fill.signal_id or order.signal_id,
+                intent_id=fill.intent_id or order.intent_id,
+                risk_decision_id=fill.risk_decision_id or order.risk_decision_id,
+                fill_id=fill.fill_id,
+                portfolio_weight=fill.portfolio_weight or order.portfolio_weight,
             )
             return
 
@@ -556,6 +585,11 @@ class DefaultOrderManagementSystem:
                 opened_at=fill.filled_at,
                 stop_price=stop_price,
                 target_price=order.target_price,
+                signal_id=fill.signal_id or order.signal_id,
+                intent_id=fill.intent_id or order.intent_id,
+                risk_decision_id=fill.risk_decision_id or order.risk_decision_id,
+                fill_id=fill.fill_id,
+                portfolio_weight=fill.portfolio_weight or order.portfolio_weight,
             )
 
     def _append_audit(
