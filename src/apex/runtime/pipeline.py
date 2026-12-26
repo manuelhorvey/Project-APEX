@@ -19,6 +19,7 @@ Safety invariant: `ExecutionInterlock` stays hard-disabled for live execution.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -44,6 +45,7 @@ from apex.data import (
 )
 from apex.domain import (
     Bar,
+    BrokerError,
     ExecutionInterlockError,
     Fill,
     Order,
@@ -261,6 +263,33 @@ def build_fx_rates_from_bars(
     return rates
 
 
+def _stamp_signal_id(signal: Signal) -> Signal:
+    """Assign a deterministic signal_id when the strategy omitted one."""
+    if signal.signal_id:
+        return signal
+    raw = (
+        f"{signal.strategy_id}|{signal.symbol}|{signal.timeframe.value}|"
+        f"{signal.timestamp.isoformat()}|{signal.direction}|{signal.tag}"
+    )
+    signal_id = f"sig-{hashlib.sha256(raw.encode('utf-8')).hexdigest()[:16]}"
+    return replace(signal, signal_id=signal_id)
+
+
+def _is_reducing_intent(
+    intent: OrderIntent, open_positions: Sequence[Position]
+) -> bool:
+    for pos in open_positions:
+        if pos.symbol != intent.symbol:
+            continue
+        if pos.strategy_id and pos.strategy_id != intent.strategy_id:
+            continue
+        if pos.side is intent.side:
+            continue
+        if intent.lots <= pos.lots + 1e-9:
+            return True
+    return False
+
+
 def _resolve_signing_key(signing_key: bytes | None) -> bytes:
     """Return an explicit signing key or a CSPRNG key shared by authority and OMS."""
     if signing_key is not None:
@@ -430,6 +459,13 @@ class ApexPipeline:
             initial_equity_usd=config.initial_equity_usd,
             metrics=self._metrics,
         )
+        for book in config.books:
+            spec = self._require_symbol_spec(book.symbol)
+            self._broker.set_symbol_economics(
+                book.symbol,
+                contract_size=spec.instrument.contract_size,
+                quote_currency=spec.instrument.quote_currency,
+            )
         self._oms_store = JsonOmsStateStore(self._state_dir / "oms_state.json")
         self._verifier = RiskDecisionVerifier(
             self._signing_key,
@@ -619,6 +655,8 @@ class ApexPipeline:
             provided=fx_rates,
         )
         self._last_fx_rates = dict(resolved_fx)
+        self._broker.set_fx_rates(resolved_fx)
+        self._refresh_sim_quote_fx(resolved_fx)
 
         # 1. Fail-closed Data Quality Gate per symbol
         dq_passed: dict[str, bool] = {}
@@ -724,7 +762,7 @@ class ApexPipeline:
             )
             sig = strategy.generate_signal(ctx)
             if sig is not None:
-                signals.append(sig)
+                signals.append(_stamp_signal_id(sig))
 
         # 4. Selection (equal-weight baseline + zero-authority challenger loggers)
         strategy_ids = [b.strategy_id for b in self._config.books]
@@ -864,6 +902,23 @@ class ApexPipeline:
             allocation_weights=allocation_weights_for_ctor,
             base_risk_pct=base_risk_for_ctor,
         )
+        ledger_events += self._persist_skipped_signals(
+            self._portfolio.last_skipped, now=now, corr_id=corr_id
+        )
+
+        calendar_halt, blocked_symbols, cal_events = self._calendar_pre_entry_gate(
+            now=now, corr_id=corr_id
+        )
+        ledger_events += cal_events
+        if calendar_halt:
+            halted = True
+
+        gated_intents = self._filter_calendar_blocked_entries(
+            allocation.intents,
+            blocked_symbols=blocked_symbols,
+            open_positions=portfolio_state.open_positions,
+            halt_new_entries=calendar_halt,
+        )
 
         # 6. Independent Risk Authority + OMS + SimulatedBroker execution
         decisions: list[RiskDecision] = []
@@ -871,13 +926,20 @@ class ApexPipeline:
         fills_recorded: list[Fill] = []
         halted = halted or self._kill_switch.status().global_halted
 
-        for intent in allocation.intents:
-            if self._in_process_authority is not None:
-                decision = self._in_process_authority.evaluate_with_context(
-                    intent, portfolio_state, fx_to_usd=resolved_fx
+        for intent in gated_intents:
+            try:
+                if self._in_process_authority is not None:
+                    decision = self._in_process_authority.evaluate_with_context(
+                        intent, portfolio_state, fx_to_usd=resolved_fx
+                    )
+                else:
+                    decision = self._risk_authority.evaluate(intent, portfolio_state)
+            except RiskVetoError as exc:
+                ledger_events += self._handle_risk_authority_failure(
+                    exc, now=now, corr_id=corr_id
                 )
-            else:
-                decision = self._risk_authority.evaluate(intent, portfolio_state)
+                halted = True
+                break
             decisions.append(decision)
             if decision.verdict is RiskVerdict.HALTED:
                 halted = True
@@ -897,16 +959,36 @@ class ApexPipeline:
                         "reasons": list(decision.reasons),
                         "timestamp_utc": now.isoformat(),
                         "correlation_id": corr_id,
+                        "signal_id": intent.signal_id,
+                        "intent_id": intent.intent_id,
+                        "portfolio_weight": intent.portfolio_weight,
                     },
                 )
                 ledger_events += 1
 
             if decision.is_approved:
-                order = self._oms.submit_intent(intent, decision)
+                positions_before = self._oms.list_positions()
+                try:
+                    order = self._oms.submit_intent(intent, decision)
+                except BrokerError as exc:
+                    ledger_events += self._handle_broker_order_error(
+                        intent, exc, now=now, corr_id=corr_id
+                    )
+                    continue
+                except RiskVetoError as exc:
+                    ledger_events += self._handle_risk_authority_failure(
+                        exc, now=now, corr_id=corr_id
+                    )
+                    halted = True
+                    break
                 orders_submitted.append(order)
                 order_fills = self._broker.fetch_fills(order.order_id)
                 for fill in order_fills:
                     self._oms.record_fill(order.order_id, fill)
+                    self._book_fill_driven_accounting(
+                        fill, positions_before, resolved_fx
+                    )
+                    positions_before = self._oms.list_positions()
                     fills_recorded.append(fill)
 
         # 6b. Register newly filled positions with trade management when enabled
@@ -1123,6 +1205,16 @@ class ApexPipeline:
                 action, fx_rates=fx_rates, bars_by_symbol=bars_by_symbol
             )
             if not applied:
+                if action.proposal.action is ManagementAction.MOVE_STOP:
+                    events_written += self._escalate_broker_mod_failure(
+                        action,
+                        manager=manager,
+                        bars_by_symbol=bars_by_symbol,
+                        now=now,
+                        corr_id=corr_id,
+                        halted=halted,
+                    )
+                    halted = True
                 continue
             spec = self._profile.symbols.get(action.symbol.upper())
             if spec is None:
@@ -1196,7 +1288,13 @@ class ApexPipeline:
             new_stop = decision.approved_stop
             if new_stop is None:
                 return False
-            self._replace_simulated_position(oms_pos, broker_pos, stop_price=new_stop)
+            try:
+                modified = self._broker.modify_position_stop(oms_pos.symbol, new_stop)
+            except BrokerError:
+                return False
+            if abs(float(modified.stop_price) - float(new_stop)) > 1e-9:
+                return False
+            self._replace_simulated_position(oms_pos, modified, stop_price=new_stop)
             return True
 
         if proposal.action is ManagementAction.MOVE_TARGET:
@@ -1302,3 +1400,263 @@ class ApexPipeline:
             else:
                 value_per_price = 0.0
         return price_diff * pos.lots * value_per_price
+
+    def _refresh_sim_quote_fx(self, fx_rates: Mapping[str, float]) -> None:
+        """Refresh simulator quote-to-USD multipliers from the current FX map."""
+        for book in self._config.books:
+            sym = book.symbol.upper()
+            spec = self._profile.symbols.get(sym)
+            if spec is None:
+                continue
+            quote = spec.instrument.quote_currency.upper()
+            sim_spec = self._simulator.get_spec(sym)
+            try:
+                quote_to_usd = resolve_currency_to_usd(quote, fx_rates)
+            except RiskVetoError:
+                quote_to_usd = sim_spec.quote_to_usd
+            self._simulator.register_spec(
+                replace(
+                    sim_spec,
+                    quote_currency=quote,
+                    quote_to_usd=quote_to_usd,
+                )
+            )
+
+    def _persist_skipped_signals(
+        self,
+        skipped: Sequence[object],
+        *,
+        now: datetime,
+        corr_id: str,
+    ) -> int:
+        written = 0
+        for item in skipped:
+            slot_id = str(getattr(item, "slot_id", ""))
+            strategy_id = str(getattr(item, "strategy_id", ""))
+            book_cfg = self._books_by_strategy.get(strategy_id)
+            ledger = (
+                self._book_ledgers[book_cfg.book_id]
+                if book_cfg is not None
+                else self._portfolio_ledger
+            )
+            ledger.append_record(
+                "skipped_signal",
+                {
+                    "slot_id": slot_id,
+                    "strategy_id": strategy_id,
+                    "symbol": str(getattr(item, "symbol", "")),
+                    "direction": int(getattr(item, "direction", 0)),
+                    "reason": str(getattr(item, "reason", "")),
+                    "timestamp_utc": now.isoformat(),
+                    "correlation_id": corr_id,
+                },
+            )
+            written += 1
+        return written
+
+    def _calendar_pre_entry_gate(
+        self,
+        *,
+        now: datetime,
+        corr_id: str,
+    ) -> tuple[bool, frozenset[str], int]:
+        """Evaluate calendar fail-safe independently of trade_management_enabled."""
+        blocked: set[str] = set()
+        events = 0
+        halt = False
+        symbols = tuple(
+            dict.fromkeys(book.symbol.upper() for book in self._config.books)
+        )
+        for symbol in symbols:
+            try:
+                windows = self._calendar_provider.active_windows(symbol, now)
+            except CalendarError as exc:
+                reason = f"calendar fail-safe CALENDAR_FAILSAFE: {exc}"
+                self._kill_switch.halt_all(reason)
+                self._portfolio_ledger.append_record(
+                    "calendar_failsafe_halt",
+                    {
+                        "timestamp_utc": now.isoformat(),
+                        "reason": reason,
+                        "symbol": symbol,
+                        "fail_safe_mode": self._config.calendar.fail_safe_mode,
+                        "correlation_id": corr_id,
+                    },
+                )
+                return True, frozenset(symbols), events + 1
+            high_windows = [
+                win
+                for win in windows
+                if str(win.impact).upper() == "HIGH"
+                or win.event_id == "CALENDAR_FAILSAFE"
+            ]
+            if not high_windows:
+                continue
+            blocked.add(symbol)
+            failsafe = any(win.event_id == "CALENDAR_FAILSAFE" for win in high_windows)
+            self._portfolio_ledger.append_record(
+                "calendar_failsafe" if failsafe else "calendar_entry_block",
+                {
+                    "timestamp_utc": now.isoformat(),
+                    "symbol": symbol,
+                    "event_ids": [win.event_id for win in high_windows],
+                    "fail_safe_mode": self._config.calendar.fail_safe_mode,
+                    "correlation_id": corr_id,
+                },
+            )
+            events += 1
+        return halt, frozenset(blocked), events
+
+    def _filter_calendar_blocked_entries(
+        self,
+        intents: Sequence[OrderIntent],
+        *,
+        blocked_symbols: frozenset[str],
+        open_positions: Sequence[Position],
+        halt_new_entries: bool,
+    ) -> tuple[OrderIntent, ...]:
+        kept: list[OrderIntent] = []
+        for intent in intents:
+            reducing = _is_reducing_intent(intent, open_positions)
+            if reducing:
+                kept.append(intent)
+                continue
+            if halt_new_entries or intent.symbol.upper() in blocked_symbols:
+                continue
+            kept.append(intent)
+        return tuple(kept)
+
+    def _handle_broker_order_error(
+        self,
+        intent: OrderIntent,
+        exc: BrokerError,
+        *,
+        now: datetime,
+        corr_id: str,
+    ) -> int:
+        self._portfolio_ledger.append_record(
+            "broker_incident",
+            {
+                "timestamp_utc": now.isoformat(),
+                "intent_id": intent.intent_id,
+                "symbol": intent.symbol,
+                "error": str(exc),
+                "correlation_id": corr_id,
+            },
+        )
+        if self._alerts is not None:
+            self._alerts.emit(
+                AlertEvent(
+                    code="BROKER_ORDER_ERROR",
+                    severity=AlertSeverity.WARNING,
+                    message=f"Broker error submitting {intent.intent_id}: {exc}",
+                    source="apex.runtime.pipeline",
+                    timestamp=now,
+                    correlation_id=corr_id,
+                )
+            )
+        return 1
+
+    def _handle_risk_authority_failure(
+        self,
+        exc: RiskVetoError,
+        *,
+        now: datetime,
+        corr_id: str,
+    ) -> int:
+        reason = f"RiskAuthority IPC/veto failure: {exc}"
+        self._kill_switch.halt_all(reason)
+        self._portfolio_ledger.append_record(
+            "risk_authority_incident",
+            {
+                "timestamp_utc": now.isoformat(),
+                "reason": reason,
+                "correlation_id": corr_id,
+            },
+        )
+        if self._alerts is not None:
+            self._alerts.emit(
+                AlertEvent(
+                    code="RISK_AUTHORITY_FAILURE",
+                    severity=AlertSeverity.CRITICAL,
+                    message=reason,
+                    source="apex.runtime.pipeline",
+                    timestamp=now,
+                    correlation_id=corr_id,
+                )
+            )
+        return 1
+
+    def _book_fill_driven_accounting(
+        self,
+        fill: Fill,
+        positions_before: Sequence[Position],
+        fx_rates: Mapping[str, float],
+    ) -> None:
+        """Book realised PnL and fill costs into runtime equity."""
+        cost = float(fill.commission_usd) + float(fill.slippage_usd)
+        pnl = 0.0
+        for pos in positions_before:
+            if pos.symbol != fill.symbol or pos.side is fill.side:
+                continue
+            closed_lots = min(pos.lots, fill.lots)
+            pnl = self._exit_pnl_usd(pos, fill.fill_price, fx_rates) * (
+                closed_lots / pos.lots if pos.lots else 0.0
+            )
+            break
+        self._equity_usd = max(0.0, self._equity_usd + pnl - cost)
+        self._broker._equity_usd = self._equity_usd
+
+    def _escalate_broker_mod_failure(
+        self,
+        action: ApprovedManagementAction,
+        *,
+        manager: PipelineTradeManager,
+        bars_by_symbol: Mapping[str, Sequence[Bar]],
+        now: datetime,
+        corr_id: str,
+        halted: bool,
+    ) -> int:
+        reason = (
+            f"TM_BROKER_MOD_FAILED: broker stop modify failed for "
+            f"{action.symbol} position {action.position_id}"
+        )
+        self._portfolio_ledger.append_record(
+            "TM_BROKER_MOD_FAILED",
+            {
+                "timestamp_utc": now.isoformat(),
+                "position_id": action.position_id,
+                "symbol": action.symbol,
+                "reason": reason,
+                "correlation_id": corr_id,
+            },
+        )
+        if self._alerts is not None:
+            self._alerts.emit(
+                AlertEvent(
+                    code="TM_BROKER_MOD_FAILED",
+                    severity=AlertSeverity.CRITICAL,
+                    message=reason,
+                    source="apex.runtime.pipeline",
+                    timestamp=now,
+                    correlation_id=corr_id,
+                )
+            )
+        snapshot = self._snapshot_provider.fetch_snapshot()
+        result = manager.evaluate(
+            local_positions=self._oms.list_positions(),
+            broker_positions=snapshot.positions,
+            bars_by_symbol=bars_by_symbol,
+            specs_by_symbol=self._profile.symbols,
+            now=now,
+            halted=halted,
+        )
+        written = 1
+        for event in result.audit_events:
+            self._append_tm_ledger(event, now=now, corr_id=corr_id)
+            written += 1
+        if result.halt_new_entries:
+            self._kill_switch.halt_all(
+                result.halt_reason or "trade_management_emergency"
+            )
+        return written

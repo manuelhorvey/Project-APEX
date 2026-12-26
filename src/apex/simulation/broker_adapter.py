@@ -7,7 +7,8 @@ and reconciliation testing. Never contacts any real or demo broker.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import math
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 
 from apex.domain import (
@@ -50,6 +51,11 @@ class LocalSimulatedBrokerAdapter:
         self._fills: dict[str, list[Fill]] = {}
         self._positions: dict[str, Position] = {}
         self._last_results: dict[str, SimulationResult] = {}
+        self._fx_rates: dict[str, float] = {"USD": 1.0}
+        self._contract_size_by_symbol: dict[str, float] = {}
+        self._quote_ccy_by_symbol: dict[str, str] = {}
+        self.fail_next_submit: bool = False
+        self.fail_next_stop_modify: bool = False
 
     @property
     def equity_usd(self) -> float:
@@ -60,6 +66,25 @@ class LocalSimulatedBrokerAdapter:
         """Provide the sequence of upcoming `Bar` objects for `symbol`."""
         self._market_bars[symbol] = list(bars)
 
+    def set_fx_rates(self, fx_rates: Mapping[str, float]) -> None:
+        """Update quote-to-USD conversion rates used for PnL and fill costs."""
+        self._fx_rates = {
+            "USD": 1.0,
+            **{k.upper(): float(v) for k, v in fx_rates.items()},
+        }
+
+    def set_symbol_economics(
+        self,
+        symbol: str,
+        *,
+        contract_size: float,
+        quote_currency: str,
+    ) -> None:
+        """Register contract size and quote currency for realised-PnL booking."""
+        key = symbol.upper()
+        self._contract_size_by_symbol[key] = float(contract_size)
+        self._quote_ccy_by_symbol[key] = quote_currency.upper()
+
     def last_simulation_result(self, order_id: str) -> SimulationResult | None:
         """Return the last `SimulationResult` produced for `order_id`."""
         return self._last_results.get(order_id)
@@ -67,6 +92,11 @@ class LocalSimulatedBrokerAdapter:
     def submit_order(self, order: Order) -> Order:
         """Simulate submission of `order` against queued bars for `order.symbol`."""
         from apex.domain import Bar
+
+        if self.fail_next_submit:
+            self.fail_next_submit = False
+            msg = f"Injected broker submit failure for {order.order_id!r}"
+            raise BrokerError(msg)
 
         raw_bars = self._market_bars.get(order.symbol, [])
         typed_bars = [b for b in raw_bars if isinstance(b, Bar)]
@@ -91,6 +121,23 @@ class LocalSimulatedBrokerAdapter:
             },
         )
         return result.order
+
+    def modify_position_stop(self, symbol: str, stop_price: float) -> Position:
+        """Modify the simulated broker stop for `symbol` or raise `BrokerError`."""
+        if self.fail_next_stop_modify:
+            self.fail_next_stop_modify = False
+            msg = f"Injected broker stop-modify failure for {symbol!r}"
+            raise BrokerError(msg)
+        pos = self._positions.get(symbol)
+        if pos is None:
+            msg = f"Simulated broker has no open position for {symbol!r}"
+            raise BrokerError(msg)
+        if not math.isfinite(stop_price) or stop_price <= 0.0:
+            msg = f"Invalid stop_price {stop_price} for {symbol!r}"
+            raise BrokerError(msg)
+        updated = replace(pos, stop_price=stop_price)
+        self._positions[symbol] = updated
+        return updated
 
     def cancel_order(self, order_id: str) -> Order:
         """Cancel a simulated order if it is not already terminal."""
@@ -123,15 +170,39 @@ class LocalSimulatedBrokerAdapter:
         terminal = {OrderStatus.FILLED, OrderStatus.CANCELLED, OrderStatus.REJECTED}
         return tuple(o for o in self._orders.values() if o.status not in terminal)
 
+    def realised_pnl_usd(
+        self,
+        position: Position,
+        *,
+        exit_price: float,
+        lots: float,
+    ) -> float:
+        """Convert a closed-lot price move into USD realised PnL."""
+        price_diff = (
+            (exit_price - position.entry_price)
+            if position.side is Side.LONG
+            else (position.entry_price - exit_price)
+        )
+        symbol = position.symbol.upper()
+        contract = self._contract_size_by_symbol.get(symbol, 1.0)
+        quote = self._quote_ccy_by_symbol.get(symbol, "USD")
+        quote_to_usd = _quote_to_usd(quote, self._fx_rates)
+        return price_diff * lots * contract * quote_to_usd
+
     def _apply_fill_to_position(self, order: Order, fill: Fill) -> None:
         existing = self._positions.get(fill.symbol)
         stop_price = (
             order.stop_price if order.stop_price is not None else fill.fill_price
         )
+        signal_id = fill.signal_id or order.signal_id
+        intent_id = fill.intent_id or order.intent_id
+        risk_decision_id = fill.risk_decision_id or order.risk_decision_id
+        portfolio_weight = fill.portfolio_weight or order.portfolio_weight
+        strategy_id = order.strategy_id
         if existing is None:
             self._positions[fill.symbol] = Position(
                 position_id=f"sim-pos-{fill.symbol}",
-                strategy_id="",
+                strategy_id=strategy_id,
                 symbol=fill.symbol,
                 side=fill.side,
                 lots=round(fill.lots, 8),
@@ -139,6 +210,11 @@ class LocalSimulatedBrokerAdapter:
                 opened_at=fill.filled_at,
                 stop_price=stop_price,
                 target_price=order.target_price,
+                signal_id=signal_id,
+                intent_id=intent_id,
+                risk_decision_id=risk_decision_id,
+                fill_id=fill.fill_id,
+                portfolio_weight=portfolio_weight,
             )
             return
 
@@ -155,6 +231,12 @@ class LocalSimulatedBrokerAdapter:
             )
             return
 
+        closed_lots = min(existing.lots, fill.lots)
+        pnl_usd = self.realised_pnl_usd(
+            existing, exit_price=fill.fill_price, lots=closed_lots
+        )
+        self._equity_usd += pnl_usd
+
         diff = round(existing.lots - fill.lots, 8)
         if abs(diff) <= 1e-9:
             del self._positions[fill.symbol]
@@ -164,7 +246,7 @@ class LocalSimulatedBrokerAdapter:
             flipped_side = Side.LONG if fill.side is Side.LONG else Side.SHORT
             self._positions[fill.symbol] = Position(
                 position_id=f"sim-pos-{fill.symbol}",
-                strategy_id="",
+                strategy_id=strategy_id,
                 symbol=fill.symbol,
                 side=flipped_side,
                 lots=round(-diff, 8),
@@ -172,4 +254,27 @@ class LocalSimulatedBrokerAdapter:
                 opened_at=fill.filled_at,
                 stop_price=stop_price,
                 target_price=order.target_price,
+                signal_id=signal_id,
+                intent_id=intent_id,
+                risk_decision_id=risk_decision_id,
+                fill_id=fill.fill_id,
+                portfolio_weight=portfolio_weight,
             )
+
+
+def _quote_to_usd(quote_currency: str, fx_rates: Mapping[str, float]) -> float:
+    quote = quote_currency.strip().upper()
+    if not quote or quote == "USD":
+        return 1.0
+    if quote == "USC":
+        return 0.01
+    direct = fx_rates.get(quote)
+    if direct is not None and math.isfinite(direct) and direct > 0.0:
+        return float(direct)
+    inverse = fx_rates.get(f"USD{quote}")
+    if inverse is not None and math.isfinite(inverse) and inverse > 0.0:
+        return 1.0 / float(inverse)
+    direct_pair = fx_rates.get(f"{quote}USD")
+    if direct_pair is not None and math.isfinite(direct_pair) and direct_pair > 0.0:
+        return float(direct_pair)
+    return 1.0

@@ -182,6 +182,8 @@ class InstrumentSimSpec:
     swap: SwapRateSpec = SwapRateSpec()
     max_fill_lots_per_bar: float | None = None
     session_schedule: SessionSchedule | None = None
+    quote_currency: str = "USD"
+    quote_to_usd: float = 1.0
 
     @classmethod
     def from_symbol_spec(
@@ -235,6 +237,7 @@ class InstrumentSimSpec:
             typical_spread=spec.typical_spread_pips * inst.pip_size,
             commission_per_lot_per_side_usd=spec.commission_per_lot_usd * 0.5,
             val_per_price_per_lot_usd=vpp,
+            quote_currency=inst.quote_currency,
             trades_7_days=trades_7_days,
             price_basis=price_basis,
             swap=swap if swap is not None else SwapRateSpec(),

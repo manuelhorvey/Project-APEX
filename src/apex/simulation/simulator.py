@@ -226,8 +226,15 @@ class RealisticExecutionSimulator:
                 total_slip,
                 spec.price_basis,
             )
+            quote_fx = (
+                spec.quote_to_usd
+                if math.isfinite(spec.quote_to_usd) and spec.quote_to_usd > 0.0
+                else 1.0
+            )
             commission_usd = spec.commission_per_lot_per_side_usd * fill_lots
-            slippage_usd = total_slip * spec.val_per_price_per_lot_usd * fill_lots
+            slippage_usd = (
+                total_slip * spec.val_per_price_per_lot_usd * fill_lots * quote_fx
+            )
             filled_at = bar.timestamp + timedelta(milliseconds=latency_ms)
 
             fills.append(
@@ -241,6 +248,10 @@ class RealisticExecutionSimulator:
                     commission_usd=commission_usd,
                     slippage_usd=slippage_usd,
                     filled_at=filled_at,
+                    signal_id=order.signal_id,
+                    intent_id=order.intent_id,
+                    risk_decision_id=order.risk_decision_id,
+                    portfolio_weight=order.portfolio_weight,
                 )
             )
             remaining = round(remaining - fill_lots, 8)
