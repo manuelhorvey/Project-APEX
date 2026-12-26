@@ -10,6 +10,7 @@ Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). 
 
 ### Changed
 
+- `CausalTrendVolRegimeClassifier` now uses float64 rolling sample volatility, an exact sorted-window median, and a per-symbol cache keyed on bar timestamps and OHLC fingerprints. Repeated `classify` calls on a growing history update incrementally instead of recomputing the full series. Regime labels stay causal, `hysteresis_band` behaviour is unchanged, and cold starts, sliding windows, resets, and mutated bars rebuild from the provided sequence. Indicators and reference engines under `research/backtest/` and `research/live/` are unchanged. Live broker execution and trade management remain default `False`.
 - Production rolling drawdown defaults in `src/apex` are now soft-only: 5-day 6% and 20-day 8% apply a 0.5x risk multiplier to new entries. Multipliers do not stack when both windows breach. The hard 2.5% daily drawdown ceiling is unchanged. Hard rolling halt remains available as an explicit opt-in (`rolling_drawdown_action="hard"`). Reference engines under `research/` are unchanged. Live broker execution and trade management remain default `False`.
 
 ### Fixed
