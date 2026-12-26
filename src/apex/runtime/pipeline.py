@@ -25,7 +25,7 @@ import os
 import secrets
 import tempfile
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from types import MappingProxyType
@@ -87,12 +87,17 @@ from apex.reconciliation import (
 )
 from apex.regimes import CausalTrendVolRegimeClassifier, RegimeState
 from apex.risk import (
+    AllocationMode,
     FileKillSwitch,
     FileRiskStateStore,
     IndependentRiskAuthority,
     KillSwitch,
+    LookbackMode,
+    PortfolioSizingParams,
     RiskAuthority,
     RiskAuthorityClient,
+    allocate_portfolio,
+    causal_daily_returns,
     resolve_currency_to_usd,
     value_per_price_unit_per_lot_usd,
 )
@@ -156,6 +161,14 @@ class CycleReport:
     equity_usd: float
     halted: bool
     ledger_events_written: int
+    allocation_mode: str = "equal_weight"
+    allocation_weights: Mapping[str, float] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
+    effective_risk_pct_by_book: Mapping[str, float] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
+    shadow_suspended_books: tuple[str, ...] = ()
 
 
 def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
@@ -727,6 +740,113 @@ class ApexPipeline:
             self._challenger_logger.record(bma_w)
             self._challenger_logger.record(bandit_w)
 
+        sizing_cfg = self._config.portfolio_sizing
+        opted_in = (
+            sizing_cfg.mode != AllocationMode.EQUAL_WEIGHT.value
+            or len(sizing_cfg.suspended_books) > 0
+        )
+        allocation_mode = sizing_cfg.mode
+        allocation_weights_by_book: dict[str, float] = {
+            book.book_id: float(weights.weights.get(book.strategy_id, 0.0))
+            for book in self._config.books
+        }
+        effective_risk_by_book: dict[str, float] = {
+            book.book_id: float(book.slot_risk_pct) for book in self._config.books
+        }
+        shadow_suspended = tuple(sizing_cfg.suspended_books)
+        allocation_weights_for_ctor: dict[str, float] | None = None
+        base_risk_for_ctor: float | None = None
+        if opted_in:
+            returns_by_book = {
+                book.book_id: causal_daily_returns(
+                    bars_by_symbol.get(book.symbol.upper(), ()),
+                    current_bar_timestamp=now,
+                )
+                for book in self._config.books
+            }
+            suspended_ids = set(sizing_cfg.suspended_books)
+            resolved_suspended = tuple(
+                book.book_id
+                for book in self._config.books
+                if book.book_id in suspended_ids or book.strategy_id in suspended_ids
+            )
+            params = PortfolioSizingParams(
+                mode=AllocationMode(sizing_cfg.mode),
+                base_risk_frac=sizing_cfg.base_risk_pct,
+                min_weight=sizing_cfg.min_weight,
+                max_weight=sizing_cfg.max_weight,
+                suspended_books=resolved_suspended,
+                lookback_mode=LookbackMode(sizing_cfg.lookback_mode),
+                vol_window=sizing_cfg.vol_window,
+                cov_window=sizing_cfg.cov_window,
+                cov_ridge=sizing_cfg.cov_ridge,
+                erc_l2_tolerance=sizing_cfg.erc_l2_tolerance,
+                erc_max_iterations=sizing_cfg.erc_max_iterations,
+                min_observations=sizing_cfg.min_observations,
+            )
+            budget = allocate_portfolio(
+                book_ids=[book.book_id for book in self._config.books],
+                returns_by_book=returns_by_book,
+                params=params,
+            )
+            allocation_mode = budget.mode.value
+            allocation_weights_by_book = dict(budget.weights)
+            shadow_suspended = budget.suspended_books
+            if sizing_cfg.mode == AllocationMode.EQUAL_WEIGHT.value:
+                n_active = max(len(budget.active_books), 1)
+                effective_risk_by_book = {}
+                for book in self._config.books:
+                    weight = float(budget.weights.get(book.book_id, 0.0))
+                    effective_risk_by_book[book.book_id] = min(
+                        0.01, float(book.slot_risk_pct) * weight * float(n_active)
+                    )
+            else:
+                effective_risk_by_book = dict(budget.effective_risk_frac)
+            allocation_weights_for_ctor = {}
+            for book in self._config.books:
+                weight = float(budget.weights.get(book.book_id, 0.0))
+                allocation_weights_for_ctor[book.book_id] = weight
+                allocation_weights_for_ctor[book.strategy_id] = weight
+            # Equal-weight opt-in with suspensions keeps each book's configured
+            # slot risk; inverse-vol / ERC use the configured base risk.
+            if sizing_cfg.mode != AllocationMode.EQUAL_WEIGHT.value:
+                base_risk_for_ctor = sizing_cfg.base_risk_pct
+            weights = replace(
+                weights,
+                selector_id=f"portfolio_sizing:{allocation_mode}",
+                weights=MappingProxyType(
+                    {
+                        book.strategy_id: float(budget.weights.get(book.book_id, 0.0))
+                        for book in self._config.books
+                    }
+                ),
+            )
+            _LOGGER.info(
+                "Portfolio risk-budget allocation",
+                extra={
+                    "extra_fields": {
+                        "allocation_mode": allocation_mode,
+                        "weights": allocation_weights_by_book,
+                        "effective_risk_pct": effective_risk_by_book,
+                        "shadow_suspended_books": list(shadow_suspended),
+                        "fallback_equal_weight": budget.used_fallback_equal_weight,
+                        "observations_used": budget.observations_used,
+                    }
+                },
+            )
+        else:
+            _LOGGER.info(
+                "Portfolio risk-budget allocation",
+                extra={
+                    "extra_fields": {
+                        "allocation_mode": allocation_mode,
+                        "weights": allocation_weights_by_book,
+                        "effective_risk_pct": effective_risk_by_book,
+                        "shadow_suspended_books": list(shadow_suspended),
+                    }
+                },
+            )
+
         # 5. Portfolio construction (uses PortfolioState.mark_prices)
         self._peak_equity_usd = max(self._peak_equity_usd, self._equity_usd)
         portfolio_state = PortfolioState(
@@ -737,7 +857,12 @@ class ApexPipeline:
             mark_prices=MappingProxyType(mark_prices),
         )
         allocation = self._portfolio.build_intents(
-            signals, weights, portfolio_state, fx_rates=resolved_fx
+            signals,
+            weights,
+            portfolio_state,
+            fx_rates=resolved_fx,
+            allocation_weights=allocation_weights_for_ctor,
+            base_risk_pct=base_risk_for_ctor,
         )
 
         # 6. Independent Risk Authority + OMS + SimulatedBroker execution
@@ -834,6 +959,10 @@ class ApexPipeline:
                 "fills": len(fills_recorded),
                 "reconciliation_ok": recon_outcome.report.is_clean,
                 "halted": halted,
+                "allocation_mode": allocation_mode,
+                "allocation_weights": allocation_weights_by_book,
+                "effective_risk_pct_by_book": effective_risk_by_book,
+                "shadow_suspended_books": list(shadow_suspended),
                 "correlation_id": corr_id,
             },
         )
@@ -874,6 +1003,10 @@ class ApexPipeline:
             equity_usd=self._equity_usd,
             halted=halted,
             ledger_events_written=ledger_events,
+            allocation_mode=allocation_mode,
+            allocation_weights=MappingProxyType(dict(allocation_weights_by_book)),
+            effective_risk_pct_by_book=MappingProxyType(dict(effective_risk_by_book)),
+            shadow_suspended_books=tuple(shadow_suspended),
         )
 
     def _flatten_requested(self) -> bool:

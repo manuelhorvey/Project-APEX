@@ -10,6 +10,7 @@ Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). 
 
 ### Added
 
+- Shadow portfolio risk-budgeting allocator (`equal_weight` default, opt-in `inverse_volatility` and `risk_parity_erc`) with causal vol/covariance windows, suspended-book zero weights, and cycle telemetry. Live broker execution and trade management remain default `False`.
 - Handover documentation, Wave 2 truth-up, ADR index, and machine-readable task registry (`HANDOVER.md`, `docs/governance/task-registry.json`, `docs/decisions/README.md`). ADR slot `0006` is recorded as vacant; no unapproved decision was invented.
 - PR #24: trade management wired into `ApexPipeline` behind `trade_management_enabled` (default `False`); `DefaultReconciler` flags missing or non-positive stops as `UNPROTECTED_POSITION`.
 - PR #23: economic calendar adapter and safe event-risk policies (`src/apex/trade_management/calendar.py`, `docs/engineering/economic-calendar.md`). Runtime wiring and an authorized live snapshot source remain open.

@@ -255,10 +255,24 @@ class EqualWeightPortfolioConstructor:
         entry_prices: Mapping[str, float] | None = None,
         fx_rates: Mapping[str, float] | None = None,
         correlation_id: str = "",
+        allocation_weights: Mapping[str, float] | None = None,
+        base_risk_pct: float | None = None,
     ) -> PortfolioAllocation:
-        """Translate causal signals and selection weights into candidate intents."""
+        """Translate causal signals and selection weights into candidate intents.
+
+        When ``allocation_weights`` is omitted, behaviour is the historical
+        equal-weight path: selection weights scale ``slot.slot_risk_pct`` by
+        ``n_slots``. When provided, weights are treated as risk-budget
+        fractions that sum to 1 over active slots, and ``base_risk_pct`` (if
+        given) replaces each slot's configured risk.
+        """
         if state.equity_usd <= 0.0 or not math.isfinite(state.equity_usd):
             msg = f"PortfolioState.equity_usd must be positive, got {state.equity_usd}"
+            raise ValueError(msg)
+        if base_risk_pct is not None and (
+            not math.isfinite(base_risk_pct) or not 0.0 < base_risk_pct <= 0.01
+        ):
+            msg = "base_risk_pct must be in (0.0, 0.01]"
             raise ValueError(msg)
 
         prices = dict(self._default_entry_prices)
@@ -272,8 +286,15 @@ class EqualWeightPortfolioConstructor:
         intents: list[OrderIntent] = []
         skipped: list[SkippedSignal] = []
         slot_weights: dict[str, float] = {}
+        use_allocation = allocation_weights is not None
         for slot in self._ordered_slots:
-            slot_weights[slot.slot_id] = self._resolve_weight(slot, weights)
+            if allocation_weights is not None:
+                allocated = allocation_weights.get(slot.slot_id)
+                if allocated is None:
+                    allocated = allocation_weights.get(slot.strategy_id, 0.0)
+                slot_weights[slot.slot_id] = float(allocated)
+            else:
+                slot_weights[slot.slot_id] = self._resolve_weight(slot, weights)
 
         # Group signals by resolved slot, keeping the latest signal per slot.
         sig_by_slot: dict[str, Signal] = {}
@@ -340,7 +361,16 @@ class EqualWeightPortfolioConstructor:
                     remaining_positions.remove(pos)
 
         # Pass 2: Process new entries in strict priority order.
-        n_slots = len(self._ordered_slots)
+        if use_allocation:
+            n_slots = sum(
+                1
+                for slot in self._ordered_slots
+                if slot_weights.get(slot.slot_id, 0.0) > 0.0
+            )
+            if n_slots <= 0:
+                n_slots = 1
+        else:
+            n_slots = len(self._ordered_slots)
         occupied = len(remaining_positions)
 
         for slot in self._ordered_slots:
@@ -436,8 +466,13 @@ class EqualWeightPortfolioConstructor:
                 continue
 
             # Scale slot risk by relative weight vs equal-weight (1 / n_slots).
+            slot_risk = (
+                float(base_risk_pct)
+                if use_allocation and base_risk_pct is not None
+                else slot.slot_risk_pct
+            )
             weight_scale = w * float(n_slots)
-            effective_risk_pct = min(0.01, slot.slot_risk_pct * weight_scale)
+            effective_risk_pct = min(0.01, slot_risk * weight_scale)
             risk_budget_usd = state.equity_usd * effective_risk_pct * entry_sig.strength
             raw_lots = risk_budget_usd / loss_per_lot_usd
             lots = floor_to_lot_step(raw_lots, slot.instrument.lot_step)
