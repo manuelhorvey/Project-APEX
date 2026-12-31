@@ -45,8 +45,8 @@ from research.scalping.run_walkforward import PARAM_GRID as R1_PARAM_GRID
 from research.scalping.run_walkforward import STRATEGY_KINDS as R1_STRATEGY_KINDS
 
 from apex.domain import Side
+from apex.runtime.hygiene import is_rollover_blackout
 from apex.scalping.costs import compute_cost_adjusted_expectancy
-from apex.scalping.scanner import is_rollover_blackout
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_R2_DIR = Path(__file__).resolve().parent / "results_r2"
@@ -603,7 +603,7 @@ def extract_new_causal_signals(
         atr = float(atr14[i])
         if not math.isfinite(atr) or atr <= 0.0:
             continue
-        if is_rollover_blackout(t):
+        if is_rollover_blackout(t, symbol=spec.symbol):
             continue
 
         q2u = 1.0 if spec.quote_is_usd else (1.0 / max(c, 1e-9))
@@ -841,16 +841,16 @@ def simulate_config_r2(
 
         trades.append(
             SimTrade(
-                entry_ts=float(ts_epochs[entry_idx]),
-                exit_ts=float(ts_epochs[exit_idx]),
-                side=sig.side,
+                entry_epoch=float(ts_epochs[entry_idx]),
+                exit_epoch=float(ts_epochs[exit_idx]),
                 net_r=float(net_r),
                 gross_r=float(gross_r),
                 cost_r=float(cost_r),
+                min_lot_risk_usd=float(min_lot_risk_usd),
+                feasible_at_54=bool(feasible),
                 net_pnl_usd_1pct=float(net_pnl_usd_1pct),
                 net_pnl_usd_minlot=float(net_pnl_usd_minlot),
-                min_lot_risk_usd=float(min_lot_risk_usd),
-                feasible_min_lot=bool(feasible),
+                holding_bars=int(exit_idx - entry_idx + 1),
             )
         )
         last_exit_idx = exit_idx
@@ -910,8 +910,8 @@ def _run_wf_for_strategy(
             if len(is_tr) < 15:
                 continue
             s = summarize_trades(is_tr)
-            if s["sharpe_ann"] > best_score:
-                best_score = s["sharpe_ann"]
+            if s["sharpe_annual"] > best_score:
+                best_score = s["sharpe_annual"]
                 best_cfg = (stop_m, rr_m)
                 best_is_n = len(is_tr)
 
@@ -966,7 +966,7 @@ def _run_wf_for_strategy(
             end_epoch=oos_span_end,
         )
         for tr in all_tr:
-            b = int(np.searchsorted(block_edges, tr.entry_ts, side="right") - 1)
+            b = int(np.searchsorted(block_edges, tr.entry_epoch, side="right") - 1)
             b = max(0, min(7, b))
             block_mat[c_idx, b] += tr.net_r
     pbo = compute_cscv_pbo(block_mat)
@@ -999,12 +999,12 @@ def _run_wf_for_strategy(
         "win_rate": round(agg["win_rate"], 4),
         "net_expectancy_r": round(agg["net_expectancy_r"], 5),
         "gross_expectancy_r": round(agg["gross_expectancy_r"], 5),
-        "mean_cost_r": round(agg["mean_cost_r"], 5),
+        "mean_cost_r": round(agg["avg_cost_r"], 5),
         "net_expectancy_usd_1pct": round(agg["net_expectancy_usd_1pct"], 4),
         "net_expectancy_usd_minlot": round(agg["net_expectancy_usd_minlot"], 4),
         "profit_factor": round(agg["profit_factor"], 4),
-        "sharpe_ann": round(agg["sharpe_ann"], 4),
-        "max_dd_pct": round(agg["max_dd_pct"], 2),
+        "sharpe_ann": round(agg["sharpe_annual"], 4),
+        "max_dd_pct": round(agg["max_drawdown_pct"], 2),
         "dsr_study": round(dsr_study, 4),
         "dsr_cumulative": round(dsr_cum, 4),
         "pbo": round(pbo, 4),

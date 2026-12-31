@@ -1,3 +1,4 @@
+# ruff: noqa: S101
 """Unit tests for Round 2 multi-account Exness cost model and causal helpers."""
 
 from __future__ import annotations
