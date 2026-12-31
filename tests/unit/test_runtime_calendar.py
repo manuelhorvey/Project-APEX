@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from apex.config.calendar_defaults import default_calendar_snapshot_path
 from apex.domain import ConfigError
 from apex.runtime.calendar import build_calendar_provider, calendar_source_configured
 from apex.runtime.config import CalendarRuntimeConfig, RuntimeConfig
@@ -73,7 +74,7 @@ def test_runtime_calendar_defaults_are_unconfigured() -> None:
     assert cfg.snapshot_path is None
     assert cfg.snapshot_format == "auto"
     assert cfg.fail_safe_mode == "TREAT_AS_ACTIVE"
-    assert cfg.stale_after_seconds == 21600.0
+    assert cfg.stale_after_seconds == 86400.0
     assert calendar_source_configured(cfg) is False
     provider = build_calendar_provider(cfg)
     assert isinstance(provider, NullCalendarProvider)
@@ -97,7 +98,8 @@ def test_runtime_config_keeps_trade_management_default_off(tmp_path: Path) -> No
         ),
     )
     assert cfg.trade_management_enabled is False
-    assert cfg.calendar.snapshot_path is None
+    assert cfg.calendar.snapshot_path == str(default_calendar_snapshot_path())
+    assert cfg.calendar.implicit_default is True
     assert cfg.portfolio_sizing.mode == "equal_weight"
     assert cfg.execution_safety.live_broker_enabled is False
 

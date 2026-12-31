@@ -62,6 +62,7 @@ from apex.runtime import (
     SimulationRuntimeConfig,
     load_runtime_config,
 )
+from apex.runtime.config import CalendarRuntimeConfig
 from apex.simulation import (
     InstrumentSimSpec,
     RealisticExecutionSimulator,
@@ -218,6 +219,8 @@ def _make_config(
     anchor: bool = False,
 ) -> RuntimeConfig:
     return RuntimeConfig(
+        # These historical scenarios test other behaviour without a calendar.
+        calendar=CalendarRuntimeConfig(enabled=False),
         environment=Environment.SHADOW,
         initial_equity_usd=equity,
         broker_profile="test-exness",

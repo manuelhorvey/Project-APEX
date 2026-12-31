@@ -201,7 +201,7 @@ def _pipeline(cfg: RuntimeConfig) -> ApexPipeline:
 def test_unconfigured_calendar_uses_null_provider_and_keeps_tm_off(
     tmp_path: Path,
 ) -> None:
-    cfg = _make_config(tmp_path)
+    cfg = _make_config(tmp_path, calendar=CalendarRuntimeConfig(enabled=False))
     pipe = _pipeline(cfg)
     assert cfg.trade_management_enabled is False
     assert pipe._trade_manager is None

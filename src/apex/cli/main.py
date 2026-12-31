@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from apex import __version__
+from apex.cli.calendar import add_calendar_commands, run_calendar_command
 from apex.config import ApexSettings, load_config_file
 from apex.domain import ApexError, ConfigError, ExecutionInterlockError, GovernanceError
 from apex.execution import (
@@ -215,6 +216,7 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--to", dest="end", required=True, help="End ISO date/ts")
     rep.add_argument("--json", action="store_true")
     _add_calendar_args(rep)
+    add_calendar_commands(sub)
     return parser
 
 
@@ -476,6 +478,8 @@ def _apply_calendar_cli_overrides(
     updates: dict[str, object] = {}
     if args.calendar_snapshot is not None:
         updates["snapshot_path"] = str(args.calendar_snapshot)
+        updates["implicit_default"] = False
+        updates["enabled"] = True
     if args.calendar_format is not None:
         updates["snapshot_format"] = args.calendar_format
     if args.calendar_csv_source_id is not None:
@@ -613,6 +617,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return EXIT_OK
         if args.command == "registry":
             return _cmd_registry(args)
+        if args.command == "calendar":
+            code, payload = run_calendar_command(args)
+            _print(payload)
+            return code
         if args.command == "run-shadow":
             return _cmd_run_shadow(args)
         if args.command == "replay":
