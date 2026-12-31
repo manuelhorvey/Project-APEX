@@ -3,7 +3,7 @@
 Architectural invariant: `apex.risk` is an independent authority decoupled from
 strategies and execution. It holds unconditional veto power over every
 `OrderIntent`, enforces all owner limits (1% per trade, 2% aggregate, 2.5%
-daily DD, 6% 5-day / 8% 20-day rolling DD soft-scale at 0.5x, 1:2.5 min R:R),
+daily DD, 4% 5-day and 6% 20-day rolling DD hard halts, 1:2.5 min R:R),
 correlation/exposure/margin caps, and the global kill switch.
 """
 

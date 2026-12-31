@@ -49,3 +49,28 @@ Both `apex.simulation` and `research/gate3/harness/src/apexbt` invoke the exact 
 
 - **Positive:** Single source of truth for trade-management policies across research, simulation, and paper/live-ready architecture; deterministic audit trail; fail-closed emergency protection.
 - **Negative / Residual Risk:** Until live/demo execution is explicitly approved by the owner, server-side broker stop placement is tested only against simulated brokers and failure-injection harnesses. Economic calendar integration is exposed via `EconomicCalendarProvider` protocol with no live calendar feed wired yet.
+
+## Update 2026-12-31: default economic calendar
+
+The calendar adapter is now wired into the runtime and CLI, and
+`apex calendar refresh` creates a local snapshot from the public ForexFactory
+weekly export. See [ADR-0011](0011-public-economic-calendar.md). Trade management
+itself remains disabled by default.
+
+## Update 2026-12-31: canonical Phase 3 evaluation
+
+The canonical evaluation of the production trade-management rules
+(`research/trade_management/reconciliation/RESULTS.md`) found no rule that beat
+the initial-stop baseline under the adoption screen. This ADR's decision is
+unchanged: trade management stays disabled by default
+(`trade_management_enabled: false`).
+
+## Update 2026-12-31: modification decisions through the risk authority
+
+Modification proposals in the runtime pipeline are now evaluated by
+`IndependentRiskAuthority.evaluate_modification` instead of a separate
+`ModificationRiskGate` instance. The checks and signing are unchanged (same
+key, same decisions). `ModificationRiskGate` remains available and is still the
+default evaluator for the simulation harness and the `apexbt` hook unless an
+authority is injected. Details:
+`docs/engineering/trade-management.md`, section 7.

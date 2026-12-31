@@ -10,7 +10,7 @@
 `apex.trade_management` sits at **Layer 4** (same tier as `apex.portfolio`):
 - **Allowed imports:** `domain`, `config`, `observability`, `data`, `brokers`, `governance`, `strategies`, `regimes`.
 - **Forbidden imports:** `risk`, `execution`, `reconciliation`, `simulation`, `monitoring`, `cli`.
-- **Proposal-only authority:** Rules emit immutable, deterministic, idempotent `ManagementProposal` objects (SHA-256 `proposal_id`). Every proposal must be approved and HMAC-SHA256 signed by the independent modification risk gate (`ModificationRiskGate`) before execution.
+- **Proposal-only authority:** Rules emit immutable, deterministic, idempotent `ManagementProposal` objects (SHA-256 `proposal_id`). Every proposal must be approved and HMAC-SHA256 signed by an independent modification evaluator before execution. In the runtime pipeline that evaluator is `IndependentRiskAuthority` (`evaluate_modification`, `verify_modification_signature`). The simulation harness and the `apexbt` hook use `ModificationRiskGate` by default and accept an injected `IndependentRiskAuthority`.
 - **Broker snapshot truth:** Local state advances **only** when a subsequent broker snapshot confirms the new stop, target, or volume.
 
 ## 2. Configuration Reference
@@ -70,12 +70,45 @@ States: `PENDING_PROTECTION`, `OPEN_INITIAL`, `BREAKEVEN`, `TRAILING`, `PARTIAL_
 3. `EmergencyProtectionController` implements the owner-approved default:
    - Attempt to re-place the protective stop up to `max_replace_attempts` within `replace_timeout_seconds`.
    - If not confirmed via broker snapshot (or broker disconnected / feed stale / unexpected exposure), emit a `CLOSE` flatten proposal through the risk gate, set `halt_new_entries=True`, and emit `CRITICAL` alerts + ledger audit events.
-4. `ModificationRiskGate` blocks non-protective modifications (`MOVE_TARGET`, `PARTIAL_CLOSE`) when `halted` or `daily_loss_limit_reached`, while **always** permitting protective `MOVE_STOP` and `CLOSE`.
+4. The modification evaluator (`IndependentRiskAuthority.evaluate_modification`, same checks as `ModificationRiskGate`) blocks non-protective modifications (`MOVE_TARGET`, `PARTIAL_CLOSE`) when `halted` or `daily_loss_limit_reached`, while **always** permitting protective `MOVE_STOP` and `CLOSE`.
 
 ## 5. Assumptions, Limitations & Known Risks
 
 - **Paper / Simulated Only:** Live broker execution remains hard-disabled by `ExecutionInterlock`. Broker-side stop placement and emergency flattening are verified against `TradeManagedSimulatedBroker` and failure-injection tests, not against a live MT5 account.
 - **Gap & Slippage Risk:** Server-side stops and cost-buffered break-even stops do not guarantee fill price across weekend gaps, liquidity vacuums, or flash events.
-- **Economic Calendar Feed:** `EventRiskRule` and `EconomicCalendarProvider` remain available with `StaticCalendarProvider` / `NullCalendarProvider`. PR #23 added `EconomicCalendarAdapter` and snapshot feeds (`docs/engineering/economic-calendar.md`). The adapter is not wired into `apex.runtime` or the CLI, and the repository ships no authorized live vendor calendar.
-- **Pending Domain Promotion:** Proposal/state/protection dataclasses currently live in `apex.trade_management.types` to avoid merge conflicts with `feat/apex-integration`; a follow-up cleanup will promote shared contract types to `apex.domain`.
+- **Economic Calendar Feed:** `EventRiskRule` and `EconomicCalendarProvider` remain available with `StaticCalendarProvider` / `NullCalendarProvider` for tests and replay. The runtime and scalping layers use the shared local snapshot by default; `apex calendar refresh` downloads the public ForexFactory weekly export. See [economic calendar](economic-calendar.md).
+- **Domain Promotion (done 2026-12-31):** The shared contract types (`ManagementAction`, `PositionMgmtState`, `ProtectionStatus`, `EmergencyAction`, `BrokerSpecView`, `QuoteView`, `BrokerPositionView`, `ManagedPosition`, `MarketView`, `EventRiskWindow`, `EconomicCalendarProvider`, `NullCalendarProvider`, `StaticCalendarProvider`, `ManagementProposal`, `ModificationDecision`, `TradeManagementAuditEvent`, `make_proposal_id`) are defined in `apex.domain.trade_management` and re-exported unchanged from `apex.trade_management.types`. `ManagementContext` stays in `apex.trade_management.types` because it references `RegimeState` from `apex.regimes`, which the domain layer may not import.
 - **Empirical Evidence Gate:** Implementing a rule does not imply it improves net risk-adjusted return. Every mechanism must pass Phase 3 quantitative evaluation (walk-forward, realistic costs, multiple-testing controls) before enabling on any shadow or paper strategy.
+
+## 6. Empirical evaluation status (2026-12-31)
+
+The canonical Phase 3 evaluation is recorded in
+`research/trade_management/reconciliation/RESULTS.md`, with the reconciliation
+of the two 162-run designs in
+`research/trade_management/reconciliation/RECONCILIATION.md`. It evaluates the
+production rules at documented defaults on the 9 shadow candidates through the
+`apexbt` hook, with 4 walk-forward folds on development data, corrected WP-07
+costs and observed spreads. No rule beat the initial-stop baseline under the
+adoption screen, so `trade_management_enabled` remains default `False`.
+
+## 7. Modification risk routing (2026-12-31)
+
+- The modification checks and `ModificationRiskGate` are defined in
+  `apex.domain.trade_management_modification`; the invariant helpers are in
+  `apex.domain.trade_management_invariants`. `apex.trade_management.protection`
+  and `apex.trade_management.invariants` re-export them unchanged.
+- `IndependentRiskAuthority.evaluate_modification` delegates to a
+  `ModificationRiskGate` keyed with the authority signing key, so decisions and
+  signatures are identical to the former gate with the same key. The
+  `halted` flag is still supplied by the caller; the method does not read the
+  kill switch itself.
+- `PipelineTradeManager` uses the injected authority. The runtime pipeline
+  injects its in-process `IndependentRiskAuthority`. When `risk.mode == "ipc"`,
+  the remote authority has no modification RPC, so the pipeline injects a
+  separate local `IndependentRiskAuthority` built with the pipeline signing
+  key, broker profile and kill switch.
+- If no authority is injected, `PipelineTradeManager`,
+  `TradeManagedSimulatedBroker` and `ApexBtTradeManagementHook` fall back to
+  `ModificationRiskGate` (the hook and the simulation package cannot both be
+  assumed to hold an authority; the hook lives in `apex.trade_management`,
+  which may not import `apex.risk`).

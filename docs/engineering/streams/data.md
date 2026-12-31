@@ -8,7 +8,7 @@
 
 ### `apex.data`
 - `timeframes.py`: Canonical `TIMEFRAME_SPECS` (M15, H1, H4, D1), `parse_timeframe`, `normalize_timestamp_ns` (mixed s/ms/us/ns/ISO/datetime -> UTC int ns), `ns_to_utc_datetime`.
-- `sessions.py`: `SessionSchedule`, `is_expected_closure_gap`, `is_market_closed_for_staleness` (FX/metals weekend + Dec 25/Jan 1 holiday rule requiring a recent pre-holiday bar, matching WP-04 audit fix).
+- `sessions.py`: `SessionSchedule`, `is_expected_closure_gap`, `is_market_closed_for_staleness` (FX/metals weekend + Dec 25/Jan 1 holiday rule requiring a recent pre-holiday bar, matching WP-04 audit fix). Expected broker closures that reopen outside those holiday dates are listed in broker_holiday_calendar.json.
 - `quality.py`: `FailClosedDataQualityGate` implementing `DataQualityGate` with blocking `DQ_*` reason codes (`DQ_EMPTY_BARS`, `DQ_FEED_UNHEALTHY`, `DQ_BAD_OHLC`, `DQ_CLOCK_SKEW`, `DQ_GAP_OPEN_MARKET`, `DQ_STALE_FEED`), `validate_bars`, `assert_data_healthy`, structured logging and metrics.
 - `store.py`: `SqliteBarStore` implementing `BarStore` with idempotent nanosecond-UTC upserts, range queries, gap inspection, JSONL export, and optional Parquet export (when `pyarrow` is installed).
 - `historical.py`: `HistoricalBarLoader` implementing `MarketDataFeed` (ports `apexbt.data`: manifest layouts, ns-UTC normalization, strict OHLCV & monotonic ordering validation, Parquet/CSV/JSONL support).

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from importlib.resources import files
 
 __all__ = [
     "CRYPTO_24_7_SYMBOLS",
@@ -82,6 +84,89 @@ def _resolve_schedule(
     return DEFAULT_FX_METALS_SCHEDULE
 
 
+_HOLIDAY_CALENDAR_NAME = "broker_holiday_calendar.json"
+
+
+def _parse_utc(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(UTC)
+
+
+def load_broker_holiday_closures() -> tuple[dict[str, object], ...]:
+    """Load the committed broker holiday/session closure calendar."""
+    raw = (
+        files("apex.data").joinpath(_HOLIDAY_CALENDAR_NAME).read_text(encoding="utf-8")
+    )
+    payload = json.loads(raw)
+    closures = payload.get("closures", [])
+    if not isinstance(closures, list):
+        return ()
+    return tuple(item for item in closures if isinstance(item, dict))
+
+
+def _calendar_closure_matches(
+    symbol: str,
+    prev_open: datetime,
+    curr_open: datetime,
+    bar_duration: timedelta,
+) -> bool:
+    """Return True when a gap is exactly one listed broker closure.
+
+    The previous bar must open at or after the listed close, and the next bar
+    must open inside the listed reopen window. Gaps that start before the
+    closure, or resume after the reopen window, stay unexplained.
+    """
+    sym = symbol.strip().upper()
+    prev_u = prev_open.astimezone(UTC)
+    curr_u = curr_open.astimezone(UTC)
+    for item in load_broker_holiday_closures():
+        symbols = item.get("symbols", [])
+        if not isinstance(symbols, list) or sym not in {
+            str(x).upper() for x in symbols
+        }:
+            continue
+        closed_from = _parse_utc(str(item["closed_from_utc"]))
+        reopen_from = _parse_utc(str(item["reopen_from_utc"]))
+        reopen_until = _parse_utc(str(item["reopen_until_utc"]))
+        if prev_u < closed_from or prev_u >= reopen_from:
+            continue
+        if curr_u < reopen_from or curr_u > reopen_until:
+            continue
+        if prev_u + bar_duration < closed_from:
+            continue
+        return True
+    return False
+
+
+def is_within_listed_closure(
+    symbol: str,
+    now_utc: datetime,
+    last_bar_open: datetime | None = None,
+) -> bool:
+    """Return True when now is inside a listed closure and the last bar is from it."""
+    sym = symbol.strip().upper()
+    now = now_utc.astimezone(UTC)
+    for item in load_broker_holiday_closures():
+        symbols = item.get("symbols", [])
+        if not isinstance(symbols, list) or sym not in {
+            str(x).upper() for x in symbols
+        }:
+            continue
+        closed_from = _parse_utc(str(item["closed_from_utc"]))
+        reopen_until = _parse_utc(str(item["reopen_until_utc"]))
+        if not (closed_from <= now <= reopen_until):
+            continue
+        if last_bar_open is None:
+            return True
+        last_u = last_bar_open.astimezone(UTC)
+        if (
+            closed_from - timedelta(hours=4)
+            <= last_u
+            < _parse_utc(str(item["reopen_from_utc"]))
+        ):
+            return True
+    return False
+
+
 def is_expected_closure_gap(
     symbol: str,
     prev_open: datetime,
@@ -119,11 +204,16 @@ def is_expected_closure_gap(
         return True
 
     # Christmas / New Year holiday closures (Dec 24-26 or Dec 31-Jan 2)
-    return (
+    if (
         (prev_u.month, prev_u.day) in sched.holiday_days
         and (curr_u.month, curr_u.day) in sched.holiday_days
         and delta_h <= sched.max_holiday_gap_hours
-    )
+    ):
+        return True
+
+    # Committed broker holiday calendar, including closures that reopen on a
+    # date outside the holiday-day list (for example Sunday 27 Dec 2026).
+    return _calendar_closure_matches(symbol, prev_u, curr_u, timedelta(0))
 
 
 def is_market_closed_for_staleness(
@@ -166,7 +256,10 @@ def is_market_closed_for_staleness(
         (12, 31),
         (1, 1),
     )
-    return recent and holiday_last and (holiday_today or holiday_reopen)
+    if recent and holiday_last and (holiday_today or holiday_reopen):
+        return True
+    last_open = None if last_bar_close is None else last_close
+    return is_within_listed_closure(symbol, now, last_open)
 
 
 def resolve_broker_session_schedule(

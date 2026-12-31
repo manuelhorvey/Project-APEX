@@ -98,6 +98,7 @@ class SlotSpec:
     allow_multiple_positions: bool = False
     close_on_flat_signal: bool = True
     close_on_opposite_signal: bool = True
+    horizon: str = ""
 
     def __post_init__(self) -> None:
         if not self.slot_id or not self.strategy_id:
@@ -216,6 +217,11 @@ class EqualWeightPortfolioConstructor:
         max_concurrent_positions: int = 4,
         default_entry_prices: Mapping[str, float] | None = None,
         metrics: MetricsRegistry | None = None,
+        allow_opposite_symbol_positions: bool = True,
+        max_positions_per_symbol: int | None = None,
+        allow_min_lot_exception: bool = False,
+        min_lot_exception_max_risk_pct: float = 0.035,
+        min_lot_exception_max_concurrent: int = 1,
     ) -> None:
         if not slots:
             msg = "EqualWeightPortfolioConstructor requires at least one SlotSpec"
@@ -235,6 +241,14 @@ class EqualWeightPortfolioConstructor:
         self._max_positions = int(max_concurrent_positions)
         self._default_entry_prices: dict[str, float] = dict(default_entry_prices or {})
         self._metrics = metrics
+        self._allow_opposite_symbol_positions = bool(allow_opposite_symbol_positions)
+        if max_positions_per_symbol is not None and max_positions_per_symbol <= 0:
+            msg = "max_positions_per_symbol must be positive when provided"
+            raise ValueError(msg)
+        self._max_positions_per_symbol = max_positions_per_symbol
+        self._allow_min_lot_exception = bool(allow_min_lot_exception)
+        self._min_lot_exception_max_risk_pct = float(min_lot_exception_max_risk_pct)
+        self._min_lot_exception_max_concurrent = int(min_lot_exception_max_concurrent)
         self._last_skipped: tuple[SkippedSignal, ...] = ()
 
     @property
@@ -376,6 +390,9 @@ class EqualWeightPortfolioConstructor:
                             correlation_id=correlation_id,
                             signal_id=exit_sig.signal_id,
                             portfolio_weight=slot_weights.get(slot.slot_id, 0.0),
+                            reduce_position_id=pos.position_id,
+                            reduce_only=True,
+                            horizon=slot.horizon,
                         )
                     )
                     remaining_positions.remove(pos)
@@ -392,6 +409,26 @@ class EqualWeightPortfolioConstructor:
         else:
             n_slots = len(self._ordered_slots)
         occupied = len(remaining_positions)
+        symbol_counts: dict[str, int] = {}
+        symbol_sides: dict[str, set[Side]] = {}
+        open_min_lot_exceptions = 0
+        for pos in remaining_positions:
+            sym_u = pos.symbol.upper()
+            symbol_counts[sym_u] = symbol_counts.get(sym_u, 0) + 1
+            symbol_sides.setdefault(sym_u, set()).add(pos.side)
+            pos_slot = self._resolve_slot(pos.strategy_id)
+            if pos_slot is not None and pos.lots <= pos_slot.instrument.min_lot + 1e-12:
+                pos_fx = resolve_quote_to_usd(
+                    pos_slot.instrument.quote_currency,
+                    fx_override,
+                    fallback=pos_slot.fx_to_usd,
+                )
+                pos_stop = abs(float(pos.entry_price) - float(pos.stop_price))
+                pos_risk = (
+                    pos.lots * pos_stop * pos_slot.instrument.contract_size * pos_fx
+                )
+                if pos_risk > state.equity_usd * 0.01:
+                    open_min_lot_exceptions += 1
 
         for slot in self._ordered_slots:
             entry_sig = sig_by_slot.get(slot.slot_id)
@@ -436,6 +473,39 @@ class EqualWeightPortfolioConstructor:
                         entry_sig.symbol,
                         entry_sig.direction,
                         "max_concurrent_positions_reached",
+                    )
+                )
+                continue
+
+            entry_sym_u = entry_sig.symbol.upper()
+            candidate_side = Side.LONG if entry_sig.direction > 0 else Side.SHORT
+            opposite_side = Side.SHORT if candidate_side is Side.LONG else Side.LONG
+            if (
+                not self._allow_opposite_symbol_positions
+                and opposite_side in symbol_sides.get(entry_sym_u, set())
+            ):
+                skipped.append(
+                    SkippedSignal(
+                        slot.slot_id,
+                        slot.strategy_id,
+                        entry_sig.symbol,
+                        entry_sig.direction,
+                        "opposite_symbol_position_blocked",
+                    )
+                )
+                continue
+
+            if (
+                self._max_positions_per_symbol is not None
+                and symbol_counts.get(entry_sym_u, 0) >= self._max_positions_per_symbol
+            ):
+                skipped.append(
+                    SkippedSignal(
+                        slot.slot_id,
+                        slot.strategy_id,
+                        entry_sig.symbol,
+                        entry_sig.direction,
+                        "max_symbol_positions_reached",
                     )
                 )
                 continue
@@ -504,19 +574,33 @@ class EqualWeightPortfolioConstructor:
             risk_budget_usd = state.equity_usd * effective_risk_pct * entry_sig.strength
             raw_lots = risk_budget_usd / loss_per_lot_usd
             lots = floor_to_lot_step(raw_lots, slot.instrument.lot_step)
+            used_min_lot_exc = False
             if lots < slot.instrument.min_lot:
-                skipped.append(
-                    SkippedSignal(
-                        slot.slot_id,
-                        slot.strategy_id,
-                        entry_sig.symbol,
-                        entry_sig.direction,
-                        "below_min_lot",
-                    )
+                min_lot_risk_usd = slot.instrument.min_lot * loss_per_lot_usd
+                exc_allowed = (
+                    self._allow_min_lot_exception
+                    and slot.horizon.upper() != "SCALPING"
+                    and self._min_lot_exception_max_concurrent >= 1
+                    and open_min_lot_exceptions < self._min_lot_exception_max_concurrent
+                    and min_lot_risk_usd
+                    <= state.equity_usd * self._min_lot_exception_max_risk_pct
                 )
-                continue
+                if exc_allowed:
+                    lots = slot.instrument.min_lot
+                    used_min_lot_exc = True
+                else:
+                    skipped.append(
+                        SkippedSignal(
+                            slot.slot_id,
+                            slot.strategy_id,
+                            entry_sig.symbol,
+                            entry_sig.direction,
+                            "below_min_lot",
+                        )
+                    )
+                    continue
 
-            side = Side.LONG if entry_sig.direction > 0 else Side.SHORT
+            side = candidate_side
             stop_px = (
                 entry_px - entry_sig.stop_distance
                 if side is Side.LONG
@@ -548,9 +632,14 @@ class EqualWeightPortfolioConstructor:
                     correlation_id=correlation_id,
                     signal_id=entry_sig.signal_id,
                     portfolio_weight=w,
+                    horizon=slot.horizon,
                 )
             )
             occupied += 1
+            symbol_counts[entry_sym_u] = symbol_counts.get(entry_sym_u, 0) + 1
+            symbol_sides.setdefault(entry_sym_u, set()).add(side)
+            if used_min_lot_exc:
+                open_min_lot_exceptions += 1
 
         self._last_skipped = tuple(skipped)
         if self._metrics is not None:

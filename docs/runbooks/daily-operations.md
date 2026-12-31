@@ -53,3 +53,9 @@ Suspensions are lifted only by an explicit manual `apex resume`.
 ## 5. Record
 
 Note anomalies, actions and the verify-ledgers result in the operations log.
+
+## Economic calendar
+
+Run `apex calendar status` from the `src/apex` checkout to verify that the
+economic-calendar snapshot is fresh. If it is stale or missing, new entries are
+blocked. See [the calendar runbook](economic-calendar.md).

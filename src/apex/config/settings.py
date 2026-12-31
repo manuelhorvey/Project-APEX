@@ -12,6 +12,11 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from apex.config.calendar_defaults import (
+    default_calendar_snapshot_path,
+    default_calendar_stale_seconds,
+)
+
 __all__ = [
     "SUPPORTED_SCHEMA_VERSION",
     "ApexSettings",
@@ -39,15 +44,19 @@ class RiskLimitsConfig(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    max_risk_per_trade_pct: float = Field(default=1.0, gt=0.0, le=5.0)
-    max_aggregate_risk_pct: float = Field(default=2.0, gt=0.0, le=10.0)
-    daily_drawdown_halt_pct: float = Field(default=2.5, gt=0.0, le=20.0)
-    rolling_5d_drawdown_halt_pct: float = Field(default=6.0, gt=0.0, le=25.0)
-    rolling_20d_drawdown_halt_pct: float = Field(default=8.0, gt=0.0, le=30.0)
-    rolling_drawdown_action: Literal["soft", "hard"] = Field(default="soft")
+    max_risk_per_trade_pct: float = Field(default=1.0, gt=0.0, le=1.0)
+    max_aggregate_risk_pct: float = Field(default=2.0, gt=0.0, le=2.0)
+    min_lot_exception_max_risk_pct: float = Field(
+        default=3.5, ge=0.0, le=3.5, allow_inf_nan=False
+    )
+    min_lot_exception_max_concurrent: int = Field(default=1, ge=0, le=1)
+    daily_drawdown_halt_pct: float = Field(default=2.5, gt=0.0, le=2.5)
+    rolling_5d_drawdown_halt_pct: float = Field(default=4.0, gt=0.0, le=4.0)
+    rolling_20d_drawdown_halt_pct: float = Field(default=6.0, gt=0.0, le=6.0)
+    rolling_drawdown_action: Literal["hard"] = Field(default="hard")
     rolling_drawdown_soft_risk_multiplier: float = Field(default=0.5, gt=0.0, le=1.0)
-    min_reward_to_risk: float = Field(default=2.5, ge=1.0)
-    max_concurrent_positions: int = Field(default=4, ge=1)
+    min_reward_to_risk: float = Field(default=2.5, ge=2.5, allow_inf_nan=False)
+    max_concurrent_positions: int = Field(default=4, ge=1, le=4)
     daily_reset_hour_utc: int = Field(default=22, ge=0, le=23)
     max_currency_risk_pct: float = Field(default=1.5, gt=0.0, le=25.0)
     max_correlated_risk_pct: float = Field(default=1.5, gt=0.0, le=25.0)
@@ -89,7 +98,7 @@ class CalendarSettings(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     snapshot_path: str | None = Field(
-        default=None,
+        default_factory=lambda: str(default_calendar_snapshot_path()),
         description=(
             "Local JSON or CSV economic-calendar snapshot path. "
             "None means no calendar source is configured."
@@ -107,7 +116,9 @@ class CalendarSettings(BaseModel):
             "snapshots. Never invented."
         ),
     )
-    stale_after_seconds: float = Field(default=21600.0, gt=0.0)
+    stale_after_seconds: float = Field(
+        default_factory=default_calendar_stale_seconds, gt=0.0, allow_inf_nan=False
+    )
     fail_safe_mode: Literal["TREAT_AS_ACTIVE", "RAISE"] = Field(
         default="TREAT_AS_ACTIVE"
     )

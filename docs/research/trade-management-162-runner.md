@@ -12,9 +12,12 @@ The programme count **162** is recorded in `HANDOVER.md` (B-162),
 `docs/governance/task-registry.json` (PHASE-07 / APEX-TM-162), and
 `CHANGELOG.md`. ADR-0007 and `docs/engineering/trade-management.md` define the
 subsystem and the empirical evidence gate. They do **not** contain the original
-cartesian product. PR #20 cites `design.md`, which was never committed.
+cartesian product. PR #20 cites `design.md`, which was not in Git when this
+harness was written. `design.md` and the pre-registered evaluation plan
+`PLAN.md` existed locally and were committed verbatim on 2026-12-31 under
+`research/trade_management/preregistration/` (PR #44).
 
-This harness is therefore the first committed pre-registration. It does not
+This harness was therefore the first committed pre-registration. It does not
 invent trading hypotheses. The frozen grid is:
 
 - **9** pre-registered live-shadow strategy configs from
@@ -183,3 +186,18 @@ land in `INSUFFICIENT_TRADES`.
 - Result payloads set `performance_claim` to `null`.
 - Synthetic smoke labels are `synthetic_harness_smoke`.
 - Do not treat harness smoke counts as Gate 3 evidence.
+
+## Reconciliation with the original plan (2026-12-31)
+
+The original pre-registered plan (`research/trade_management/preregistration/PLAN.md`,
+2026-12-25 17:57 GMT) defines a different 18-variant grid: parameter grids,
+combined rules, regime-aware management, development data only, 4 walk-forward
+folds and cost stress. This harness tests the production rules at documented
+defaults with one split whose out-of-sample block is 2025+, a period already
+viewed earlier. The reconciliation
+(`research/trade_management/reconciliation/RECONCILIATION.md`) makes the
+production rules of this harness, evaluated with the original plan's
+walk-forward protocol and corrected costs, the canonical study. Results:
+`research/trade_management/reconciliation/RESULTS.md`. No rule beat the
+initial-stop baseline under the adoption screen, so trade management stays
+default `False`.

@@ -132,6 +132,7 @@ ALLOWED_IMPORTS: dict[str, frozenset[str]] = {
     "runtime": frozenset(
         {
             "domain",
+            "scalping",
             "config",
             "observability",
             "data",
@@ -147,6 +148,26 @@ ALLOWED_IMPORTS: dict[str, frozenset[str]] = {
             "simulation",
             "reconciliation",
             "monitoring",
+        }
+    ),
+    "scalping": frozenset(
+        {
+            "domain",
+            "config",
+            "observability",
+            "data",
+            "brokers",
+            "governance",
+            "strategies",
+            "regimes",
+            "selection",
+            "portfolio",
+            "trade_management",
+            "risk",
+            "execution",
+            "simulation",
+            "reconciliation",
+            "runtime",
         }
     ),
     "cli": frozenset(

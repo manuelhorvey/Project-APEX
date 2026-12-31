@@ -6,7 +6,6 @@ unreadable, `status()` returns `global_halted=True` rather than failing open.
 
 from __future__ import annotations
 
-import fcntl
 import json
 import os
 from collections.abc import Callable, Iterator
@@ -17,6 +16,7 @@ from pathlib import Path
 from threading import RLock
 
 from apex.observability import get_logger
+from apex.risk.filelock import lock_handle, unlock_handle
 from apex.risk.interfaces import KillSwitch, KillSwitchState
 from apex.risk.state import atomic_write_json, compute_payload_hash
 
@@ -80,11 +80,11 @@ class FileKillSwitch(KillSwitch):
     def _locked(self) -> Iterator[None]:
         self._state_path.parent.mkdir(parents=True, exist_ok=True)
         with self._thread_lock, self._lock_path.open("a+", encoding="utf-8") as lf:
-            fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+            lock_handle(lf)
             try:
                 yield
             finally:
-                fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
+                unlock_handle(lf)
 
     def _now(self) -> datetime:
         ts = self._clock()

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from apex import __version__
+from apex.cli.calendar import add_calendar_commands, run_calendar_command
 from apex.config import ApexSettings, load_config_file
 from apex.domain import ApexError, ConfigError, ExecutionInterlockError, GovernanceError
 from apex.execution import (
@@ -45,7 +46,13 @@ from apex.monitoring.ledger import HashChainedLedgerStore, verify_ledger_file
 from apex.monitoring.supervisor import FeedLivenessCheck, HeartbeatCheck
 from apex.observability import configure_logging, get_logger
 from apex.risk import KillSwitch
-from apex.runtime import RuntimeConfig, load_runtime_config, run_replay, run_shadow_loop
+from apex.runtime import (
+    RuntimeConfig,
+    load_runtime_config,
+    run_demo_loop,
+    run_replay,
+    run_shadow_loop,
+)
 
 __all__ = ["build_parser", "main"]
 
@@ -206,6 +213,17 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("--json", action="store_true")
     _add_calendar_args(rs)
 
+    rd = sub.add_parser(
+        "run-demo",
+        help="Run the guarded APEX MT5 DEMO trading runner (requires all 4 guards).",
+    )
+    rd.add_argument("--config", type=Path, required=True)
+    rd.add_argument("--once", action="store_true", help="Run one cycle and exit.")
+    rd.add_argument("--max-cycles", type=int, default=1)
+    rd.add_argument("--poll-interval", type=float, default=0.0)
+    rd.add_argument("--json", action="store_true")
+    _add_calendar_args(rd)
+
     rep = sub.add_parser(
         "replay",
         help="Replay historical bars through the production APEX pipeline.",
@@ -215,6 +233,7 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--to", dest="end", required=True, help="End ISO date/ts")
     rep.add_argument("--json", action="store_true")
     _add_calendar_args(rep)
+    add_calendar_commands(sub)
     return parser
 
 
@@ -476,6 +495,8 @@ def _apply_calendar_cli_overrides(
     updates: dict[str, object] = {}
     if args.calendar_snapshot is not None:
         updates["snapshot_path"] = str(args.calendar_snapshot)
+        updates["implicit_default"] = False
+        updates["enabled"] = True
     if args.calendar_format is not None:
         updates["snapshot_format"] = args.calendar_format
     if args.calendar_csv_source_id is not None:
@@ -509,6 +530,12 @@ def _parse_utc_datetime(raw: str) -> datetime:
 
 def _cmd_run_shadow(args: argparse.Namespace) -> int:
     cfg = _apply_calendar_cli_overrides(load_runtime_config(args.config), args)
+    if cfg.broker_mode == "demo":
+        msg = (
+            "apex run-shadow refuses broker_mode='demo'; "
+            "use 'apex run-demo' for guarded demo execution."
+        )
+        raise ConfigError(msg)
     max_cycles = 1 if args.once else args.max_cycles
     reports = run_shadow_loop(
         cfg,
@@ -517,6 +544,38 @@ def _cmd_run_shadow(args: argparse.Namespace) -> int:
     )
     last = reports[-1] if reports else None
     out = {
+        "cycles_run": len(reports),
+        "equity_usd": last.equity_usd if last is not None else cfg.initial_equity_usd,
+        "halted": last.halted if last is not None else False,
+        "reconciliation_ok": last.reconciliation_ok if last is not None else True,
+        "orders_submitted": sum(len(r.orders_submitted) for r in reports),
+        "fills": sum(len(r.fills) for r in reports),
+    }
+    _print(out)
+    return (
+        EXIT_CHECK_FAILED
+        if (last is not None and not last.reconciliation_ok)
+        else EXIT_OK
+    )
+
+
+def _cmd_run_demo(args: argparse.Namespace) -> int:
+    cfg = _apply_calendar_cli_overrides(load_runtime_config(args.config), args)
+    if cfg.broker_mode != "demo":
+        msg = (
+            "apex run-demo requires broker_mode='demo' in the runtime config; "
+            f"got {cfg.broker_mode!r}."
+        )
+        raise ConfigError(msg)
+    max_cycles = 1 if args.once else args.max_cycles
+    reports = run_demo_loop(
+        cfg,
+        max_cycles=max_cycles,
+        poll_interval_s=args.poll_interval,
+    )
+    last = reports[-1] if reports else None
+    out = {
+        "broker_mode": cfg.broker_mode,
         "cycles_run": len(reports),
         "equity_usd": last.equity_usd if last is not None else cfg.initial_equity_usd,
         "halted": last.halted if last is not None else False,
@@ -613,8 +672,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             return EXIT_OK
         if args.command == "registry":
             return _cmd_registry(args)
+        if args.command == "calendar":
+            code, payload = run_calendar_command(args)
+            _print(payload)
+            return code
         if args.command == "run-shadow":
             return _cmd_run_shadow(args)
+        if args.command == "run-demo":
+            return _cmd_run_demo(args)
         if args.command == "replay":
             return _cmd_replay(args)
     except ConfigError as exc:

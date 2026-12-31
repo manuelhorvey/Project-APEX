@@ -6,13 +6,18 @@ Wires the full production pipeline in strict ADR-0005 order:
   -> PortfolioConstructor -> IndependentRiskAuthority (in-process or IPC)
   -> ExecutionInterlock + OMS -> SimulatedBrokerAdapter (shadow/paper-sim)
   -> DefaultReconciler (mismatch -> kill-switch halt)
-  -> HashChainedLedgerStore + Anchor + DriftMonitor + Heartbeat + Alerts
+  -> HashChainedLedgerStore + Anchor + Heartbeat + Alerts
+
+  DriftMonitor (`apex.monitoring.ForecastBandDriftMonitor`) is not invoked by
+  this pipeline. Drift assessment against pre-registered forecast bands runs
+  separately; the pipeline only writes the ledgers and heartbeat it needs.
 
 Optional (default OFF): `apex.trade_management` policy, state machine, and
 protection/emergency controller. Enabling it never unlocks live execution.
-When trade management is enabled, a configured local JSON/CSV calendar snapshot
-is consumed through `EconomicCalendarAdapter`; an unconfigured source uses
-`NullCalendarProvider` and never invents events.
+RuntimeConfig selects the shared default economic-calendar snapshot unless
+another snapshot is configured or the calendar is explicitly disabled. The
+entry gate consumes it through EconomicCalendarAdapter even when trade
+management is disabled, and fails closed when the snapshot is unusable.
 
 Safety invariant: `ExecutionInterlock` stays hard-disabled for live execution.
 """
@@ -25,7 +30,7 @@ import math
 import os
 import secrets
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -38,11 +43,13 @@ from apex.brokers import (
     SymbolSpec,
     default_profiles_dir,
 )
+from apex.config import Environment
 from apex.data import (
     CRYPTO_24_7_SYMBOLS,
     FailClosedDataQualityGate,
     resolve_broker_session_schedule,
 )
+from apex.data.sessions import is_market_closed_for_staleness
 from apex.domain import (
     Bar,
     BrokerError,
@@ -50,6 +57,7 @@ from apex.domain import (
     Fill,
     Order,
     OrderIntent,
+    OrderType,
     Position,
     RiskDecision,
     RiskVerdict,
@@ -58,12 +66,19 @@ from apex.domain import (
     Signal,
 )
 from apex.execution import (
+    ACCOUNT_TRADE_MODE_DEMO,
     DefaultOrderManagementSystem,
     ExecutionInterlock,
     ExecutionMode,
     JsonOmsStateStore,
+    Mt5DemoAdapterConfig,
+    Mt5DemoBrokerAdapter,
+    Mt5DemoWriteBridgeClient,
+    Mt5WriteBridgeClient,
+    Mt5WriteBridgeGuardError,
     RiskDecisionVerifier,
 )
+from apex.execution.order_audit import OrderAuditLog
 from apex.monitoring.anchor import LocalFileAnchorBackend, anchor_ledgers
 from apex.monitoring.controls import FileRiskControl
 from apex.monitoring.ledger import HashChainedLedgerStore
@@ -99,13 +114,17 @@ from apex.risk import (
     RiskAuthority,
     RiskAuthorityClient,
     RiskReasonCode,
+    RiskStateCorruptionError,
     allocate_portfolio,
     causal_daily_returns,
     resolve_currency_to_usd,
     value_per_price_unit_per_lot_usd,
 )
-from apex.runtime.calendar import build_calendar_provider
+from apex.runtime.calendar import build_calendar_provider, calendar_source_configured
 from apex.runtime.config import BookRuntimeConfig, RuntimeConfig
+from apex.runtime.demo_alerts import DemoAlertSink
+from apex.runtime.demo_execution import DemoExecutionCoordinator
+from apex.runtime.demo_profiles import evaluate_scalping_horizon_gate
 from apex.runtime.hygiene import (
     NFP_ENTRY_BLACKOUT,
     ROLLOVER_BLACKOUT,
@@ -140,9 +159,17 @@ from apex.strategies import (
     build_shadow_strategy_registry,
 )
 from apex.trade_management import (
+    BrokerSpecView,
     CalendarError,
     EconomicCalendarProvider,
+    EmergencyAction,
+    EmergencyConfig,
+    EmergencyProtectionController,
+    ManagedPosition,
     ManagementAction,
+    PositionMgmtState,
+    ProtectionStatus,
+    ProtectionVerifierAdapter,
     TradeManagementAuditEvent,
 )
 
@@ -182,6 +209,16 @@ class CycleReport:
         default_factory=lambda: MappingProxyType({})
     )
     shadow_suspended_books: tuple[str, ...] = ()
+    calendar_status: str = "CALENDAR_NOT_CONFIGURED"
+    dq_passed_by_book: Mapping[str, bool] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
+    dq_reasons_by_book: Mapping[str, tuple[str, ...]] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
+    market_snapshot: Mapping[str, Any] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
 
 
 def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
@@ -289,10 +326,14 @@ def _stamp_signal_id(signal: Signal) -> Signal:
 def _is_reducing_intent(
     intent: OrderIntent, open_positions: Sequence[Position]
 ) -> bool:
+    if not intent.reduce_only:
+        return False
     for pos in open_positions:
         if pos.symbol != intent.symbol:
             continue
-        if pos.strategy_id and pos.strategy_id != intent.strategy_id:
+        # Match by broker ticket and symbol, never by strategy label: broker
+        # snapshots may carry the MT5 comment as strategy_id.
+        if intent.reduce_position_id and pos.position_id != intent.reduce_position_id:
             continue
         if pos.side is intent.side:
             continue
@@ -301,14 +342,105 @@ def _is_reducing_intent(
     return False
 
 
-def _resolve_signing_key(signing_key: bytes | None) -> bytes:
-    """Return an explicit signing key or a CSPRNG key shared by authority and OMS."""
+def _resolve_signing_key(
+    signing_key: bytes | None,
+    *,
+    require_shared_key: bool = False,
+) -> bytes:
+    """Return an explicit key, the shared env key, or a process-local CSPRNG key.
+
+    Demo execution signs decisions that the write bridge verifies with
+    APEX_RISK_SIGNING_KEY. A process-local random key would make every demo
+    order fail signature verification, so demo mode requires the shared key.
+    """
     if signing_key is not None:
         if not signing_key:
             msg = "ApexPipeline signing_key must be non-empty"
             raise ExecutionInterlockError(msg)
         return signing_key
+    env_key = os.environ.get("APEX_RISK_SIGNING_KEY", "").strip()
+    if env_key:
+        return env_key.encode("utf-8")
+    if require_shared_key:
+        msg = (
+            "broker_mode='demo' requires APEX_RISK_SIGNING_KEY so signed risk "
+            "decisions match the demo write bridge"
+        )
+        raise ExecutionInterlockError(msg)
     return secrets.token_bytes(32)
+
+
+def _book_feed_status(
+    passed: Mapping[str, bool], reasons: Mapping[str, tuple[str, ...]]
+) -> dict[str, Any]:
+    return {
+        book: {"ok": ok, "reasons": list(reasons.get(book, ()))}
+        for book, ok in passed.items()
+    }
+
+
+def _snapshot_tick(
+    snapshot: Mapping[str, Any] | None, symbol: str
+) -> Mapping[str, Any] | None:
+    if snapshot is None:
+        return None
+    ticks = snapshot.get("ticks", {})
+    tick = ticks.get(symbol) if isinstance(ticks, Mapping) else None
+    if not isinstance(tick, Mapping):
+        return None
+    try:
+        bid = float(tick["bid"])
+        ask = float(tick["ask"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not (math.isfinite(bid) and math.isfinite(ask) and bid > 0 and ask >= bid):
+        return None
+    return tick
+
+
+def _snapshot_equity_usd(snapshot: Mapping[str, Any]) -> float | None:
+    account = snapshot.get("account")
+    if not isinstance(account, Mapping):
+        return None
+    try:
+        equity = float(account["equity_usd"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return equity if math.isfinite(equity) and equity > 0 else None
+
+
+def _snapshot_entry_errors(
+    config: RuntimeConfig,
+    snapshot: Mapping[str, Any],
+    symbol: str,
+    now: datetime,
+) -> tuple[str, ...]:
+    """Fail closed for a symbol when its live RPyC tick or account read is bad."""
+    errors: list[str] = []
+    account = snapshot.get("account")
+    if not isinstance(account, Mapping) or _snapshot_equity_usd(snapshot) is None:
+        errors.append("DQ_ACCOUNT_UNAVAILABLE")
+    elif config.broker_mode == "demo" and (
+        account.get("trade_mode") != ACCOUNT_TRADE_MODE_DEMO
+        or account.get("login") not in config.demo_execution.allowed_logins
+    ):
+        errors.append("DQ_ACCOUNT_MISMATCH")
+    if snapshot.get("terminal_connected") is not True:
+        errors.append("DQ_TERMINAL_DISCONNECTED")
+    tick = _snapshot_tick(snapshot, symbol)
+    if tick is None:
+        errors.append("DQ_TICK_UNAVAILABLE")
+    else:
+        try:
+            tick_time = datetime.fromtimestamp(float(tick["time"]), tz=UTC)
+        except (KeyError, TypeError, ValueError, OverflowError, OSError):
+            return (*errors, "DQ_TICK_UNAVAILABLE")
+        age = (now - tick_time).total_seconds()
+        if age < -60:
+            errors.append("DQ_CLOCK_SKEW")
+        elif age > 1800 and not is_market_closed_for_staleness(symbol, now, tick_time):
+            errors.append("DQ_STALE_TICK")
+    return tuple(errors)
 
 
 class ApexPipeline:
@@ -325,22 +457,58 @@ class ApexPipeline:
         alert_dispatcher: AlertDispatcher | None = None,
         metrics: MetricsRegistry | None = None,
         signing_key: bytes | None = None,
+        demo_bridge: Mt5WriteBridgeClient | None = None,
+        demo_env_getter: Callable[[str], str | None] | None = None,
     ) -> None:
         self._config = config
         self._metrics = metrics if metrics is not None else MetricsRegistry()
         self._alerts = alert_dispatcher
 
-        # 0. Hard safety interlock: refuse live broker execution in Wave 2 runtime.
-        self._interlock = ExecutionInterlock(config.execution_safety)
-        if (
-            self._interlock.mode is ExecutionMode.LIVE_BROKER
-            or config.execution_safety.live_broker_enabled
-        ):
-            msg = (
-                "ApexPipeline refuses LIVE_BROKER mode; ExecutionInterlock must "
-                "remain disabled (SIMULATED only)."
-            )
-            raise ExecutionInterlockError(msg)
+        # 0. Hard safety interlock: simulated is default; demo requires all 4 guards.
+        self._interlock = ExecutionInterlock(
+            config.execution_safety,
+            has_non_readonly_credentials=(
+                config.broker_mode == "demo"
+                and config.execution_safety.live_broker_enabled
+            ),
+        )
+        self._broker_mode = config.broker_mode
+        self._env_get: Callable[[str], str | None] = (
+            demo_env_getter if demo_env_getter is not None else os.environ.get
+        )
+        if self._broker_mode == "demo":
+            if config.environment is not Environment.DEMO:
+                msg = (
+                    "broker_mode='demo' requires environment='demo'; "
+                    f"got {config.environment.value!r}."
+                )
+                raise ExecutionInterlockError(msg)
+            self._interlock.assert_live_allowed()
+            if self._env_get("APEX_DEMO_ORDERS_ENABLED") != "1":
+                msg = (
+                    "broker_mode='demo' requires APEX_DEMO_ORDERS_ENABLED=1 "
+                    "in the process environment."
+                )
+                raise ExecutionInterlockError(msg)
+            if not config.demo_execution.allowed_logins:
+                msg = (
+                    "broker_mode='demo' requires a non-empty "
+                    "demo_execution.allowed_logins allow-list."
+                )
+                raise ExecutionInterlockError(msg)
+            if config.demo_execution.bridge_port == 18812:
+                msg = "broker_mode='demo' refuses read-only bridge port 18812."
+                raise ExecutionInterlockError(msg)
+        else:
+            if (
+                self._interlock.mode is ExecutionMode.LIVE_BROKER
+                or config.execution_safety.live_broker_enabled
+            ):
+                msg = (
+                    "ApexPipeline refuses LIVE_BROKER mode in simulated broker_mode; "
+                    "ExecutionInterlock must remain disabled (SIMULATED only)."
+                )
+                raise ExecutionInterlockError(msg)
 
         # 1. Persistent state directories
         self._state_dir = Path(config.monitoring.state_dir)
@@ -404,12 +572,28 @@ class ApexPipeline:
                     priority=book.priority,
                     slot_risk_pct=book.slot_risk_pct,
                     fx_to_usd=book.fx_to_usd,
+                    horizon=book.resolved_horizon,
                 )
             )
+        allow_min_lot_exc = (
+            config.environment is Environment.DEMO
+            and config.risk.limits.min_lot_exception_max_concurrent >= 1
+            and config.risk.limits.min_lot_exception_max_risk_pct
+            > config.risk.limits.max_risk_per_trade_pct
+        )
         self._portfolio = EqualWeightPortfolioConstructor(
             slots,
             max_concurrent_positions=config.max_concurrent_positions,
             metrics=self._metrics,
+            allow_opposite_symbol_positions=config.allow_opposite_symbol_positions,
+            max_positions_per_symbol=config.max_positions_per_symbol,
+            allow_min_lot_exception=allow_min_lot_exc,
+            min_lot_exception_max_risk_pct=(
+                config.risk.limits.min_lot_exception_max_risk_pct / 100.0
+            ),
+            min_lot_exception_max_concurrent=(
+                config.risk.limits.min_lot_exception_max_concurrent
+            ),
         )
 
         # 7. Independent Risk Authority (in-process or IPC) + KillSwitch
@@ -417,7 +601,10 @@ class ApexPipeline:
             self._controls_dir / "risk_kill_switch.json"
         )
         self._risk_state_store = FileRiskStateStore(self._state_dir / "risk_state.json")
-        self._signing_key = _resolve_signing_key(signing_key)
+        self._signing_key = _resolve_signing_key(
+            signing_key,
+            require_shared_key=self._broker_mode == "demo",
+        )
         self._in_process_authority: IndependentRiskAuthority | None = None
         self._risk_authority: RiskAuthority
         if config.risk.mode == "ipc":
@@ -485,34 +672,131 @@ class ApexPipeline:
         self._oms_store = JsonOmsStateStore(self._state_dir / "oms_state.json")
         self._verifier = RiskDecisionVerifier(
             self._signing_key,
-            max_decision_age_seconds=None,
+            max_decision_age_seconds=config.risk.max_decision_age_seconds,
             authority_id=config.risk.authority_id,
         )
-        self._oms = DefaultOrderManagementSystem(
-            self._broker,
-            self._verifier,
-            store=self._oms_store,
-            metrics=self._metrics,
+        self._order_audit_log: OrderAuditLog | None = None
+        self._demo_adapter: Mt5DemoBrokerAdapter | None = None
+        self._demo_coordinator: DemoExecutionCoordinator | None = None
+        self._demo_alerts = DemoAlertSink(
+            self._state_dir / config.demo_execution.alerts_filename,
+            dispatcher=self._alerts,
         )
-        # Rehydrate simulated broker positions/orders from persisted OMS on restart
-        self._rehydrate_broker_from_oms()
+        self._demo_managed_positions: dict[str, ManagedPosition] = {}
+        self._demo_account_login: int | None = None
 
-        # 9. Reconciliation engine (mismatch -> kill-switch halt)
-        self._snapshot_provider: BrokerSnapshotProvider = (
-            broker_snapshot_provider
-            if broker_snapshot_provider is not None
-            else AdapterBrokerSnapshotProvider(
-                self._broker,
-                open_orders_fn=lambda: tuple(self._broker.fetch_open_orders()),
-                equity_fn=lambda: self._broker.equity_usd,
+        if self._broker_mode == "demo":
+            self._order_audit_log = OrderAuditLog(
+                self._state_dir / config.demo_execution.audit_log_filename
             )
-        )
-        self._reconciler = DefaultReconciler(
-            thresholds=ReconciliationThresholds(),
-            alert_dispatcher=self._alerts,
-            kill_switch=self._kill_switch,
-            metrics=self._metrics,
-        )
+            bridge_client: Mt5WriteBridgeClient = (
+                demo_bridge
+                if demo_bridge is not None
+                else Mt5DemoWriteBridgeClient(
+                    host=config.demo_execution.bridge_host,
+                    port=config.demo_execution.bridge_port,
+                )
+            )
+            self._demo_adapter = Mt5DemoBrokerAdapter(
+                self._interlock,
+                bridge=bridge_client,
+                config=Mt5DemoAdapterConfig(
+                    allowed_logins=frozenset(config.demo_execution.allowed_logins),
+                    magic_number=config.demo_execution.magic_number,
+                    deviation_points=config.demo_execution.deviation_points,
+                ),
+                audit_log=self._order_audit_log,
+            )
+            # Pre-flight: confirm DEMO trade_mode and allow-listed login
+            acct_info = bridge_client.account_info()
+            if not isinstance(acct_info, Mapping):
+                msg = "Demo broker pre-flight failed: account_info unavailable."
+                raise Mt5WriteBridgeGuardError(msg)
+            raw_trade_mode = acct_info.get("trade_mode")
+            if raw_trade_mode != ACCOUNT_TRADE_MODE_DEMO:
+                msg = (
+                    "Demo broker pre-flight refused non-DEMO account: "
+                    f"trade_mode={raw_trade_mode!r} (expected DEMO=0)."
+                )
+                raise Mt5WriteBridgeGuardError(msg)
+            raw_login = acct_info.get("login")
+            if (
+                not isinstance(raw_login, int)
+                or isinstance(raw_login, bool)
+                or raw_login not in config.demo_execution.allowed_logins
+            ):
+                msg = (
+                    "Demo broker pre-flight refused non-allow-listed login: "
+                    f"login={raw_login!r} not in "
+                    f"{config.demo_execution.allowed_logins}."
+                )
+                raise Mt5WriteBridgeGuardError(msg)
+            self._demo_account_login = raw_login
+            preflight_equity = self._demo_adapter.fetch_account_equity()
+            self._oms = DefaultOrderManagementSystem(
+                self._demo_adapter,
+                self._verifier,
+                store=self._oms_store,
+                metrics=self._metrics,
+                audit_log=self._order_audit_log,
+            )
+            self._snapshot_provider = (
+                broker_snapshot_provider
+                if broker_snapshot_provider is not None
+                else AdapterBrokerSnapshotProvider(
+                    self._demo_adapter,
+                    open_orders_fn=lambda: tuple(
+                        self._demo_adapter.fetch_open_orders()  # type: ignore[union-attr]
+                    ),
+                    equity_fn=lambda: self._demo_adapter.fetch_account_equity(),  # type: ignore[union-attr]
+                )
+            )
+            self._reconciler = DefaultReconciler(
+                thresholds=ReconciliationThresholds(),
+                alert_dispatcher=self._alerts,
+                kill_switch=self._kill_switch,
+                metrics=self._metrics,
+            )
+            self._demo_coordinator = DemoExecutionCoordinator(
+                oms=self._oms,
+                adapter=self._demo_adapter,
+                reconciler=self._reconciler,
+                kill_switch=self._kill_switch,
+                protection_verifier=ProtectionVerifierAdapter(),
+                emergency_controller=EmergencyProtectionController(
+                    config=EmergencyConfig(
+                        max_replace_attempts=config.demo_execution.max_replace_attempts,
+                        replace_timeout_seconds=(
+                            config.demo_execution.verification_timeout_seconds
+                        ),
+                    )
+                ),
+            )
+            self._broker._equity_usd = preflight_equity
+        else:
+            self._oms = DefaultOrderManagementSystem(
+                self._broker,
+                self._verifier,
+                store=self._oms_store,
+                metrics=self._metrics,
+            )
+            # Rehydrate simulated broker positions/orders from persisted OMS on restart
+            self._rehydrate_broker_from_oms()
+            self._snapshot_provider = (
+                broker_snapshot_provider
+                if broker_snapshot_provider is not None
+                else AdapterBrokerSnapshotProvider(
+                    self._broker,
+                    open_orders_fn=lambda: tuple(self._broker.fetch_open_orders()),
+                    equity_fn=lambda: self._broker.equity_usd,
+                )
+            )
+            self._reconciler = DefaultReconciler(
+                thresholds=ReconciliationThresholds(),
+                alert_dispatcher=self._alerts,
+                kill_switch=self._kill_switch,
+                metrics=self._metrics,
+            )
 
         # 10. Ledgers and equity tracking (recovered on restart if persisted)
         self._portfolio_ledger = HashChainedLedgerStore(
@@ -541,20 +825,37 @@ class ApexPipeline:
                     }
                 )
             self._book_ledgers[book.book_id] = ledger
+        self._check_persisted_risk_state()
+        self._restored_live_state = self._risk_state_store.path.exists()
+        self._live_snapshot_equity_applied = False
         self._equity_usd = self._recover_equity_usd(config.initial_equity_usd)
         self._peak_equity_usd = self._recover_peak_equity_usd(self._equity_usd)
         self._broker._equity_usd = self._equity_usd
         self._last_mark_prices: dict[str, float] = {}
+        self._last_step_ts: datetime | None = None
         self._last_fx_rates: dict[str, float] = {"USD": 1.0}
         self._calendar_provider: EconomicCalendarProvider = build_calendar_provider(
             config.calendar
         )
         self._trade_manager: PipelineTradeManager | None = None
         if config.trade_management_enabled:
+            modification_authority: IndependentRiskAuthority
+            if self._in_process_authority is not None:
+                modification_authority = self._in_process_authority
+            else:
+                # risk.mode == "ipc": the remote authority has no modification
+                # RPC yet, so use a local authority with the pipeline key.
+                modification_authority = IndependentRiskAuthority(
+                    limits=config.risk.limits,
+                    broker_profile=self._profile,
+                    kill_switch=self._kill_switch,
+                    signing_key=self._signing_key,
+                )
             self._trade_manager = PipelineTradeManager(
                 state_dir=self._state_dir,
                 signing_key=self._signing_key,
                 calendar=self._calendar_provider,
+                modification_authority=modification_authority,
             )
 
     @property
@@ -583,6 +884,16 @@ class ApexPipeline:
         return self._metrics
 
     @property
+    def demo_coordinator(self) -> DemoExecutionCoordinator | None:
+        """Return the DemoExecutionCoordinator when broker_mode == 'demo'."""
+        return self._demo_coordinator
+
+    @property
+    def order_audit_log(self) -> OrderAuditLog | None:
+        """Return the persistent hash-chained OrderAuditLog in demo mode."""
+        return self._order_audit_log
+
+    @property
     def calendar_provider(self) -> EconomicCalendarProvider:
         """Return the configured economic-calendar provider."""
         return self._calendar_provider
@@ -598,25 +909,50 @@ class ApexPipeline:
             raise ExecutionInterlockError(msg)
         return spec
 
+    def _check_persisted_risk_state(self) -> None:
+        """Fail closed at startup when the persisted risk state is corrupt.
+
+        A missing file is a fresh start. An existing file that fails integrity
+        verification engages the global kill switch so the runtime reports a
+        halt instead of silently treating the account as freshly funded.
+        """
+        self._risk_state_corrupt_reason: str | None = None
+        if not self._risk_state_store.path.exists():
+            return
+        try:
+            self._risk_state_store.load_snapshot()
+        except (RiskStateCorruptionError, ValueError, OSError) as exc:
+            self._risk_state_corrupt_reason = str(exc)
+            self._kill_switch.halt_all(
+                f"RISK_STATE_CORRUPT_HALT: {exc}", actor="apex.runtime.pipeline"
+            )
+            self._portfolio_ledger.append_record(
+                "risk_state_corrupt_halt",
+                {
+                    "timestamp_utc": datetime.now(UTC).isoformat(),
+                    "path": str(self._risk_state_store.path),
+                    "reason": str(exc),
+                    "status": "RISK_STATE_CORRUPT_HALT",
+                },
+            )
+
     def _recover_equity_usd(self, default_equity: float) -> float:
+        if self._risk_state_corrupt_reason is not None:
+            return default_equity
         if self._risk_state_store.path.exists():
-            try:
-                return self._risk_state_store.load().equity_usd
-            except Exception:
-                return default_equity
+            return self._risk_state_store.load().equity_usd
         return default_equity
 
     def _recover_peak_equity_usd(self, fallback_equity: float) -> float:
+        if self._risk_state_corrupt_reason is not None:
+            return fallback_equity
         if self._risk_state_store.path.exists():
-            try:
-                st = self._risk_state_store.load()
-                return max(
-                    st.equity_usd,
-                    st.rolling_5d_peak_equity_usd,
-                    st.rolling_20d_peak_equity_usd,
-                )
-            except Exception:
-                return fallback_equity
+            st = self._risk_state_store.load()
+            return max(
+                st.equity_usd,
+                st.rolling_5d_peak_equity_usd,
+                st.rolling_20d_peak_equity_usd,
+            )
         return fallback_equity
 
     def _rehydrate_broker_from_oms(self) -> None:
@@ -633,6 +969,8 @@ class ApexPipeline:
         as_of: datetime | None = None,
         fx_rates: Mapping[str, float] | None = None,
         skip_staleness_check: bool = False,
+        bars_by_book: Mapping[str, Sequence[Bar]] | None = None,
+        market_snapshot: Mapping[str, Any] | None = None,
     ) -> CycleReport:
         """Execute one deterministic end-to-end pipeline cycle."""
         with correlation_context() as corr_id:
@@ -642,6 +980,8 @@ class ApexPipeline:
                 fx_rates=fx_rates,
                 skip_staleness_check=skip_staleness_check,
                 corr_id=corr_id,
+                bars_by_book=bars_by_book,
+                market_snapshot=market_snapshot,
             )
 
     def _step_with_corr(
@@ -652,10 +992,19 @@ class ApexPipeline:
         fx_rates: Mapping[str, float] | None,
         skip_staleness_check: bool,
         corr_id: str,
+        bars_by_book: Mapping[str, Sequence[Bar]] | None = None,
+        market_snapshot: Mapping[str, Any] | None = None,
     ) -> CycleReport:
         latest_ts = as_of
         total_bars = 0
-        for bars in bars_by_symbol.values():
+        counted: set[int] = set()
+        series_all = list(bars_by_symbol.values())
+        if bars_by_book is not None:
+            series_all.extend(bars_by_book.values())
+        for bars in series_all:
+            if id(bars) in counted:
+                continue
+            counted.add(id(bars))
             total_bars += len(bars)
             if bars:
                 bar_ts = bars[-1].timestamp.astimezone(UTC)
@@ -664,6 +1013,7 @@ class ApexPipeline:
         now = (latest_ts if latest_ts is not None else datetime.now(UTC)).astimezone(
             UTC
         )
+        self._last_step_ts = now
         resolved_fx = build_fx_rates_from_bars(
             bars_by_symbol,
             as_of=now,
@@ -680,11 +1030,21 @@ class ApexPipeline:
         mark_prices: dict[str, float] = dict(self._last_mark_prices)
         ledger_events = 0
 
+        live_marked: set[str] = set()
+        dq_book_passed: dict[str, bool] = {}
+        dq_book_reasons: dict[str, tuple[str, ...]] = {}
         for book in self._config.books:
             sym = book.symbol.upper()
-            if sym in dq_passed:
+            per_book = bars_by_book is not None and book.book_id in bars_by_book
+            if sym in dq_passed and not per_book:
+                dq_book_passed[book.book_id] = dq_passed[sym]
+                dq_book_reasons[book.book_id] = dq_reasons[sym]
                 continue
-            bars = bars_by_symbol.get(sym, ())
+            bars = (
+                bars_by_book[book.book_id]
+                if per_book and bars_by_book is not None
+                else bars_by_symbol.get(sym, ())
+            )
             dq_now = (
                 bars[-1].timestamp.astimezone(UTC)
                 if (skip_staleness_check and bars)
@@ -693,19 +1053,54 @@ class ApexPipeline:
             report = self._dq_gate.evaluate(
                 bars, symbol=sym, timeframe=book.timeframe, now=dq_now
             )
-            dq_passed[sym] = report.is_healthy
-            dq_reasons[sym] = report.reasons
-            if report.is_healthy and bars:
-                mark_prices[sym] = bars[-1].close
-                self._broker.set_market_bars(sym, [bars[-1]])
-            elif not report.is_healthy:
+            book_reasons = tuple(report.reasons)
+            if per_book:
+                if any(
+                    b.timeframe != book.timeframe or b.symbol.upper() != sym
+                    for b in bars
+                ):
+                    book_reasons += ("DQ_TIMEFRAME_OR_SYMBOL_MISMATCH",)
+                if market_snapshot is not None:
+                    errors = _snapshot_entry_errors(
+                        self._config, market_snapshot, sym, now
+                    )
+                    book_reasons += errors
+            book_healthy = report.is_healthy and not book_reasons
+            dq_book_passed[book.book_id] = book_healthy
+            dq_book_reasons[book.book_id] = book_reasons
+            # Symbol-level status is healthy when at least one of its books is.
+            previous = dq_passed.get(sym, False)
+            dq_passed[sym] = previous or book_healthy
+            if dq_passed[sym]:
+                dq_reasons[sym] = ()
+            else:
+                dq_reasons[sym] = tuple(
+                    dict.fromkeys((*dq_reasons.get(sym, ()), *book_reasons))
+                )
+            if book_healthy and bars:
+                primary = bars_by_symbol.get(sym, ())
+                if not per_book:
+                    mark_prices[sym] = bars[-1].close
+                    self._broker.set_market_bars(sym, [bars[-1]])
+                else:
+                    if sym not in live_marked:
+                        mark_prices[sym] = bars[-1].close
+                        self._broker.set_market_bars(sym, [bars[-1]])
+                        live_marked.add(sym)
+                    if primary and primary[-1] == bars[-1]:
+                        mark_prices[sym] = bars[-1].close
+                        self._broker.set_market_bars(sym, [bars[-1]])
+                    tick = _snapshot_tick(market_snapshot, sym)
+                    if tick is not None:
+                        mark_prices[sym] = float(tick["bid"])
+            elif not book_healthy:
                 self._metrics.inc("runtime.dq_blocks")
                 self._portfolio_ledger.append_record(
                     "dq_block",
                     {
                         "symbol": sym,
                         "timestamp_utc": now.isoformat(),
-                        "reasons": list(report.reasons),
+                        "reasons": list(book_reasons),
                         "correlation_id": corr_id,
                     },
                 )
@@ -716,7 +1111,7 @@ class ApexPipeline:
                             code="DQ_GATE_BLOCKED",
                             severity=AlertSeverity.WARNING,
                             message=(
-                                f"DQ gate blocked {sym}: {'; '.join(report.reasons)}"
+                                f"DQ gate blocked {sym}: {'; '.join(book_reasons)}"
                             ),
                             source="apex.runtime.pipeline",
                             timestamp=now,
@@ -762,19 +1157,27 @@ class ApexPipeline:
         regimes_by_symbol: dict[str, RegimeState] = {}
         for book in self._config.books:
             sym = book.symbol.upper()
-            if not dq_passed.get(sym, False):
+            if not dq_book_passed.get(book.book_id, False):
                 continue
-            bars = bars_by_symbol.get(sym, ())
+            per_book = bars_by_book is not None and book.book_id in bars_by_book
+            bars = (
+                bars_by_book[book.book_id]
+                if per_book and bars_by_book is not None
+                else bars_by_symbol.get(sym, ())
+            )
             if not bars:
                 continue
             if sym not in regimes_by_symbol:
                 regimes_by_symbol[sym] = self._regime_classifier.classify(bars)
+            regime = regimes_by_symbol[sym]
+            if per_book and bars is not bars_by_symbol.get(sym):
+                regime = self._regime_classifier.classify(bars)
             strategy = self._registry.get(book.strategy_id)
             ctx = StrategyContext(
                 symbol=sym,
                 timeframe=book.timeframe,
                 bars=bars,
-                regime_label=regimes_by_symbol[sym].label.value,
+                regime_label=regime.label.value,
             )
             sig = strategy.generate_signal(ctx)
             if sig is not None:
@@ -902,12 +1305,41 @@ class ApexPipeline:
             )
 
         # 5. Portfolio construction (uses PortfolioState.mark_prices)
+        active_positions: tuple[Position, ...] = tuple(self._oms.list_positions())
+        if self._demo_adapter is not None:
+            try:
+                live_equity = self._demo_adapter.fetch_account_equity()
+                if math.isfinite(live_equity) and live_equity > 0.0:
+                    self._equity_usd = live_equity
+                active_positions = tuple(self._demo_adapter.fetch_open_positions())
+            except BrokerError as exc:
+                self._demo_alerts.emit(
+                    category="broker_connectivity",
+                    severity=AlertSeverity.CRITICAL,
+                    title="Demo broker snapshot failed",
+                    message=str(exc),
+                    timestamp=now,
+                )
+                self._kill_switch.halt_all(f"Demo broker snapshot failed: {exc}")
+                halted = True
+        if (
+            self._demo_adapter is None
+            and market_snapshot is not None
+            and not self._live_snapshot_equity_applied
+        ):
+            snapshot_equity = _snapshot_equity_usd(market_snapshot)
+            if snapshot_equity is not None:
+                if not self._oms.list_positions() and not self._restored_live_state:
+                    self._equity_usd = snapshot_equity
+                    self._peak_equity_usd = snapshot_equity
+                    self._broker._equity_usd = snapshot_equity
+                self._live_snapshot_equity_applied = True
         self._peak_equity_usd = max(self._peak_equity_usd, self._equity_usd)
         portfolio_state = PortfolioState(
             timestamp=now,
             equity_usd=self._equity_usd,
             peak_equity_usd=self._peak_equity_usd,
-            open_positions=self._oms.list_positions(),
+            open_positions=active_positions,
             mark_prices=MappingProxyType(mark_prices),
         )
         slot_risk_multipliers = self._vol_contraction_multipliers(regimes_by_symbol)
@@ -930,9 +1362,18 @@ class ApexPipeline:
             self._portfolio.last_skipped, now=now, corr_id=corr_id
         )
 
+        # Live bars carry their opening timestamp. Assess entry risk at the
+        # actual wall-clock time instead, so a fresh snapshot is not rejected
+        # and a blackout between bar opens is not missed.
+        calendar_now = now
+        if calendar_source_configured(self._config.calendar) and (
+            not skip_staleness_check or self._config.risk.enforce_wall_clock
+        ):
+            calendar_now = max(now, datetime.now(UTC))
         calendar_halt, blocked_symbols, cal_events = self._calendar_pre_entry_gate(
-            now=now, corr_id=corr_id
+            now=calendar_now, corr_id=corr_id
         )
+        calendar_status = self._calendar_status(calendar_now)
         ledger_events += cal_events
         if calendar_halt:
             halted = True
@@ -1002,9 +1443,26 @@ class ApexPipeline:
                 ledger_events += 1
 
             if decision.is_approved:
-                positions_before = self._oms.list_positions()
+                positions_before = (
+                    tuple(self._demo_adapter.fetch_open_positions())
+                    if self._demo_adapter is not None
+                    else self._oms.list_positions()
+                )
                 try:
-                    order = self._oms.submit_intent(intent, decision)
+                    if self._demo_coordinator is not None:
+                        if intent.reduce_only and intent.reduce_position_id:
+                            order = self._demo_coordinator.close_position(
+                                intent.reduce_position_id,
+                                intent=intent,
+                                decision=decision,
+                                lots=decision.approved_lots,
+                            )
+                        else:
+                            order = self._demo_coordinator.submit_entry(
+                                intent, decision
+                            )
+                    else:
+                        order = self._oms.submit_intent(intent, decision)
                 except BrokerError as exc:
                     ledger_events += self._handle_broker_order_error(
                         intent, exc, now=now, corr_id=corr_id
@@ -1017,9 +1475,17 @@ class ApexPipeline:
                     halted = True
                     break
                 orders_submitted.append(order)
-                order_fills = self._broker.fetch_fills(order.order_id)
+                active_adapter = (
+                    self._demo_adapter
+                    if self._demo_adapter is not None
+                    else self._broker
+                )
+                order_fills = active_adapter.fetch_fills(order.order_id)
                 for fill in order_fills:
-                    self._oms.record_fill(order.order_id, fill)
+                    if self._demo_adapter is None or not intent.reduce_only:
+                        self._oms.record_fill(order.order_id, fill)
+                    elif intent.reduce_only:
+                        self._sync_oms_after_demo_close(intent, fill)
                     self._book_fill_driven_accounting(
                         fill, positions_before, resolved_fx
                     )
@@ -1039,17 +1505,94 @@ class ApexPipeline:
             if tm_halted:
                 halted = True
 
-        # 7. Reconciliation against broker snapshot (mismatch -> kill-switch halt)
-        broker_snap = self._snapshot_provider.fetch_snapshot()
-        recon_report = self._reconciler.reconcile(
-            local_positions=self._oms.list_positions(),
-            broker_positions=broker_snap.positions,
-            local_orders=self._oms.list_open_orders(),
-            broker_orders=broker_snap.open_orders,
-            local_equity_usd=self._equity_usd,
-            broker_equity_usd=broker_snap.equity_usd,
-        )
-        recon_outcome = self._reconciler.evaluate_report(recon_report)
+        # 7. Reconciliation (+ protection verification & emergency loop in demo mode)
+        demo_protection_statuses: dict[str, str] = {}
+        demo_emergency_records: list[dict[str, Any]] = []
+        if self._demo_coordinator is not None and self._demo_adapter is not None:
+            broker_positions_now = tuple(self._demo_adapter.fetch_open_positions())
+            self._sync_demo_managed_positions(broker_positions_now, now)
+            specs_map = self._demo_broker_specs_map()
+            default_spec = next(iter(specs_map.values()))
+            open_syms = {p.symbol.upper() for p in broker_positions_now}
+            feed_stale = any(not dq_passed.get(sym, True) for sym in open_syms)
+            if bars_by_book is not None:
+                for position in broker_positions_now:
+                    owner = self._books_by_strategy.get(position.strategy_id or "")
+                    if owner is not None and not dq_book_passed.get(
+                        owner.book_id, True
+                    ):
+                        feed_stale = True
+            demo_verif = self._demo_coordinator.reconcile_and_verify_protection(
+                managed_positions=self._demo_managed_positions,
+                specs_by_symbol=specs_map,
+                default_spec=default_spec,
+                local_equity_usd=self._equity_usd,
+                emergency_auth_factory=self._make_demo_emergency_auth_factory(now),
+                broker_connected=True,
+                feed_stale=feed_stale,
+                now=now,
+            )
+            self._demo_managed_positions = dict(demo_verif.updated_positions)
+            recon_outcome = demo_verif.reconciliation
+            demo_protection_statuses = {
+                pid: st.value for pid, st in demo_verif.protection_statuses.items()
+            }
+            demo_emergency_records = [
+                {
+                    "position_id": rec.position_id,
+                    "symbol": rec.symbol,
+                    "protection_status": rec.protection_status.value,
+                    "action": rec.action.value,
+                    "succeeded": rec.succeeded,
+                    "detail": rec.detail,
+                }
+                for rec in demo_verif.emergency_actions
+            ]
+            if demo_verif.halted_new_entries:
+                halted = True
+            for pid, st in demo_verif.protection_statuses.items():
+                if st is not ProtectionStatus.PROTECTED:
+                    self._demo_alerts.emit(
+                        category="unprotected_position",
+                        severity=AlertSeverity.CRITICAL,
+                        title=f"Unprotected position {pid}",
+                        message=f"Protection status={st.value}",
+                        timestamp=now,
+                        details={"position_id": pid, "status": st.value},
+                    )
+            for rec in demo_verif.emergency_actions:
+                if rec.action is EmergencyAction.FLATTEN_AND_HALT and rec.succeeded:
+                    for key, pos in list(self._oms._positions.items()):
+                        if (
+                            pos.position_id == rec.position_id
+                            or pos.symbol.upper() == rec.symbol.upper()
+                        ):
+                            del self._oms._positions[key]
+                            self._oms._persist()
+                            break
+                self._demo_alerts.emit(
+                    category="emergency_protection",
+                    severity=AlertSeverity.CRITICAL,
+                    title=f"Emergency {rec.action.value} on {rec.symbol}",
+                    message=rec.detail,
+                    timestamp=now,
+                    details={
+                        "position_id": rec.position_id,
+                        "succeeded": rec.succeeded,
+                    },
+                )
+        else:
+            broker_snap = self._snapshot_provider.fetch_snapshot()
+            recon_report = self._reconciler.reconcile(
+                local_positions=self._oms.list_positions(),
+                broker_positions=broker_snap.positions,
+                local_orders=self._oms.list_open_orders(),
+                broker_orders=broker_snap.open_orders,
+                local_equity_usd=self._equity_usd,
+                broker_equity_usd=broker_snap.equity_usd,
+            )
+            recon_outcome = self._reconciler.evaluate_report(recon_report)
+
         if recon_outcome.should_halt:
             halted = True
             self._portfolio_ledger.append_record(
@@ -1062,6 +1605,15 @@ class ApexPipeline:
                 },
             )
             ledger_events += 1
+            if self._broker_mode == "demo":
+                self._demo_alerts.emit(
+                    category="reconciliation_desync",
+                    severity=AlertSeverity.CRITICAL,
+                    title="Reconciliation mismatch halt",
+                    message=recon_outcome.halt_reason or "reconciliation_mismatch",
+                    timestamp=now,
+                    details={"discrepancies": len(recon_outcome.report.discrepancies)},
+                )
 
         # 8. Portfolio cycle ledger event & heartbeat for ServiceSupervisor
         self._portfolio_ledger.append_record(
@@ -1080,6 +1632,7 @@ class ApexPipeline:
                 "allocation_weights": allocation_weights_by_book,
                 "effective_risk_pct_by_book": effective_risk_by_book,
                 "shadow_suspended_books": list(shadow_suspended),
+                "calendar_status": calendar_status,
                 "correlation_id": corr_id,
             },
         )
@@ -1096,8 +1649,102 @@ class ApexPipeline:
                     sym: {"ok": ok, "reasons": list(dq_reasons.get(sym, ()))}
                     for sym, ok in dq_passed.items()
                 },
+                "feeds_by_book": _book_feed_status(dq_book_passed, dq_book_reasons),
+                "readonly_market_snapshot": dict(market_snapshot or {}),
             },
         )
+
+        if self._broker_mode == "demo":
+            stale_syms = [s for s, ok in dq_passed.items() if not ok]
+            if stale_syms:
+                self._demo_alerts.emit(
+                    category="stale_feed",
+                    severity=AlertSeverity.WARNING,
+                    title="Stale or failed market data feed",
+                    message=f"DQ blocked symbols: {', '.join(stale_syms)}",
+                    timestamp=now,
+                    details={"symbols": stale_syms},
+                )
+            if calendar_halt:
+                self._demo_alerts.emit(
+                    category="stale_calendar",
+                    severity=AlertSeverity.WARNING,
+                    title="Economic calendar halted new entries",
+                    message=str(calendar_status),
+                    timestamp=now,
+                    details={"calendar_status": str(calendar_status)},
+                )
+            if halted:
+                ks = self._kill_switch.status()
+                self._demo_alerts.emit(
+                    category="breaker_trip",
+                    severity=AlertSeverity.CRITICAL,
+                    title="Demo runner halted new entries",
+                    message=ks.reason or "risk_or_protection_halt",
+                    timestamp=now,
+                    details={"global_halted": ks.global_halted},
+                )
+            reg_path = (
+                Path(self._config.demo_execution.scalping_evidence_registry_path)
+                if self._config.demo_execution.scalping_evidence_registry_path
+                else None
+            )
+            scalp_gate = evaluate_scalping_horizon_gate(reg_path)
+            live_pos_summary = [
+                {
+                    "position_id": p.position_id,
+                    "symbol": p.symbol,
+                    "side": p.side.value,
+                    "lots": p.lots,
+                    "entry_price": p.entry_price,
+                    "stop_price": p.stop_price,
+                    "strategy_id": p.strategy_id,
+                }
+                for p in (
+                    self._demo_adapter.fetch_open_positions()
+                    if self._demo_adapter is not None
+                    else self._oms.list_positions()
+                )
+            ]
+            _atomic_write_json(
+                self._state_dir / self._config.demo_execution.status_filename,
+                {
+                    "timestamp_utc": now.isoformat(),
+                    "broker_mode": self._broker_mode,
+                    "environment": self._config.environment.value,
+                    "account_login": self._demo_account_login,
+                    "equity_usd": round(self._equity_usd, 4),
+                    "peak_equity_usd": round(self._peak_equity_usd, 4),
+                    "halted": halted,
+                    "kill_switch": {
+                        "global_halted": self._kill_switch.status().global_halted,
+                        "reason": self._kill_switch.status().reason,
+                    },
+                    "reconciliation_ok": recon_outcome.report.is_clean,
+                    "open_positions_count": len(live_pos_summary),
+                    "open_positions": live_pos_summary,
+                    "protection_statuses": demo_protection_statuses,
+                    "emergency_actions": demo_emergency_records,
+                    "calendar_status": calendar_status,
+                    "feeds_by_book": _book_feed_status(dq_book_passed, dq_book_reasons),
+                    "readonly_market_snapshot": dict(market_snapshot or {}),
+                    "scalping_horizon_gate": {
+                        "horizon": scalp_gate.horizon,
+                        "allowed": scalp_gate.allowed,
+                        "reason": scalp_gate.reason,
+                        "approved_pairs": [list(p) for p in scalp_gate.approved_pairs],
+                    },
+                    "feeds": {
+                        sym: {"ok": ok, "reasons": list(dq_reasons.get(sym, ()))}
+                        for sym, ok in dq_passed.items()
+                    },
+                    "order_audit_log_path": (
+                        str(self._order_audit_log.path)
+                        if self._order_audit_log is not None
+                        else None
+                    ),
+                },
+            )
 
         if self._config.monitoring.anchor_dir is not None:
             anchor_ledgers(
@@ -1124,6 +1771,10 @@ class ApexPipeline:
             allocation_weights=MappingProxyType(dict(allocation_weights_by_book)),
             effective_risk_pct_by_book=MappingProxyType(dict(effective_risk_by_book)),
             shadow_suspended_books=tuple(shadow_suspended),
+            calendar_status=calendar_status,
+            dq_passed_by_book=MappingProxyType(dq_book_passed),
+            dq_reasons_by_book=MappingProxyType(dq_book_reasons),
+            market_snapshot=MappingProxyType(dict(market_snapshot or {})),
         )
 
     def _flatten_requested(self) -> bool:
@@ -1131,8 +1782,88 @@ class ApexPipeline:
         snapshot = FileRiskControl(self._state_dir).kill_switch()
         return bool(snapshot.active and snapshot.flatten_paper_positions)
 
-    def flatten_open_positions(self, *, reason: str = "kill_switch_flatten") -> int:
-        """Flatten simulated OMS and broker positions; never routes to a live broker."""
+    def flatten_open_positions(
+        self,
+        *,
+        reason: str = "kill_switch_flatten",
+        as_of: datetime | None = None,
+    ) -> int:
+        """Flatten open positions (reduce-only closes in demo; simulated otherwise)."""
+        if self._broker_mode == "demo":
+            if self._demo_coordinator is None or self._demo_adapter is None:
+                raise ExecutionInterlockError("Demo coordinator is not initialized.")
+            wall = datetime.now(UTC)
+            if as_of is not None:
+                now = as_of.astimezone(UTC)
+            elif self._last_step_ts is not None:
+                now = max(wall, self._last_step_ts)
+            else:
+                now = wall
+            broker_positions = list(self._demo_adapter.fetch_open_positions())
+            closed = 0
+            for pos in broker_positions:
+                close_side = Side.SHORT if pos.side is Side.LONG else Side.LONG
+                mark_px = self._last_mark_prices.get(
+                    pos.symbol.upper(), pos.entry_price
+                )
+                offset = max(
+                    abs(pos.entry_price - pos.stop_price), abs(mark_px) * 0.001, 1e-4
+                )
+                stop_px = (
+                    mark_px + offset
+                    if close_side is Side.SHORT
+                    else max(mark_px - offset, 1e-6)
+                )
+                close_intent = OrderIntent(
+                    intent_id=f"ks-flat-{pos.position_id}-{int(now.timestamp())}",
+                    strategy_id=pos.strategy_id,
+                    symbol=pos.symbol,
+                    side=close_side,
+                    order_type=OrderType.MARKET,
+                    lots=pos.lots,
+                    entry_price=mark_px,
+                    stop_price=stop_px,
+                    target_price=None,
+                    risk_usd=0.0,
+                    created_at=now,
+                    reduce_position_id=pos.position_id,
+                    reduce_only=True,
+                )
+                ps = PortfolioState(
+                    timestamp=now,
+                    equity_usd=self._equity_usd,
+                    peak_equity_usd=max(self._peak_equity_usd, self._equity_usd),
+                    open_positions=tuple(broker_positions),
+                    mark_prices=MappingProxyType(dict(self._last_mark_prices)),
+                )
+                decision = self._risk_authority.evaluate(close_intent, ps)
+                if not decision.is_approved:
+                    self._demo_alerts.emit(
+                        category="kill_switch_flatten_rejected",
+                        severity=AlertSeverity.CRITICAL,
+                        title=f"Flatten rejected for {pos.position_id}",
+                        message=f"reasons={decision.reasons}",
+                        timestamp=now,
+                    )
+                    continue
+                self._demo_coordinator.close_position(
+                    pos.position_id,
+                    intent=close_intent,
+                    decision=decision,
+                    lots=decision.approved_lots,
+                )
+                closed += 1
+            self._demo_alerts.emit(
+                category="kill_switch_flatten",
+                severity=AlertSeverity.CRITICAL,
+                title="Kill switch reduce-only flatten executed",
+                message=(
+                    f"Closed {closed}/{len(broker_positions)} demo positions ({reason})"
+                ),
+                timestamp=now,
+            )
+            return closed
+
         if (
             self._interlock.mode is ExecutionMode.LIVE_BROKER
             or self._config.execution_safety.live_broker_enabled
@@ -1153,6 +1884,156 @@ class ApexPipeline:
         flattened += len(leftover_oms)
         self._broker._positions.clear()
         return flattened
+
+    def _sync_oms_after_demo_close(self, intent: OrderIntent, fill: Fill) -> None:
+        """Remove or reduce the closed position in local OMS after broker close fill."""
+        target_sym = intent.symbol.upper()
+        for key, pos in list(self._oms._positions.items()):
+            if pos.symbol.upper() != target_sym:
+                continue
+            if (
+                pos.position_id == intent.reduce_position_id
+                or pos.strategy_id == intent.strategy_id
+            ):
+                remaining = round(pos.lots - fill.lots, 8)
+                if remaining <= 1e-9:
+                    del self._oms._positions[key]
+                else:
+                    self._oms._positions[key] = replace(pos, lots=remaining)
+                self._oms._persist()
+                break
+
+    def _demo_broker_specs_map(self) -> dict[str, BrokerSpecView]:
+        specs: dict[str, BrokerSpecView] = {}
+        for book in self._config.books:
+            sym = book.symbol.upper()
+            if sym not in specs:
+                specs[sym] = broker_spec_from_symbol(self._require_symbol_spec(sym))
+        return specs
+
+    def _sync_demo_managed_positions(
+        self, broker_positions: Sequence[Position], now: datetime
+    ) -> None:
+        live_ids = {p.position_id for p in broker_positions}
+        for stale_id in list(self._demo_managed_positions):
+            if stale_id not in live_ids:
+                del self._demo_managed_positions[stale_id]
+        for pos in broker_positions:
+            if pos.position_id in self._demo_managed_positions:
+                continue
+            stop_px = (
+                pos.stop_price
+                if pos.stop_price > 0.0
+                else (
+                    pos.entry_price * 0.99
+                    if pos.side is Side.LONG
+                    else pos.entry_price * 1.01
+                )
+            )
+            self._demo_managed_positions[pos.position_id] = ManagedPosition(
+                position_id=pos.position_id,
+                strategy_id=pos.strategy_id,
+                symbol=pos.symbol,
+                side=pos.side,
+                initial_lots=pos.lots,
+                confirmed_lots=pos.lots,
+                entry_price=pos.entry_price,
+                initial_stop=stop_px,
+                initial_target=pos.target_price,
+                confirmed_stop=pos.stop_price if pos.stop_price > 0.0 else None,
+                confirmed_target=pos.target_price,
+                best_extreme=pos.entry_price,
+                best_close=pos.entry_price,
+                mfe_r=0.0,
+                mae_r=0.0,
+                bars_held=0,
+                partials_done=0,
+                accrued_cost_price=0.0,
+                state=PositionMgmtState.OPEN_INITIAL,
+                protection=(
+                    ProtectionStatus.PROTECTED
+                    if pos.stop_price > 0.0
+                    else ProtectionStatus.UNPROTECTED
+                ),
+                opened_at=pos.opened_at or now,
+            )
+
+    def _make_demo_emergency_auth_factory(
+        self, now: datetime
+    ) -> Callable[
+        [ManagedPosition, EmergencyAction, float], tuple[OrderIntent, RiskDecision]
+    ]:
+        def _factory(
+            mpos: ManagedPosition,
+            action: EmergencyAction,
+            target_sl: float,
+        ) -> tuple[OrderIntent, RiskDecision]:
+            broker_positions = (
+                list(self._demo_adapter.fetch_open_positions())
+                if self._demo_adapter is not None
+                else list(self._oms.list_positions())
+            )
+            if action is EmergencyAction.FLATTEN_AND_HALT:
+                close_side = Side.SHORT if mpos.side is Side.LONG else Side.LONG
+                mark_px = self._last_mark_prices.get(
+                    mpos.symbol.upper(), mpos.entry_price
+                )
+                ps = PortfolioState(
+                    timestamp=now,
+                    equity_usd=self._equity_usd,
+                    peak_equity_usd=max(self._peak_equity_usd, self._equity_usd),
+                    open_positions=tuple(broker_positions),
+                    mark_prices=MappingProxyType(dict(self._last_mark_prices)),
+                )
+                offset = max(mpos.initial_risk_per_unit, abs(mark_px) * 0.001, 1e-4)
+                stop_px = (
+                    mark_px + offset
+                    if close_side is Side.SHORT
+                    else max(mark_px - offset, 1e-6)
+                )
+                intent = OrderIntent(
+                    intent_id=f"emg-flat-{mpos.position_id}-{int(now.timestamp())}",
+                    strategy_id=mpos.strategy_id,
+                    symbol=mpos.symbol,
+                    side=close_side,
+                    order_type=OrderType.MARKET,
+                    lots=mpos.confirmed_lots,
+                    entry_price=mark_px,
+                    stop_price=stop_px,
+                    target_price=None,
+                    risk_usd=0.0,
+                    created_at=now,
+                    reduce_position_id=mpos.position_id,
+                    reduce_only=True,
+                )
+                decision = self._risk_authority.evaluate(intent, ps)
+                return intent, decision
+            # REPLACE_STOP: create signed approval for re-placing protective SL
+            ps = PortfolioState(
+                timestamp=now,
+                equity_usd=self._equity_usd,
+                peak_equity_usd=max(self._peak_equity_usd, self._equity_usd),
+                open_positions=tuple(broker_positions),
+                mark_prices=MappingProxyType(dict(self._last_mark_prices)),
+            )
+            sl_val = target_sl if target_sl > 0.0 else mpos.initial_stop
+            intent = OrderIntent(
+                intent_id=f"emg-sl-{mpos.position_id}-{int(now.timestamp())}",
+                strategy_id=mpos.strategy_id,
+                symbol=mpos.symbol,
+                side=mpos.side,
+                order_type=OrderType.MARKET,
+                lots=mpos.confirmed_lots,
+                entry_price=mpos.entry_price,
+                stop_price=sl_val,
+                target_price=mpos.confirmed_target,
+                risk_usd=0.0,
+                created_at=now,
+            )
+            decision = self._risk_authority.evaluate(intent, ps)
+            return intent, decision
+
+        return _factory
 
     def _update_open_positions(
         self,
@@ -1610,6 +2491,27 @@ class ApexPipeline:
             self._portfolio_ledger.append_record("pretrade_entry_skip", detail)
             written += 2
         return tuple(kept), written
+
+    def _calendar_status(self, now: datetime) -> str:
+        """Return a clear calendar status for this cycle.
+
+        CALENDAR_NOT_CONFIGURED means no entry gate is configured.
+        CALENDAR_HEALTHY means the configured snapshot is fresh.
+        Any other CALENDAR_<STATUS> (MISSING, STALE, MALFORMED, CONFLICT,
+        UNAVAILABLE) means the configured gate cannot assess event risk, and
+        new entries are blocked (fail closed).
+        """
+        if not calendar_source_configured(self._config.calendar):
+            return "CALENDAR_NOT_CONFIGURED"
+        provider = self._calendar_provider
+        health_fn = getattr(provider, "health", None)
+        if not callable(health_fn):
+            return "CALENDAR_CONFIGURED"
+        refresh = getattr(provider, "refresh", None)
+        health = refresh(now) if callable(refresh) else health_fn(now)
+        status = getattr(health, "status", None)
+        value = getattr(status, "value", status)
+        return f"CALENDAR_{value}"
 
     def _calendar_pre_entry_gate(
         self,

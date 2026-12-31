@@ -1,6 +1,71 @@
 # Project APEX Handover
 
-Verified on 2026-12-25 against `origin/develop` at `8d302b2edd4e3ff2b89d463eed67fb816e01e134`. Wave 2 closed at `57c758f` (PR #20). Wave 1 streams then merged PRs #21–#24. Re-run [Verification](#verification) before treating a later commit as equivalent.
+## Status refresh: 2026-12-31
+
+Verified on 2026-12-31 against `origin/develop` at `76f7c2b` (PR #54). The sections below this refresh were written on 2025-12-25 against `8d302b2` and are kept as history. Where they disagree with this refresh, this refresh is current. The capability matrix is [`docs/status/CAPABILITIES.md`](docs/status/CAPABILITIES.md).
+
+**Safety invariant (unchanged):** live and demo broker order execution remain hard-locked behind `apex.execution.ExecutionInterlock`. Live order sending stays disabled. PR #55 added an MT5 DEMO order path that is shipped disabled behind the interlock and four write-bridge guards; it has not been executed.
+
+### Merged since the 2025-12-25 handover
+
+| PR | Summary |
+| --- | --- |
+| #25 | Handover, task registry, README/charter updates |
+| #26 | Local calendar snapshots wired into settings, pipeline and CLI |
+| #27, #30 | Trade-management 162-run harness and costed evaluation (results not committed) |
+| #28 | Read-only dual-run harness: runtime vs `apexbt`/`apexlive` |
+| #29, #33, #34 | Audits |
+| #31 | Random signing keys, intent-bound signatures, simulated flatten |
+| #35 | Visual analytics |
+| #36, #38 | Ghost positions, JPY FX, calendar entry gate, PnL fixes |
+| #39 | Relaxed rolling drawdown defaults (superseded by #42) |
+| #40 | Tier-1 shadow profiles, mean reversion, pre-trade hygiene |
+| #42 | Owner decision 2026-12-31 08:33 GMT: hard 4% / 6% rolling halts restored; charter limits are hard ceilings (ADR-0008) |
+| #43, #46 | Scalping decision layer (ADR-0009) and capital-aware sizing (ADR-0010) |
+| #44, #49, #50 | Research pre-registration and documentation protocol |
+| #48 | Public economic calendar as the default entry gate (ADR-0011) |
+| #45 | Decision expiry, corrupt risk-state halt, no default modification signing key, explicit `reduce_only`, calendar fail-closed status |
+| #47 | `data_source` selects historical, read-only MT5 bridge or Binance public feeds for `apex run-shadow` |
+| #51 | Coverage for hygiene, mean reversion, portfolio sizing and pipeline |
+| #52 | Operational handbook and documentation synchronization gate |
+| #53 | Scalping 4-fold walk-forward edge test and hashed results |
+| #55 | MT5 DEMO write bridge, demo adapter and coordinator, shipped disabled; demo micro-order verification runbook |
+| #54 | Capabilities matrix, ADR-0006 cut-over plan, HANDOVER and registry refresh, drift-parity CI job |
+| #56 | Capital-aware sizing wired into the scalping execution pipeline |
+| #57 | Scalping evidence registry: 0 of 85 pairs approved |
+
+### Scalping research and demo account
+
+- The scalping walk-forward verdict is **NO TRADE**: 0 of 85 strategy×symbol pairs passed the pre-registered criteria ([`research/scalping/results/RESULTS.md`](research/scalping/results/RESULTS.md)).
+- PR #57 added the scalping evidence registry, which holds 0 approved pairs out of 85. All scalping setups remain vetoed.
+- The Exness Pro demo balance is now **$504.31** (previously $54.31), as reported on 2026-12-31. The committed scalping results were measured at $54.31. The higher demo balance does not change the NO TRADE verdict or authorize broker orders.
+
+### Corrections to the 2025-12-25 text
+
+- Risk: the charter limits are hard configuration ceilings. Looser values and non-hard rolling actions are rejected; tighter values are allowed.
+- Calendar: the adapter is wired into runtime and CLI (#26, #38). PR #48 (ADR-0011) made a refreshed public ForexFactory snapshot the default entry gate; a missing, stale or uncovered snapshot blocks new entries, and `CycleReport.calendar_status` reports the calendar state (#45).
+- Feeds: `apex run-shadow` honours each book's `data_source`. Live sources are read-only.
+- Drift: `DriftMonitor` is not invoked by `ApexPipeline`.
+- ADR-0006 is written as a Proposed cut-over plan from `research/live` `apexlive` to `src/apex` runtime, gated on dual-run parity.
+- README refresh is owned by the documentation stream and is not changed here.
+
+### feat/apex-integration retirement
+
+- The uncommitted `src/apex/runtime/pipeline.py` diff and the untracked `research/live/scripts/dual_run_apex_parity.py` from the integration worktree were archived on 2026-12-31 in `/workspace/apex-archive/apex-integration-2026-12-31/`.
+- Assessment: the remote branch `feat/apex-integration` (`9ad1414`) is not protected. Its runtime content landed through PR #21. The archived pipeline diff adds a close path inferred from `risk_usd == 0.0` and an opposite-side position, which conflicts with the explicit `reduce_only` semantics from PR #45, plus an optional `record_cycle_events` switch. Its ghost-position cleanup is covered by PR #36. The archived parity script is superseded by the dual-run harness from PR #28. Nothing was ported.
+- The branch is fully superseded, but deleting a remote branch needs explicit owner confirmation. It has **not** been deleted.
+
+### Still open
+
+- Committed 2025-to-present dual-run parity results (gate for ADR-0006).
+- Committed 162-run trade-management results.
+- Owner decision on deleting `feat/apex-integration`.
+- `main` remains foundation-only pending owner approval.
+
+---
+
+
+Verified on 2026-12-25 against `origin/develop` at `8d302b2edd4e3ff2b89d463eed67fb816e01e134`. Wave 2 closed at `57c758f` (PR #20). Wave 1 streams then merged PRs #21–#24. Re-run [Verification](#6-verification) before treating a later commit as equivalent.
 
 Machine-readable work tracking: [`docs/governance/task-registry.json`](docs/governance/task-registry.json). Architecture decisions: [`docs/decisions/`](docs/decisions/).
 
@@ -108,7 +173,7 @@ PR #23 added `src/apex/trade_management/calendar.py` and [`docs/engineering/econ
 - Fail-safe default treats an unassessed calendar as an active HIGH window.
 - Null/Static providers remain for tests.
 
-Still open: the adapter is not wired into `apex.runtime` or the CLI, and the repository ships no authorized live vendor calendar or credentials.
+The adapter is wired into `apex.runtime`, the default scalping execution agent and the CLI. `apex calendar refresh` writes a cached local snapshot from ForexFactory's free public weekly export; runtime and scalping use it by default and block entries if it is missing or older than 24 hours (configurable). No downloaded data or credentials are stored in the repository. See [the calendar runbook](docs/runbooks/economic-calendar.md). The separate research shadow engine in `research/live` does not consume this snapshot.
 
 ### 2.9 MT5 / Wine / Vault versus local runtime
 
@@ -196,7 +261,7 @@ Expect 56 and 54 passed.
 Do not redo Wave 2 package work or the already-merged Wave 1 streams (runtime rebase, drift-clock fix, calendar adapter, trade-management wiring, reconciler `sl=0` fix).
 
 1. Land this documentation truth-up onto `develop`.
-2. Wire the economic calendar adapter into runtime/CLI only after an authorized snapshot source exists. Keep Null/Static providers for tests. Never commit API keys.
+2. Done: the economic calendar is wired into runtime/CLI and uses the public ForexFactory weekly export by default ([ADR-0011](docs/decisions/0011-public-economic-calendar.md)). Keep Null/Static providers for tests. Never commit API keys.
 3. Create the missing 162-run trade-management manifest, then checkpoints and results (`0/162` today). Keep `trade_management_enabled` default OFF until that evidence exists.
 4. Commit `apex.runtime` 2025-to-present dual-run artefacts against `apexbt`/`apexlive`.
 5. Restore local parquet datasets from recorded sources. Do not commit parquet.

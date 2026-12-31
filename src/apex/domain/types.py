@@ -184,6 +184,23 @@ class OrderIntent:
     correlation_id: str = ""
     signal_id: str = ""
     portfolio_weight: float = 0.0
+    reduce_position_id: str = ""
+    """Broker hedging ticket a reduce-only close targets (optional).
+
+    When set on a reduce-only intent, the risk authority matches the open
+    position by this broker ticket and symbol instead of by strategy label.
+    """
+    reduce_only: bool = False
+    """Explicit reduce-only/close flag.
+
+    Entry filters and the risk authority treat an intent as a close only when
+    this flag is set. An opposite-side intent without the flag is an entry (or
+    a flip) and is subject to every entry check. A flagged intent that would
+    not reduce an existing opposite position is rejected, never opened.
+    """
+
+    horizon: str = ""
+    """Canonical trading horizon tag (SWING, INTRADAY, SCALPING) when known."""
 
     def __post_init__(self) -> None:
         if self.lots <= 0:

@@ -6,18 +6,115 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Verification: recorded the 15-minute live read-only dry run of the RPyC feed.
+
+- Data / Runtime: `data_source: mt5` now reads live bars per book timeframe,
+  ticks and account information from the read-only RPyC bridge on
+  `127.0.0.1:18812` using a query-only whitelist. The demo supervisor runs with
+  `--extra mt5` and checks the configuration before enabling AlgoTrading.
+
+- Ops / Runbooks: added `scripts/mt5_algotrading_ctl.py` (SHA-256-verified `common.ini` backup/enable/restore), `scripts/demo_runner_supervisor.sh` (`start|stop|status|kill-switch`), [docs/runbooks/demo-trading-enablement.md](docs/runbooks/demo-trading-enablement.md), [docs/runbooks/demo-trading-operations.md](docs/runbooks/demo-trading-operations.md), and the [2026-12-31 dry-run verification report](docs/verification/demo-runner-dry-run-2026-12-31.md).
+
+### Fixed
+
+- Data quality: expected broker holiday closures are loaded from
+  src/apex/data/broker_holiday_calendar.json, including Christmas 2026,
+  New Year 2026/27, and gold's 16:00 GMT early close on 27 November 2026.
+  Unexplained gaps remain fail-closed. A listed closure also keeps staleness
+  from treating a closed holiday market as a stale feed.
+
+
+- Demo runner: demo mode now signs risk decisions with the shared
+  `APEX_RISK_SIGNING_KEY` instead of a process-local random key. The supervisor
+  loads that key from a mode-600 file, and `scripts/demo_runner_restart.sh`
+  restarts the runner after a reboot without retyping the key. The AlgoTrading
+  controller now points at `/workspace/mt5/terminal-data/Config/common.ini`.
+
+
+- Runtime (`broker_mode: demo`): synced local OMS positions after confirmed broker reduce-only closes and emergency `FLATTEN_AND_HALT` actions, and scoped `feed_stale` in protection verification to symbols with open positions so weekend FX/Gold closures do not false-trigger emergency flattens on open 24/7 `BTCUSD` positions.
+
+- Runtime / CLI: wired `broker_mode: demo` into `ApexPipeline`, `run_demo_loop`, and `apex run-demo` with all four mandatory startup guards (`environment: demo`, `ExecutionInterlock` + `owner_authorization_ref`, `APEX_DEMO_ORDERS_ENABLED=1`, pre-flight `trade_mode == DEMO` + allow-listed login, port 18812 refused). Connects `DemoExecutionCoordinator` / `Mt5DemoBrokerAdapter` / `OrderAuditLog`, live broker equity sizing, per-cycle reconciliation + `ProtectionVerifierAdapter` + `EmergencyProtectionController` (re-place SL or reduce-only flatten + halt), reduce-only kill-switch flattening, atomic `status.json`, and durable `alerts.jsonl`. `apex run-shadow` refuses `broker_mode: demo`; simulated mode stays the default.
+
+- Runtime / Portfolio: added Exness Pro 8-book demo profile (`exness_pro_demo_8book` in `src/apex/runtime/demo_profiles.py`, example `docs/handbook/examples/demo-exness-pro-436921728.yaml`), `OrderIntent.horizon` tagging, MT5 hedging `reduce_position_id` population on exits, `allow_opposite_symbol_positions` and `max_positions_per_symbol` guards in `EqualWeightPortfolioConstructor`, ADR-0012 min-lot exception proposal wiring for non-scalping demo entries, and fail-closed `evaluate_scalping_horizon_gate`.
+
+- Verification: committed re-runnable MT5 demo micro-order driver (`scripts/verify_mt5_demo_micro_order.py`) with no-retry and duplicate-safe guards. Default mode sends no orders.
+
+- Execution: durable hash-chained order audit log (`OrderAuditLog`) on disk. OMS, demo coordinator and MT5 demo adapter events, including broker requests and responses before and after each broker call, are appended and fsynced. The log can be verified and replayed to reconstruct open positions and comment-to-strategy origins after a process exit.
+
+### Fixed
+
+- Verification driver: `--entry-intent-id` selects the entry intent. The duplicate guard still blocks a repeated attempt of the same intent and a broker-history match for that intent's comment. The rerun sequence halts the dedicated test kill switch before the emergency flatten.
+
+- MT5 demo write bridge: `scripts/start_mt5_demo_write_bridge.sh` launches through `scripts/mt5_demo_write_bridge_launcher.py`, which adds the repository sources to `sys.path`. Wine Python ignores `PYTHONPATH`. `apex.risk` file locks use a portable lock (`fcntl` on POSIX, `msvcrt` on Windows) instead of importing `fcntl` directly.
+
+- Risk authority: explicit reduce-only closes of an existing opposite position are no longer vetoed by the global kill switch, a daily or rolling drawdown halt, or a suspended strategy. They are still signed, audited and capped at the open position size. Entries remain vetoed while halted.
+
+### Fixed
+
+- Risk authority: reduce-only closes are matched to open positions by broker ticket and symbol instead of strategy label, so an emergency close of an MT5 position (whose `strategy_id` is the `apex:<id>` comment) is recognised as reducing. Unmatched, ambiguous or oversized closes now report `REDUCE_ONLY_*` reasons instead of `INVALID_STOP`. New optional `OrderIntent.reduce_position_id` names the target ticket and is bound by the decision signature when set. `Mt5DemoBrokerAdapter` maps the MT5 comment back to the originating order, intent and strategy.
+- MT5 demo write bridge: `positions_get()` / `orders_get()` no longer pass explicit `None` filters to MetaTrader5, which made unfiltered reads return an empty list while a position was open (found during the 2026-12-31 demo micro-order verification).
+
+### Added
+
+- Read-only live scalping forward paper-tracker (`research/scalping/paper_tracker.py`, `paper_tracker_config.json`, `scalp_paper_tracker.sh`, `tests/unit/test_scalping_paper_tracker_readonly.py`): tracks 10 frozen Round 2/3 scalping leaders on the live Exness demo feed via `127.0.0.1:18812` (hard-isolated from port `18813` and all order paths), appends every entry/exit to a SHA-256 hash-chained ledger at `/workspace/apex-scalp-paper/paper_ledger.jsonl`, and reports running expectancy, PF, and DSR via `scalp_paper_tracker.sh status`. Documented in `docs/handbook/07-monitoring-logs-reports.md`.
+- Round 3 scalping walk-forward harness and SHA-256 hashed results (`research/scalping/run_walkforward_r3.py`, `research/scalping/results_r3/`): evaluated 44 `(hypothesis, account)` combinations on Exness Pro and Zero at `$504.31` (`88` new trials, `43,063` cumulative). Verdict: **NO TRADE** (`0 / 44` passed). H4 causal regime filtering roughly doubled XAUUSD per-trade expectancy (`+0.1151R` / `+0.1278R`, PBO `0.13–0.17`) and cross-symbol pooling reached Sharpe `+1.45` / study DSR `0.4999` / cumulative DSR `0.0398` (still below the `0.95` bar). `evidence_registry.json` remains unchanged at `0` approved pairs.
+- Round 3 scalping edge-search pre-registration (`research/scalping/PREREGISTRATION_R3.md`): documents the Round-2 Standard-account anomaly (`SCALP_TOD_MEAN_REVERSION_M15` AUDUSD, n=10 low-sample artifact) and pre-registers 4 disciplined hypotheses on the Round-2 leaders (H4 causal regime/directional bias, peak-liquidity + tight spread/vol gates, genuine M5 resampled from local M1, and cross-symbol pooling; 88 new trials, 43,063 cumulative) on Exness Pro and Zero at $504.31.
+- Round 2 scalping multi-account walk-forward results (`research/scalping/results_r2/`, `RESULTS_R2.md`, `SHA256SUMS.txt`): evaluated 320 `(strategy, symbol, account_type)` combinations across Exness Standard, Pro, Raw Spread, and Zero at the `$504.31` reference balance (45 Round-1 M15 pairs + 35 new causal M15 pairs; 210 new alpha trials, 42,975 cumulative). Verdict: **NO TRADE** (`0 / 320` passed; best study DSR `0.2209`, best cumulative DSR `0.0139` vs `0.95` bar; switching to Raw Spread or Zero does not rescue any tested scalping detector). `evidence_registry.json` remains empty (`0` approved pairs, SHA-256 verified).
+- Round 2 scalping edge-search pre-registration (`research/scalping/PREREGISTRATION_R2.md`): models all four official Exness account cost structures (Standard, Pro, Raw Spread, Zero), schedules Round-1 M15 re-evaluation across all four cost models, and pre-registers 6 new causal M15 detectors (session ORB, daily VWAP reversion, 12:30/13:30 UTC macro-impulse drift, and time-of-day filtered EMA pullback, breakout-retest, and mean-reversion; 210 new trials, 42,975 cumulative) at the $504.31 reference balance before any evaluation run.
+- Verification report for the one-time MT5 demo micro-order run (`docs/verification/mt5-demo-micro-order-verification-2026-12-31.md`): item 9 passed, items 8 and 10 failed.
+- Scalping evidence-registry hook (`src/apex/scalping/evidence.py`, `QuantitativeValidationAgent.from_registry_file`): loads and SHA-256-verifies versioned `research/scalping/evidence_registry.json` (`schema_version = 1.0.0`), admits only `(strategy_id, symbol)` pairs that pass all pre-registered walk-forward criteria (OOS trades >= 30, positive net expectancy, PF > 1.0, cumulative DSR >= 0.95, PBO < 0.50, >= 50% min-lot feasibility), and fails closed on missing, corrupt, or tampered registries (`QUANT_EVIDENCE_REGISTRY_MISSING` / `QUANT_EVIDENCE_REGISTRY_INVALID`). Documented in [ADR-0009](docs/decisions/0009-autonomous-scalping-layer.md).
+- Documentation protocol committed as [docs/governance/documentation-protocol.md](docs/governance/documentation-protocol.md) (PR #50) and referenced from CONTRIBUTING and the pull request template, with the Definition of Done checklist.
+- Authoritative operational handbook in [docs/handbook/](docs/handbook/README.md), and a README rewritten as the entry point with a Quick Start.
+- Non-required CI job "Documentation synchronization gate" ([scripts/docs_sync_gate.py](scripts/docs_sync_gate.py)): internal Markdown link and anchor checks, validation of handbook configuration examples through `apex.config` and `apex.runtime.config`, and a check that pull requests changing `src/apex/{risk,execution,brokers,scalping,runtime,config}` or `research/live` also change `docs/` or `CHANGELOG.md` (override: `docs-not-needed` label or `Docs-Not-Needed:` commit trailer).
+- `.env.example` with placeholder values only.
+
+### Fixed
+
+- Status documentation now records PR #57 (scalping evidence registry, 0 of 85 pairs approved), the scalping walk-forward verdict (NO TRADE) and the current Exness Pro demo balance ($504.31). The handbook index links to the capability matrix and ADR-0006.
+- The pull request template now uses the `feat/` branch prefix, SECURITY.md states that `develop` is the active integration branch and `main` holds releases, and the `research/live` README uses a path relative to the repository root.
+- HANDOVER link to its Verification section pointed at a missing anchor.
+- HANDOVER link to ADR-0011 pointed at a path relative to `docs/` instead of the repository root.
+- Handbook and configuration reference updated for the default economic calendar added by PR #48 (default snapshot path, 24-hour staleness, `apex calendar` commands).
+
 Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). Wave 1 follow-ups PRs #21–#24 are also merged (`8d302b2`). GitHub default branch `main` remains the foundation commit `375f662`. Live and demo broker execution stay hard-locked behind `apex.execution.ExecutionInterlock`. Resume notes: [HANDOVER.md](HANDOVER.md).
 
 ### Changed
 
 - `CausalTrendVolRegimeClassifier` now uses float64 rolling sample volatility, an exact sorted-window median, and a per-symbol cache keyed on bar timestamps and OHLC fingerprints. Repeated `classify` calls on a growing history update incrementally instead of recomputing the full series. Regime labels stay causal, `hysteresis_band` behaviour is unchanged, and cold starts, sliding windows, resets, and mutated bars rebuild from the provided sequence. Indicators and reference engines under `research/backtest/` and `research/live/` are unchanged. Live broker execution and trade management remain default `False`.
 - Production rolling drawdown defaults in `src/apex` are now soft-only: 5-day 6% and 20-day 8% apply a 0.5x risk multiplier to new entries. Multipliers do not stack when both windows breach. The hard 2.5% daily drawdown ceiling is unchanged. Hard rolling halt remains available as an explicit opt-in (`rolling_drawdown_action="hard"`). Reference engines under `research/` are unchanged. Live broker execution and trade management remain default `False`.
+- Trade-management modification decisions in the runtime pipeline are routed through `IndependentRiskAuthority.evaluate_modification` (new `verify_modification_signature`). Checks and signatures are unchanged. In `risk.mode == "ipc"` the pipeline uses a separate local `IndependentRiskAuthority` keyed with the pipeline signing key. Simulation and the `apexbt` hook accept an injected authority and otherwise default to `ModificationRiskGate`. `ModificationRiskGate` and the invariant helpers moved to `apex.domain` and are re-exported from `apex.trade_management`.
+
+- Trade-management contract types moved to `apex.domain.trade_management` and re-exported unchanged from `apex.trade_management.types`; existing imports keep working. `ManagementContext` stays in `apex.trade_management.types` because it references `RegimeState`.
+
+- **Owner decision 2026-12-31 (09:22 GMT):** added a bounded **minimum-lot risk exception** (`risk.min_lot_exception_max_risk_pct = 3.5` hard ceiling, `risk.min_lot_exception_max_concurrent = 1` hard ceiling; tighter/0 allowed). At most one non-scalping trade may be sized at broker `min_lot` when its risk is between 1% and 3.5% of equity; `min_lot` risk above 3.5% is skipped (`MIN_LOT_EXCEEDS_BUDGET` / `MIN_LOT_EXCEEDS_RISK`), a second concurrent exception is rejected (`MIN_LOT_EXCEPTION_LIMIT_REACHED`), and aggregate open risk admission allows `max(2%, exception_risk + other_open_risk <= 4.5%)` while standard trades remain at 1% / 2%. Hard 2.5% daily, 4% 5-day and 6% 20-day drawdown halts are unchanged, and scalping is excluded. See [ADR-0012](docs/decisions/0012-minimum-lot-risk-exception.md).
+- **Owner decision 2026-12-31 (08:33 GMT):** restored hard rolling drawdown halts at 5-day 4% and 20-day 6%, reversing PR #39. Charter risk limits are now hard ceilings in src/apex configuration: looser per-trade, aggregate, concurrency, reward-to-risk and drawdown settings, and non-hard rolling actions, are rejected; tighter settings remain allowed. See [ADR-0008](docs/decisions/0008-restore-hard-rolling-drawdown-halts.md).
+
+- (Superseded by the 2026-12-31 owner decision above.) Production rolling drawdown defaults in `src/apex` were changed by PR #39 to soft-only: 5-day 6% and 20-day 8% apply a 0.5x risk multiplier to new entries. Multipliers do not stack when both windows breach. The hard 2.5% daily drawdown ceiling is unchanged. Hard rolling halt remains available as an explicit opt-in (`rolling_drawdown_action="hard"`). Reference engines under `research/` are unchanged. Live broker execution and trade management remain default `False`.
+
+### Added
+
+- CI and status documentation: a non-required `Drift parity (apex.monitoring vs apexlive)` CI job that syncs `research/live/.venv` and fails if the drift or dual-run parity checks are skipped; `docs/status/CAPABILITIES.md` capability matrix; ADR-0006 (Proposed) cut-over plan from `research/live` apexlive to the `src/apex` runtime gated on dual-run parity; HANDOVER and task registry refreshed to 2026-12-31, including the `feat/apex-integration` archive and supersession assessment. README is unchanged. The capability matrix and HANDOVER also record PRs #53, #55 and #56.
+
+- Coverage tests for `runtime/hygiene.py`, `strategies/mean_reversion.py`, `risk/portfolio_sizing.py` and `runtime/pipeline.py`, bringing each module to at least 85% line and branch coverage. Test-only change; no runtime behaviour changes.
 
 ### Fixed
+
+- Runtime feed selection: `run_shadow_loop` (and therefore `apex run-shadow`) now honours each book's `data_source`. `historical` keeps reading local files, `mt5` reads the read-only MT5 bridge at `127.0.0.1:18812`, and `binance` reads Binance public market data. Staleness checks run whenever any live feed is used, and a failed live fetch yields no bars so the data-quality gate blocks entries. Symbols configured with conflicting sources are rejected. The pipeline module docstring no longer claims that `DriftMonitor` is wired into `ApexPipeline`. Live order sending stays disabled.
+
+- Runtime safety fail-closed hardening: the OMS risk-decision verifier in `ApexPipeline` now enforces decision expiry (`risk.max_decision_age_seconds`, default 300 s, cannot be disabled); a corrupt or tampered `risk_state.json` at startup engages the global kill switch (`RISK_STATE_CORRUPT_HALT`) instead of falling back to initial equity; `ModificationRiskGate` no longer ships the public default signing key and uses an explicit or per-instance random key; `OrderIntent.reduce_only` adds explicit close semantics, so calendar and pre-trade hygiene entry filters and the risk authority treat an intent as a close only when flagged (the flag is bound into the decision HMAC and carried over risk IPC), and a flagged intent with no matching opposite position is rejected; `CycleReport.calendar_status` and the cycle ledger record report `CALENDAR_NOT_CONFIGURED`, `CALENDAR_HEALTHY`, or the fail-closed `CALENDAR_MISSING` / `CALENDAR_STALE` / `CALENDAR_MALFORMED` status. Charter risk limits and the execution interlock are unchanged; live order sending stays disabled.
 
 - Tier-0 runtime safety: economic-calendar fail-safe now gates new entries even when `trade_management_enabled=False`; `FailClosedDataQualityGate` rejects duplicate and out-of-order bars; `ApexPipeline` returns a structured `CycleReport` on `BrokerError` / `RiskVetoError` and engages the kill switch on risk-authority IPC failure; failed broker stop modifications emit `TM_BROKER_MOD_FAILED`; fill/position ID lineage is propagated and `SkippedSignal` records are hash-chained. Dual-run parity: closing intents are no longer rejected as `INVALID_STOP`, fill-driven closes book realised PnL into runtime equity, and JPY simulated slippage/commission is converted to USD. Live broker execution and trade management remain default `False`; rolling 5d 4% / 20d 6% breaker defaults are unchanged.
 
 ### Added
+
+- Isolated MT5 DEMO write bridge (`src/apex/execution/mt5_write_bridge.py`, default `127.0.0.1:18813`, launch scripts under `scripts/`), writable `Mt5DemoBrokerAdapter` (`src/apex/execution/mt5_demo_adapter.py`), and `DemoExecutionCoordinator` (`src/apex/runtime/demo_execution.py`) integrating OMS, `DefaultReconciler`, `ProtectionVerifierAdapter`, and `EmergencyProtectionController` (ADR-0007 re-place-then-flatten default). Shipped hard-disabled behind `ExecutionInterlock` and four live write-bridge guards (`APEX_DEMO_ORDERS_ENABLED=1`, `trade_mode == DEMO`, allow-listed login, and valid unexpired HMAC-SHA256 signed risk decision). Includes the one-time demo micro-order verification runbook (`docs/runbooks/mt5-demo-micro-order-verification.md`) for checkpoints 8, 9, and 10.
+
+
+- Pre-registered 4-fold walk-forward scalping edge test (`research/scalping/`): evaluated all 5 causal detectors in `PulseScanner` across 9 M15 symbols (Exness MT5 bar-level spreads + Gate 3) and 8 M5 symbols (causally resampled from Gate 3 M1) over 765 study trials (42,765 cumulative APEX trials) under Exness Pro costs and $54.31 min-lot constraints. **0 / 85 pairs passed** (highest cumulative DSR `0.0070`, all 10 strategy×timeframe averages negative after costs, and 0.0%–6.5% min-lot feasibility at $54.31 Pro vs 91.3%–100.0% on Standard Cent). Committed SHA-256 hashed results (`research/scalping/results/`) and versioned `research/scalping/evidence_registry.json` with 0 approved pairs (**NO TRADE**).
+- Default economic calendar: `apex calendar refresh` downloads the free public ForexFactory weekly export into a cached, hashed local snapshot, and `apex calendar status` reports its health. `RuntimeConfig` and `ExecutionIntelligenceAgent` use this snapshot by default and block entries when it is missing, corrupt, older than 24 hours (configurable, previously 6 hours) or outside its weekly coverage. `calendar.enabled: false` explicitly disables it; historical replay without an archived calendar is unchanged. Added the standalone `research/live/scripts/calendar_refresh.sh` loop. See [ADR-0011](docs/decisions/0011-public-economic-calendar.md) and the [calendar runbook](docs/runbooks/economic-calendar.md). Existing live-execution interlocks and risk limits are unchanged.
+- Trade-management study reconciliation: original `design.md` and pre-registered `PLAN.md` committed verbatim with timestamps (PR #44, `research/trade_management/preregistration/`); canonical evaluation of the 18 production-rule variants on the 9 shadow candidates with 4 walk-forward folds, corrected WP-07 costs, observed spreads, 1.5x/2.0x cost stress, paired bootstrap, CSCV PBO and DSR at N=324 and N=42,338 (`research/trade_management/reconciliation/`). No rule beat the initial-stop baseline under the adoption screen; trade management stays default `False`.
 
 - Tier-1 shadow profile and pre-trade hygiene: opt-in `$500` Exness Standard Cent 10-Book ERC 0.5% profile (Core-8 with `T09_BTC_H1_CENT` suspended plus AUDCAD/GBPAUD H4 mean-reversion diversifiers, Market orders), selectable 8-Book Static InvVol 1% reference core, `max_currency_risk_pct=1.5` parity checks, volatility-axis `±15%` hysteresis with opt-in `VolContraction_HalfSize` 0.5x sizing (trend-axis labels telemetry-only), per-asset spread caps, FX/metals `21:00–23:00` UTC rollover entry blackout (BTCUSD exempt), and `±30m` Tier-1 NFP entry blackout. Default `equal_weight` behaviour, `live_broker_enabled=False`, and `trade_management_enabled=False` are unchanged. Reference engines under `research/backtest/` and `research/live/` are unchanged.
 - Shadow portfolio risk-budgeting allocator (`equal_weight` default, opt-in `inverse_volatility` and `risk_parity_erc`) with causal vol/covariance windows, suspended-book zero weights, and cycle telemetry. Live broker execution and trade management remain default `False`.

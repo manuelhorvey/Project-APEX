@@ -1,0 +1,21 @@
+# Exness Pro DEMO 8-book runtime configuration for account 436921728.
+# SHIPPED DISABLED: execution_safety.live_broker_enabled is false.
+# Trade management stays OFF (PR #61); USDJPY Asian ORB is excluded.
+schema_version: "1.0"
+environment: demo
+shadow_profile: exness_pro_demo_8book
+initial_equity_usd: 504.55
+broker_profile: exness-pro
+max_concurrent_positions: 4
+allow_opposite_symbol_positions: false
+max_positions_per_symbol: 2
+trade_management_enabled: false
+mt5_feed:
+  protocol: rpyc
+execution_safety:
+  live_broker_enabled: false
+  owner_authorization_ref: ""
+  require_read_only_broker_in_shadow: true
+monitoring:
+  state_dir: /tmp/apex-demo-pro-436921728
+  heartbeat_filename: heartbeat.json

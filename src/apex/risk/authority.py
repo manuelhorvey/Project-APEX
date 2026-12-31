@@ -9,8 +9,7 @@ Architectural invariant (ADR-0005):
   * Max 4 concurrent positions
   * 2.0% aggregate open risk cap
   * 2.5% equity-based daily drawdown halt with UTC rollover reset
-  * Rolling 5-day 6.0% and 20-day 8.0% drawdown soft-scaling (0.5x risk)
-  * Optional hard-halt mode for the rolling windows when explicitly configured
+  * Rolling 5-day 4.0% and 20-day 6.0% drawdown circuit breakers (hard halts)
 - Enforces audit-requested enterprise limits (CODE-14):
   * Per-currency exposure caps
   * Correlation / concentration cluster caps
@@ -44,6 +43,14 @@ from apex.domain import (
     RiskVetoError,
     Side,
 )
+from apex.domain.trade_management import (
+    BrokerSpecView,
+    ManagedPosition,
+    ManagementProposal,
+    ModificationDecision,
+    QuoteView,
+)
+from apex.domain.trade_management_modification import ModificationRiskGate
 from apex.observability import (
     AlertDispatcher,
     AlertEvent,
@@ -120,6 +127,12 @@ def sign_decision(
             intent.side.value,
             intent.order_type.value,
             f"{intent.lots:.8f}",
+            f"reduce_only={int(bool(intent.reduce_only))}",
+            *(
+                (f"reduce_position_id={intent.reduce_position_id}",)
+                if intent.reduce_position_id
+                else ()
+            ),
             verdict.value,
             decided_at.astimezone(UTC).isoformat(),
             f"{approved_lots:.8f}",
@@ -173,7 +186,8 @@ class IndependentRiskAuthority(RiskAuthority):
         authority_id: str = "apex-risk-authority-v1",
         signing_key: bytes | None = None,
     ) -> None:
-        self._limits = limits
+        # Revalidate to reject instances altered with model_copy()/model_construct().
+        self._limits = RiskLimitsConfig.model_validate(limits.model_dump())
         self._profile = broker_profile
         self._kill_switch = kill_switch
         self._state_store = state_store
@@ -203,6 +217,7 @@ class IndependentRiskAuthority(RiskAuthority):
             signing_key if signing_key is not None else generate_signing_key()
         )
         self._lock = RLock()
+        self._modification_gate = ModificationRiskGate(signing_key=self._signing_key)
 
         self._daily_tracker = DailyDrawdownTracker(
             halt_pct=self._limits.daily_drawdown_halt_pct / 100.0,
@@ -469,7 +484,7 @@ class IndependentRiskAuthority(RiskAuthority):
 
             # 2. Kill switch & per-strategy suspension (fail-closed)
             ks_state: KillSwitchState = self._kill_switch.status()
-            if ks_state.global_halted:
+            if ks_state.global_halted and not intent.reduce_only:
                 self._emit_alert(
                     AlertSeverity.CRITICAL,
                     "Order vetoed: global kill switch active",
@@ -485,7 +500,10 @@ class IndependentRiskAuthority(RiskAuthority):
                     start_perf=start_perf,
                 )
 
-            if intent.strategy_id in ks_state.suspended_strategies:
+            if (
+                intent.strategy_id in ks_state.suspended_strategies
+                and not intent.reduce_only
+            ):
                 return self._build_decision(
                     intent=intent,
                     verdict=RiskVerdict.REJECTED,
@@ -496,7 +514,7 @@ class IndependentRiskAuthority(RiskAuthority):
                     start_perf=start_perf,
                 )
 
-            # 3. Equity & drawdown: hard 2.5% daily halt; rolling 5d/20d soft-scale
+            # 3. Equity & drawdown circuit breakers (daily 2.5%, rolling 5d 4%, 20d 6%)
             equity_usd = float(portfolio_state.equity_usd)
             if not math.isfinite(equity_usd) or equity_usd <= 0.0:
                 return self._build_decision(
@@ -542,7 +560,7 @@ class IndependentRiskAuthority(RiskAuthority):
                 ks_state=ks_state,
             )
 
-            if daily_halted:
+            if daily_halted and not intent.reduce_only:
                 self._emit_alert(
                     AlertSeverity.CRITICAL,
                     "Daily drawdown halt active",
@@ -564,7 +582,7 @@ class IndependentRiskAuthority(RiskAuthority):
                     start_perf=start_perf,
                 )
 
-            if rolling_halted and binding_window is not None:
+            if rolling_halted and binding_window is not None and not intent.reduce_only:
                 code = rolling_reason_code(binding_window)
                 self._emit_alert(
                     AlertSeverity.CRITICAL,
@@ -604,15 +622,9 @@ class IndependentRiskAuthority(RiskAuthority):
                     },
                 )
 
-            reducing_pos = self._reducing_position(
-                intent, portfolio_state.open_positions
-            )
-            if reducing_pos is not None:
-                return self._approve_reducing_intent(
-                    intent=intent,
-                    position=reducing_pos,
-                    decided_at=decided_at,
-                    start_perf=start_perf,
+            if intent.reduce_only:
+                return self._evaluate_reduce_only(
+                    intent, portfolio_state, decided_at, start_perf
                 )
 
             # 4. Concurrent position cap
@@ -683,6 +695,14 @@ class IndependentRiskAuthority(RiskAuthority):
             )
 
             # 7. Fixed-fractional ATR sizing rounded DOWN to lot_step
+            # Owner ruling (ADR-0012): minimum-lot risk exception NEVER applies
+            # to scalping intents.
+            is_scalping = intent.correlation_id.startswith(
+                "horizon:SCALPING"
+            ) or intent.strategy_id.upper().startswith("SCALP_")
+            open_min_lot_exceptions = self._count_open_min_lot_exceptions(
+                portfolio_state, fx_rates, equity_usd
+            )
             sizing = size_fixed_fractional(
                 symbol=intent.symbol,
                 equity_usd=equity_usd,
@@ -700,6 +720,14 @@ class IndependentRiskAuthority(RiskAuthority):
                 include_costs_in_risk_budget=self._ext.include_costs_in_risk_budget,
                 bar_spread_price=bar_spread_price,
                 rt_cost_per_lot_override_usd=rt_cost_per_lot_override_usd,
+                allow_min_lot_exception=not is_scalping,
+                min_lot_exception_max_risk_frac=(
+                    self._limits.min_lot_exception_max_risk_pct / 100.0
+                ),
+                min_lot_exception_max_concurrent=(
+                    self._limits.min_lot_exception_max_concurrent
+                ),
+                open_min_lot_exceptions=open_min_lot_exceptions,
             )
             if not sizing.approved:
                 return self._build_decision(
@@ -722,7 +750,14 @@ class IndependentRiskAuthority(RiskAuthority):
                     equity_usd=equity_usd,
                     profile=self._profile,
                     fx_to_usd=fx_rates,
-                    max_currency_risk_pct=self._ext.max_currency_risk_pct,
+                    max_currency_risk_pct=(
+                        max(
+                            self._ext.max_currency_risk_pct,
+                            self._limits.min_lot_exception_max_risk_pct,
+                        )
+                        if sizing.used_min_lot_exception
+                        else self._ext.max_currency_risk_pct
+                    ),
                 )
                 if not ccy_check.passed and ccy_check.reason_code is not None:
                     return self._build_decision(
@@ -743,7 +778,14 @@ class IndependentRiskAuthority(RiskAuthority):
                     equity_usd=equity_usd,
                     profile=self._profile,
                     fx_to_usd=fx_rates,
-                    max_correlated_risk_pct=self._ext.max_correlated_risk_pct,
+                    max_correlated_risk_pct=(
+                        max(
+                            self._ext.max_correlated_risk_pct,
+                            self._limits.min_lot_exception_max_risk_pct,
+                        )
+                        if sizing.used_min_lot_exception
+                        else self._ext.max_correlated_risk_pct
+                    ),
                     correlation_groups=self._ext.correlation_groups,
                 )
                 if not corr_check.passed and corr_check.reason_code is not None:
@@ -816,6 +858,48 @@ class IndependentRiskAuthority(RiskAuthority):
                 start_perf=start_perf,
             )
 
+    def evaluate_modification(
+        self,
+        proposal: ManagementProposal,
+        position: ManagedPosition,
+        quote: QuoteView,
+        spec: BrokerSpecView,
+        now: datetime,
+        *,
+        daily_loss_limit_reached: bool = False,
+        halted: bool = False,
+    ) -> ModificationDecision:
+        """Evaluate a trade-management modification proposal (ADR-0007).
+
+        Same checks as the former separate ``ModificationRiskGate``: stale
+        proposals, monotonic stops, broker distance, partial lots, and the
+        halt / daily-loss rules. Decisions are signed with this authority's
+        signing key. ``halted`` is supplied by the caller; this method does not
+        read the kill switch itself.
+        """
+        with self._lock:
+            return self._modification_gate.evaluate_modification(
+                proposal,
+                position,
+                quote,
+                spec,
+                now,
+                daily_loss_limit_reached=daily_loss_limit_reached,
+                halted=halted,
+            )
+
+    def verify_modification_signature(self, decision: ModificationDecision) -> bool:
+        """Verify the HMAC-SHA256 signature on a modification decision."""
+        return self._modification_gate.verify_signature(decision)
+
+    def verify_signature(self, decision: ModificationDecision) -> bool:
+        """Alias of :meth:`verify_modification_signature`.
+
+        Lets the authority satisfy the ``ModificationRiskEvaluator`` interface
+        used by trade-management coordinators.
+        """
+        return self.verify_modification_signature(decision)
+
     def _validate_clocks(
         self,
         *,
@@ -858,22 +942,93 @@ class IndependentRiskAuthority(RiskAuthority):
                 )
         return None
 
+    def _evaluate_reduce_only(
+        self,
+        intent: OrderIntent,
+        portfolio_state: PortfolioState,
+        decided_at: datetime,
+        start_perf: float,
+    ) -> RiskDecision:
+        """Approve or reject an explicit reduce-only close."""
+        pos, code, detail = self._reducing_position(
+            intent, portfolio_state.open_positions
+        )
+        if pos is not None:
+            return self._approve_reducing_intent(
+                intent=intent,
+                position=pos,
+                decided_at=decided_at,
+                start_perf=start_perf,
+            )
+        return self._build_decision(
+            intent=intent,
+            verdict=RiskVerdict.REJECTED,
+            decided_at=decided_at,
+            reason_codes=(code or RiskReasonCode.REDUCE_ONLY_NO_MATCHING_POSITION,),
+            approved_lots=0.0,
+            detail=detail,
+            start_perf=start_perf,
+        )
+
     def _reducing_position(
         self,
         intent: OrderIntent,
         open_positions: tuple[Position, ...] | list[Position],
-    ) -> Position | None:
-        """Return the open position this intent would reduce or flatten, if any."""
+    ) -> tuple[Position | None, RiskReasonCode | None, str]:
+        """Find the open position a reduce-only intent would reduce or flatten.
+
+        Positions are matched by broker ticket (when the intent names one via
+        ``reduce_position_id``) and symbol, never by strategy label: broker
+        snapshots carry the MT5 comment (``apex:<id>``) as ``strategy_id``.
+        Returns ``(position, None, "")`` on a match, otherwise
+        ``(None, reason_code, detail)`` describing why the close is refused.
+        """
+        if not intent.reduce_only:
+            return None, None, ""
+        ticket = intent.reduce_position_id.strip()
+        candidates: list[Position] = []
         for pos in open_positions:
             if pos.symbol != intent.symbol:
                 continue
-            if pos.strategy_id and pos.strategy_id != intent.strategy_id:
+            if ticket and pos.position_id != ticket:
                 continue
             if pos.side is intent.side:
                 continue
-            if intent.lots <= pos.lots + 1e-9:
-                return pos
-        return None
+            candidates.append(pos)
+        if not candidates:
+            target = f" ticket {ticket}" if ticket else ""
+            return (
+                None,
+                RiskReasonCode.REDUCE_ONLY_NO_MATCHING_POSITION,
+                (
+                    "REDUCE_ONLY_NO_MATCHING_POSITION: reduce-only intent "
+                    f"{intent.intent_id} does not reduce an open opposite "
+                    f"{intent.symbol}{target} position; refusing to open exposure"
+                ),
+            )
+        if len(candidates) > 1:
+            return (
+                None,
+                RiskReasonCode.REDUCE_ONLY_AMBIGUOUS_POSITION,
+                (
+                    "REDUCE_ONLY_AMBIGUOUS_POSITION: reduce-only intent "
+                    f"{intent.intent_id} matches {len(candidates)} open "
+                    f"{intent.symbol} positions; name the broker ticket via "
+                    "reduce_position_id"
+                ),
+            )
+        pos = candidates[0]
+        if intent.lots > pos.lots + 1e-9:
+            return (
+                None,
+                RiskReasonCode.REDUCE_ONLY_EXCEEDS_POSITION,
+                (
+                    "REDUCE_ONLY_EXCEEDS_POSITION: reduce-only intent "
+                    f"{intent.intent_id} lots {intent.lots} exceed open position "
+                    f"{pos.position_id} lots {pos.lots}"
+                ),
+            )
+        return pos, None, ""
 
     def _approve_reducing_intent(
         self,
@@ -890,7 +1045,7 @@ class IndependentRiskAuthority(RiskAuthority):
                 intent=intent,
                 verdict=RiskVerdict.REJECTED,
                 decided_at=decided_at,
-                reason_codes=(RiskReasonCode.INVALID_STOP,),
+                reason_codes=(RiskReasonCode.REDUCE_ONLY_INVALID_PRICE,),
                 approved_lots=0.0,
                 detail=f"Close intent entry ({entry}) must be finite and positive",
                 start_perf=start_perf,
@@ -901,7 +1056,7 @@ class IndependentRiskAuthority(RiskAuthority):
                 intent=intent,
                 verdict=RiskVerdict.REJECTED,
                 decided_at=decided_at,
-                reason_codes=(RiskReasonCode.INVALID_STOP,),
+                reason_codes=(RiskReasonCode.REDUCE_ONLY_EXCEEDS_POSITION,),
                 approved_lots=0.0,
                 detail="Close intent lots must be positive",
                 start_perf=start_perf,
@@ -985,6 +1140,28 @@ class IndependentRiskAuthority(RiskAuthority):
             )
 
         return stop_distance, target_distance
+
+    def _count_open_min_lot_exceptions(
+        self,
+        portfolio_state: PortfolioState,
+        fx_rates: Mapping[str, float],
+        equity_usd: float,
+    ) -> int:
+        if equity_usd <= 0.0:
+            return 0
+        std_cap_usd = equity_usd * (self._limits.max_risk_per_trade_pct / 100.0)
+        count = 0
+        for pos in portfolio_state.open_positions:
+            spec = self._profile.symbols.get(pos.symbol)
+            if spec is None:
+                continue
+            try:
+                pos_risk = compute_position_risk_usd(pos, spec, fx_rates)
+            except RiskVetoError:
+                continue
+            if pos_risk > std_cap_usd + 1e-9:
+                count += 1
+        return count
 
     def _compute_open_risk(
         self,

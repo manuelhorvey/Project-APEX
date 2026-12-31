@@ -1,0 +1,23 @@
+{
+  "account_reference_usd": 54.31,
+  "approved_evidence": [],
+  "approved_pairs_count": 0,
+  "generated_at_utc": "2026-12-31T09:08:28+00:00",
+  "n_trials_cumulative": 42765,
+  "n_trials_study": 765,
+  "pass_criteria": {
+    "max_pbo": 0.5,
+    "min_dsr_cumulative": 0.95,
+    "min_lot_feasibility_pct": 50.0,
+    "min_net_expectancy_r": 0.0,
+    "min_net_expectancy_usd": 0.0,
+    "min_oos_trades": 30,
+    "min_profit_factor": 1.0
+  },
+  "preregistration_path": "research/scalping/PREREGISTRATION.md",
+  "registry_sha256": "bab98ff847845343fcd389345f5b656f5a54e9f304ddebdb6cd23eaeb79a8c73",
+  "results_path": "research/scalping/results/walkforward_results.json",
+  "results_sha256": "6528ec9a7b9d30ee333074c37c5026580eadcb464ac2a1db2b3a5a9e845fd0bc",
+  "schema_version": "1.0.0",
+  "total_pairs_evaluated": 85
+}

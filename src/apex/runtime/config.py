@@ -14,11 +14,17 @@ from apex.config import (
     ExecutionSafetyConfig,
     RiskLimitsConfig,
 )
+from apex.config.calendar_defaults import (
+    default_calendar_snapshot_path,
+    default_calendar_stale_seconds,
+)
 from apex.domain import ConfigError, Timeframe
 
 __all__ = [
     "BookRuntimeConfig",
     "CalendarRuntimeConfig",
+    "DemoExecutionRuntimeConfig",
+    "MT5FeedRuntimeConfig",
     "MonitoringRuntimeConfig",
     "PortfolioSizingRuntimeConfig",
     "PreTradeHygieneRuntimeConfig",
@@ -58,6 +64,16 @@ class BookRuntimeConfig(BaseModel):
     data_path: str | None = Field(default=None)
     fx_symbol: str | None = Field(default=None)
     fx_to_usd: float = Field(default=1.0, gt=0.0)
+    horizon: Literal["SWING", "INTRADAY", "SCALPING"] | None = Field(default=None)
+
+    @property
+    def resolved_horizon(self) -> str:
+        """Return explicit horizon or infer canonical TradingHorizon from timeframe."""
+        if self.horizon is not None:
+            return self.horizon
+        if self.timeframe in (Timeframe.D1, Timeframe.H4, Timeframe.H1):
+            return "SWING"
+        return "INTRADAY"
 
 
 class RiskRuntimeConfig(BaseModel):
@@ -71,6 +87,50 @@ class RiskRuntimeConfig(BaseModel):
     limits: RiskLimitsConfig = Field(default_factory=RiskLimitsConfig)
     enforce_wall_clock: bool = Field(default=False)
     include_costs_in_risk_budget: bool = Field(default=True)
+    max_decision_age_seconds: float = Field(
+        default=300.0,
+        gt=0.0,
+        le=3600.0,
+        allow_inf_nan=False,
+        description=(
+            "Maximum age of an approved risk decision accepted by the OMS "
+            "verifier. Decision expiry is always enforced; it cannot be disabled."
+        ),
+    )
+
+
+class DemoExecutionRuntimeConfig(BaseModel):
+    """MT5 DEMO write-bridge, audit, protection and alerting settings.
+
+    Only consulted when RuntimeConfig.broker_mode == "demo". Paper/shadow
+    (broker_mode == "simulated") remains the default.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    bridge_host: str = Field(default="127.0.0.1", min_length=1)
+    bridge_port: int = Field(default=18813, ge=1, le=65535)
+    allowed_logins: tuple[int, ...] = Field(default=())
+    magic_number: int = Field(default=20261231, ge=1)
+    deviation_points: int = Field(default=20, ge=0)
+    audit_log_filename: str = Field(default="order_audit.jsonl", min_length=1)
+    status_filename: str = Field(default="status.json", min_length=1)
+    alerts_filename: str = Field(default="alerts.jsonl", min_length=1)
+    max_replace_attempts: int = Field(default=2, ge=0, le=5)
+    verification_timeout_seconds: float = Field(
+        default=10.0, gt=0.0, le=120.0, allow_inf_nan=False
+    )
+    scalping_evidence_registry_path: str | None = Field(default=None)
+
+    @model_validator(mode="after")
+    def _refuse_readonly_bridge_port(self) -> DemoExecutionRuntimeConfig:
+        if self.bridge_port == 18812:
+            msg = (
+                "demo_execution.bridge_port cannot be 18812 "
+                "(reserved for the read-only shadow data bridge)"
+            )
+            raise ValueError(msg)
+        return self
 
 
 class SimulationRuntimeConfig(BaseModel):
@@ -100,12 +160,19 @@ class MonitoringRuntimeConfig(BaseModel):
 class CalendarRuntimeConfig(BaseModel):
     """Local economic-calendar snapshot source for the runtime pipeline.
 
-    `snapshot_path` of None (or blank) means no calendar source is configured.
-    CSV snapshots require caller-supplied `csv_source_id` and
-    `csv_refreshed_at`; those values are never invented.
+    RuntimeConfig fills an omitted snapshot path with the shared default.
+    Set enabled=false only to disable the calendar explicitly.
+    CSV snapshots require caller-supplied csv_source_id and csv_refreshed_at;
+    those values are never invented.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = Field(default=True)
+    implicit_default: bool = Field(
+        default=False,
+        description="Set by RuntimeConfig when it selected the default snapshot.",
+    )
 
     snapshot_path: str | None = Field(
         default=None,
@@ -126,7 +193,9 @@ class CalendarRuntimeConfig(BaseModel):
             "snapshots. Never invented."
         ),
     )
-    stale_after_seconds: float = Field(default=21600.0, gt=0.0)
+    stale_after_seconds: float = Field(
+        default_factory=default_calendar_stale_seconds, gt=0.0, allow_inf_nan=False
+    )
     fail_safe_mode: Literal["TREAT_AS_ACTIVE", "RAISE"] = Field(
         default="TREAT_AS_ACTIVE"
     )
@@ -234,6 +303,14 @@ class PreTradeHygieneRuntimeConfig(BaseModel):
         return self
 
 
+class MT5FeedRuntimeConfig(BaseModel):
+    """Transport used by `data_source: mt5` read-only market data."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    protocol: Literal["rpyc", "json"] = "rpyc"
+
+
 class RuntimeConfig(BaseModel):
     """Top-level config-driven specification for `ApexPipeline`."""
 
@@ -241,10 +318,14 @@ class RuntimeConfig(BaseModel):
 
     schema_version: str = Field(default=SUPPORTED_SCHEMA_VERSION)
     environment: Environment = Field(default=Environment.SHADOW)
+    broker_mode: Literal["simulated", "demo"] = Field(default="simulated")
+    mt5_feed: MT5FeedRuntimeConfig = Field(default_factory=MT5FeedRuntimeConfig)
     initial_equity_usd: float = Field(default=500.0, gt=0.0)
     broker_profile: str = Field(default="exness-standard-cent")
     broker_profiles_dir: str | None = Field(default=None)
-    max_concurrent_positions: int = Field(default=4, ge=1)
+    max_concurrent_positions: int = Field(default=4, ge=1, le=4)
+    allow_opposite_symbol_positions: bool = Field(default=True)
+    max_positions_per_symbol: int | None = Field(default=None, ge=1, le=4)
     challengers_enabled: bool = Field(default=True)
     trade_management_enabled: bool = Field(
         default=False,
@@ -265,6 +346,7 @@ class RuntimeConfig(BaseModel):
         Literal[
             "eight_book_static_invvol_1pct",
             "ten_book_erc_cent_500",
+            "exness_pro_demo_8book",
         ]
         | None
     ) = Field(default=None)
@@ -273,8 +355,32 @@ class RuntimeConfig(BaseModel):
         default_factory=PreTradeHygieneRuntimeConfig
     )
     simulation: SimulationRuntimeConfig = Field(default_factory=SimulationRuntimeConfig)
+    demo_execution: DemoExecutionRuntimeConfig = Field(
+        default_factory=DemoExecutionRuntimeConfig
+    )
     monitoring: MonitoringRuntimeConfig
     books: tuple[BookRuntimeConfig, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _resolve_default_calendar(self) -> RuntimeConfig:
+        cal = self.calendar
+        if cal.enabled and not (cal.snapshot_path and cal.snapshot_path.strip()):
+            resolved = cal.model_copy(
+                update={
+                    "snapshot_path": str(default_calendar_snapshot_path()),
+                    "implicit_default": True,
+                }
+            )
+            object.__setattr__(self, "calendar", resolved)
+        elif cal.snapshot_path and cal.implicit_default and not cal.enabled:
+            object.__setattr__(
+                self,
+                "calendar",
+                cal.model_copy(
+                    update={"snapshot_path": None, "implicit_default": False}
+                ),
+            )
+        return self
 
 
 def _check_no_secrets(payload: object, prefix: str = "") -> None:

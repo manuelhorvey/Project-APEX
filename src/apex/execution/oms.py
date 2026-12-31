@@ -7,6 +7,11 @@ state atomically, and records hash-chained audit events.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from apex.execution.order_audit import OrderAuditLog
+
 import hashlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
@@ -186,8 +191,10 @@ class DefaultOrderManagementSystem:
         store: OmsStateStore | None = None,
         metrics: MetricsRegistry | None = None,
         clock: Callable[[], datetime] | None = None,
+        audit_log: OrderAuditLog | None = None,
     ) -> None:
         self._broker = broker
+        self._audit_log = audit_log
         self._verifier = verifier
         self._store = store if store is not None else InMemoryOmsStateStore()
         self._metrics = metrics if metrics is not None else MetricsRegistry()
@@ -612,6 +619,17 @@ class DefaultOrderManagementSystem:
             correlation_id=correlation_id,
         )
         self._audit_events.append(event)
+        if self._audit_log is not None:
+            self._audit_log.append(
+                event.event_type,
+                {
+                    "oms_sequence": event.sequence,
+                    "oms_event_hash": event.event_hash,
+                    **dict(event.payload),
+                },
+                source="oms",
+                correlation_id=correlation_id,
+            )
 
     def _persist(self) -> None:
         all_fills = tuple(

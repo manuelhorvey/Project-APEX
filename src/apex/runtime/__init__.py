@@ -15,13 +15,24 @@ from apex.runtime.config import (
     SimulationRuntimeConfig,
     load_runtime_config,
 )
+from apex.runtime.demo_execution import (
+    DemoEmergencyActionRecord,
+    DemoExecutionCoordinator,
+    DemoVerificationCycleResult,
+    EmergencyAuthFactory,
+)
 from apex.runtime.pipeline import (
     ApexPipeline,
     CycleReport,
     build_fx_rates_from_bars,
     latest_causal_close,
 )
-from apex.runtime.replay import ReplaySummary, run_replay, run_shadow_loop
+from apex.runtime.replay import (
+    ReplaySummary,
+    run_demo_loop,
+    run_replay,
+    run_shadow_loop,
+)
 from apex.runtime.shadow_profiles import (
     EIGHT_BOOK_STATIC_INVOL_1PCT,
     TEN_BOOK_ERC_CENT_500,
@@ -36,6 +47,10 @@ __all__ = [
     "BookRuntimeConfig",
     "CalendarRuntimeConfig",
     "CycleReport",
+    "DemoEmergencyActionRecord",
+    "DemoExecutionCoordinator",
+    "DemoVerificationCycleResult",
+    "EmergencyAuthFactory",
     "MonitoringRuntimeConfig",
     "PortfolioSizingRuntimeConfig",
     "PreTradeHygieneRuntimeConfig",
@@ -50,6 +65,7 @@ __all__ = [
     "core_8_books",
     "latest_causal_close",
     "load_runtime_config",
+    "run_demo_loop",
     "run_replay",
     "run_shadow_loop",
     "ten_book_books",

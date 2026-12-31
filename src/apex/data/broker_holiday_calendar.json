@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "source": "Exness MT5 demo bars observed on 2026-12-31 plus the broker holiday schedule for Christmas, New Year, and the US Thanksgiving gold early close.",
+  "closures": [
+    {
+      "id": "xauusd-thanksgiving-early-close-2026",
+      "asset_class": "metals",
+      "symbols": ["XAUUSD", "XAGUSD"],
+      "closed_from_utc": "2026-11-27T16:00:00Z",
+      "reopen_from_utc": "2026-11-29T20:00:00Z",
+      "reopen_until_utc": "2026-11-29T23:00:00Z",
+      "note": "Gold closed at 16:00 GMT on Friday 2026-11-27, the day after US Thanksgiving. Last H4 bar open 16:00, next H4 bar open Sunday 20:00."
+    },
+    {
+      "id": "christmas-2026-fx",
+      "asset_class": "fx",
+      "symbols": ["NZDJPY", "USDJPY", "EURUSD", "GBPUSD", "USDCHF", "AUDUSD", "NZDUSD", "USDCAD"],
+      "closed_from_utc": "2026-12-24T20:00:00Z",
+      "reopen_from_utc": "2026-12-27T20:00:00Z",
+      "reopen_until_utc": "2026-12-27T22:00:00Z",
+      "note": "FX Christmas closure. NZDJPY H4 last bar open Thursday 2026-12-24 20:00, next Sunday 2026-12-27 20:00."
+    },
+    {
+      "id": "christmas-2026-metals",
+      "asset_class": "metals",
+      "symbols": ["XAUUSD", "XAGUSD"],
+      "closed_from_utc": "2026-12-24T16:00:00Z",
+      "reopen_from_utc": "2026-12-27T20:00:00Z",
+      "reopen_until_utc": "2026-12-27T23:00:00Z",
+      "note": "Metals Christmas closure. XAUUSD H4 last bar open Thursday 2026-12-24 16:00, next Sunday 2026-12-27 20:00."
+    },
+    {
+      "id": "new-year-2026-fx",
+      "asset_class": "fx",
+      "symbols": ["NZDJPY", "USDJPY", "EURUSD", "GBPUSD", "USDCHF", "AUDUSD", "NZDUSD", "USDCAD"],
+      "closed_from_utc": "2026-12-31T20:00:00Z",
+      "reopen_from_utc": "2027-01-03T20:00:00Z",
+      "reopen_until_utc": "2027-01-03T22:00:00Z",
+      "note": "FX New Year. Thursday 2026-12-31 early/holiday close through Sunday 2027-01-03 reopen. Jan 1 is Friday and Jan 2 is Saturday."
+    },
+    {
+      "id": "new-year-2026-metals",
+      "asset_class": "metals",
+      "symbols": ["XAUUSD", "XAGUSD"],
+      "closed_from_utc": "2026-12-31T16:00:00Z",
+      "reopen_from_utc": "2027-01-03T20:00:00Z",
+      "reopen_until_utc": "2027-01-03T23:00:00Z",
+      "note": "Metals New Year, using the Christmas metals early-close pattern."
+    }
+  ]
+}
