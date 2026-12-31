@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Research: diagnosed the remaining 2025-to-present dual-run divergences from per-bar traces and corrected the findings ([findings](research/dual_run/results/exness-2025-to-present/PARITY_FINDINGS.md), [release readiness](docs/status/RELEASE-READINESS-2026-12-31.md)). A verification rerun reproduced every per-book metric. The 30 residual XAUUSD H4 signal mismatches come from the fixed-length runtime window disabling the strategy's shadow stop/target sync; runtime equity is not marked to market; stop-anchor, cost/swap, risk-veto and drawdown-halt differences account for the rest. Dual-run parity (ADR-0006 gate 1) is still not met.
+
 - Research: re-ran the full 9-book 2025-to-present dual-run at `23996d0` after fixing simulated fill timing (PR #93) and 2024–2026 metals holiday closures (PR #95) ([findings](research/dual_run/results/exness-2025-to-present/PARITY_FINDINGS.md), [release readiness](docs/status/RELEASE-READINESS-2026-12-31.md)). Mean signal alignment rose from 0.9953 to 0.9980, look-ahead PnL inflation is eliminated (BTC D1/H4 have 0 signal and 0 position-count mismatches), and XAUUSD signal mismatches fell from 108 to 30. Status remains `divergence` due to swap/cost/stop-anchor differences, DD-breaker halt-accounting differences, 30 residual XAUUSD mismatches, and intentional fail-closed DQ blocks on genuine missing bars.
 
 - Ops: boot recovery restores missing Wine from a persistent snapshot under `/workspace/mt5/wine-persistent/` using `scripts/apex_wine_recover.py`.
