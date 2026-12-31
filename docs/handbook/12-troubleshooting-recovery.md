@@ -80,8 +80,13 @@ synchronizes the environment without optional extras.
 The data quality gate checks the whole history fetched for the book (300 closed
 bars by default). A historical gap remains a block until that gap leaves the
 history. The gate recognizes normal weekends and holiday closures whose two ends
-are both listed holiday dates. It does not recognize every early close adjacent
-to a holiday or weekend, such as the Christmas 2026 closure from Thursday
-24 December to Sunday 27 December. Such a book stays blocked while other books
-continue. Check the exact timestamps with
+are both listed holiday dates. It also reads the committed broker holiday
+calendar at src/apex/data/broker_holiday_calendar.json. That file lists the
+Christmas 2026 closure from Thursday 24 December to Sunday 27 December, the
+New Year closure from 31 December 2026 to Sunday 3 January 2027, and gold's
+early close at 16:00 GMT on Friday 27 November 2026. A gap matches a listed
+closure only when the previous bar opens at or after the listed close and the
+next bar opens inside the listed reopen window. Any other gap stays
+DQ_GAP_OPEN_MARKET. During a listed closure, staleness does not treat the
+closed market as a stale feed. Check the exact timestamps with
 `apex.data.quality.validate_bars` before changing any session rule.

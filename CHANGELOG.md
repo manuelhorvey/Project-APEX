@@ -19,6 +19,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Data quality: expected broker holiday closures are loaded from
+  src/apex/data/broker_holiday_calendar.json, including Christmas 2026,
+  New Year 2026/27, and gold's 16:00 GMT early close on 27 November 2026.
+  Unexplained gaps remain fail-closed. A listed closure also keeps staleness
+  from treating a closed holiday market as a stale feed.
+
+
 - Demo runner: demo mode now signs risk decisions with the shared
   `APEX_RISK_SIGNING_KEY` instead of a process-local random key. The supervisor
   loads that key from a mode-600 file, and `scripts/demo_runner_restart.sh`
