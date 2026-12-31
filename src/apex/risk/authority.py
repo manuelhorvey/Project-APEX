@@ -582,11 +582,7 @@ class IndependentRiskAuthority(RiskAuthority):
                     start_perf=start_perf,
                 )
 
-            if (
-                rolling_halted
-                and binding_window is not None
-                and not intent.reduce_only
-            ):
+            if rolling_halted and binding_window is not None and not intent.reduce_only:
                 code = rolling_reason_code(binding_window)
                 self._emit_alert(
                     AlertSeverity.CRITICAL,
