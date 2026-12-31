@@ -10,7 +10,9 @@ import pytest
 from test_demo_trading_runner import _demo_config
 
 from apex.config import Environment
+from apex.data.mt5_feed import MT5MarketDataFeed
 from apex.domain import Bar, Timeframe
+from apex.runtime.config import load_runtime_config
 from apex.runtime.pipeline import (
     ApexPipeline,
     clone_fresh_strategy,
@@ -200,3 +202,93 @@ def test_pipeline_rebuild_flag_changes_emitted_signal(
         assert emitted == expected, (i, emitted, expected)
         checked += 1
     assert checked == 40
+
+
+class _RecordingRpycFeed(MT5MarketDataFeed):
+    """MT5 feed stub that serves synthetic bars and records requested limits."""
+
+    def __init__(self, series: dict[tuple[str, Timeframe], list[Bar]]) -> None:
+        self._series = series
+        self.requests: list[tuple[str, Timeframe, int]] = []
+
+    @property
+    def supports_market_snapshot(self) -> bool:
+        return True
+
+    def fetch_bars(
+        self, symbol: str, timeframe: Timeframe, limit: int
+    ) -> tuple[Bar, ...]:
+        tf = Timeframe(timeframe)
+        self.requests.append((symbol.upper(), tf, int(limit)))
+        return tuple(self._series[(symbol.upper(), tf)][-limit:])
+
+    def fetch_market_snapshot(self, symbols: object) -> dict[str, object]:
+        return {
+            "captured_at_utc": datetime.now(UTC).isoformat(),
+            "source": "test",
+            "account": None,
+            "terminal_connected": False,
+            "ticks": {},
+            "errors": [],
+        }
+
+
+def test_rpyc_path_fetches_per_book_lookback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Books fetched on the MT5 rpyc path get their own per-book lookback.
+
+    Regression: the rpyc fetch loop reused the loop variable of the preceding
+    per-symbol loop (the last configured book), so every series fetched there
+    used that book's lookback (300). T09_BTC_H1_CENT then received 300 H1 bars,
+    fewer than its 384-bar channel needs, and emitted no signal.
+    """
+    from apex.runtime.replay import run_shadow_loop
+
+    monkeypatch.delenv("APEX_DEMO_ORDERS_ENABLED", raising=False)
+    live_cfg = Path(__file__).resolve().parents[2] / (
+        "docs/handbook/examples/demo-exness-pro-436921728.yaml"
+    )
+    loaded = load_runtime_config(live_cfg)
+    cfg = loaded.model_copy(
+        update={
+            "environment": Environment.SHADOW,
+            "broker_mode": "simulated",
+            "execution_safety": loaded.execution_safety.model_copy(
+                update={"live_broker_enabled": False}
+            ),
+            "monitoring": loaded.monitoring.model_copy(
+                update={"state_dir": str(tmp_path / "state")}
+            ),
+        }
+    )
+    assert len(cfg.books) == 8
+    series: dict[tuple[str, Timeframe], list[Bar]] = {}
+    for book in cfg.books:
+        series[(book.symbol.upper(), book.timeframe)] = _bars(
+            book.symbol.upper(), book.timeframe, 3000
+        )
+        if book.fx_symbol:
+            series.setdefault(
+                (book.fx_symbol.upper(), book.timeframe),
+                _bars(book.fx_symbol.upper(), book.timeframe, 3000),
+            )
+    feeds = {sym: _RecordingRpycFeed(series) for sym in {s for s, _ in series}}
+    pipe = ApexPipeline(cfg, rebuild_strategy_state=True)
+    run_shadow_loop(
+        cfg,
+        feeds=feeds,  # type: ignore[arg-type]
+        pipeline=pipe,
+        max_cycles=1,
+        rebuild_strategy_state=True,
+        per_book_lookback=True,
+    )
+    requested: dict[tuple[str, Timeframe], int] = {}
+    for feed in feeds.values():
+        for sym, tf, limit in feed.requests:
+            requested[(sym, tf)] = max(requested.get((sym, tf), 0), limit)
+    for book in cfg.books:
+        key = (book.symbol.upper(), book.timeframe)
+        expected = book_lookback_bars(book.strategy_id, DEFAULT_LOOKBACK_BARS)
+        assert requested.get(key, 0) >= expected, (key, requested.get(key), expected)
+    assert requested[("BTCUSD", Timeframe.H1)] >= 1500

@@ -266,6 +266,12 @@ def run_shadow_loop(
             key, book_lookback_bars(book.strategy_id, lookback_bars)
         )
 
+    def _series_lookback(sym: str, tf: Timeframe) -> int:
+        """Lookback for one (symbol, timeframe) series fetched by the rpyc path."""
+        if not per_book_lookback:
+            return lookback_bars
+        return series_lookback.get((sym.upper(), tf), lookback_bars)
+
     if feeds is None:
         feeds = build_configured_feeds(
             config,
@@ -319,7 +325,7 @@ def run_shadow_loop(
                 if (sym, tf) not in cache:
                     try:
                         cache[(sym, tf)] = feeds[sym].fetch_bars(
-                            sym, tf, _lookback(book, sym)
+                            sym, tf, _series_lookback(sym, tf)
                         )
                     except Exception as exc:
                         _LOGGER.warning(
