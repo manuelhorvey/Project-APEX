@@ -5,14 +5,14 @@ All tests run on temporary files — never touches real /workspace/mt5 or MT5 te
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import shutil
 import subprocess
 from pathlib import Path
+from types import ModuleType
 
 import pytest
-import importlib.util
-from types import ModuleType
 
 
 def _load_algotrading_ctl() -> ModuleType:
