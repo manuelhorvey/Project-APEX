@@ -179,3 +179,7 @@ Execute every step below immediately after capturing the evidence for Items 8–
    /workspace/mt5/bridge/status.sh
    ```
 6. Archive the captured verification JSON/log evidence under `docs/audits/` or the checkpoint report and present the pass/fail table to the owner before any ongoing demo trading is authorized.
+
+## 7. Execution Record
+
+The runbook was executed once on 2026-12-31. Results, defects found and evidence are in [docs/verification/mt5-demo-micro-order-verification-2026-12-31.md](../verification/mt5-demo-micro-order-verification-2026-12-31.md). Item 9 passed; items 8 and 10 failed. Do not re-run without fresh owner approval.

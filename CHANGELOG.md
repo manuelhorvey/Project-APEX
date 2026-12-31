@@ -6,8 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- MT5 demo write bridge: `positions_get()` / `orders_get()` no longer pass explicit `None` filters to MetaTrader5, which made unfiltered reads return an empty list while a position was open (found during the 2026-12-31 demo micro-order verification).
+
 ### Added
 
+- Verification report for the one-time MT5 demo micro-order run (`docs/verification/mt5-demo-micro-order-verification-2026-12-31.md`): item 9 passed, items 8 and 10 failed.
 - Scalping evidence-registry hook (`src/apex/scalping/evidence.py`, `QuantitativeValidationAgent.from_registry_file`): loads and SHA-256-verifies versioned `research/scalping/evidence_registry.json` (`schema_version = 1.0.0`), admits only `(strategy_id, symbol)` pairs that pass all pre-registered walk-forward criteria (OOS trades >= 30, positive net expectancy, PF > 1.0, cumulative DSR >= 0.95, PBO < 0.50, >= 50% min-lot feasibility), and fails closed on missing, corrupt, or tampered registries (`QUANT_EVIDENCE_REGISTRY_MISSING` / `QUANT_EVIDENCE_REGISTRY_INVALID`). Documented in [ADR-0009](docs/decisions/0009-autonomous-scalping-layer.md).
 - Documentation protocol committed as [docs/governance/documentation-protocol.md](docs/governance/documentation-protocol.md) (PR #50) and referenced from CONTRIBUTING and the pull request template, with the Definition of Done checklist.
 - Authoritative operational handbook in [docs/handbook/](docs/handbook/README.md), and a README rewritten as the entry point with a Quick Start.
