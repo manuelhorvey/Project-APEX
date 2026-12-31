@@ -157,8 +157,10 @@ class DemoExecutionCoordinator:
         audit_log: OrderAuditLog | None = None,
         exclude_foreign_positions: bool = False,
         apex_strategy_ids: frozenset[str] = frozenset(),
+        foreign_unprotected_warn: bool = False,
     ) -> None:
         self._exclude_foreign_positions = bool(exclude_foreign_positions)
+        self._foreign_unprotected_warn = bool(foreign_unprotected_warn)
         self._apex_strategy_ids = frozenset(apex_strategy_ids)
         self._audit_log = audit_log
         self._oms = oms
@@ -333,6 +335,22 @@ class DemoExecutionCoordinator:
                             ),
                         )
                     )
+                elif self._foreign_unprotected_warn:
+                    extra.append(
+                        ReconciliationDiscrepancy(
+                            code="FOREIGN_POSITION_UNPROTECTED",
+                            severity=DiscrepancySeverity.WARNING,
+                            symbol=fp.symbol,
+                            description=(
+                                f"Foreign (non-APEX) broker open {fp.side.value} "
+                                f"{fp.lots:.4f} lots on {fp.symbol} ticket "
+                                f"{fp.position_id} has no valid protective stop "
+                                f"(stop_price={fp.stop_price}); warn-only by "
+                                "demo_execution.foreign_unprotected_action=warn, "
+                                "not modified by APEX"
+                            ),
+                        )
+                    )
                 else:
                     extra.append(
                         ReconciliationDiscrepancy(
@@ -361,11 +379,12 @@ class DemoExecutionCoordinator:
             )
             recon_outcome = self._reconciler.evaluate_report(merged_report)
             for d in extra:
-                log = (
-                    _LOGGER.info
-                    if d.severity is DiscrepancySeverity.INFO
-                    else _LOGGER.critical
-                )
+                if d.severity is DiscrepancySeverity.INFO:
+                    log = _LOGGER.info
+                elif d.severity is DiscrepancySeverity.WARNING:
+                    log = _LOGGER.warning
+                else:
+                    log = _LOGGER.critical
                 log(
                     d.code,
                     extra={"symbol": d.symbol, "detail": d.description},

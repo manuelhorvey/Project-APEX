@@ -778,6 +778,9 @@ class ApexPipeline:
                     config.demo_execution.foreign_positions == "exclude_from_limits"
                 ),
                 apex_strategy_ids=frozenset(self._books_by_strategy),
+                foreign_unprotected_warn=(
+                    config.demo_execution.foreign_unprotected_action == "warn"
+                ),
             )
             self._broker._equity_usd = preflight_equity
         else:
@@ -1483,7 +1486,17 @@ class ApexPipeline:
                 ]
             except BrokerError:
                 unprotected_foreign = []
-            if unprotected_foreign:
+            if unprotected_foreign and self._foreign_unprotected_warn_only():
+                # Warn-only: reconciliation later in this cycle records the
+                # WARNING FOREIGN_POSITION_UNPROTECTED finding and alert.
+                _LOGGER.warning(
+                    "Foreign broker positions without SL (warn-only, entries "
+                    "not blocked)",
+                    extra={
+                        "position_ids": [p.position_id for p in unprotected_foreign]
+                    },
+                )
+            elif unprotected_foreign:
                 ids = ", ".join(p.position_id for p in unprotected_foreign)
                 self._kill_switch.halt_all(
                     "Reconciliation CRITICAL mismatch (foreign unprotected: "
@@ -1601,6 +1614,7 @@ class ApexPipeline:
         # 7. Reconciliation (+ protection verification & emergency loop in demo mode)
         demo_protection_statuses: dict[str, str] = {}
         demo_emergency_records: list[dict[str, Any]] = []
+        foreign_unprotected_warnings: list[dict[str, Any]] = []
         if feed_unavailable:
             recon_outcome = self._reconciler.evaluate_report(
                 ReconciliationReport(
@@ -1673,8 +1687,45 @@ class ApexPipeline:
             ]
             if demo_verif.halted_new_entries:
                 halted = True
+            warn_foreign_ids: set[str] = set()
+            if (
+                self._foreign_positions_excluded()
+                and self._foreign_unprotected_warn_only()
+            ):
+                warn_foreign_ids = {
+                    p.position_id
+                    for p in broker_positions_now
+                    if self._is_foreign_position(p)
+                }
+            foreign_unprotected_warnings = []
             for pid, st in demo_verif.protection_statuses.items():
                 if st is not ProtectionStatus.PROTECTED:
+                    if pid in warn_foreign_ids:
+                        foreign_unprotected_warnings.append(
+                            {
+                                "position_id": pid,
+                                "status": st.value,
+                                "code": "FOREIGN_POSITION_UNPROTECTED",
+                                "severity": "WARNING",
+                            }
+                        )
+                        self._demo_alerts.emit(
+                            category="foreign_position_unprotected",
+                            severity=AlertSeverity.WARNING,
+                            title=f"FOREIGN_POSITION_UNPROTECTED {pid}",
+                            message=(
+                                f"Manual (foreign) position {pid} has "
+                                f"protection status={st.value}; warn-only, "
+                                "APEX keeps trading and does not modify it"
+                            ),
+                            timestamp=now,
+                            details={
+                                "position_id": pid,
+                                "status": st.value,
+                                "code": "FOREIGN_POSITION_UNPROTECTED",
+                            },
+                        )
+                        continue
                     self._demo_alerts.emit(
                         category="unprotected_position",
                         severity=AlertSeverity.CRITICAL,
@@ -1848,6 +1899,10 @@ class ApexPipeline:
                     "open_positions_count": len(live_pos_summary),
                     "open_positions": live_pos_summary,
                     "protection_statuses": demo_protection_statuses,
+                    "foreign_unprotected_action": (
+                        self._config.demo_execution.foreign_unprotected_action
+                    ),
+                    "foreign_unprotected_warnings": foreign_unprotected_warnings,
                     "emergency_actions": demo_emergency_records,
                     "calendar_status": calendar_status,
                     "feeds_by_book": _book_feed_status(dq_book_passed, dq_book_reasons),
@@ -2041,6 +2096,10 @@ class ApexPipeline:
             self._demo_adapter is not None
             and self._config.demo_execution.foreign_positions == "exclude_from_limits"
         )
+
+    def _foreign_unprotected_warn_only(self) -> bool:
+        """True when unprotected foreign positions are warn-only."""
+        return self._config.demo_execution.foreign_unprotected_action == "warn"
 
     def _is_foreign_position(self, pos: Position) -> bool:
         """Return True when a broker position was not opened by APEX.

@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Demo runner: `demo_execution.foreign_unprotected_action: halt | warn` (default `halt`; owner decision 2026-12-31 12:33 GMT, `owner-chat-2026-12-31T12:33Z-foreign-unprotected-warn-only`). With `foreign_positions: exclude_from_limits` and `warn`, a manual (foreign) position without an SL is a WARNING `FOREIGN_POSITION_UNPROTECTED` finding, logged, written to `alerts.jsonl` at WARNING and listed in `status.json` `foreign_unprotected_warnings`, and it neither halts nor blocks entries. APEX's own unprotected positions still halt and follow the emergency re-protect/flatten logic. APEX never modifies or closes manual positions. Account-level breakers and limit values unchanged.
+
 - Demo runner: broker positions whose SL is at breakeven or locks profit (SL at or beyond entry) no longer crash the cycle with `ValueError: SHORT initial_stop must be strictly above entry_price`. They are `PROTECTED` with zero open risk. Unmodelable positions become a CRITICAL `POSITION_MODELING_FAILED` finding and halt instead of raising.
 
 ### Added
