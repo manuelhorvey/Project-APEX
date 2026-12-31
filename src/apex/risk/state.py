@@ -7,7 +7,6 @@ out-of-band file tampering fail closed and halt trading.
 
 from __future__ import annotations
 
-import fcntl
 import hashlib
 import json
 import os
@@ -20,6 +19,7 @@ from pathlib import Path
 from threading import RLock
 
 from apex.domain import RiskVetoError
+from apex.risk.filelock import lock_handle, unlock_handle
 from apex.risk.interfaces import KillSwitchState, RiskState, RiskStateStore
 
 __all__ = [
@@ -144,11 +144,11 @@ class FileRiskStateStore(RiskStateStore):
     def _locked(self) -> Iterator[None]:
         self._path.parent.mkdir(parents=True, exist_ok=True)
         with self._thread_lock, self._lock_path.open("a+", encoding="utf-8") as lf:
-            fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+            lock_handle(lf)
             try:
                 yield
             finally:
-                fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
+                unlock_handle(lf)
 
     def exists(self) -> bool:
         """Return True if the state file currently exists on disk."""

@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- MT5 demo write bridge: `scripts/start_mt5_demo_write_bridge.sh` launches through `scripts/mt5_demo_write_bridge_launcher.py`, which adds the repository sources to `sys.path`. Wine Python ignores `PYTHONPATH`. `apex.risk` file locks use a portable lock (`fcntl` on POSIX, `msvcrt` on Windows) instead of importing `fcntl` directly.
+
 - Risk authority: explicit reduce-only closes of an existing opposite position are no longer vetoed by the global kill switch, a daily or rolling drawdown halt, or a suspended strategy. They are still signed, audited and capped at the open position size. Entries remain vetoed while halted.
 
 ### Fixed

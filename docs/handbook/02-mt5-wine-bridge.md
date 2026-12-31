@@ -103,3 +103,15 @@ Recovery procedure: [12 Troubleshooting and recovery](12-troubleshooting-recover
 ## Time basis
 
 MT5 bar timestamps are in broker server time. The Exness demo server used here is UTC+0, and the feed converts server time to UTC. Check the offset before using another broker.
+
+## Demo write bridge launcher
+
+`scripts/start_mt5_demo_write_bridge.sh` starts `scripts/mt5_demo_write_bridge_launcher.py` with the Wine Windows Python. That interpreter uses `python311._pth`, so it ignores `PYTHONPATH`. The launcher inserts the repository `src` directory into `sys.path` before running the bridge. Extra Windows dependency directories can be listed in `APEX_MT5_WINE_SITE_PACKAGES` (separated by the platform path separator). `pydantic`, `pydantic-settings` and `pyyaml` must be importable by that Windows Python.
+
+Check the import path without binding port 18813:
+
+```bash
+python -I scripts/mt5_demo_write_bridge_launcher.py --check-import
+```
+
+`apex.risk` no longer imports `fcntl` directly. `apex.risk.filelock` uses `fcntl.flock` on POSIX and `msvcrt.locking` on Windows, including Wine.
