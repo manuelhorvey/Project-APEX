@@ -12,6 +12,11 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from apex.config.calendar_defaults import (
+    default_calendar_snapshot_path,
+    default_calendar_stale_seconds,
+)
+
 __all__ = [
     "SUPPORTED_SCHEMA_VERSION",
     "ApexSettings",
@@ -89,7 +94,7 @@ class CalendarSettings(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     snapshot_path: str | None = Field(
-        default=None,
+        default_factory=lambda: str(default_calendar_snapshot_path()),
         description=(
             "Local JSON or CSV economic-calendar snapshot path. "
             "None means no calendar source is configured."
@@ -107,7 +112,9 @@ class CalendarSettings(BaseModel):
             "snapshots. Never invented."
         ),
     )
-    stale_after_seconds: float = Field(default=21600.0, gt=0.0)
+    stale_after_seconds: float = Field(
+        default_factory=default_calendar_stale_seconds, gt=0.0, allow_inf_nan=False
+    )
     fail_safe_mode: Literal["TREAT_AS_ACTIVE", "RAISE"] = Field(
         default="TREAT_AS_ACTIVE"
     )

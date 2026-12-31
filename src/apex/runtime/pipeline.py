@@ -14,9 +14,10 @@ Wires the full production pipeline in strict ADR-0005 order:
 
 Optional (default OFF): `apex.trade_management` policy, state machine, and
 protection/emergency controller. Enabling it never unlocks live execution.
-When trade management is enabled, a configured local JSON/CSV calendar snapshot
-is consumed through `EconomicCalendarAdapter`; an unconfigured source uses
-`NullCalendarProvider` and never invents events.
+RuntimeConfig selects the shared default economic-calendar snapshot unless
+another snapshot is configured or the calendar is explicitly disabled. The
+entry gate consumes it through EconomicCalendarAdapter even when trade
+management is disabled, and fails closed when the snapshot is unusable.
 
 Safety invariant: `ExecutionInterlock` stays hard-disabled for live execution.
 """
@@ -964,10 +965,18 @@ class ApexPipeline:
             self._portfolio.last_skipped, now=now, corr_id=corr_id
         )
 
+        # Live bars carry their opening timestamp. Assess entry risk at the
+        # actual wall-clock time instead, so a fresh snapshot is not rejected
+        # and a blackout between bar opens is not missed.
+        calendar_now = now
+        if calendar_source_configured(self._config.calendar) and (
+            not skip_staleness_check or self._config.risk.enforce_wall_clock
+        ):
+            calendar_now = max(now, datetime.now(UTC))
         calendar_halt, blocked_symbols, cal_events = self._calendar_pre_entry_gate(
-            now=now, corr_id=corr_id
+            now=calendar_now, corr_id=corr_id
         )
-        calendar_status = self._calendar_status(now)
+        calendar_status = self._calendar_status(calendar_now)
         ledger_events += cal_events
         if calendar_halt:
             halted = True

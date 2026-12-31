@@ -24,3 +24,10 @@ After any reboot:
 2. `uv run apex status --shadow-dir /workspace/apex-shadow --json`
 3. `uv run apex verify-ledgers --shadow-dir /workspace/apex-shadow --gist`
 4. Confirm the kill switch and suspension state are unchanged from before.
+
+## Economic calendar refresh
+
+After a reboot, start the independent calendar loop with
+`research/live/scripts/calendar_refresh.sh start` from a `src/apex` checkout.
+The existing boot script does not start it automatically. See
+[the calendar runbook](economic-calendar.md).

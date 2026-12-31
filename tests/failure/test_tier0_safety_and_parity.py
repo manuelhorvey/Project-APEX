@@ -341,7 +341,9 @@ def _runtime_config(
         initial_equity_usd=equity,
         broker_profile="test-exness",
         trade_management_enabled=trade_management_enabled,
-        calendar=calendar if calendar is not None else CalendarRuntimeConfig(),
+        calendar=(
+            calendar if calendar is not None else CalendarRuntimeConfig(enabled=False)
+        ),
         risk=RiskRuntimeConfig(
             mode=risk_mode,
             ipc_socket_path=ipc_socket_path,
@@ -890,6 +892,8 @@ def test_fm11_fm12_lineage_and_skipped_signals_are_persisted(
     stamps = _weekday_h4(24, datetime(2026, 6, 1, 0, 0, tzinfo=UTC))
     bars = _series("EURUSD", stamps, base=1.1000)
     cfg = RuntimeConfig(
+        # These historical scenarios test other behaviour without a calendar.
+        calendar=CalendarRuntimeConfig(enabled=False),
         environment=Environment.SHADOW,
         initial_equity_usd=10_000.0,
         broker_profile="test-exness",

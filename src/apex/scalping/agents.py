@@ -27,6 +27,12 @@ from apex.domain import (
 )
 from apex.portfolio import PortfolioState
 from apex.risk import IndependentRiskAuthority
+from apex.runtime.calendar import (
+    build_calendar_provider,
+    build_default_calendar_provider,
+    default_calendar_config,
+)
+from apex.runtime.config import CalendarRuntimeConfig
 from apex.runtime.hygiene import DEFAULT_SPREAD_CAPS_POINTS, is_rollover_blackout
 from apex.scalping.kill_switch import StrategyKillSwitch
 from apex.scalping.types import (
@@ -399,6 +405,13 @@ class QuantitativeValidationAgent:
         )
 
 
+class _DefaultCalendar:
+    """Sentinel selecting the shared default calendar snapshot."""
+
+
+_DEFAULT_CALENDAR = _DefaultCalendar()
+
+
 class ExecutionIntelligenceAgent:
     """Agent 4 (max 15 pts): live quote spread, hygiene caps, latency, and calendar."""
 
@@ -418,8 +431,11 @@ class ExecutionIntelligenceAgent:
         max_latency_ms: float = 400.0,
         max_spread_ratio: float = 2.0,
         spread_caps_points: Mapping[str, float] | None = None,
-        calendar_provider: EconomicCalendarProvider | None = None,
+        calendar_provider: EconomicCalendarProvider | _DefaultCalendar | None = (
+            _DEFAULT_CALENDAR
+        ),
         require_calendar_provider: bool = True,
+        calendar_config: CalendarRuntimeConfig | None = None,
     ) -> None:
         self._max_feed_age = max_feed_age_seconds
         self._max_latency_ms = max_latency_ms
@@ -429,7 +445,28 @@ class ExecutionIntelligenceAgent:
             if spread_caps_points is not None
             else DEFAULT_SPREAD_CAPS_POINTS
         )
-        self._calendar = calendar_provider
+        if calendar_config is not None:
+            if calendar_provider is not _DEFAULT_CALENDAR:
+                raise ValueError(
+                    "supply either calendar_provider or calendar_config, not both"
+                )
+            resolved = calendar_config
+            if resolved.enabled and not resolved.snapshot_path:
+                resolved = resolved.model_copy(
+                    update={"snapshot_path": default_calendar_config().snapshot_path}
+                )
+            self._calendar: EconomicCalendarProvider | None = build_calendar_provider(
+                resolved
+            )
+            if not resolved.enabled:
+                self._calendar = None
+        elif isinstance(calendar_provider, _DefaultCalendar):
+            # Use the shared default snapshot unless the caller explicitly opts out.
+            self._calendar = (
+                build_default_calendar_provider() if require_calendar_provider else None
+            )
+        else:
+            self._calendar = calendar_provider
         self._require_calendar = require_calendar_provider
 
     def assess(
