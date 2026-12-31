@@ -55,7 +55,7 @@ Each pulse returns a `ScalpingDashboardSnapshot` with balance, equity, free marg
 - The coordinator records entry, modify, close and verification-cycle requests, including failures.
 - The adapter records `BROKER_CALL_BEFORE` before `order_check`, `order_send`, `close_position`, SL/TP modification and cancel, and `BROKER_CALL_AFTER`, `BROKER_CALL_REFUSED` or `BROKER_CALL_ERROR` afterwards, plus `ORDER_POST_SUBMIT_VERIFIED` and `POSITION_MODIFY_CONFIRMED`.
 
-Each append is flushed and fsynced under a cross-process lock, so the evidence survives a process exit. `OrderAuditLog.verify()` detects edited, deleted or reordered records. `reconstruct_open_positions()` rebuilds open tickets, size and stops from the log alone, and `reconstruct_origins()` maps an MT5 comment (`apex:<id>`) or ticket back to the originating order, intent and strategy.
+Each append is flushed and fsynced under a cross-process lock, so the evidence survives a process exit. `OrderAuditLog.verify()` detects edited, deleted or reordered records. `reconstruct_open_positions()` rebuilds open tickets, size and stops from the log alone, and `reconstruct_origins()` maps an MT5 comment (`apex:<id>`) or ticket back to the originating order, intent and strategy. `Mt5DemoBrokerAdapter` uses `reconstruct_origins()` to restore position ownership in every fresh demo cycle.
 
 ## Demo runner status and alert files
 

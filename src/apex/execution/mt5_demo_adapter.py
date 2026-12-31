@@ -27,7 +27,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from apex.execution.order_audit import OrderAuditLog
+    from apex.execution.order_audit import OrderAuditLog, OriginRecord
 
 import hashlib
 import math
@@ -435,6 +435,9 @@ class Mt5DemoBrokerAdapter:
         self._origin_by_comment: dict[str, tuple[str, str, str]] = {}
         # Broker hedging ticket -> (client order id, intent id, strategy id)
         self._origin_by_ticket: dict[int, tuple[str, str, str]] = {}
+        self._audit_origin_cache: (
+            tuple[tuple[int, int], dict[str, OriginRecord]] | None
+        ) = None
 
     @property
     def interlock(self) -> ExecutionInterlock:
@@ -1336,7 +1339,9 @@ class Mt5DemoBrokerAdapter:
         tp_raw = _as_float(raw, "tp", default=0.0)
         return Position(
             position_id=str(ticket),
-            strategy_id=self._origin_strategy(ticket, str(raw.get("comment", ""))),
+            strategy_id=self._origin_strategy(
+                ticket, str(raw.get("comment", "")), _as_int(raw, "magic")
+            ),
             symbol=str(raw.get("symbol", "")),
             side=side,
             lots=_as_float(raw, "volume"),
@@ -1353,19 +1358,51 @@ class Mt5DemoBrokerAdapter:
         if self._audit_log is not None:
             self._audit_log.append(event_type, payload, source="mt5_demo_adapter")
 
-    def _origin_strategy(self, ticket: int, comment: str) -> str:
+    def _persisted_origins(self) -> dict[str, OriginRecord]:
+        """Return entry origins from the durable order audit log, cached by file."""
+        if self._audit_log is None:
+            return {}
+        from apex.execution.order_audit import reconstruct_origins
+
+        path = self._audit_log.path
+        try:
+            st = path.stat()
+            key = (st.st_mtime_ns, st.st_size)
+            cached = self._audit_origin_cache
+            if cached is not None and cached[0] == key:
+                return cached[1]
+            origins = reconstruct_origins(self._audit_log.read())
+        except FileNotFoundError:
+            return {}
+        except (OSError, ValueError) as exc:
+            msg = f"Cannot read order audit log to resolve position ownership: {exc}"
+            raise BrokerError(msg) from exc
+        self._audit_origin_cache = (key, origins)
+        return origins
+
+    def _origin_strategy(self, ticket: int, comment: str, magic: int = 0) -> str:
         """Map a broker position back to the strategy that opened it.
 
-        MT5 stores the idempotency comment (``apex:<client order id>``) on the
-        position, not the strategy id. Resolve it through the ticket or comment
-        registry recorded at submission; fall back to the raw comment when the
-        position was not opened by this adapter instance.
+        MT5 stores the idempotency comment (apex:<client order id>) on the
+        position, not the strategy id. Resolve it through the in-memory registry
+        recorded at submission, then through the durable order audit log so a
+        fresh process recovers the same strategy. Manual positions have no APEX
+        comment and remain foreign.
         """
         origin = self._origin_by_ticket.get(ticket) or self._origin_by_comment.get(
             comment
         )
         if origin is not None and origin[2]:
             return origin[2]
+        prefix = self._config.comment_prefix
+        found = None
+        if prefix and comment.startswith(prefix):
+            persisted = self._persisted_origins()
+            found = persisted.get(comment) or persisted.get(f"ticket:{ticket}")
+        elif not comment and magic == self._config.magic_number:
+            found = self._persisted_origins().get(f"ticket:{ticket}")
+        if found is not None and found.strategy_id:
+            return found.strategy_id
         return comment
 
     def origin_for_position(self, ticket: int) -> tuple[str, str, str] | None:

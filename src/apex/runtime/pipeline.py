@@ -2209,7 +2209,8 @@ class ApexPipeline:
         """Return True when a broker position was not opened by APEX.
 
         Each demo cycle runs in a fresh process, so the adapter's in-memory
-        origin registry is empty and an APEX position carries its MT5
+        origin registry is empty. The adapter recovers the strategy from the
+        order audit log; an unrecorded APEX position carries its MT5
         idempotency comment (prefix apex:) as strategy_id. A position
         whose strategy_id is a configured APEX strategy id is also APEX's.
         Anything else (manual/mobile trades carry an empty comment) is foreign.
