@@ -1,0 +1,81 @@
+# 06 Start, Stop and Kill Switch
+
+## Start the paper shadow stack
+
+The boot script starts the MT5 supervisor, then the shadow supervisor, then takes an off-box backup:
+
+```bash
+/workspace/apex-live-run/research/live/scripts/boot_start.sh
+```
+
+Or start each part:
+
+```bash
+cd /workspace/apex-live-run/research/live
+./scripts/mt5_supervisor.sh start
+./scripts/supervisor.sh start
+./scripts/supervisor.sh status
+```
+
+Details, including reboot behaviour on a host without cron: [restart-boot-recovery.md](../runbooks/restart-boot-recovery.md).
+
+Before relying on a start, check:
+
+```bash
+uv run apex status --shadow-dir /workspace/apex-shadow --json
+uv run apex verify-ledgers --shadow-dir /workspace/apex-shadow --gist
+```
+
+## Start a production runtime shadow cycle
+
+```bash
+uv run apex run-shadow --config <runtime-config.yaml> --once
+uv run apex run-shadow --config <runtime-config.yaml> --max-cycles 10 --poll-interval 60
+```
+
+Without `--once` or `--max-cycles`, `run-shadow` keeps cycling until the process is stopped.
+
+## Stop safely
+
+1. To stop new entries while leaving services running, engage the kill switch (below).
+2. Stop the shadow supervisor and its worker:
+   ```bash
+   cd /workspace/apex-live-run/research/live && ./scripts/supervisor.sh stop
+   ```
+3. Stop the MT5 supervisor loop if required (`./scripts/mt5_supervisor.sh stop`). This leaves the terminal and bridge running.
+4. Stop a foreground `apex run-shadow` with Ctrl+C or by terminating the process.
+5. Preserve state: ledgers are append-only JSONL files. Verify them afterwards with `apex verify-ledgers`.
+6. Check that no shadow worker remains: `./scripts/supervisor.sh status`.
+
+Stopping APEX does not close positions held at the broker, because APEX holds none: it places no broker orders. Positions opened manually in MT5 are unaffected.
+
+## Global kill switch (production CLI)
+
+```bash
+uv run apex kill-switch engage  --shadow-dir /workspace/apex-shadow --reason "<why>"
+uv run apex kill-switch status  --shadow-dir /workspace/apex-shadow
+uv run apex kill-switch release --shadow-dir /workspace/apex-shadow --reason "<resolution>"
+```
+
+`--flatten` closes recorded simulated/paper positions after engaging the halt. A corrupted kill-switch file is treated as engaged (fail closed). See [incident-response.md](../runbooks/incident-response.md#kill-switch).
+
+Engine 02 has its own control script with `activate`, `status`, `clear` and `resume-book` actions; see the [live shadow runbook](../../research/live/README.md#live-safety-controls-wp-03--wp-04).
+
+## Per-strategy suspension
+
+```bash
+uv run apex suspend <strategy_id> --shadow-dir /workspace/apex-shadow --reason "<why>" [--state SUSPEND|DISABLE]
+uv run apex resume  <strategy_id> --shadow-dir /workspace/apex-shadow --reason "<reviewed>"
+```
+
+Suspensions are lifted only by an explicit manual `resume`.
+
+The scalping layer has a separate in-memory per-strategy kill switch ([09](09-multi-agent-scalping-approval-flow.md#per-strategy-kill-switch)).
+
+## Restart, disconnect and failure behaviour
+
+- On restart, each ledger resumes from its verified tail. A ledger that fails verification is not resumed.
+- A corrupt or tampered `risk_state.json` at startup engages the global kill switch (`RISK_STATE_CORRUPT_HALT`).
+- If the MT5 feed is stale during market hours, decisions for that feed are suspended and the data-quality gate forces `NO_TRADE`.
+- Kill-switch and suspension state are persisted under `<shadow_dir>/controls/` and survive restarts.
+- The scalping strategy kill switch keeps its state in memory only; it resets when the process restarts.
