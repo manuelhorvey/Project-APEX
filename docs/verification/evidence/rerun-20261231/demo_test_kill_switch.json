@@ -1,0 +1,10 @@
+{
+  "payload": {
+    "global_halted": true,
+    "reason": "CRITICAL: Position 3600147902 (BTCUSD) remained UNPROTECTED; flattening and halting new entries.",
+    "schema_version": 1,
+    "suspended_strategies": [],
+    "updated_at": "2026-12-31T09:51:07.231383+00:00"
+  },
+  "state_hash": "9f1cf23961b08af63cf249134b1314bcd6c357723459c2fd3534196645bb4278"
+}

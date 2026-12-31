@@ -210,3 +210,8 @@ Driver preflight and step events are appended to the durable order audit log (`o
 The write bridge is started with `scripts/start_mt5_demo_write_bridge.sh`, which uses `scripts/mt5_demo_write_bridge_launcher.py` because Wine Python ignores `PYTHONPATH`.
 
 Reduce-only closes of an existing ticket are matched by broker ticket and symbol, and they remain allowed while the kill switch, a drawdown halt, or a strategy suspension blocks new entries. A rerun of items 8 and 10 is still not authorized by this change.
+
+
+## 9. Rerun record
+
+The approved rerun on 2026-12-31 is recorded in [docs/verification/mt5-demo-micro-order-rerun-2026-12-31.md](../verification/mt5-demo-micro-order-rerun-2026-12-31.md). Items 8 and 10 passed. The driver accepts `--entry-intent-id` so an approved rerun can use a new entry comment. A `HISTORICAL_RUN` ledger record does not authorise a repeat of an intent that was already attempted.

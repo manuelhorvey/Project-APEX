@@ -1,0 +1,321 @@
+{
+  "run_id": "rerun-20261231T0931Z",
+  "entry_intent_id": "demo-micro-btcusd-entry-rerun-0931",
+  "steps": [
+    {
+      "step": "risk_decision",
+      "intent": {
+        "intent_id": "demo-micro-btcusd-entry-rerun-0931",
+        "strategy_id": "demo-micro-test",
+        "symbol": "BTCUSD",
+        "side": "LONG",
+        "order_type": "MARKET",
+        "lots": 0.01,
+        "entry_price": 50839.35,
+        "stop_price": 50799.35,
+        "target_price": 50939.35,
+        "risk_usd": 0.4,
+        "created_at": "2026-12-31T09:51:05.760048+00:00",
+        "correlation_id": "",
+        "signal_id": "",
+        "portfolio_weight": 0.0,
+        "reduce_position_id": "",
+        "reduce_only": false
+      },
+      "decision": {
+        "decision_id": "rdec-615071b7fc5b4de9",
+        "intent_id": "demo-micro-btcusd-entry-rerun-0931",
+        "verdict": "APPROVED",
+        "decided_at": "2026-12-31T09:51:05.761328+00:00",
+        "reasons": [
+          "APPROVED"
+        ],
+        "approved_lots": 0.01,
+        "authority_signature": "5d8d74660647f7a9920bc97de8c9b326c7b6852633c9c8f8b6e5de03557dd13f"
+      }
+    },
+    {
+      "step": "order_check",
+      "result": {
+        "retcode": 0,
+        "balance": 504.55,
+        "equity": 504.55,
+        "profit": 0.0,
+        "margin": 0.0,
+        "margin_free": 504.55,
+        "margin_level": 0.0,
+        "comment": "Done",
+        "request": {
+          "action": 1,
+          "magic": 20261231,
+          "order": 0,
+          "symbol": "BTCUSD",
+          "volume": 0.01,
+          "price": 50839.35,
+          "stoplimit": 0.0,
+          "sl": 50799.35,
+          "tp": 50939.35,
+          "deviation": 20,
+          "type": 0,
+          "type_filling": 1,
+          "type_time": 0,
+          "expiration": 0,
+          "comment": "apex:fa0d8c1dc09633af",
+          "position": 0,
+          "position_by": 0
+        }
+      }
+    },
+    {
+      "step": "stepA_submit_entry",
+      "order": {
+        "order_id": "apex-d8c961e9a7c3f575",
+        "intent_id": "demo-micro-btcusd-entry-rerun-0931",
+        "risk_decision_id": "rdec-615071b7fc5b4de9",
+        "symbol": "BTCUSD",
+        "side": "LONG",
+        "order_type": "MARKET",
+        "lots": 0.01,
+        "status": "FILLED",
+        "created_at": "2026-12-31T09:51:05.768389+00:00",
+        "broker_order_id": "3600147902",
+        "stop_price": 50799.35,
+        "target_price": 50939.35,
+        "signal_id": "",
+        "portfolio_weight": 0.0,
+        "strategy_id": "demo-micro-test"
+      }
+    },
+    {
+      "step": "stepA_post_submit",
+      "fills": [
+        {
+          "fill_id": "mt5-deal-3025011820",
+          "order_id": "apex-d8c961e9a7c3f575",
+          "symbol": "BTCUSD",
+          "side": "LONG",
+          "lots": 0.01,
+          "fill_price": 50839.350000000006,
+          "commission_usd": 0.0,
+          "slippage_usd": 0.0,
+          "filled_at": "2026-12-31T09:51:06+00:00",
+          "signal_id": "",
+          "intent_id": "demo-micro-btcusd-entry-rerun-0931",
+          "risk_decision_id": "rdec-615071b7fc5b4de9",
+          "portfolio_weight": 0.0
+        }
+      ],
+      "positions": [
+        {
+          "position_id": "3600147902",
+          "strategy_id": "demo-micro-test",
+          "symbol": "BTCUSD",
+          "side": "LONG",
+          "lots": 0.01,
+          "entry_price": 50839.350000000006,
+          "opened_at": "2026-12-31T09:51:06+00:00",
+          "stop_price": 50799.35,
+          "target_price": 50939.35,
+          "unrealized_pnl_usd": -0.04,
+          "accumulated_swap_usd": 0.0,
+          "signal_id": "",
+          "intent_id": "",
+          "risk_decision_id": "",
+          "fill_id": "",
+          "portfolio_weight": 0.0
+        }
+      ]
+    },
+    {
+      "step": "stepA_reconcile",
+      "is_clean": true,
+      "action": "NONE"
+    },
+    {
+      "step": "stepB_modify_decision",
+      "decision": {
+        "decision_id": "rdec-f9329bd3c8744bb7",
+        "intent_id": "demo-micro-btcusd-modify-sl-1",
+        "verdict": "APPROVED",
+        "decided_at": "2026-12-31T09:51:06.211681+00:00",
+        "reasons": [
+          "APPROVED"
+        ],
+        "approved_lots": 0.01,
+        "authority_signature": "1a0dc1779a8410c72c18ed1b08c9cfa30c7f4696197a6c327177e09c7a9ef308"
+      }
+    },
+    {
+      "step": "stepB_modify",
+      "returned": {
+        "position_id": "3600147902",
+        "strategy_id": "demo-micro-test",
+        "symbol": "BTCUSD",
+        "side": "LONG",
+        "lots": 0.01,
+        "entry_price": 50839.350000000006,
+        "opened_at": "2026-12-31T09:51:06+00:00",
+        "stop_price": 50804.35,
+        "target_price": 50939.35,
+        "unrealized_pnl_usd": -0.04,
+        "accumulated_swap_usd": 0.0,
+        "signal_id": "",
+        "intent_id": "",
+        "risk_decision_id": "",
+        "fill_id": "",
+        "portfolio_weight": 0.0
+      },
+      "snapshot": [
+        {
+          "ticket": 3600147902,
+          "time": 1798710666,
+          "time_msc": 1798710666040,
+          "time_update": 1798710666,
+          "time_update_msc": 1798710666040,
+          "type": 0,
+          "magic": 20261231,
+          "identifier": 3600147902,
+          "reason": 3,
+          "volume": 0.01,
+          "price_open": 50839.350000000006,
+          "sl": 50804.35,
+          "tp": 50939.35,
+          "price_current": 50834.86,
+          "swap": 0.0,
+          "profit": -0.04,
+          "symbol": "BTCUSD",
+          "comment": "apex:apex-d8c961e9a7c3f575",
+          "external_id": ""
+        }
+      ]
+    },
+    {
+      "step": "stepC_halt_before_flatten",
+      "kill_switch": {
+        "global_halted": true,
+        "reason": "Verification rerun rerun-20261231T0931Z: halt before emergency flatten of 3600147902",
+        "updated_at": "2026-12-31T09:51:06.794516+00:00",
+        "suspended_strategies": "frozenset()"
+      },
+      "positions": [
+        {
+          "ticket": 3600147902,
+          "time": 1798710666,
+          "time_msc": 1798710666040,
+          "time_update": 1798710666,
+          "time_update_msc": 1798710666040,
+          "type": 0,
+          "magic": 20261231,
+          "identifier": 3600147902,
+          "reason": 3,
+          "volume": 0.01,
+          "price_open": 50839.350000000006,
+          "sl": 50804.35,
+          "tp": 50939.35,
+          "price_current": 50834.86,
+          "swap": 0.0,
+          "profit": -0.04,
+          "symbol": "BTCUSD",
+          "comment": "apex:apex-d8c961e9a7c3f575",
+          "external_id": ""
+        }
+      ]
+    },
+    {
+      "step": "emergency_auth",
+      "action": "FLATTEN_AND_HALT",
+      "intent": {
+        "intent_id": "demo-micro-emg-FLATTEN_AND_HALT-3600147902",
+        "strategy_id": "demo-micro-test",
+        "symbol": "BTCUSD",
+        "side": "SHORT",
+        "order_type": "MARKET",
+        "lots": 0.01,
+        "entry_price": 50834.86,
+        "stop_price": 50799.35,
+        "target_price": null,
+        "risk_usd": 0.0,
+        "created_at": "2026-12-31T09:51:06.803889+00:00",
+        "correlation_id": "",
+        "signal_id": "",
+        "portfolio_weight": 0.0,
+        "reduce_position_id": "3600147902",
+        "reduce_only": true
+      },
+      "decision": {
+        "decision_id": "rdec-8416ddac09854852",
+        "intent_id": "demo-micro-emg-FLATTEN_AND_HALT-3600147902",
+        "verdict": "APPROVED",
+        "decided_at": "2026-12-31T09:51:06.805078+00:00",
+        "reasons": [
+          "APPROVED"
+        ],
+        "approved_lots": 0.01,
+        "authority_signature": "1c4604889de731ff94f5f48f7d88aa3becf5e5f6137e15459eb81cff2fc935f5"
+      }
+    },
+    {
+      "step": "stepC_emergency",
+      "actions": [
+        {
+          "position_id": "3600147902",
+          "symbol": "BTCUSD",
+          "protection_status": "UNPROTECTED",
+          "action": "FLATTEN_AND_HALT",
+          "succeeded": true,
+          "detail": "Emergency flattened ticket 3600147902 (status=FILLED, id=3600147921)"
+        }
+      ],
+      "halted": true,
+      "positions": [],
+      "adapter_positions": [],
+      "kill_switch": {
+        "global_halted": true,
+        "reason": "CRITICAL: Position 3600147902 (BTCUSD) remained UNPROTECTED; flattening and halting new entries.",
+        "updated_at": "2026-12-31T09:51:07.231383+00:00",
+        "suspended_strategies": "frozenset()"
+      }
+    },
+    {
+      "step": "stepC_followup_decision",
+      "decision": {
+        "decision_id": "rdec-ed055c1724ee4111",
+        "intent_id": "demo-micro-btcusd-entry-rerun-0931-followup-blocked",
+        "verdict": "HALTED",
+        "decided_at": "2026-12-31T09:51:07.236103+00:00",
+        "reasons": [
+          "KILL_SWITCH_GLOBAL"
+        ],
+        "approved_lots": 0.0,
+        "authority_signature": "d69c978608bf29c7306d53e1be0153376a39f34c5556b4a1930a666dacb2818a"
+      }
+    },
+    {
+      "step": "audit_reconciliation",
+      "audit_ok": true,
+      "audit_records": 32,
+      "audit_error": null,
+      "reconstructed_open": {},
+      "origins": {
+        "apex:apex-d8c961e9a7c3f575": {
+          "client_order_id": "apex-d8c961e9a7c3f575",
+          "intent_id": "demo-micro-btcusd-entry-rerun-0931",
+          "strategy_id": "demo-micro-test",
+          "comment": "apex:apex-d8c961e9a7c3f575",
+          "ticket": "3600147902"
+        },
+        "ticket:3600147902": {
+          "client_order_id": "apex-d8c961e9a7c3f575",
+          "intent_id": "demo-micro-btcusd-entry-rerun-0931",
+          "strategy_id": "demo-micro-test",
+          "comment": "apex:apex-d8c961e9a7c3f575",
+          "ticket": "3600147902"
+        }
+      },
+      "bridge_positions": [],
+      "adapter_positions": []
+    }
+  ],
+  "entry_sent": true,
+  "ticket": "3600147902"
+}
