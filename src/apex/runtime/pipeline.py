@@ -1300,6 +1300,8 @@ class ApexPipeline:
                 for fill in order_fills:
                     if self._demo_adapter is None or not intent.reduce_only:
                         self._oms.record_fill(order.order_id, fill)
+                    elif intent.reduce_only:
+                        self._sync_oms_after_demo_close(intent, fill)
                     self._book_fill_driven_accounting(
                         fill, positions_before, resolved_fx
                     )
@@ -1327,7 +1329,8 @@ class ApexPipeline:
             self._sync_demo_managed_positions(broker_positions_now, now)
             specs_map = self._demo_broker_specs_map()
             default_spec = next(iter(specs_map.values()))
-            feed_stale = any(not ok for ok in dq_passed.values())
+            open_syms = {p.symbol.upper() for p in broker_positions_now}
+            feed_stale = any(not dq_passed.get(sym, True) for sym in open_syms)
             demo_verif = self._demo_coordinator.reconcile_and_verify_protection(
                 managed_positions=self._demo_managed_positions,
                 specs_by_symbol=specs_map,
@@ -1367,6 +1370,15 @@ class ApexPipeline:
                         details={"position_id": pid, "status": st.value},
                     )
             for rec in demo_verif.emergency_actions:
+                if rec.action is EmergencyAction.FLATTEN_AND_HALT and rec.succeeded:
+                    for key, pos in list(self._oms._positions.items()):
+                        if (
+                            pos.position_id == rec.position_id
+                            or pos.symbol.upper() == rec.symbol.upper()
+                        ):
+                            del self._oms._positions[key]
+                            self._oms._persist()
+                            break
                 self._demo_alerts.emit(
                     category="emergency_protection",
                     severity=AlertSeverity.CRITICAL,
@@ -1674,6 +1686,24 @@ class ApexPipeline:
         flattened += len(leftover_oms)
         self._broker._positions.clear()
         return flattened
+
+    def _sync_oms_after_demo_close(self, intent: OrderIntent, fill: Fill) -> None:
+        """Remove or reduce the closed position in local OMS after broker close fill."""
+        target_sym = intent.symbol.upper()
+        for key, pos in list(self._oms._positions.items()):
+            if pos.symbol.upper() != target_sym:
+                continue
+            if (
+                pos.position_id == intent.reduce_position_id
+                or pos.strategy_id == intent.strategy_id
+            ):
+                remaining = round(pos.lots - fill.lots, 8)
+                if remaining <= 1e-9:
+                    del self._oms._positions[key]
+                else:
+                    self._oms._positions[key] = replace(pos, lots=remaining)
+                self._oms._persist()
+                break
 
     def _demo_broker_specs_map(self) -> dict[str, BrokerSpecView]:
         specs: dict[str, BrokerSpecView] = {}

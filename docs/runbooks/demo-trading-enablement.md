@@ -1,0 +1,97 @@
+# Demo Trading Enablement Runbook (Exness Pro Demo 436921728)
+
+This runbook governs enabling automated MT5 **DEMO** order execution for the
+8-book Exness Pro intraday/swing portfolio (`exness_pro_demo_8book`) on
+account `436921728` (`Exness-MT5Trial9`, Pro, USD, hedging mode, unlimited
+leverage). **Real-money trading is never supported.**
+
+## Prerequisites & Owner Approvals
+
+Every item below must be satisfied before running `start`:
+
+1. **Micro-order verification passed (items 8, 9, 10):** The owner-approved
+   one-time BTCUSD 0.01-lot test order rerun ([mt5-demo-micro-order-verification.md](mt5-demo-micro-order-verification.md))
+   must pass order tracking/reconciliation, SL placement/modification, and
+   emergency reduce-only flatten+halt.
+2. **Explicit owner approval for continuous demo trading:** Record a unique
+   `owner_authorization_ref` (e.g. `owner-approval-2026-12-31-demo-runner-436921728`)
+   citing the owner's authorization message.
+3. **Read-only 18812 feed compatibility:** Verify `data_source: mt5` feed
+   connectivity against the RPyC read-only bridge on `127.0.0.1:18812` (see
+   [dry-run report](../verification/demo-runner-dry-run-2026-12-31.md)).
+4. **Dry-run sign-off:** Both the fake-MT5 historical replay and the live
+   read-only simulated-broker dry run have completed cleanly.
+5. **Account & risk invariants confirmed:**
+   - Account login `436921728`, `trade_mode == 0` (DEMO), 0 unexpected open positions.
+   - Charter limits intact: 1% per trade, 2% aggregate open risk, ADR-0012 3.5%
+     min-lot exception (max 1 concurrent, non-scalping only), hard 2.5% daily /
+     4% 5-day / 6% 20-day drawdown halts, max 4 concurrent positions, no opposite
+     positions on the same symbol, max 2 same-direction `BTCUSD` positions.
+   - Trade management OFF (`trade_management_enabled: false`, PR #61).
+   - USDJPY Asian ORB excluded; scalping horizon vetoed by
+     `research/scalping/evidence_registry.json`.
+
+## Step-by-Step Enablement
+
+### 1. Prepare runtime config (outside git or in operator state dir)
+
+Copy [demo-exness-pro-436921728.yaml](../handbook/examples/demo-exness-pro-436921728.yaml)
+to an operator path (e.g. `/workspace/apex-demo-live/demo-436921728.yaml`) and set:
+
+- `broker_mode: demo`
+- `execution_safety.live_broker_enabled: true`
+- `execution_safety.owner_authorization_ref: "<owner-approval-ref>"`
+- `demo_execution.allowed_logins: [436921728]`
+- `monitoring.state_dir: /workspace/apex-demo-live/state`
+
+Never store passwords, tokens, or signing keys in the YAML file.
+
+### 2. Export required environment guards
+
+```bash
+export APEX_DEMO_ORDERS_ENABLED=1
+export APEX_MT5_DEMO_ALLOWLIST_LOGINS=436921728
+export APEX_RISK_SIGNING_KEY="<32+ byte secret from vault>"
+```
+
+### 3. Start via the supervisor
+
+```bash
+./scripts/demo_runner_supervisor.sh start \
+  --config /workspace/apex-demo-live/demo-436921728.yaml \
+  --poll-interval 60
+```
+
+The supervisor atomically backs up `common.ini` (with SHA-256 manifest), sets
+`[Experts] AllowLiveTrading=1` and `Enabled=1`, performs a brief MT5 terminal
+restart and re-login via `127.0.0.1:18812`, starts the isolated write bridge
+on `127.0.0.1:18813` via `scripts/start_mt5_demo_write_bridge.sh`, and launches
+the `apex run-demo` loop.
+
+### 4. Post-start verification
+
+```bash
+./scripts/demo_runner_supervisor.sh status
+cat /workspace/apex-demo-live/state/status.json
+```
+
+Confirm:
+- `runner_up=true`, `write_bridge_18813=true`, `readonly_bridge_18812=true`.
+- `status.json` shows `broker_mode: "demo"`, `account_login: 436921728`,
+  `reconciliation_ok: true`, `halted: false`, `scalping_horizon_gate.allowed: false`.
+- `/workspace/apex-shadow/heartbeat.json` remains `overall_status: "OK"`.
+
+## Immediate Rollback
+
+```bash
+# Optional: flatten all open demo positions via reduce-only closes first
+./scripts/demo_runner_supervisor.sh kill-switch \
+  --config /workspace/apex-demo-live/demo-436921728.yaml
+
+# Stop runner, stop 18813 write bridge, restore original common.ini (AlgoTrading OFF)
+./scripts/demo_runner_supervisor.sh stop
+unset APEX_DEMO_ORDERS_ENABLED
+```
+
+Verify `write_bridge_18813=false`, `readonly_bridge_18812=true`, and
+`terminal_info().trade_allowed == False`.

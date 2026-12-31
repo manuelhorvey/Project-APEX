@@ -20,3 +20,6 @@ Conventions: all times are UTC. The production shadow directory is
 `/workspace/apex-shadow`; the CLI never defaults to it, so pass
 `--shadow-dir /workspace/apex-shadow` deliberately. Never edit, truncate or
 rewrite a ledger file by hand.
+
+- [Demo trading enablement](demo-trading-enablement.md) — owner approvals, pre-flight guards, start, verification, and rollback for Exness Pro demo 436921728.
+- [Demo trading operations](demo-trading-operations.md) — supervisor commands, `status.json`/`alerts.jsonl`/`order_audit.jsonl` monitoring, kill-switch reduce-only flatten, and coexistence with 18812.

@@ -1,0 +1,84 @@
+"""Tests for MT5 common.ini AlgoTrading controller and demo supervisor script.
+
+All tests run on temporary files — never touches real /workspace/mt5 or MT5 terminal.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+from scripts.mt5_algotrading_ctl import (
+    enable_algotrading,
+    read_experts_flags,
+    restore_algotrading,
+)
+
+
+def test_algotrading_ctl_utf8_enable_and_exact_restore(tmp_path: Path) -> None:
+    ini = tmp_path / "common.ini"
+    bak = tmp_path / "backup"
+    original = "[Common]\nLogin=436921728\n[Experts]\nAllowLiveTrading=0\nEnabled=0\n"
+    ini.write_text(original, encoding="utf-8")
+
+    en = enable_algotrading(ini, bak)
+    assert en["action"] == "enable"
+    st = read_experts_flags(ini)
+    assert st["allow_live_trading"] == "1"
+    assert st["enabled"] == "1"
+
+    rest = restore_algotrading(ini, bak)
+    assert rest["action"] == "restore"
+    assert ini.read_text(encoding="utf-8") == original
+
+
+def test_algotrading_ctl_utf16le_bom_and_missing_section(tmp_path: Path) -> None:
+    ini = tmp_path / "common.ini"
+    bak = tmp_path / "backup"
+    orig_text = "[Common]\r\nServer=Exness-MT5Trial9\r\n"
+    orig_bytes = b"\xff\xfe" + orig_text.encode("utf-16-le")
+    ini.write_bytes(orig_bytes)
+
+    enable_algotrading(ini, bak)
+    assert ini.read_bytes().startswith(b"\xff\xfe")
+    st = read_experts_flags(ini)
+    assert st["allow_live_trading"] == "1"
+    assert st["enabled"] == "1"
+
+    restore_algotrading(ini, bak)
+    assert ini.read_bytes() == orig_bytes
+
+
+def test_algotrading_ctl_refuses_tampered_backup(tmp_path: Path) -> None:
+    ini = tmp_path / "common.ini"
+    bak = tmp_path / "backup"
+    ini.write_text("[Common]\nLogin=436921728\n", encoding="utf-8")
+    enable_algotrading(ini, bak)
+    (bak / "common.ini.orig").write_text("tampered", encoding="utf-8")
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        restore_algotrading(ini, bak)
+
+
+def test_demo_supervisor_script_syntax_and_guard_refusal() -> None:
+    script = Path("scripts/demo_runner_supervisor.sh")
+    assert script.exists()
+    bash_bin = shutil.which("bash") or "/bin/bash"
+    syntax = subprocess.run(  # noqa: S603
+        [bash_bin, "-n", str(script)], capture_output=True, text=True, check=False
+    )
+    assert syntax.returncode == 0, syntax.stderr
+
+    # Without APEX_DEMO_ORDERS_ENABLED=1, start must fail closed immediately
+    env = {k: v for k, v in os.environ.items() if not k.startswith("APEX_")}
+    res = subprocess.run(  # noqa: S603
+        [bash_bin, str(script), "start"],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert res.returncode != 0
+    assert "APEX_DEMO_ORDERS_ENABLED" in res.stderr
