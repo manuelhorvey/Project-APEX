@@ -636,6 +636,7 @@ def test_fm04_failed_broker_stop_modify_is_escalated(tmp_path: Path) -> None:
         )
     )
     pipe = ApexPipeline(cfg, broker_profile=_eur_profile(), strategy_registry=registry)
+    pipe.step({"EURUSD": bars[:19]}, skip_staleness_check=True)
     entry = pipe.step({"EURUSD": bars[:20]}, skip_staleness_check=True)
     assert entry.fills
     pos = pipe.oms.list_positions()[0]
@@ -785,7 +786,9 @@ def test_fill_driven_close_books_realised_pnl(tmp_path: Path) -> None:
     stamps = _weekday_h4(26, datetime(2026, 6, 1, 0, 0, tzinfo=UTC))
     bars = _series("BTCUSD", stamps, base=60_000.0, step=50.0, wick=20.0)
     entry_ts = stamps[19]
-    close_ts = stamps[20]
+    fill_ts = stamps[20]
+    close_ts = stamps[21]
+    close_fill_ts = stamps[22]
     strategy = _FlipSignalStrategy(
         "T09_BTC_D1_CENT",
         "BTCUSD",
@@ -805,11 +808,20 @@ def test_fill_driven_close_books_realised_pnl(tmp_path: Path) -> None:
     registry = InMemoryStrategyRegistry()
     registry.register(strategy)
     pipe = ApexPipeline(cfg, broker_profile=_btc_profile(), strategy_registry=registry)
-    entry = pipe.step({"BTCUSD": bars[:20]}, as_of=entry_ts, skip_staleness_check=True)
+    sub = pipe.step({"BTCUSD": bars[:20]}, as_of=entry_ts, skip_staleness_check=True)
+    assert sub.orders_submitted
+    assert sub.fills == ()
+    entry = pipe.step({"BTCUSD": bars[:21]}, as_of=fill_ts, skip_staleness_check=True)
     assert entry.fills
     opened = pipe.oms.list_positions()[0]
     equity_before = pipe.equity_usd
-    close = pipe.step({"BTCUSD": bars[:21]}, as_of=close_ts, skip_staleness_check=True)
+    close_sub = pipe.step(
+        {"BTCUSD": bars[:22]}, as_of=close_ts, skip_staleness_check=True
+    )
+    assert close_sub.orders_submitted
+    close = pipe.step(
+        {"BTCUSD": bars[:23]}, as_of=close_fill_ts, skip_staleness_check=True
+    )
     assert close.fills
     assert pipe.oms.list_positions() == ()
     fill = close.fills[0]
@@ -948,8 +960,10 @@ def test_fm11_fm12_lineage_and_skipped_signals_are_persisted(
     intent = report.intents_proposed[0]
     assert intent.signal_id
     assert intent.intent_id
-    if report.fills:
-        fill = report.fills[0]
+    report_fill = pipe.step({"EURUSD": bars[:21]}, skip_staleness_check=True)
+    assert report_fill.fills
+    if report_fill.fills:
+        fill = report_fill.fills[0]
         assert fill.intent_id == intent.intent_id
         assert fill.signal_id == intent.signal_id
         assert fill.risk_decision_id

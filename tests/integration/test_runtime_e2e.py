@@ -267,7 +267,7 @@ def test_e2e_happy_path_full_pipeline(tmp_path: Path) -> None:
         alert_dispatcher=alerts,
     )
     bars = _make_bars("EURUSD", 25)
-    report = pipe.step({"EURUSD": bars}, skip_staleness_check=True)
+    report = pipe.step({"EURUSD": bars[:24]}, skip_staleness_check=True)
 
     assert report.dq_passed_by_symbol["EURUSD"] is True
     assert len(report.signals_emitted) == 1
@@ -275,9 +275,14 @@ def test_e2e_happy_path_full_pipeline(tmp_path: Path) -> None:
     assert len(report.risk_decisions) == 1
     assert report.risk_decisions[0].is_approved is True
     assert len(report.orders_submitted) == 1
-    assert len(report.fills) == 1
+    assert len(report.fills) == 0
     assert report.reconciliation_ok is True
     assert report.halted is False
+
+    report_next = pipe.step({"EURUSD": bars}, skip_staleness_check=True)
+    assert len(report_next.fills) == 1
+    assert report_next.reconciliation_ok is True
+    assert report_next.halted is False
 
     # Verify hash-chained ledgers + challenger log + heartbeat + anchors
     state_dir = tmp_path / "state"
@@ -385,8 +390,9 @@ def test_e2e_kill_switch_and_breaker_trip(tmp_path: Path) -> None:
         ),
     )
     bars = _make_bars("EURUSD", 20)
-    # First cycle establishes daily start equity = 10,000
+    # First cycle establishes daily start equity = 10,000; next fills pending order
     pipe_dd.step({"EURUSD": bars[:15]}, skip_staleness_check=True)
+    pipe_dd.step({"EURUSD": bars[:16]}, skip_staleness_check=True)
     # Drop equity by 5% (> 2.5% daily DD limit) on the same trading day and
     # clear the open position so the next cycle proposes a new entry.
     pipe_dd._oms._positions.clear()
@@ -476,6 +482,9 @@ def test_e2e_restart_recovery_from_persisted_state(tmp_path: Path) -> None:
         cfg, broker_profile=_test_profile(), strategy_registry=_registry_with(strat)
     )
     bars = _make_bars("EURUSD", 20)
+    rep0 = pipe1.step({"EURUSD": bars[:17]}, skip_staleness_check=True)
+    assert len(rep0.orders_submitted) == 1
+    assert len(rep0.fills) == 0
     rep1 = pipe1.step({"EURUSD": bars[:18]}, skip_staleness_check=True)
     assert len(rep1.fills) == 1
     open_before = pipe1.oms.list_positions()
@@ -516,10 +525,14 @@ def test_e2e_ipc_risk_authority_mode(tmp_path: Path) -> None:
             ),
             signing_key=signing_key,
         )
-        rep = pipe.step({"EURUSD": _make_bars("EURUSD", 20)}, skip_staleness_check=True)
+        ipc_bars = _make_bars("EURUSD", 20)
+        rep = pipe.step({"EURUSD": ipc_bars[:19]}, skip_staleness_check=True)
         assert len(rep.risk_decisions) == 1
         assert rep.risk_decisions[0].is_approved is True
-        assert len(rep.fills) == 1
+        assert len(rep.orders_submitted) == 1
+        assert len(rep.fills) == 0
+        rep_fill = pipe.step({"EURUSD": ipc_bars}, skip_staleness_check=True)
+        assert len(rep_fill.fills) == 1
     finally:
         server.stop()
 

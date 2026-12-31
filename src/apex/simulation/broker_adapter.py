@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
+from datetime import UTC, datetime
 
 from apex.domain import (
     BrokerError,
@@ -39,15 +40,19 @@ class LocalSimulatedBrokerAdapter:
         *,
         initial_equity_usd: float = 500.0,
         metrics: MetricsRegistry | None = None,
+        defer_fills: bool = False,
     ) -> None:
         self._simulator: ExecutionSimulator = (
             simulator if simulator is not None else RealisticExecutionSimulator()
         )
         self._metrics = metrics if metrics is not None else MetricsRegistry()
         self._equity_usd = initial_equity_usd
+        self._defer_fills: bool = defer_fills
         self._bars_by_symbol: dict[str, tuple[object, ...]] = {}
         self._market_bars: dict[str, list[object]] = {}
         self._orders: dict[str, Order] = {}
+        self._pending_order_ids: list[str] = []
+        self._pending_order_bar_ts: dict[str, datetime | None] = {}
         self._fills: dict[str, list[Fill]] = {}
         self._positions: dict[str, Position] = {}
         self._last_results: dict[str, SimulationResult] = {}
@@ -100,6 +105,25 @@ class LocalSimulatedBrokerAdapter:
 
         raw_bars = self._market_bars.get(order.symbol, [])
         typed_bars = [b for b in raw_bars if isinstance(b, Bar)]
+
+        if self._defer_fills:
+            submitted = replace(order, status=OrderStatus.SUBMITTED)
+            bar_ts = typed_bars[-1].timestamp.astimezone(UTC) if typed_bars else None
+            self._orders[order.order_id] = submitted
+            if order.order_id not in self._pending_order_ids:
+                self._pending_order_ids.append(order.order_id)
+            self._pending_order_bar_ts[order.order_id] = bar_ts
+            self._metrics.inc("sim_broker.orders.submitted")
+            _LOGGER.debug(
+                "Simulated order queued for next-bar execution",
+                extra={
+                    "order_id": order.order_id,
+                    "symbol": order.symbol,
+                    "submitted_bar_ts": bar_ts.isoformat() if bar_ts else None,
+                },
+            )
+            return submitted
+
         result = self._simulator.simulate_order(order, typed_bars)
         self._last_results[order.order_id] = result
         self._orders[order.order_id] = result.order
@@ -121,6 +145,70 @@ class LocalSimulatedBrokerAdapter:
             },
         )
         return result.order
+
+    def rehydrate_pending_order(self, order: Order) -> None:
+        """Restore a persisted order into the simulated broker queue."""
+        self._orders[order.order_id] = order
+        terminal = {OrderStatus.FILLED, OrderStatus.CANCELLED, OrderStatus.REJECTED}
+        if (
+            self._defer_fills
+            and order.status not in terminal
+            and order.order_id not in self._pending_order_ids
+        ):
+            self._pending_order_ids.append(order.order_id)
+            self._pending_order_bar_ts[order.order_id] = None
+
+    def process_pending_orders(
+        self, symbol: str, bars: Sequence[object]
+    ) -> tuple[tuple[Order, tuple[Fill, ...]], ...]:
+        """Simulate pending orders for `symbol` against newly arrived bars."""
+        from apex.domain import Bar
+
+        if not self._pending_order_ids:
+            return ()
+        typed_bars = [b for b in bars if isinstance(b, Bar)]
+        if not typed_bars:
+            return ()
+
+        sym = symbol.upper()
+        terminal = {OrderStatus.FILLED, OrderStatus.CANCELLED, OrderStatus.REJECTED}
+        processed: list[tuple[Order, tuple[Fill, ...]]] = []
+
+        for order_id in list(self._pending_order_ids):
+            order = self._orders.get(order_id)
+            if order is None or order.status in terminal:
+                self._pending_order_ids.remove(order_id)
+                self._pending_order_bar_ts.pop(order_id, None)
+                continue
+            if order.symbol.upper() != sym:
+                continue
+
+            submitted_ts = self._pending_order_bar_ts.get(order_id)
+            eligible_bars = [
+                b
+                for b in typed_bars
+                if submitted_ts is None or b.timestamp.astimezone(UTC) > submitted_ts
+            ]
+            if not eligible_bars:
+                continue
+
+            result = self._simulator.simulate_order(order, eligible_bars)
+            self._last_results[order.order_id] = result
+            self._orders[order.order_id] = result.order
+
+            if result.fills:
+                self._fills[order.order_id] = list(result.fills)
+                for fill in result.fills:
+                    self._apply_fill_to_position(result.order, fill)
+                    self._equity_usd -= fill.commission_usd + fill.slippage_usd
+
+            if result.order.status in terminal:
+                self._pending_order_ids.remove(order_id)
+                self._pending_order_bar_ts.pop(order_id, None)
+
+            processed.append((result.order, tuple(result.fills)))
+
+        return tuple(processed)
 
     def modify_position_stop(self, symbol: str, stop_price: float) -> Position:
         """Modify the simulated broker stop for `symbol` or raise `BrokerError`."""
@@ -154,6 +242,9 @@ class LocalSimulatedBrokerAdapter:
             raise BrokerError(msg)
         cancelled = replace(order, status=OrderStatus.CANCELLED)
         self._orders[order_id] = cancelled
+        if order_id in self._pending_order_ids:
+            self._pending_order_ids.remove(order_id)
+        self._pending_order_bar_ts.pop(order_id, None)
         self._metrics.inc("sim_broker.orders.cancelled")
         return cancelled
 
