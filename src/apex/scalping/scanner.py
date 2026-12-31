@@ -10,6 +10,11 @@ from types import MappingProxyType
 
 from apex.domain import AssetClass, Bar, Side
 from apex.runtime.hygiene import DEFAULT_SPREAD_CAPS_POINTS, is_rollover_blackout
+from apex.scalping.capital import (
+    MIN_LOT_EXCEEDS_RISK,
+    SymbolSizingSpec,
+    size_position_from_equity,
+)
 from apex.scalping.costs import compute_cost_adjusted_expectancy
 from apex.scalping.types import (
     MarketSnapshot,
@@ -379,7 +384,13 @@ class PulseScanner:
 
         return found
 
-    def scan(self, snapshots: Sequence[MarketSnapshot]) -> PulseScanResult:
+    def scan(
+        self,
+        snapshots: Sequence[MarketSnapshot],
+        *,
+        equity_usd: float | None = None,
+        sizing_specs: Mapping[str, SymbolSizingSpec] | None = None,
+    ) -> PulseScanResult:
         """Scan all provided snapshots, filter ineligible symbols, and rank setups."""
         eligible: list[str] = []
         ineligible: dict[str, tuple[str, ...]] = {}
@@ -392,6 +403,23 @@ class PulseScanner:
             if not elig.eligible:
                 ineligible[snap.symbol] = elig.reasons
                 continue
+            if (
+                equity_usd is not None
+                and sizing_specs is not None
+                and snap.symbol in sizing_specs
+            ):
+                probe_stop = max(
+                    elig.atr * self._cfg.stop_atr_multiple,
+                    snap.spread_price * 4.0,
+                )
+                sz = size_position_from_equity(
+                    equity_usd=equity_usd,
+                    stop_distance=probe_stop,
+                    spec=sizing_specs[snap.symbol],
+                )
+                if not sz.feasible:
+                    ineligible[snap.symbol] = (MIN_LOT_EXCEEDS_RISK,)
+                    continue
             eligible.append(snap.symbol)
 
             setups = self._detect_setups(snap, elig.atr, elig.regime)
