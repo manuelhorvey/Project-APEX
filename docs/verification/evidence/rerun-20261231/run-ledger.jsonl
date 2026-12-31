@@ -1,0 +1,3 @@
+{"comment": "apex:apex-03b3c450868911d5", "event": "HISTORICAL_RUN", "intent_id": "demo-micro-btcusd-entry-1", "note": "First demo verification on 2026-12-31. Recorded as historical; not an ENTRY_ATTEMPTED for the approved rerun.", "run_id": "2026-12-31-first-demo-verification", "t_utc": "2026-12-31T09:51:05.433682+00:00"}
+{"event": "ENTRY_ATTEMPTED", "intent_id": "demo-micro-btcusd-entry-rerun-0931", "owner_approval_ref": "owner-chat-2026-12-31T09:31Z-btc-rerun", "run_id": "rerun-20261231T0931Z", "t_utc": "2026-12-31T09:51:05.679796+00:00"}
+{"event": "RUN_FINISHED", "run_id": "rerun-20261231T0931Z", "t_utc": "2026-12-31T09:51:07.241822+00:00"}

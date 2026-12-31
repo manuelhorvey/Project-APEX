@@ -85,6 +85,7 @@ def run_verification_sequence(
     owner_ref: str,
     signing_key: bytes | None = None,
     kill_switch_path: Path | None = None,
+    entry_intent_id: str = ENTRY_INTENT_ID,
 ) -> dict[str, object]:
     """Execute items 8, 9 and 10 once. Never retries a failed broker write."""
     key = signing_key
@@ -142,7 +143,7 @@ def run_verification_sequence(
     sl0 = round(ask - 40.0, 2)
     tp0 = round(ask + 100.0, 2)
     intent = OrderIntent(
-        intent_id=ENTRY_INTENT_ID,
+        intent_id=entry_intent_id,
         strategy_id=STRATEGY,
         symbol="BTCUSD",
         side=Side.LONG,
@@ -337,6 +338,17 @@ def run_verification_sequence(
         )
         return close_intent, close_decision
 
+    # Item 10 rerun: engage the halt BEFORE the emergency flatten so the
+    # reduce-only close is evaluated while the kill switch is already halted.
+    ks.halt_all(
+        f"Verification rerun {run_id}: halt before emergency flatten of {ticket}"
+    )
+    record(
+        "stepC_halt_before_flatten",
+        kill_switch=ks.status(),
+        positions=client.positions_get(),
+    )
+
     emergency = DemoExecutionCoordinator(
         oms=oms,
         adapter=adapter,
@@ -367,10 +379,46 @@ def run_verification_sequence(
         actions=result_c.emergency_actions,
         halted=result_c.halted_new_entries,
         positions=client.positions_get(),
+        adapter_positions=adapter.fetch_open_positions(),
         kill_switch=ks.status(),
+    )
+
+    follow = OrderIntent(
+        intent_id=f"{entry_intent_id}-followup-blocked",
+        strategy_id=STRATEGY,
+        symbol="BTCUSD",
+        side=Side.LONG,
+        order_type=OrderType.MARKET,
+        lots=0.01,
+        entry_price=ask,
+        stop_price=sl0,
+        target_price=tp0,
+        risk_usd=0.40,
+        created_at=datetime.now(UTC),
+    )
+    follow_decision = authority.evaluate(follow, portfolio)
+    record("stepC_followup_decision", decision=follow_decision)
+
+    from apex.execution.order_audit import (
+        reconstruct_open_positions,
+        reconstruct_origins,
+    )
+
+    records = audit.read()
+    verification = audit.verify()
+    record(
+        "audit_reconciliation",
+        audit_ok=verification.ok,
+        audit_records=verification.records,
+        audit_error=verification.error,
+        reconstructed_open=reconstruct_open_positions(records),
+        origins=reconstruct_origins(records),
+        bridge_positions=client.positions_get(),
+        adapter_positions=adapter.fetch_open_positions(),
     )
     return {
         "run_id": run_id,
+        "entry_intent_id": entry_intent_id,
         "steps": _plain(steps),
         "entry_sent": True,
         "ticket": ticket,

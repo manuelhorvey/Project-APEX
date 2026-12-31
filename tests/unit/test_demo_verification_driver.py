@@ -72,3 +72,35 @@ def test_evidence_is_not_overwritten(tmp_path: Path) -> None:
 
 def test_default_invocation_sends_no_orders() -> None:
     assert driver.main([]) == 0
+
+
+def test_historical_other_intent_does_not_block_new_intent(tmp_path: Path) -> None:
+    driver.append_ledger(
+        tmp_path,
+        "HISTORICAL_RUN",
+        intent_id="demo-micro-btcusd-entry-1",
+        comment="apex:apex-03b3c450868911d5",
+    )
+    driver.append_ledger(
+        tmp_path,
+        "ENTRY_ATTEMPTED",
+        intent_id="demo-micro-btcusd-entry-1",
+    )
+    kwargs = _ok_kwargs(tmp_path)
+    kwargs["intent_id"] = "demo-micro-btcusd-entry-rerun-0931"
+    kwargs["history_deals"] = [{"comment": "apex:apex-03b3c450868911d5"}]
+    result = driver.guard_new_entry(**kwargs)
+    assert result.allowed
+
+
+def test_same_new_intent_cannot_be_attempted_twice(tmp_path: Path) -> None:
+    driver.append_ledger(
+        tmp_path,
+        "ENTRY_ATTEMPTED",
+        intent_id="demo-micro-btcusd-entry-rerun-0931",
+    )
+    kwargs = _ok_kwargs(tmp_path)
+    kwargs["intent_id"] = "demo-micro-btcusd-entry-rerun-0931"
+    result = driver.guard_new_entry(**kwargs)
+    assert not result.allowed
+    assert "duplicate" in result.reason

@@ -71,21 +71,39 @@ def append_ledger(state_dir: Path, event: str, **payload: object) -> None:
         os.fsync(fh.fileno())
 
 
-def entry_already_attempted(state_dir: Path) -> bool:
-    """Return True when a previous invocation recorded an entry attempt."""
-    return any(rec.get("event") == "ENTRY_ATTEMPTED" for rec in read_ledger(state_dir))
+def entry_already_attempted(
+    state_dir: Path,
+    intent_id: str = ENTRY_INTENT_ID,
+) -> bool:
+    """Return True when this entry intent was already attempted.
+
+    A historical record of an earlier, different intent does not count, and an
+    ``ENTRY_ATTEMPTED`` record blocks a repeat of the same intent. Records
+    without an intent id block every intent.
+    """
+    for rec in read_ledger(state_dir):
+        if rec.get("event") != "ENTRY_ATTEMPTED":
+            continue
+        recorded = rec.get("intent_id")
+        if recorded is None or recorded == intent_id:
+            return True
+    return False
 
 
-def expected_entry_comment() -> str:
-    """Return the MT5 comment the fixed entry intent produces."""
-    raw = f"{ENTRY_INTENT_ID}|demo-micro-test|BTCUSD|LONG"
+def expected_entry_comment(intent_id: str = ENTRY_INTENT_ID) -> str:
+    """Return the MT5 comment an entry intent produces."""
+    raw = f"{intent_id}|demo-micro-test|BTCUSD|LONG"
     digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
     return f"apex:apex-{digest}"
 
 
-def history_has_entry_comment(history_orders: object, history_deals: object) -> bool:
-    """Return True if broker history contains the fixed entry comment."""
-    expected = expected_entry_comment()
+def history_has_entry_comment(
+    history_orders: object,
+    history_deals: object,
+    intent_id: str = ENTRY_INTENT_ID,
+) -> bool:
+    """Return True if broker history contains this entry intent's comment."""
+    expected = expected_entry_comment(intent_id)
     for group in (history_orders, history_deals):
         if not isinstance(group, list):
             continue
@@ -106,6 +124,7 @@ def guard_new_entry(
     trade_allowed: bool,
     trade_mode: object,
     login: object,
+    intent_id: str = ENTRY_INTENT_ID,
 ) -> GuardResult:
     """Decide whether this invocation may send the single entry order."""
     if login != LOGIN or trade_mode != 0:
@@ -116,11 +135,11 @@ def guard_new_entry(
         return GuardResult(False, "account already has open positions")
     if orders:
         return GuardResult(False, "account already has pending orders")
-    if entry_already_attempted(state_dir):
+    if entry_already_attempted(state_dir, intent_id):
         return GuardResult(False, "entry already attempted; refusing duplicate")
     if evidence_path(state_dir, run_id).exists():
         return GuardResult(False, "evidence file for this run id already exists")
-    if history_has_entry_comment(history_orders, history_deals):
+    if history_has_entry_comment(history_orders, history_deals, intent_id):
         return GuardResult(False, "broker history already contains the entry comment")
     return GuardResult(True, "guards passed")
 
@@ -144,6 +163,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--run-id", default="")
     parser.add_argument("--state-dir", type=Path, default=DEFAULT_STATE_DIR)
     parser.add_argument("--port", type=int, default=18813)
+    parser.add_argument("--entry-intent-id", default=ENTRY_INTENT_ID)
     return parser.parse_args(argv)
 
 
@@ -199,6 +219,7 @@ def main(argv: list[str] | None = None) -> int:
         trade_allowed=bool(terminal.get("trade_allowed")),
         trade_mode=account.get("trade_mode"),
         login=account.get("login"),
+        intent_id=args.entry_intent_id,
     )
     audit = OrderAuditLog(args.state_dir / "order-audit.jsonl")
     audit.append(
@@ -220,12 +241,12 @@ def main(argv: list[str] | None = None) -> int:
         args.state_dir,
         "ENTRY_ATTEMPTED",
         run_id=run_id,
-        intent_id=ENTRY_INTENT_ID,
+        intent_id=args.entry_intent_id,
         owner_approval_ref=args.owner_approval_ref,
     )
     audit.append(
         "DRIVER_ENTRY_ATTEMPTED",
-        {"run_id": run_id, "intent_id": ENTRY_INTENT_ID},
+        {"run_id": run_id, "intent_id": args.entry_intent_id},
         source="verification_driver",
     )
     scripts_dir = str(Path(__file__).resolve().parent)
@@ -238,6 +259,7 @@ def main(argv: list[str] | None = None) -> int:
         audit=audit,
         run_id=run_id,
         owner_ref=args.owner_approval_ref,
+        entry_intent_id=args.entry_intent_id,
     )
     write_evidence(evidence_path(args.state_dir, run_id), result)
     append_ledger(args.state_dir, "RUN_FINISHED", run_id=run_id)
