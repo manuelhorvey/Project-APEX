@@ -76,5 +76,5 @@ All times are GMT (UTC).
 
 ## Evidence files
 
-`docs/verification/evidence/`: driver scripts, JSON step logs, kill switch state and audit log.
+`docs/verification/evidence/`: driver scripts (saved as `.py.txt` so they stay exactly as run without lint changes), JSON step logs, kill switch state and audit log.
 The first driver run's JSON log was overwritten by later steps; its console output is summarised above.
