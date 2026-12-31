@@ -1,6 +1,6 @@
 # 09 Multi-Agent Scalping Approval Flow
 
-Status: **implemented** and **tested** as a Python library (`src/apex/scalping`, [ADR-0009](../decisions/0009-autonomous-scalping-layer.md)). Observation mode is the default. There is no CLI command, and no broker order path. No scalping strategy has validated out-of-sample evidence across Round 1 (`0 / 85` on Exness Pro) or Round 2 (`0 / 320` across Exness Standard, Pro, Raw Spread, and Zero; `42,975` cumulative trials — see [`research/scalping/results_r2/RESULTS_R2.md`](../../research/scalping/results_r2/RESULTS_R2.md)), so `QuantitativeValidationAgent` rejects every setup (`0` approved pairs in `evidence_registry.json`).
+Status: **implemented** and **tested** as a Python library (`src/apex/scalping`, [ADR-0009](../decisions/0009-autonomous-scalping-layer.md)). Observation mode is the default. There is no CLI command, and no broker order path. No scalping strategy has validated out-of-sample evidence across Round 1 (`0 / 85`), Round 2 (`0 / 320`), or Round 3 (`0 / 44` on Exness Pro and Zero; `43,063` cumulative trials — see [`research/scalping/results_r3/RESULTS_R3.md`](../../research/scalping/results_r3/RESULTS_R3.md)), so `QuantitativeValidationAgent` rejects every setup (`0` approved pairs in `evidence_registry.json`).
 
 ## Flow
 
