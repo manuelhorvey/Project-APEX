@@ -64,3 +64,14 @@ When running in `broker_mode: demo`, `ApexPipeline` writes three operational art
 - `status.json` (atomic JSON snapshot): broker mode, verified demo login, live equity and peak equity, kill-switch state, open broker position tickets, per-ticket protection statuses, emergency actions, economic-calendar status, `scalping_horizon_gate` status, feed health, and `order_audit_log_path`.
 - `alerts.jsonl` (append-only, fsynced JSONL): structured alerts emitted on unprotected positions, emergency protection actions, reconciliation desyncs, stale or failed market-data feeds, stale/active economic-calendar halts, breaker/kill-switch trips, and kill-switch flatten operations.
 - `order_audit.jsonl` (hash-chained, fsynced JSONL via `OrderAuditLog`): full pre/post broker request and response lifecycle evidence.
+
+## Scalping Forward Paper-Tracker (Read-Only)
+
+A standalone, strictly read-only forward paper-tracking daemon (`research/scalping/paper_tracker.py` with service script `research/scalping/scalp_paper_tracker.sh`) tracks the 10 frozen Round 2/3 scalping leaders (`research/scalping/paper_tracker_config.json`) on the live Exness demo feed (`127.0.0.1:18812`, **no orders**, never touches port `18813`).
+
+- **Persistent hash-chained ledger:** `/workspace/apex-scalp-paper/paper_ledger.jsonl` (SHA-256 chain verified on every status check)
+- **Start / restart / stop:** `bash research/scalping/scalp_paper_tracker.sh {start|restart|stop}`
+- **Forward-tracking status summary (expectancy, PF, running DSR vs 0.95 bar):**
+  ```bash
+  bash research/scalping/scalp_paper_tracker.sh status
+  ```

@@ -33,6 +33,11 @@ This directory contains the pre-registered walk-forward evaluation of the causal
 - **Approved pairs in `evidence_registry.json`:** `0` (SHA-256 verified).
 - **Small-account ($54.31 Exness Pro) finding:** Minimum-lot (0.01) feasibility at 1% risk ($0.5431) is `0.0%–6.5%` across filtered scalping setups and `0.0%–0.9%` across existing intraday H1 and swing H4/D1 books, vs `91.3%–100.0%` on Exness Standard Cent.
 
+## Live Forward Paper-Tracking (Read-Only, No Orders)
+
+- `paper_tracker_config.json` — Frozen parameters for the 10 leading Round 2/3 `(strategy_id, symbol)` pairs committed before forward tracking starts.
+- `paper_tracker.py` & `scalp_paper_tracker.sh` — Strictly read-only daemon polling `127.0.0.1:18812`, simulating fills at live bid/ask + spread + 2 pt/side slippage with 1:2.5 minimum net R:R, logging to `/workspace/apex-scalp-paper/paper_ledger.jsonl` (SHA-256 hash-chained), and printing running expectancy, PF, and DSR via `bash research/scalping/scalp_paper_tracker.sh status`.
+
 ## Runtime Enforcement
 
 `QuantitativeValidationAgent.from_registry_file("research/scalping/evidence_registry.json")` verifies `schema_version` and `registry_sha256` at load time, admits only pairs passing every pre-registered criterion, and fails closed if the file is missing, malformed, or tampered.

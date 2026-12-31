@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0.0",
+  "frozen_at_utc": "2026-12-31T10:02:00+00:00",
+  "preregistration_ref": "research/scalping/PREREGISTRATION_R3.md",
+  "mode": "PAPER_ONLY_READ_ONLY",
+  "bridge_host": "127.0.0.1",
+  "bridge_port": 18812,
+  "reference_balance_usd": 504.31,
+  "risk_fraction": 0.01,
+  "min_net_rr": 2.5,
+  "max_cost_to_reward_ratio": 0.35,
+  "slippage_points_per_side": 2,
+  "max_hold_hours": 24,
+  "dsr_pass_bar": 0.95,
+  "n_trials_forward": 10,
+  "n_trials_cumulative": 43063,
+  "symbols": {
+    "EURUSD": {
+      "point_size": 0.00001,
+      "contract_size": 100000,
+      "quote_is_usd": true
+    },
+    "XAUUSD": {
+      "point_size": 0.001,
+      "contract_size": 100,
+      "quote_is_usd": true
+    },
+    "AUDUSD": {
+      "point_size": 0.00001,
+      "contract_size": 100000,
+      "quote_is_usd": true
+    },
+    "BTCUSD": {
+      "point_size": 0.01,
+      "contract_size": 1,
+      "quote_is_usd": true
+    }
+  },
+  "tracked_pairs": [
+    {
+      "strategy_id": "SCALP_VWAP_REVERSION_M15",
+      "symbol": "EURUSD",
+      "stop_atr_mult": 1.2,
+      "target_rr_mult": 2.8,
+      "htf_filter": "none"
+    },
+    {
+      "strategy_id": "SCALP_VWAP_REVERSION_M15",
+      "symbol": "XAUUSD",
+      "stop_atr_mult": 1.2,
+      "target_rr_mult": 2.8,
+      "htf_filter": "none"
+    },
+    {
+      "strategy_id": "R3_HTF_VWAP_REV_M15",
+      "symbol": "EURUSD",
+      "stop_atr_mult": 1.2,
+      "target_rr_mult": 2.8,
+      "htf_filter": "ranging"
+    },
+    {
+      "strategy_id": "R3_HTF_VWAP_REV_M15",
+      "symbol": "XAUUSD",
+      "stop_atr_mult": 1.2,
+      "target_rr_mult": 2.8,
+      "htf_filter": "ranging"
+    },
+    {
+      "strategy_id": "SCALP_TOD_MEAN_REVERSION_M15",
+      "symbol": "AUDUSD",
+      "stop_atr_mult": 1.2,
+      "target_rr_mult": 3.5,
+      "htf_filter": "none"
+    },
+    {
+      "strategy_id": "R3_HTF_TOD_MR_M15",
+      "symbol": "BTCUSD",
+      "stop_atr_mult": 1.2,
+      "target_rr_mult": 3.6,
+      "htf_filter": "ranging"
+    },
+    {
+      "strategy_id": "R3_HTF_EMA_PB_M15",
+      "symbol": "XAUUSD",
+      "stop_atr_mult": 1.2,
+      "target_rr_mult": 2.8,
+      "htf_filter": "trending_bias"
+    },
+    {
+      "strategy_id": "R3_HTF_BRK_RET_M15",
+      "symbol": "XAUUSD",
+      "stop_atr_mult": 1.2,
+      "target_rr_mult": 2.8,
+      "htf_filter": "trending_bias"
+    },
+    {
+      "strategy_id": "R3_HTF_EMA_PB_M15",
+      "symbol": "BTCUSD",
+      "stop_atr_mult": 1.2,
+      "target_rr_mult": 2.8,
+      "htf_filter": "trending_bias"
+    },
+    {
+      "strategy_id": "R3_HTF_BRK_RET_M15",
+      "symbol": "BTCUSD",
+      "stop_atr_mult": 1.2,
+      "target_rr_mult": 2.8,
+      "htf_filter": "trending_bias"
+    }
+  ]
+}
