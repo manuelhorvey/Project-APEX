@@ -19,3 +19,5 @@ execution_safety:
 monitoring:
   state_dir: /tmp/apex-demo-pro-436921728
   heartbeat_filename: heartbeat.json
+demo_execution:
+  foreign_positions: exclude_from_limits
