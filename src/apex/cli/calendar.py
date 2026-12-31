@@ -6,6 +6,10 @@ import argparse
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from apex.config.calendar_defaults import (
+    default_calendar_snapshot_path,
+    default_calendar_stale_seconds,
+)
 from apex.trade_management.calendar import (
     CalendarError,
     EconomicCalendarAdapter,
@@ -16,8 +20,6 @@ from apex.trade_management.calendar import (
 )
 from apex.trade_management.calendar_refresh import (
     DEFAULT_REFRESH_SECONDS,
-    default_calendar_snapshot_path,
-    default_calendar_stale_seconds,
     refresh_calendar_snapshot,
 )
 

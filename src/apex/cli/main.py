@@ -478,6 +478,8 @@ def _apply_calendar_cli_overrides(
     updates: dict[str, object] = {}
     if args.calendar_snapshot is not None:
         updates["snapshot_path"] = str(args.calendar_snapshot)
+        updates["implicit_default"] = False
+        updates["enabled"] = True
     if args.calendar_format is not None:
         updates["snapshot_format"] = args.calendar_format
     if args.calendar_csv_source_id is not None:

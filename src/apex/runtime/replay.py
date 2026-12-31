@@ -88,13 +88,28 @@ def run_replay(
     pipeline: ApexPipeline | None = None,
     warmup_bars: int = 250,
 ) -> ReplaySummary:
-    """Replay historical bars chronologically through `ApexPipeline`."""
+    """Replay historical bars chronologically through ApexPipeline."""
     start_u = start.astimezone(UTC)
     end_u = end.astimezone(UTC)
     series: Mapping[str, Sequence[Bar]] = (
         bars_by_symbol if bars_by_symbol is not None else _load_book_bars(config)
     )
-    pipe = pipeline if pipeline is not None else ApexPipeline(config)
+    replay_config = config
+    if config.calendar.implicit_default:
+        # Historical replay has no archived weekly calendar. Preserve its
+        # deterministic behaviour unless the caller supplies an archived one.
+        replay_config = config.model_copy(
+            update={
+                "calendar": config.calendar.model_copy(
+                    update={
+                        "enabled": False,
+                        "snapshot_path": None,
+                        "implicit_default": False,
+                    }
+                )
+            }
+        )
+    pipe = pipeline if pipeline is not None else ApexPipeline(replay_config)
 
     # Collect sorted unique evaluation timestamps inside [start, end]
     eval_timestamps: list[datetime] = sorted(

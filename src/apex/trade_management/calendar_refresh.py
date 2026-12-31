@@ -19,6 +19,10 @@ from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from apex.config.calendar_defaults import (
+    DEFAULT_CALENDAR_STALE_SECONDS,
+    default_calendar_snapshot_path,
+)
 from apex.trade_management.calendar import (
     CALENDAR_SCHEMA_VERSION,
     PUBLIC_CALENDAR_SOURCE_ID,
@@ -36,7 +40,6 @@ from apex.trade_management.calendar import (
 FOREX_FACTORY_WEEKLY_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 DEFAULT_REFRESH_SECONDS = 4 * 60 * 60
 MIN_REQUEST_SECONDS = 60 * 60
-DEFAULT_CALENDAR_STALE_SECONDS = 24 * 60 * 60
 _SOURCE_TZ = ZoneInfo("America/New_York")
 
 CALENDAR_SYMBOLS: tuple[str, ...] = (
@@ -84,36 +87,6 @@ CALENDAR_SYMBOLS: tuple[str, ...] = (
 )
 
 HttpGet = Callable[[str, float, Mapping[str, str]], object]
-
-
-def default_calendar_snapshot_path() -> Path:
-    """Resolve the shared local snapshot path for runtime, scalping and CLI."""
-    override = os.environ.get("APEX_CALENDAR__SNAPSHOT_PATH", "").strip()
-    if override:
-        return Path(override).expanduser()
-    if Path("/workspace").is_dir():
-        return Path("/workspace/apex-calendar/snapshot.json")
-    state = os.environ.get("XDG_STATE_HOME", "").strip()
-    root = Path(state) if state else Path.home() / ".local" / "state"
-    return root / "apex" / "calendar" / "snapshot.json"
-
-
-def default_calendar_stale_seconds() -> float:
-    """Resolve the default maximum snapshot age (24 hours)."""
-    raw = os.environ.get("APEX_CALENDAR__STALE_AFTER_SECONDS", "").strip()
-    if not raw:
-        return float(DEFAULT_CALENDAR_STALE_SECONDS)
-    try:
-        value = float(raw)
-    except ValueError as exc:
-        raise CalendarError(
-            "APEX_CALENDAR__STALE_AFTER_SECONDS must be a positive number"
-        ) from exc
-    if not math.isfinite(value) or value <= 0:
-        raise CalendarError(
-            "APEX_CALENDAR__STALE_AFTER_SECONDS must be a positive number"
-        )
-    return value
 
 
 def _utc_now() -> datetime:

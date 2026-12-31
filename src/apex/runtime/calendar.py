@@ -13,6 +13,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Literal
 
+from apex.config.calendar_defaults import default_calendar_snapshot_path
 from apex.domain import ConfigError
 from apex.runtime.config import CalendarRuntimeConfig
 from apex.trade_management import (
@@ -32,7 +33,9 @@ __all__ = [
 
 def calendar_source_configured(config: CalendarRuntimeConfig) -> bool:
     """Return True when a non-blank local snapshot path is configured."""
-    return bool(config.snapshot_path and str(config.snapshot_path).strip())
+    return bool(
+        config.enabled and config.snapshot_path and str(config.snapshot_path).strip()
+    )
 
 
 def _resolved_snapshot_path(config: CalendarRuntimeConfig) -> Path:
@@ -109,5 +112,22 @@ def build_calendar_provider(
         high_post=timedelta(minutes=config.high_post_minutes),
         stale_after=timedelta(seconds=config.stale_after_seconds),
         fail_safe_mode=FailSafeMode(config.fail_safe_mode),
+        nfp_pre=timedelta(minutes=config.nfp_pre_minutes),
+        nfp_post=timedelta(minutes=config.nfp_post_minutes),
     )
     return EconomicCalendarAdapter(feed, policy=policy, auto_refresh=True)
+
+
+def default_calendar_config() -> CalendarRuntimeConfig:
+    """Return the shared default calendar configuration for live decision layers."""
+    return CalendarRuntimeConfig(
+        snapshot_path=str(default_calendar_snapshot_path()), implicit_default=True
+    )
+
+
+def build_default_calendar_provider() -> EconomicCalendarAdapter:
+    """Build a fail-closed provider over the default local snapshot."""
+    provider = build_calendar_provider(default_calendar_config())
+    if not isinstance(provider, EconomicCalendarAdapter):  # pragma: no cover
+        raise ConfigError("default calendar provider is not configured")
+    return provider
