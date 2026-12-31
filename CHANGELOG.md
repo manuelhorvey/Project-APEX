@@ -19,6 +19,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Demo runner: demo mode now signs risk decisions with the shared
+  `APEX_RISK_SIGNING_KEY` instead of a process-local random key. The supervisor
+  loads that key from a mode-600 file, and `scripts/demo_runner_restart.sh`
+  restarts the runner after a reboot without retyping the key. The AlgoTrading
+  controller now points at `/workspace/mt5/terminal-data/Config/common.ini`.
+
+
 - Runtime (`broker_mode: demo`): synced local OMS positions after confirmed broker reduce-only closes and emergency `FLATTEN_AND_HALT` actions, and scoped `feed_stale` in protection verification to symbols with open positions so weekend FX/Gold closures do not false-trigger emergency flattens on open 24/7 `BTCUSD` positions.
 
 - Runtime / CLI: wired `broker_mode: demo` into `ApexPipeline`, `run_demo_loop`, and `apex run-demo` with all four mandatory startup guards (`environment: demo`, `ExecutionInterlock` + `owner_authorization_ref`, `APEX_DEMO_ORDERS_ENABLED=1`, pre-flight `trade_mode == DEMO` + allow-listed login, port 18812 refused). Connects `DemoExecutionCoordinator` / `Mt5DemoBrokerAdapter` / `OrderAuditLog`, live broker equity sizing, per-cycle reconciliation + `ProtectionVerifierAdapter` + `EmergencyProtectionController` (re-place SL or reduce-only flatten + halt), reduce-only kill-switch flattening, atomic `status.json`, and durable `alerts.jsonl`. `apex run-shadow` refuses `broker_mode: demo`; simulated mode stays the default.

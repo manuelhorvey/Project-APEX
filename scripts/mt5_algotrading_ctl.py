@@ -29,7 +29,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-DEFAULT_COMMON_INI = Path("/workspace/mt5/terminal/config/common.ini")
+DEFAULT_COMMON_INI = Path("/workspace/mt5/terminal-data/Config/common.ini")
 DEFAULT_BACKUP_DIR = Path("/workspace/mt5/run/algotrading_backup")
 
 

@@ -55,12 +55,34 @@ to an operator path (e.g. `/workspace/apex-demo-live/demo-436921728.yaml`) and s
 
 Never store passwords, tokens, or signing keys in the YAML file.
 
-### 2. Export required environment guards
+### 2. Store the signing key and export required environment guards
+
+Generate the signing key once, store it in a file only the box user can read,
+and never print, log, or commit it:
+
+```bash
+mkdir -p /workspace/apex-demo-live/secrets
+chmod 700 /workspace/apex-demo-live/secrets
+python3 -c 'import secrets, pathlib; p = pathlib.Path("/workspace/apex-demo-live/secrets/risk_signing_key"); p.write_text(secrets.token_hex(32)); p.chmod(0o600)'
+```
+
+The supervisor loads `APEX_RISK_SIGNING_KEY` from
+`/workspace/apex-demo-live/secrets/risk_signing_key` when the environment
+variable is unset. The file must be mode `600`. Demo mode refuses to start a
+pipeline with a process-local random key, because the write bridge verifies
+signatures with the shared `APEX_RISK_SIGNING_KEY`.
 
 ```bash
 export APEX_DEMO_ORDERS_ENABLED=1
 export APEX_MT5_DEMO_ALLOWLIST_LOGINS=436921728
-export APEX_RISK_SIGNING_KEY="<32+ byte secret from vault>"
+```
+
+After a box reboot, restart without retyping the key:
+
+```bash
+./scripts/demo_runner_restart.sh \
+  --config /workspace/apex-demo-live/demo-436921728.yaml \
+  --poll-interval 60
 ```
 
 ### 3. Start via the supervisor

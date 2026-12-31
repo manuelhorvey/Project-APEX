@@ -598,7 +598,10 @@ def test_demo_runner_kill_switch_reduce_only_flatten(tmp_path: Path) -> None:
     assert len(fake.positions) == 0
 
 
-def test_run_demo_loop_and_cli_shadow_refuses_demo_mode(tmp_path: Path) -> None:
+def test_run_demo_loop_and_cli_shadow_refuses_demo_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APEX_RISK_SIGNING_KEY", SIGNING_KEY.decode("utf-8"))
     fake = _FakeMt5Module(equity=504.55)
     bridge = _make_bridge(fake)
     cfg = _demo_config(tmp_path)
@@ -631,3 +634,33 @@ monitoring:
     )
     rc = cli_main(["run-shadow", "--config", str(cfg_file), "--once"])
     assert rc == EXIT_USAGE_OR_CONFIG
+
+
+def test_demo_mode_requires_shared_signing_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("APEX_RISK_SIGNING_KEY", raising=False)
+    fake = _FakeMt5Module(equity=504.55)
+    bridge = _make_bridge(fake)
+    cfg = _demo_config(tmp_path)
+    with pytest.raises(ExecutionInterlockError, match="APEX_RISK_SIGNING_KEY"):
+        ApexPipeline(
+            cfg,
+            demo_bridge=bridge,
+            demo_env_getter=lambda k: "1" if k == "APEX_DEMO_ORDERS_ENABLED" else None,
+        )
+
+
+def test_demo_mode_uses_env_signing_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APEX_RISK_SIGNING_KEY", SIGNING_KEY.decode("utf-8"))
+    fake = _FakeMt5Module(equity=504.55)
+    bridge = _make_bridge(fake)
+    cfg = _demo_config(tmp_path)
+    pipe = ApexPipeline(
+        cfg,
+        demo_bridge=bridge,
+        demo_env_getter=lambda k: "1" if k == "APEX_DEMO_ORDERS_ENABLED" else None,
+    )
+    assert pipe._signing_key == SIGNING_KEY
