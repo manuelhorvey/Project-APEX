@@ -63,6 +63,8 @@ No variable is required for offline research, tests or replay. Variables read by
 | `APEX_MT5_TERMINAL` | `apex.brokers.mt5_bridge.server` | Terminal path inside Wine (default `Z:\workspace\mt5\terminal-data\terminal64.exe`) |
 | `APEX_MT5_CLIENT_DIR`, `APEX_MT5_BRIDGE_HOST`, `APEX_MT5_BRIDGE_PORT`, `APEX_MT5_BATCH_BRIDGE_PORT`, `APEX_MT5_BRIDGE_TIMEOUT` | `apexlive.mt5_client` | Bridge client location and endpoint (defaults `/workspace/mt5/bridge`, `127.0.0.1`, `18812`, `18813`, `15.0` s) |
 | `APEX_MT5_ROOT`, `APEX_MT5_SUPERVISOR_INTERVAL`, `APEX_MT5_HEALTH_TIMEOUT` | `research/live/scripts/mt5_supervisor.sh` | MT5 runtime root (default `/workspace/mt5`), supervisor interval (30 s), probe timeout (6 s) |
+| `APEX_MT5_HEALTH_ATTEMPTS`, `APEX_MT5_HEALTH_RETRY_DELAY` | `research/live/scripts/mt5_supervisor.sh` | Main-bridge probe attempts before restart (default 3), seconds between attempts (default 5) |
+| `APEX_WINE_DIR`, `APEX_WINE_BACKUP_DIR` | `scripts/apex_wine_recover.py` | Wine installation (default `/opt/wine-devel`) and persistent snapshot (default `/workspace/mt5/wine-persistent`) |
 | `APEX_SHADOW_DIR` | `apex` CLI, shadow supervisor | Shadow output directory. The CLI has no built-in default; production uses `/workspace/apex-shadow`. |
 | `APEX_POLL_SECONDS`, `APEX_SHADOW_EXTRA_ARGS` | `research/live/scripts/supervisor.sh` | Shadow poll interval (60 s) and extra runner arguments (default `--candidates`) |
 | `APEX_LIVE_DIR` | `research/live/scripts/boot_start.sh` | Live shadow checkout (default `/workspace/apex-live-run/research/live`) |

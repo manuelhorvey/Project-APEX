@@ -187,7 +187,8 @@ OHLC invariants, clock skew (`<= 10s`), open-market gaps, and bar staleness. Any
 - Production shadow uses port `18812`; batch/history exports use dedicated port `18813`
   (`./scripts/mt5_supervisor.sh start-batch` / `stop-batch`) so research downloads never block shadow.
 - `mt5_supervisor.sh` runs an active read probe (`python -m apexlive.mt5_client --health-check`)
-  with a short timeout and kills/restarts the bridge if it hangs while still listening on the port.
+  with a short timeout. It leaves the bridge running when the bridge responds that the terminal
+  is disconnected, and restarts the bridge only after 3 failed probes in the same cycle.
 
 ### Off-Box Ledger Backup & Anchoring (Secret Gist)
 - Run `./scripts/backup_ledgers.sh backup` (also triggered automatically on shadow restarts and

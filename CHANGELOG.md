@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Ops: boot recovery restores missing Wine from a persistent snapshot under `/workspace/mt5/wine-persistent/` using `scripts/apex_wine_recover.py`.
+
 - Research: committed the 2025-to-present dual-run of `apex.runtime` versus `apexbt`/`apexlive` for the 9 pre-registered books ([findings](research/dual_run/results/exness-2025-to-present/PARITY_FINDINGS.md)). Result: `divergence` on all 9 books. Harness-only changes: economic calendar disabled in historical replay, strategy warmup seeding, replay ledger fast path, `--max-workers`. Runtime findings that block ADR-0006: simulated market orders fill at the open of the signal bar (look-ahead versus next-bar-open backtest semantics; replay/simulator path, not demo order placement), and `DQ_GAP_OPEN_MARKET` blocks after holiday closures missing from `broker_holiday_calendar.json` or missing bars. `src/apex` unchanged.
 - Test: pin the OMS clock in `test_pipeline_simulated_broker_oms_reconciler_and_sl0_protection` to the scenario time (2026-12-31 13:30 UTC). The test failed on every branch once the wall clock passed 13:35 UTC, because the 300 s risk-decision age check uses the wall clock. Test only; no `src/apex` change.
 - Docs: release-readiness and PHASE-09 status record ([docs/status/RELEASE-READINESS-2026-12-31.md](docs/status/RELEASE-READINESS-2026-12-31.md)); TM-162 recorded as complete with 0 of 162 adopted and trade management off.
@@ -22,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   shadow, calendar loop, paper tracker, and demo runner.
 
 ### Fixed
+
+- MT5 supervisor: leave a responsive read-only bridge running during broker disconnects, and log and retry other failed health probes before restarting it.
 
 - Demo runner: skip simulated bar-level stop/target exit checks (`_update_open_positions`) when `broker_mode == "demo"`. Previously, a closed bar touching a demo position's stop or target while MT5 still held the position popped the position from OMS and triggered a reconciliation halt. Broker-side stops and broker snapshots now exclusively own demo position state.
 

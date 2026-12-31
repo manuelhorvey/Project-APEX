@@ -18,7 +18,7 @@ Symptoms: `FEED_STALENESS` alarm, `feed_health.<feed>.ok = false`, stale bars.
 ## Bridge hang
 
 Symptoms: MT5 bridge port is listening but a read probe times out.
-1. The MT5 supervisor performs a read-only probe and restarts a hung bridge.
+1. The MT5 supervisor performs a read-only probe. It leaves a responding bridge running if the terminal is disconnected from the broker. Other failures are logged and retried; after 3 failed attempts it restarts the bridge (see [02](../handbook/02-mt5-wine-bridge.md#health-probe)).
 2. If it does not recover, restart the MT5 supervisor (see
    [restart-boot-recovery.md](restart-boot-recovery.md)).
 3. The bridge is read-only; never enable order functions to "test" it.

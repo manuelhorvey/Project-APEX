@@ -42,12 +42,14 @@ elif name == "uv":
     if step == "ok":
         print("mt5_bridge_health ok=True port=18812 detail=ok")
     elif step in ("disconnected", "legacy_disconnected"):
-        print("mt5_bridge_health ok=False port=18812 detail=terminal reports connected=False")
+        print("mt5_bridge_health ok=False port=18812 "
+              "detail=terminal reports connected=False")
         sys.exit(3 if step == "disconnected" else 1)
     elif step == "timeout":
         sys.exit(124)
     elif step == "no_tick":
-        print("mt5_bridge_health ok=False port=18812 detail=symbol_info_tick(BTCUSD) returned None")
+        print("mt5_bridge_health ok=False port=18812 "
+              "detail=symbol_info_tick(BTCUSD) returned None")
         sys.exit(1)
     elif step == "port_lost":
         state["listening"] = False
@@ -107,8 +109,8 @@ def exercise(
         }
     )
     env.update(extra_env or {})
-    result = run(
-        ["bash", str(SUPERVISOR), command],
+    result = run(  # noqa: S603
+        ["/bin/bash", str(SUPERVISOR), command],
         env=env,
         text=True,
         capture_output=True,

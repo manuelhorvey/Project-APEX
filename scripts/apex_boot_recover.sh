@@ -39,6 +39,10 @@ port_listening() {
 }
 
 log "1/5 MT5 terminal, login, and read-only bridge 18812"
+if ! python3 "$REPO_ROOT/scripts/apex_wine_recover.py" ensure; then
+  log "ERROR: Wine is unavailable; see docs/runbooks/restart-boot-recovery.md"
+  exit 1
+fi
 if ! terminal_running; then
   log "terminal down; starting"
   /workspace/mt5/bridge/start_terminal.sh
