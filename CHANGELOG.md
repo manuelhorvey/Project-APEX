@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Ops / Runbooks: added `scripts/mt5_algotrading_ctl.py` (SHA-256-verified `common.ini` backup/enable/restore), `scripts/demo_runner_supervisor.sh` (`start|stop|status|kill-switch`), [docs/runbooks/demo-trading-enablement.md](docs/runbooks/demo-trading-enablement.md), [docs/runbooks/demo-trading-operations.md](docs/runbooks/demo-trading-operations.md), and the [2026-12-31 dry-run verification report](docs/verification/demo-runner-dry-run-2026-12-31.md).
+
+### Fixed
+
+- Runtime (`broker_mode: demo`): synced local OMS positions after confirmed broker reduce-only closes and emergency `FLATTEN_AND_HALT` actions, and scoped `feed_stale` in protection verification to symbols with open positions so weekend FX/Gold closures do not false-trigger emergency flattens on open 24/7 `BTCUSD` positions.
+
 - Runtime / CLI: wired `broker_mode: demo` into `ApexPipeline`, `run_demo_loop`, and `apex run-demo` with all four mandatory startup guards (`environment: demo`, `ExecutionInterlock` + `owner_authorization_ref`, `APEX_DEMO_ORDERS_ENABLED=1`, pre-flight `trade_mode == DEMO` + allow-listed login, port 18812 refused). Connects `DemoExecutionCoordinator` / `Mt5DemoBrokerAdapter` / `OrderAuditLog`, live broker equity sizing, per-cycle reconciliation + `ProtectionVerifierAdapter` + `EmergencyProtectionController` (re-place SL or reduce-only flatten + halt), reduce-only kill-switch flattening, atomic `status.json`, and durable `alerts.jsonl`. `apex run-shadow` refuses `broker_mode: demo`; simulated mode stays the default.
 
 - Runtime / Portfolio: added Exness Pro 8-book demo profile (`exness_pro_demo_8book` in `src/apex/runtime/demo_profiles.py`, example `docs/handbook/examples/demo-exness-pro-436921728.yaml`), `OrderIntent.horizon` tagging, MT5 hedging `reduce_position_id` population on exits, `allow_opposite_symbol_positions` and `max_positions_per_symbol` guards in `EqualWeightPortfolioConstructor`, ADR-0012 min-lot exception proposal wiring for non-scalping demo entries, and fail-closed `evaluate_scalping_horizon_gate`.

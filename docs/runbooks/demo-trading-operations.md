@@ -1,0 +1,54 @@
+# Demo Trading Operations Runbook
+
+Daily operations, monitoring, kill-switch handling, and recovery for the
+always-on APEX MT5 DEMO runner (`scripts/demo_runner_supervisor.sh`).
+
+## Routine Commands
+
+| Action | Command |
+| --- | --- |
+| Status | `./scripts/demo_runner_supervisor.sh status` |
+| Start | `./scripts/demo_runner_supervisor.sh start --config <cfg.yaml> --poll-interval 60` |
+| Clean stop (restores `common.ini`, stops 18813) | `./scripts/demo_runner_supervisor.sh stop` |
+| Emergency halt + reduce-only flatten | `./scripts/demo_runner_supervisor.sh kill-switch --config <cfg.yaml>` |
+
+## Artifacts & Monitoring
+
+Inside `monitoring.state_dir`:
+
+- **`heartbeat.json`**: updated every cycle with `timestamp_utc`, `equity_usd`,
+  `halted`, `reconciliation_ok`, and per-symbol feed status.
+- **`status.json`**: full live snapshot including verified `account_login`,
+  `open_positions`, `protection_statuses`, `emergency_actions`,
+  `calendar_status`, `scalping_horizon_gate`, and `order_audit_log_path`.
+- **`alerts.jsonl`**: append-only fsynced operational alerts covering:
+  - `unprotected_position` / `emergency_protection` (ADR-0007 SL re-place or flatten+halt)
+  - `reconciliation_desync` (broker vs OMS mismatch — broker truth wins, entries halted)
+  - `stale_feed` (DQ blocked one or more symbols)
+  - `stale_calendar` (economic calendar stale > 24h or active high-impact window)
+  - `breaker_trip` / `kill_switch_flatten`
+- **`order_audit.jsonl`**: hash-chained fsynced order lifecycle log
+  (`OrderAuditLog`). Verify integrity at any time with
+  `OrderAuditLog(path).verify()`.
+
+## Coexistence with Read-Only Bridge (18812) and Shadow Engine
+
+- The demo write bridge binds strictly to `127.0.0.1:18813` and refuses `18812`.
+- `/workspace/apex-live-run` (the running paper shadow engine) and `18812` are
+  never stopped or modified by `demo_runner_supervisor.sh`.
+- Enabling or restoring AlgoTrading restarts the Wine MT5 terminal briefly
+  (~10 seconds) and immediately probes `18812` to confirm re-login.
+
+## Incident Response
+
+1. **Unprotected position alert:** `EmergencyProtectionController` automatically
+   attempts to re-place the protective SL up to `max_replace_attempts` within
+   `verification_timeout_seconds`; if unconfirmed, it executes a signed
+   `reduce_only=True` flatten targeting the broker ticket and halts new entries.
+   Inspect `alerts.jsonl` and `order_audit.jsonl` before resuming.
+2. **Reconciliation desync:** New entries halt automatically. Compare
+   `status.json` against broker positions on `18812`; broker truth wins.
+3. **Stale economic calendar:** Refresh via `apex calendar refresh` (see
+   [economic-calendar.md](economic-calendar.md)).
+4. **Full emergency stop:** Run `kill-switch` followed by `stop` and confirm
+   0 open positions and `trade_allowed == False`.
