@@ -1,6 +1,6 @@
 # Project APEX Handover
 
-Verified on 2026-12-25 against `origin/develop` at `8d302b2edd4e3ff2b89d463eed67fb816e01e134`. Wave 2 closed at `57c758f` (PR #20). Wave 1 streams then merged PRs #21–#24. Re-run [Verification](#verification) before treating a later commit as equivalent.
+Verified on 2026-12-25 against `origin/develop` at `8d302b2edd4e3ff2b89d463eed67fb816e01e134`. Wave 2 closed at `57c758f` (PR #20). Wave 1 streams then merged PRs #21–#24. Re-run [Verification](#6-verification) before treating a later commit as equivalent.
 
 Machine-readable work tracking: [`docs/governance/task-registry.json`](docs/governance/task-registry.json). Architecture decisions: [`docs/decisions/`](docs/decisions/).
 
@@ -196,7 +196,7 @@ Expect 56 and 54 passed.
 Do not redo Wave 2 package work or the already-merged Wave 1 streams (runtime rebase, drift-clock fix, calendar adapter, trade-management wiring, reconciler `sl=0` fix).
 
 1. Land this documentation truth-up onto `develop`.
-2. Done: the economic calendar is wired into runtime/CLI and uses the public ForexFactory weekly export by default ([ADR-0011](0011-public-economic-calendar.md)). Keep Null/Static providers for tests. Never commit API keys.
+2. Done: the economic calendar is wired into runtime/CLI and uses the public ForexFactory weekly export by default ([ADR-0011](docs/decisions/0011-public-economic-calendar.md)). Keep Null/Static providers for tests. Never commit API keys.
 3. Create the missing 162-run trade-management manifest, then checkpoints and results (`0/162` today). Keep `trade_management_enabled` default OFF until that evidence exists.
 4. Commit `apex.runtime` 2025-to-present dual-run artefacts against `apexbt`/`apexlive`.
 5. Restore local parquet datasets from recorded sources. Do not commit parquet.

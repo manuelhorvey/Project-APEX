@@ -1,0 +1,48 @@
+# 07 Monitoring, Logs and Reports
+
+Routine cadence and commands: [daily-operations.md](../runbooks/daily-operations.md).
+
+## Status
+
+```bash
+uv run apex status --shadow-dir /workspace/apex-shadow --json
+```
+
+Exit code 0 means healthy; 1 means a ledger is invalid, the heartbeat or a feed is unhealthy, or the kill switch is engaged. The JSON includes `environment`, `execution_mode` (currently `SIMULATED`), `feeds`, `heartbeat`, per-ledger validity, `controls` (kill switch and suspensions), `risk_limits` and `calendar` settings.
+
+## Files written by the shadow stack
+
+Under `/workspace/apex-shadow/`:
+
+| File | Content |
+| --- | --- |
+| `heartbeat.json` | Latest poll time, overall status, per-feed health, kill switch and suspensions |
+| `ledgers/<CONFIG_ID>.jsonl` | Append-only SHA-256 hash-chained decision ledgers |
+| `reports/latest_summary.{md,json}`, `reports/all_configs_summary.{md,json}` | Live results against pre-registered forecast bands, with alarms |
+| `shadow.log` | Service log |
+
+Under a runtime `monitoring.state_dir`: `ledgers/`, `challengers/`, `heartbeat.json`, `controls/`, and `risk_state.json` / `oms_state.json` when written.
+
+## Logs
+
+The production CLI writes structured JSON log lines to standard error, one object per line with `timestamp`, `level`, `service`, `logger` and `message`. Command results are printed as JSON on standard output. `observability.log_level` (default `INFO`) and `json_logs` (default `True`) control settings-level logging.
+
+## Ledgers
+
+Each ledger starts with a header record (book, strategy, symbol, timeframe, broker profile, `mode`) and chains every record to the previous hash. Verify chains and off-box anchors:
+
+```bash
+uv run apex verify-ledgers --shadow-dir /workspace/apex-shadow --gist
+```
+
+Never edit a ledger by hand. Backup and restore: [backup-restore.md](../runbooks/backup-restore.md).
+
+## Drift alarms
+
+Alarm meanings and actions are listed in [daily-operations.md](../runbooks/daily-operations.md#4-drift-against-pre-registered-forecasts).
+
+## Scalping observation records
+
+When `audit_log_path` is set, `ScalpingExecutionPipeline` appends one JSON object per decision with `event: SCALPING_DECISION`, timestamp, mode, symbol, strategy id, side, rank score, net expected value, net reward-to-risk, spread cost, `approved`, `confidence_score`, `mandatory_vetoes` and `circuit_breaker_active`.
+
+Each pulse returns a `ScalpingDashboardSnapshot` with balance, equity, free margin, floating and daily P&L, open positions, symbols scanned, eligible and ineligible symbols, regimes, opportunities, approvals, rejections by reason, strategy health, circuit-breaker status and the agent-correlation report. There is no dashboard UI or CLI for it; the caller decides how to store or display the snapshot.

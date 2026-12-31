@@ -18,8 +18,21 @@
 - [ ] `uv run ruff format --check .` passes.
 - [ ] `uv run mypy` passes.
 - [ ] `uv run pytest` passes.
-- [ ] Documentation (README, charter, governance, ADRs, CHANGELOG) is updated where needed.
+- [ ] Documentation (README, handbook, charter, governance, ADRs, CHANGELOG) is updated where needed, following the [documentation protocol](../docs/governance/documentation-protocol.md).
 - [ ] No secrets, broker credentials, account data, private datasets or large data files are included.
+
+## Definition of Done (documentation protocol)
+
+- [ ] Implementation completed and reviewed.
+- [ ] Tests pass.
+- [ ] Security and risk implications reviewed.
+- [ ] README updated if user-facing capabilities or setup changed.
+- [ ] Technical documentation updated (operational procedures live in [docs/handbook/](../docs/handbook/README.md)).
+- [ ] Configuration examples verified.
+- [ ] Installation and operational instructions remain accurate.
+- [ ] Documentation checks pass in CI.
+
+Documentation impact: <!-- docs updated, or why none was needed (label `docs-not-needed` or commit trailer `Docs-Not-Needed: <reason>`) -->
 
 ## Research integrity (research changes only)
 

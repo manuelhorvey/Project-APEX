@@ -89,7 +89,7 @@ Every pull request must:
 - Describe what changed and why, and link the issue or authorization it relates to.
 - State which gate the change belongs to, if it is research work.
 - Confirm that the local checks (`ruff check`, `ruff format --check`, `mypy`, `pytest`) pass, and that CI is green.
-- List any documentation updated.
+- List any documentation updated, or state why none was needed (see [Documentation](#documentation-is-part-of-every-change)).
 - Confirm that no secrets, credentials, account data or private datasets are included.
 - For research changes, include sources and distinguish reported claims from independently verified results.
 - Be approved by the repository owner before merging.
@@ -99,3 +99,26 @@ Every pull request must:
 - Python is formatted and linted with Ruff, and type-checked with mypy. Public functions should carry type annotations.
 - Documentation is written in Markdown. Significant design choices are recorded as ADRs in `docs/decisions/`.
 - Prefer simple, explicit solutions over clever ones.
+
+## Documentation is part of every change
+
+The [documentation protocol](docs/governance/documentation-protocol.md) is permanent project policy. Documentation must describe what the code actually does, not what is planned.
+
+- Every change that affects architecture, strategies, market data, agent responsibilities, decision or approval workflows, risk management, order execution, MT5 integration, broker connectivity, configuration, dependencies, installation, deployment, monitoring or recovery must update the affected documentation in the same pull request.
+- [README.md](README.md) is the entry point. The [operational handbook](docs/handbook/README.md) is the single authoritative description of how to install, configure, connect, operate, monitor, stop and recover APEX. Do not describe the same procedure independently in two documents; link to the handbook instead.
+- Label capabilities accurately as implemented, tested, shadow-only or not started. Never describe a strategy as profitable without supporting evidence.
+- Never put credentials, account passwords or tokens in documentation, examples, screenshots or commit history. Use placeholders.
+- The CI job **Documentation synchronization gate** checks internal Markdown links, checks that pull requests touching `src/apex/{risk,execution,brokers,scalping,runtime,config}` or `research/live` also change `docs/` or `CHANGELOG.md`, and validates documentation config examples. If a change genuinely needs no documentation update, add the `docs-not-needed` label to the pull request or a `Docs-Not-Needed: <reason>` trailer to a commit.
+
+### Definition of Done
+
+A pull request is done only when all of these hold:
+
+- [ ] Implementation completed and reviewed.
+- [ ] Tests pass.
+- [ ] Security and risk implications reviewed.
+- [ ] README updated if user-facing capabilities or setup changed.
+- [ ] Technical documentation updated.
+- [ ] Configuration examples verified.
+- [ ] Installation and operational instructions remain accurate.
+- [ ] Documentation checks pass in CI.
