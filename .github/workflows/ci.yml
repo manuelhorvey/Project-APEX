@@ -130,3 +130,37 @@ jobs:
 
       - name: pytest
         run: uv run --no-sync pytest
+
+  docs:
+    name: Documentation synchronization gate
+    runs-on: ubuntu-latest
+    # Non-required at introduction. It can be added to branch protection later.
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --locked --python 3.11
+
+      - name: Internal Markdown links and anchors
+        run: uv run --no-sync python scripts/docs_sync_gate.py links
+
+      - name: Documentation configuration examples
+        run: uv run --no-sync python scripts/docs_sync_gate.py examples
+
+      - name: Documentation updated with watched code changes
+        if: github.event_name == 'pull_request'
+        env:
+          DOCS_GATE_BASE: ${{ github.event.pull_request.base.sha }}
+          DOCS_GATE_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: uv run --no-sync python scripts/docs_sync_gate.py sync

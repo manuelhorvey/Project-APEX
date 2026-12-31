@@ -1,6 +1,6 @@
 # Project APEX Handover
 
-Verified on 2026-12-25 against `origin/develop` at `8d302b2edd4e3ff2b89d463eed67fb816e01e134`. Wave 2 closed at `57c758f` (PR #20). Wave 1 streams then merged PRs #21–#24. Re-run [Verification](#verification) before treating a later commit as equivalent.
+Verified on 2026-12-25 against `origin/develop` at `8d302b2edd4e3ff2b89d463eed67fb816e01e134`. Wave 2 closed at `57c758f` (PR #20). Wave 1 streams then merged PRs #21–#24. Re-run [Verification](#6-verification) before treating a later commit as equivalent.
 
 Machine-readable work tracking: [`docs/governance/task-registry.json`](docs/governance/task-registry.json). Architecture decisions: [`docs/decisions/`](docs/decisions/).
 

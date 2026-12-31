@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Documentation protocol committed as [docs/governance/documentation-protocol.md](docs/governance/documentation-protocol.md) (PR #50) and referenced from CONTRIBUTING and the pull request template, with the Definition of Done checklist.
+- Authoritative operational handbook in [docs/handbook/](docs/handbook/README.md), and a README rewritten as the entry point with a Quick Start.
+- Non-required CI job "Documentation synchronization gate" ([scripts/docs_sync_gate.py](scripts/docs_sync_gate.py)): internal Markdown link and anchor checks, validation of handbook configuration examples through `apex.config` and `apex.runtime.config`, and a check that pull requests changing `src/apex/{risk,execution,brokers,scalping,runtime,config}` or `research/live` also change `docs/` or `CHANGELOG.md` (override: `docs-not-needed` label or `Docs-Not-Needed:` commit trailer).
+- `.env.example` with placeholder values only.
+
+### Fixed
+
+- HANDOVER link to its Verification section pointed at a missing anchor.
+
 Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). Wave 1 follow-ups PRs #21–#24 are also merged (`8d302b2`). GitHub default branch `main` remains the foundation commit `375f662`. Live and demo broker execution stay hard-locked behind `apex.execution.ExecutionInterlock`. Resume notes: [HANDOVER.md](HANDOVER.md).
 
 ### Changed
