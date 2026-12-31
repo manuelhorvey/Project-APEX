@@ -128,7 +128,17 @@ cd research/live
 uv run --no-sync python -m apexlive.mt5_client --health-check
 ```
 
-The probe (`check_bridge_health`) fails when `terminal_info()` is empty, when `terminal_info().connected` is `False` ("terminal reports connected=False"), or when `symbol_info_tick("BTCUSD")` returns `None`. A failed probe is logged as `bridge HUNG ... (read probe failed); killing and restarting`.
+The probe (`check_bridge_health`) fails when `terminal_info()` is empty, when `terminal_info().connected` is `False` ("terminal reports connected=False"), or when `symbol_info_tick("BTCUSD")` returns `None`. Trading and data clients still see a disconnected terminal as unavailable and block new entries.
+
+For the main bridge, the supervisor handles failures as follows:
+
+- If the bridge responds that the terminal is disconnected from the broker, the supervisor logs this and leaves the bridge running. It checks again in the next cycle. The command-line probe exits with code 3 in this case; the supervisor also recognizes the same message from the older client, which exits with code 1. A prolonged disconnect still requires logging the terminal back in.
+- Other failures (timeouts, connection errors, empty terminal information, missing ticks) are logged with the exit code and up to 500 characters of probe output. The supervisor retries after 5 seconds, for 3 attempts in total. Set `APEX_MT5_HEALTH_ATTEMPTS` and `APEX_MT5_HEALTH_RETRY_DELAY` to change these values. Only if every attempt fails does it log `bridge HUNG ... (read probe failed); killing and restarting` and restart the bridge.
+- If the port is not listening, the supervisor starts the bridge immediately.
+
+The `status` command still reports an unsuccessful probe, including a broker disconnect, as `HUNG`. The legacy batch-bridge commands keep their single-probe behavior. The Wine bridge uses an RPyC `ThreadedServer`, with a thread per client connection.
+
+In the deployed shadow checkout `/workspace/apex-live-run/research/live`, update `scripts/mt5_supervisor.sh` by writing a new file and moving it into place, because Bash reads a running script incrementally. Then run `./scripts/mt5_supervisor.sh stop` and `./scripts/mt5_supervisor.sh start` there. These commands replace only the supervisor loop and leave the terminal and bridge running.
 
 ## Incident: MT5 restart without login (Dec 30, 2026)
 
@@ -143,6 +153,14 @@ Why restarting did not help: the bridge process was answering, but the terminal 
 The earlier conversation attributes the logout to an MT5 self-update. The terminal journal lines available on the host do not themselves name an update, so treat that cause as reported rather than proven by the log.
 
 Recovery procedure: [12 Troubleshooting and recovery](12-troubleshooting-recovery.md#mt5-terminal-not-logged-in-connectedfalse).
+
+## Incident: broker disconnects after box pauses (Dec 31, 2026)
+
+On Dec 31, 2026, the MT5 terminal journal recorded seven short `connection to Exness-MT5Trial9 lost` events between 13:00 and 14:56 GMT. The terminal reauthorized itself within about 1–2 seconds each time. Six of the seven followed a period of 69–290 seconds with no bridge activity, affecting the demo runner as well. After the box restart, `/tmp/sand-host.log` recorded two (untimestamped) `box pause detected` events; the second, about 286 seconds, matches the gap from 14:51:44 to 14:56:36 GMT.
+
+The previous supervisor treated one failed probe as a hung bridge. At 13:00:50, 13:09:51, 13:41:47 and 14:51:40 GMT it killed the bridge within the same second or one second after the terminal logged the disconnect. The bridge logs show that it had been accepting and completing client connections. While the bridge restarted, clients received connection-refused errors.
+
+Earlier that day, most supervisor restarts occurred while the terminal was logged out (06:31–08:19) or had restarted and had not yet authorized (09:49, 10:49–10:51, 14:29–14:30). The reason for the 09:46:35 restart is unknown: the previous supervisor discarded the probe output, and the terminal journal shows no disconnect at that time. Restarting the bridge did not log the terminal in.
 
 ## Time basis
 

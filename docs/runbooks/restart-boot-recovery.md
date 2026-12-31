@@ -20,7 +20,7 @@ command is:
 The script is idempotent and takes a lock, so repeated runs do not start a
 second copy of anything. It restores services in this order:
 
-1. MT5 terminal, demo login through the read-only bridge, and `127.0.0.1:18812`.
+1. Wine installation if missing, then MT5 terminal, demo login through the read-only bridge, and `127.0.0.1:18812`.
    Login uses `APEX_MT5_INVESTOR_PASSWORD` and never prints it. It waits until
    the terminal is connected, the login is 436921728, and equity is above 0.
 2. Production shadow supervisor from `/workspace/apex-live-run/research/live`,
@@ -33,6 +33,33 @@ second copy of anything. It restores services in this order:
    runner is not already running and the demo config is `broker_mode: demo`.
    Recovery sets `APEX_DEMO_RESTART_MT5=0` so it does not restart the terminal
    again after login.
+
+## Missing Wine
+
+Before starting MT5, boot recovery runs `scripts/apex_wine_recover.py ensure`.
+If `/opt/wine-devel/bin/wine` and `wineserver` exist, it does nothing else.
+If either is missing, it verifies the SHA-256 checksum of the persistent snapshot
+in `/workspace/mt5/wine-persistent/`, installs any recorded dependency packages
+that are missing using `apt-get` (which needs network access), and restores
+`/opt/wine-devel`. An incomplete existing installation is moved aside to
+`/opt/wine-devel.incomplete`. Writing to `/opt` uses non-interactive `sudo`.
+If the snapshot is absent or corrupt, or restoration fails, boot recovery exits
+before starting the terminal.
+
+Create or refresh the snapshot while Wine is working, and refresh it after
+upgrading Wine:
+
+```bash
+python3 /workspace/apex-demo-runner-src/scripts/apex_wine_recover.py save
+```
+
+The snapshot contains `wine-devel.tar.gz` (about 520 MB for Wine 11.23) and
+`manifest.json`, which records the checksum, Wine version, foreign architectures
+and installed Wine dependency and recommended packages. It does not contain the
+Wine prefix, terminal data or passwords, and it is not stored in Git. Dependency
+packages themselves are not cached; they are downloaded from configured apt
+repositories during recovery. Host scripts continue to use
+`/opt/wine-devel`.
 
 ## MT5 auto-login
 
