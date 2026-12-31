@@ -84,6 +84,8 @@ def charter_risk_limits() -> RiskLimitsConfig:
         rolling_drawdown_action="hard",
         min_reward_to_risk=2.5,
         max_concurrent_positions=4,
+        min_lot_exception_max_risk_pct=0.0,
+        min_lot_exception_max_concurrent=0,
         require_target_for_rr=True,
     )
 

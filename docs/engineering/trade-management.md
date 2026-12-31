@@ -79,3 +79,14 @@ States: `PENDING_PROTECTION`, `OPEN_INITIAL`, `BREAKEVEN`, `TRAILING`, `PARTIAL_
 - **Economic Calendar Feed:** `EventRiskRule` and `EconomicCalendarProvider` remain available with `StaticCalendarProvider` / `NullCalendarProvider` for tests and replay. The runtime and scalping layers use the shared local snapshot by default; `apex calendar refresh` downloads the public ForexFactory weekly export. See [economic calendar](economic-calendar.md).
 - **Pending Domain Promotion:** Proposal/state/protection dataclasses currently live in `apex.trade_management.types` to avoid merge conflicts with `feat/apex-integration`; a follow-up cleanup will promote shared contract types to `apex.domain`.
 - **Empirical Evidence Gate:** Implementing a rule does not imply it improves net risk-adjusted return. Every mechanism must pass Phase 3 quantitative evaluation (walk-forward, realistic costs, multiple-testing controls) before enabling on any shadow or paper strategy.
+
+## 6. Empirical evaluation status (2026-12-31)
+
+The canonical Phase 3 evaluation is recorded in
+`research/trade_management/reconciliation/RESULTS.md`, with the reconciliation
+of the two 162-run designs in
+`research/trade_management/reconciliation/RECONCILIATION.md`. It evaluates the
+production rules at documented defaults on the 9 shadow candidates through the
+`apexbt` hook, with 4 walk-forward folds on development data, corrected WP-07
+costs and observed spreads. No rule beat the initial-stop baseline under the
+adoption screen, so `trade_management_enabled` remains default `False`.

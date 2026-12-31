@@ -975,3 +975,45 @@ def test_coordinator_oms_reconciler_sl0_replace_and_emergency_flatten(
     blocked_i = _make_intent(intent_id="coord-blocked")
     with pytest.raises(RiskVetoError, match="HALTED"):
         coord2.submit_entry(blocked_i, _sign(blocked_i))
+
+
+class _NoneFilterMt5Backend(_FakeMt5Backend):
+    """Mimic MetaTrader5: an explicit symbol=None / ticket=None matches nothing."""
+
+    def positions_get(self, **kwargs: object) -> Sequence[dict[str, object]]:
+        if any(v is None for v in kwargs.values()):
+            return []
+        return super().positions_get(**kwargs)  # type: ignore[arg-type]
+
+    def orders_get(self, **kwargs: object) -> Sequence[dict[str, object]]:
+        if any(v is None for v in kwargs.values()):
+            return []
+        return super().orders_get(**kwargs)  # type: ignore[arg-type]
+
+
+def test_write_bridge_unfiltered_positions_get_does_not_pass_none() -> None:
+    """Regression: live run 2026-12-31 saw positions_get() return []."""
+    backend = _NoneFilterMt5Backend()
+    backend.positions[3600061697] = {
+        "ticket": 3600061697,
+        "symbol": "BTCUSD",
+        "type": 0,
+        "volume": 0.01,
+        "price_open": 50752.61,
+        "sl": 50712.61,
+        "tp": 50852.61,
+    }
+    verifier = RiskDecisionVerifier(SIGNING_KEY, max_decision_age_seconds=300.0)
+    service = Mt5DemoWriteBridgeService(
+        backend,
+        Mt5WriteBridgeConfig(allowed_logins=frozenset({DEMO_LOGIN})),
+        verifier,
+        env_getter={"APEX_DEMO_ORDERS_ENABLED": "1"}.get,
+        clock=lambda: NOW,
+    )
+    client = InProcessMt5WriteBridgeClient(service)
+    assert [p["ticket"] for p in client.positions_get()] == [3600061697]
+    assert [p["ticket"] for p in client.positions_get(symbol="BTCUSD")] == [3600061697]
+    by_ticket = [p["ticket"] for p in client.positions_get(ticket=3600061697)]
+    assert by_ticket == [3600061697]
+    assert client.orders_get() == []

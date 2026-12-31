@@ -1,0 +1,10 @@
+{
+  "payload": {
+    "global_halted": true,
+    "reason": "Re-halt after cleanup close: emergency flatten of ticket 3600061697 failed during checkpoint 10; left halted and documented",
+    "schema_version": 1,
+    "suspended_strategies": [],
+    "updated_at": "2026-12-31T09:23:19.712001+00:00"
+  },
+  "state_hash": "7a25921f90f3a167054572ea6c3da2da47de94750d05191d2a7d422024303443"
+}

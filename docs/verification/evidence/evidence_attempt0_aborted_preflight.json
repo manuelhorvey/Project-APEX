@@ -1,0 +1,114 @@
+{
+  "started_at_utc": "2026-12-31T09:21:28.389947+00:00",
+  "steps": [
+    {
+      "t_utc": "2026-12-31T09:21:28.602873+00:00",
+      "step": "preflight",
+      "ping": "apex-mt5-demo-write-bridge",
+      "state": {
+        "login": 436921728,
+        "trade_mode": 0,
+        "balance": 504.31,
+        "equity": 504.31,
+        "positions": [],
+        "orders": []
+      },
+      "terminal_trade_allowed": true,
+      "terminal_connected": true,
+      "env_flag": "1"
+    },
+    {
+      "t_utc": "2026-12-31T09:21:28.603314+00:00",
+      "step": "charter_limits",
+      "limits": {
+        "max_risk_per_trade_pct": 1.0,
+        "max_aggregate_risk_pct": 2.0,
+        "daily_drawdown_halt_pct": 2.5,
+        "rolling_5d_drawdown_halt_pct": 4.0,
+        "rolling_20d_drawdown_halt_pct": 6.0,
+        "rolling_drawdown_action": "hard",
+        "rolling_drawdown_soft_risk_multiplier": 0.5,
+        "min_reward_to_risk": 2.5,
+        "max_concurrent_positions": 4,
+        "daily_reset_hour_utc": 22,
+        "max_currency_risk_pct": 1.5,
+        "max_correlated_risk_pct": 1.5,
+        "max_margin_utilization_pct": 50.0,
+        "max_effective_leverage": 20.0,
+        "max_clock_skew_seconds": 300.0,
+        "require_target_for_rr": true
+      }
+    },
+    {
+      "t_utc": "2026-12-31T09:21:28.619038+00:00",
+      "step": "stepA_quote",
+      "tick": {
+        "time": 1798708888,
+        "bid": 50740.0,
+        "ask": 50744.48,
+        "last": 0.0,
+        "volume": 0,
+        "time_msc": 1798708888334,
+        "flags": 6,
+        "volume_real": 0.0
+      },
+      "spread": 4.48,
+      "planned_sl": 50704.48,
+      "planned_tp": 50844.48,
+      "planned_risk_usd": 0.4,
+      "equity": 504.31,
+      "risk_pct_equity": 0.0793
+    },
+    {
+      "t_utc": "2026-12-31T09:21:28.631590+00:00",
+      "step": "risk_decision",
+      "intent": {
+        "intent_id": "demo-micro-btcusd-entry-1",
+        "strategy_id": "demo-micro-test",
+        "symbol": "BTCUSD",
+        "side": "LONG",
+        "order_type": "MARKET",
+        "lots": 0.01,
+        "entry_price": 50744.48,
+        "stop_price": 50704.48,
+        "target_price": 50844.48,
+        "risk_usd": 0.4,
+        "created_at": "2026-12-31T09:21:28.621900+00:00",
+        "correlation_id": "",
+        "signal_id": "",
+        "portfolio_weight": 0.0,
+        "reduce_only": false
+      },
+      "decision": {
+        "decision_id": "rdec-0e5676ab5643471b",
+        "intent_id": "demo-micro-btcusd-entry-1",
+        "verdict": "APPROVED",
+        "decided_at": "2026-12-31T09:21:28.631012+00:00",
+        "reasons": [
+          "APPROVED"
+        ],
+        "approved_lots": 0.01,
+        "authority_signature": "b8ca243c5db94ede4f370a307c9093563c84fa8fd0990f496183f893c1767df3"
+      }
+    },
+    {
+      "t_utc": "2026-12-31T09:21:28.632033+00:00",
+      "step": "ABORT",
+      "reason": "risk authority did not approve 0.01 lots",
+      "decision": {
+        "decision_id": "rdec-0e5676ab5643471b",
+        "intent_id": "demo-micro-btcusd-entry-1",
+        "verdict": "APPROVED",
+        "decided_at": "2026-12-31T09:21:28.631012+00:00",
+        "reasons": [
+          "APPROVED"
+        ],
+        "approved_lots": 0.01,
+        "authority_signature": "b8ca243c5db94ede4f370a307c9093563c84fa8fd0990f496183f893c1767df3"
+      }
+    }
+  ],
+  "owner_authorization_ref": "owner-approval-2026-12-31T09:16Z-btcusd-0.01-test",
+  "finished_at_utc": "2026-12-31T09:21:28.632336+00:00",
+  "entry_sent": false
+}
