@@ -29,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Demo runner strategy state: `apex run-demo` now rebuilds each book's strategy state on every cycle by replaying the fetched closed-bar window on a fresh strategy instance, and fetches a per-book lookback (300 bars by default; 1,500 for `T09_BTC_H1_CENT` and `P2_BTCUSD_ROC_H4_CENT`, 1,000 for `P3_BTCUSD_VOLEXP_H4_CENT`). The demo supervisor runs `apex run-demo --once` every minute, so every cycle started from fresh strategy state and evaluated only the latest bar; stateful strategies then lost carried channel state, shadow positions and holding counters. In a 90-day replay (2026-09-25 to 2026-12-25) all 8 demo books produced signals differing from continuous full-history evaluation; after the fix all 8 match on every evaluated bar. The data-quality gap scan still uses the most recent 300 bars, so the longer windows do not change DQ blocking. `apex run-shadow` and historical replay are unchanged.
+
 - Paper shadow restart: restore each book's original warmup and replay the entry blocks recorded in its ledger; refuse to rebuild a book when recorded bars are missing ([incident](docs/verification/shadow-restart-balance-2026-12-31.md)).
 
 - Data quality / holiday calendar: added the 8 observed 2024–2026 metals exchange holiday closures to `src/apex/data/broker_holiday_calendar.json` (Good Friday 2024/2025/2026, US Thanksgiving Friday early closes 2024/2025, US Independence Day early closes 2025/2026, US Juneteenth early close 2026), eliminating false `DQ_GAP_OPEN_MARKET` blocks on XAUUSD H4. Genuine missing open-market bars (BTCUSD H1 2025-08-23 10:00 UTC; USDJPY M15 2025-01-03 11:45–12:45 UTC) intentionally remain fail-closed.

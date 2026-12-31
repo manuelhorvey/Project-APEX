@@ -8,20 +8,48 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
 from apex.data import HistoricalBarLoader, MarketDataFeed, MT5MarketDataFeed
 from apex.data.timeframes import get_timeframe_spec
 from apex.domain import Bar, Timeframe
 from apex.execution import Mt5WriteBridgeClient
-from apex.runtime.config import RuntimeConfig
+from apex.runtime.config import BookRuntimeConfig, RuntimeConfig
 from apex.runtime.feeds import build_configured_feeds
 from apex.runtime.pipeline import ApexPipeline, CycleReport
 
 _LOGGER = logging.getLogger("apex.runtime.replay")
 
+#: Default number of most recent closed bars fetched per book by the live loops.
+DEFAULT_LOOKBACK_BARS = 300
+
+#: Per-strategy minimum lookback (closed bars) needed to rebuild strategy state
+#: from the fetched window. Derived from the 90-day diagnostic (2026-09-25 to
+#: 2026-12-25): replaying a fresh strategy over the window reproduced the
+#: full-history signals of every book at these sizes, while 300 bars left
+#: T09_BTC_H1_CENT (needs > 385 bars for its 384-bar channel) and
+#: P2_BTCUSD_ROC_H4_CENT (needs >= 602 bars for its 100-day trend SMA) with no
+#: signals, and left P3_BTCUSD_VOLEXP_H4_CENT with 58 mismatching bars at 300.
+STRATEGY_LOOKBACK_BARS: Mapping[str, int] = MappingProxyType(
+    {
+        "T09_BTC_H1_CENT": 1500,
+        "P2_BTCUSD_ROC_H4_CENT": 1500,
+        "P3_BTCUSD_VOLEXP_H4_CENT": 1000,
+    }
+)
+
+
+def book_lookback_bars(strategy_id: str, base_lookback_bars: int) -> int:
+    """Return the lookback for one book: at least its strategy minimum."""
+    return max(int(base_lookback_bars), STRATEGY_LOOKBACK_BARS.get(strategy_id, 0))
+
+
 __all__ = [
+    "DEFAULT_LOOKBACK_BARS",
+    "STRATEGY_LOOKBACK_BARS",
     "ReplaySummary",
+    "book_lookback_bars",
     "run_demo_loop",
     "run_replay",
     "run_shadow_loop",
@@ -193,10 +221,12 @@ def run_shadow_loop(
     pipeline: ApexPipeline | None = None,
     max_cycles: int | None = 1,
     poll_interval_s: float = 0.0,
-    lookback_bars: int = 300,
+    lookback_bars: int = DEFAULT_LOOKBACK_BARS,
     mt5_client_factory: Callable[[], Any] | None = None,
     binance_http_get: Callable[[str, float], object] | None = None,
     mt5_server_utc_offset_hours: float = 0.0,
+    rebuild_strategy_state: bool = False,
+    per_book_lookback: bool = False,
 ) -> list[CycleReport]:
     """Run one or more shadow cycles.
 
@@ -206,8 +236,36 @@ def run_shadow_loop(
     skipped only when every symbol is historical. Explicit `feeds` override
     the configuration.
     """
-    pipe = pipeline if pipeline is not None else ApexPipeline(config)
+    pipe = (
+        pipeline
+        if pipeline is not None
+        else ApexPipeline(config, rebuild_strategy_state=rebuild_strategy_state)
+    )
     injected = feeds is not None
+
+    # Books can share a (symbol, timeframe) series (for example the BTCUSD H4
+    # books), so fetch the longest window any of them needs.
+    series_lookback: dict[tuple[str, Timeframe], int] = {}
+    if per_book_lookback:
+        for cfg_book in config.books:
+            want = book_lookback_bars(cfg_book.strategy_id, lookback_bars)
+            for cfg_sym in (
+                cfg_book.symbol.upper(),
+                (cfg_book.fx_symbol or "").upper(),
+            ):
+                if not cfg_sym:
+                    continue
+                key = (cfg_sym, cfg_book.timeframe)
+                series_lookback[key] = max(series_lookback.get(key, 0), want)
+
+    def _lookback(book: BookRuntimeConfig, sym: str | None = None) -> int:
+        if not per_book_lookback:
+            return lookback_bars
+        key = ((sym or book.symbol).upper(), book.timeframe)
+        return series_lookback.get(
+            key, book_lookback_bars(book.strategy_id, lookback_bars)
+        )
+
     if feeds is None:
         feeds = build_configured_feeds(
             config,
@@ -232,7 +290,7 @@ def run_shadow_loop(
                 if feeds is not None and sym in feeds:
                     try:
                         bars_by_symbol[sym] = feeds[sym].fetch_bars(
-                            sym, book.timeframe, lookback_bars
+                            sym, book.timeframe, _lookback(book, sym)
                         )
                     except Exception as exc:  # fail closed: DQ blocks empty data
                         _LOGGER.warning(
@@ -243,7 +301,7 @@ def run_shadow_loop(
                         bars_by_symbol[sym] = ()
                     cache[(sym, book.timeframe)] = bars_by_symbol[sym]
                 elif sym in historical_cache:
-                    bars_by_symbol[sym] = historical_cache[sym][-lookback_bars:]
+                    bars_by_symbol[sym] = historical_cache[sym][-_lookback(book, sym) :]
                 elif sym == book.symbol.upper():
                     bars_by_symbol[sym] = ()
         rpyc_symbols = [
@@ -260,7 +318,9 @@ def run_shadow_loop(
             for sym, tf in requested:
                 if (sym, tf) not in cache:
                     try:
-                        cache[(sym, tf)] = feeds[sym].fetch_bars(sym, tf, lookback_bars)
+                        cache[(sym, tf)] = feeds[sym].fetch_bars(
+                            sym, tf, _lookback(book, sym)
+                        )
                     except Exception as exc:
                         _LOGGER.warning(
                             "Live feed fetch failed for %s %s; treating as missing: %s",
@@ -308,6 +368,7 @@ def run_shadow_loop(
                     skip_staleness_check=False,
                     bars_by_book=bars_by_book,
                     market_snapshot=snapshots,
+                    dq_tail_bars=lookback_bars if per_book_lookback else None,
                 )
             )
         else:
@@ -315,6 +376,7 @@ def run_shadow_loop(
                 pipe.step(
                     bars_by_symbol,
                     skip_staleness_check=not live_mode,
+                    dq_tail_bars=lookback_bars if per_book_lookback else None,
                 )
             )
         cycle += 1
@@ -330,7 +392,7 @@ def run_demo_loop(
     pipeline: ApexPipeline | None = None,
     max_cycles: int | None = 1,
     poll_interval_s: float = 0.0,
-    lookback_bars: int = 300,
+    lookback_bars: int = DEFAULT_LOOKBACK_BARS,
     mt5_client_factory: Callable[[], Any] | None = None,
     binance_http_get: Callable[[str, float], object] | None = None,
     mt5_server_utc_offset_hours: float = 0.0,
@@ -351,8 +413,12 @@ def run_demo_loop(
             config,
             demo_bridge=demo_bridge,
             demo_env_getter=demo_env_getter,
+            rebuild_strategy_state=True,
         )
     )
+    # The demo supervisor runs ``apex run-demo --once`` every poll, so each
+    # cycle starts with fresh strategy instances. Rebuild strategy state from
+    # a per-book window long enough for each strategy.
     return run_shadow_loop(
         config,
         feeds=feeds,
@@ -363,4 +429,6 @@ def run_demo_loop(
         mt5_client_factory=mt5_client_factory,
         binance_http_get=binance_http_get,
         mt5_server_utc_offset_hours=mt5_server_utc_offset_hours,
+        rebuild_strategy_state=True,
+        per_book_lookback=True,
     )
