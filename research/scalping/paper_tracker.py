@@ -69,8 +69,9 @@ class ReadOnlyRpycClient:
             self._port,
             config={"sync_request_timeout": self._timeout_s},
         )
+        rpyc_classic = importlib.import_module("rpyc.utils.classic")
         try:
-            return conn.root.exposed_call(method, args)
+            return rpyc_classic.obtain(conn.root.exposed_call(method, args))
         finally:
             conn.close()
 
