@@ -1,6 +1,7 @@
 import sys
 
 import pytest
+
 from apexlive import mt5_client
 
 
