@@ -99,7 +99,9 @@ def test_ipc_mode_requires_socket_path(tmp_path: Path) -> None:
 def test_restart_rehydrates_open_positions(tmp_path: Path) -> None:
     cfg = _config(tmp_path)
     pipe = _pipeline(cfg)
-    pipe.step({"EURUSD": _bars()}, skip_staleness_check=True)
+    bars = _bars()
+    pipe.step({"EURUSD": bars[:-1]}, skip_staleness_check=True)
+    pipe.step({"EURUSD": bars}, skip_staleness_check=True)
     assert pipe.oms.list_positions()
     restarted = _pipeline(cfg)
     assert restarted.broker._positions

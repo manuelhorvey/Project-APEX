@@ -197,6 +197,8 @@ def _report_fingerprint(report: CycleReport) -> tuple[object, ...]:
 
 
 def _open_position(pipe: ApexPipeline, bars: list[Bar]) -> Position:
+    sub = pipe.step({"EURUSD": bars[:19]}, skip_staleness_check=True)
+    assert sub.halted is False
     report = pipe.step({"EURUSD": bars[:20]}, skip_staleness_check=True)
     assert report.halted is False
     positions = pipe.oms.list_positions()
@@ -253,6 +255,7 @@ def test_trade_management_enabled_shadow_policy_and_protection(
     )
     assert pipe._trade_manager is not None
     bars = _make_bars(28, drift=0.0015)
+    pipe.step({"EURUSD": bars[:19]}, skip_staleness_check=True)
     first = pipe.step({"EURUSD": bars[:20]}, skip_staleness_check=True)
     assert first.halted is False
     assert first.reconciliation_ok is True

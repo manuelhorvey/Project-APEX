@@ -272,6 +272,8 @@ def test_enabled_trade_management_consumes_valid_snapshot(tmp_path: Path) -> Non
     assert first.orders_submitted == ()
     second = pipe.step({"EURUSD": bars[:21]}, skip_staleness_check=True)
     assert second.halted is False
+    third = pipe.step({"EURUSD": bars[:22]}, skip_staleness_check=True)
+    assert third.halted is False
     ledger = (tmp_path / "state" / "ledgers" / "PORTFOLIO.jsonl").read_text(
         encoding="utf-8"
     )
