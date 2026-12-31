@@ -109,6 +109,8 @@ def _profile() -> BrokerProfile:
 
 
 def _config(tmp_path: Path, **kw: object) -> RuntimeConfig:
+    # Safety scenarios below isolate other controls unless a test supplies a calendar.
+    kw.setdefault("calendar", CalendarRuntimeConfig(enabled=False))
     return RuntimeConfig(
         environment=Environment.SHADOW,
         initial_equity_usd=10_000.0,
@@ -375,7 +377,7 @@ def test_portfolio_close_intents_are_flagged_reduce_only(tmp_path: Path) -> None
 
 
 def test_calendar_status_not_configured(tmp_path: Path) -> None:
-    pipe = _pipeline(_config(tmp_path))
+    pipe = _pipeline(_config(tmp_path, calendar=CalendarRuntimeConfig(enabled=False)))
     report = pipe.step({"EURUSD": _bars()}, skip_staleness_check=True)
     assert report.calendar_status == "CALENDAR_NOT_CONFIGURED"
 

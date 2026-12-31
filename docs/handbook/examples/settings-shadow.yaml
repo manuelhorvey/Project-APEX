@@ -1,0 +1,18 @@
+# Example APEX settings file (schema of apex.config.ApexSettings).
+# Validate: uv run --no-sync apex check-config docs/handbook/examples/settings-shadow.yaml
+# Secrets are never placed in this file; use environment variables.
+schema_version: "1.0"
+environment: shadow
+broker_profile: exness-standard-cent
+risk:
+  max_risk_per_trade_pct: 1.0
+  max_aggregate_risk_pct: 2.0
+  daily_drawdown_halt_pct: 2.5
+  rolling_5d_drawdown_halt_pct: 4.0
+  rolling_20d_drawdown_halt_pct: 6.0
+  rolling_drawdown_action: hard
+  min_reward_to_risk: 2.5
+  max_concurrent_positions: 4
+execution_safety:
+  live_broker_enabled: false
+trade_management_enabled: false

@@ -14,6 +14,7 @@ from apex.config import (
     Environment,
     load_config_file,
 )
+from apex.config.calendar_defaults import default_calendar_snapshot_path
 from apex.domain import ConfigError
 
 
@@ -32,9 +33,9 @@ def test_default_settings_encode_owner_limits_and_safe_defaults() -> None:
     assert settings.risk.min_reward_to_risk == 2.5
     assert settings.execution_safety.live_broker_enabled is False
     assert settings.trade_management_enabled is False
-    assert settings.calendar.snapshot_path is None
+    assert settings.calendar.snapshot_path == str(default_calendar_snapshot_path())
     assert settings.calendar.fail_safe_mode == "TREAT_AS_ACTIVE"
-    assert settings.calendar.stale_after_seconds == 21600.0
+    assert settings.calendar.stale_after_seconds == 86400.0
 
 
 @pytest.mark.unit
@@ -58,11 +59,11 @@ def test_load_yaml_and_json_config_files(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_default_calendar_settings_are_unconfigured_and_fail_safe() -> None:
+def test_default_calendar_settings_use_snapshot_and_fail_safe() -> None:
     settings = ApexSettings()
-    assert settings.calendar.snapshot_path is None
+    assert settings.calendar.snapshot_path == str(default_calendar_snapshot_path())
     assert settings.calendar.fail_safe_mode == "TREAT_AS_ACTIVE"
-    assert settings.calendar.stale_after_seconds == 21600.0
+    assert settings.calendar.stale_after_seconds == 86400.0
     assert settings.trade_management_enabled is False
     assert isinstance(settings.calendar, CalendarSettings)
 

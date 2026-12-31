@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Documentation protocol committed as [docs/governance/documentation-protocol.md](docs/governance/documentation-protocol.md) (PR #50) and referenced from CONTRIBUTING and the pull request template, with the Definition of Done checklist.
+- Authoritative operational handbook in [docs/handbook/](docs/handbook/README.md), and a README rewritten as the entry point with a Quick Start.
+- Non-required CI job "Documentation synchronization gate" ([scripts/docs_sync_gate.py](scripts/docs_sync_gate.py)): internal Markdown link and anchor checks, validation of handbook configuration examples through `apex.config` and `apex.runtime.config`, and a check that pull requests changing `src/apex/{risk,execution,brokers,scalping,runtime,config}` or `research/live` also change `docs/` or `CHANGELOG.md` (override: `docs-not-needed` label or `Docs-Not-Needed:` commit trailer).
+- `.env.example` with placeholder values only.
+
+### Fixed
+
+- HANDOVER link to its Verification section pointed at a missing anchor.
+- HANDOVER link to ADR-0011 pointed at a path relative to `docs/` instead of the repository root.
+- Handbook and configuration reference updated for the default economic calendar added by PR #48 (default snapshot path, 24-hour staleness, `apex calendar` commands).
+
 Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). Wave 1 follow-ups PRs #21–#24 are also merged (`8d302b2`). GitHub default branch `main` remains the foundation commit `375f662`. Live and demo broker execution stay hard-locked behind `apex.execution.ExecutionInterlock`. Resume notes: [HANDOVER.md](HANDOVER.md).
 
 ### Changed
@@ -13,6 +26,10 @@ Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). 
 - **Owner decision 2026-12-31 (08:33 GMT):** restored hard rolling drawdown halts at 5-day 4% and 20-day 6%, reversing PR #39. Charter risk limits are now hard ceilings in src/apex configuration: looser per-trade, aggregate, concurrency, reward-to-risk and drawdown settings, and non-hard rolling actions, are rejected; tighter settings remain allowed. See [ADR-0008](docs/decisions/0008-restore-hard-rolling-drawdown-halts.md).
 
 - (Superseded by the 2026-12-31 owner decision above.) Production rolling drawdown defaults in `src/apex` were changed by PR #39 to soft-only: 5-day 6% and 20-day 8% apply a 0.5x risk multiplier to new entries. Multipliers do not stack when both windows breach. The hard 2.5% daily drawdown ceiling is unchanged. Hard rolling halt remains available as an explicit opt-in (`rolling_drawdown_action="hard"`). Reference engines under `research/` are unchanged. Live broker execution and trade management remain default `False`.
+
+### Added
+
+- Coverage tests for `runtime/hygiene.py`, `strategies/mean_reversion.py`, `risk/portfolio_sizing.py` and `runtime/pipeline.py`, bringing each module to at least 85% line and branch coverage. Test-only change; no runtime behaviour changes.
 
 ### Fixed
 
@@ -25,6 +42,8 @@ Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). 
 ### Added
 
 - Pre-registered 4-fold walk-forward scalping edge test (`research/scalping/`): evaluated all 5 causal detectors in `PulseScanner` across 9 M15 symbols (Exness MT5 bar-level spreads + Gate 3) and 8 M5 symbols (causally resampled from Gate 3 M1) over 765 study trials (42,765 cumulative APEX trials) under Exness Pro costs and $54.31 min-lot constraints. **0 / 85 pairs passed** (highest cumulative DSR `0.0070`, all 10 strategy×timeframe averages negative after costs, and 0.0%–6.5% min-lot feasibility at $54.31 Pro vs 91.3%–100.0% on Standard Cent). Committed SHA-256 hashed results (`research/scalping/results/`) and versioned `research/scalping/evidence_registry.json` with 0 approved pairs (**NO TRADE**).
+- Default economic calendar: `apex calendar refresh` downloads the free public ForexFactory weekly export into a cached, hashed local snapshot, and `apex calendar status` reports its health. `RuntimeConfig` and `ExecutionIntelligenceAgent` use this snapshot by default and block entries when it is missing, corrupt, older than 24 hours (configurable, previously 6 hours) or outside its weekly coverage. `calendar.enabled: false` explicitly disables it; historical replay without an archived calendar is unchanged. Added the standalone `research/live/scripts/calendar_refresh.sh` loop. See [ADR-0011](docs/decisions/0011-public-economic-calendar.md) and the [calendar runbook](docs/runbooks/economic-calendar.md). Existing live-execution interlocks and risk limits are unchanged.
+
 - Tier-1 shadow profile and pre-trade hygiene: opt-in `$500` Exness Standard Cent 10-Book ERC 0.5% profile (Core-8 with `T09_BTC_H1_CENT` suspended plus AUDCAD/GBPAUD H4 mean-reversion diversifiers, Market orders), selectable 8-Book Static InvVol 1% reference core, `max_currency_risk_pct=1.5` parity checks, volatility-axis `±15%` hysteresis with opt-in `VolContraction_HalfSize` 0.5x sizing (trend-axis labels telemetry-only), per-asset spread caps, FX/metals `21:00–23:00` UTC rollover entry blackout (BTCUSD exempt), and `±30m` Tier-1 NFP entry blackout. Default `equal_weight` behaviour, `live_broker_enabled=False`, and `trade_management_enabled=False` are unchanged. Reference engines under `research/backtest/` and `research/live/` are unchanged.
 - Shadow portfolio risk-budgeting allocator (`equal_weight` default, opt-in `inverse_volatility` and `risk_parity_erc`) with causal vol/covariance windows, suspended-book zero weights, and cycle telemetry. Live broker execution and trade management remain default `False`.
 - Handover documentation, Wave 2 truth-up, ADR index, and machine-readable task registry (`HANDOVER.md`, `docs/governance/task-registry.json`, `docs/decisions/README.md`). ADR slot `0006` is recorded as vacant; no unapproved decision was invented.

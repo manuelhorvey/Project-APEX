@@ -20,6 +20,7 @@ from apex.runtime import (
     RuntimeConfig,
     SimulationRuntimeConfig,
 )
+from apex.runtime.config import CalendarRuntimeConfig
 from apex.strategies import (
     InMemoryStrategyRegistry,
     StrategyContext,
@@ -153,6 +154,8 @@ def _config(
     equity: float = 500.0,
 ) -> RuntimeConfig:
     return RuntimeConfig(
+        # These historical scenarios test other behaviour without a calendar.
+        calendar=CalendarRuntimeConfig(enabled=False),
         environment=Environment.SHADOW,
         initial_equity_usd=equity,
         broker_profile="exness-standard-cent",

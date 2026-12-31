@@ -11,6 +11,8 @@ test/replay implementations in `apex.trade_management.types`.
 from __future__ import annotations
 
 import csv
+import hashlib
+import hmac
 import json
 import math
 import os
@@ -64,13 +66,31 @@ _SYMBOL_ALIASES: dict[str, str] = {
     "UKOIL": "BRENT",
     "XNGUSD": "NATGAS",
     "BTCUSDT": "BTCUSD",
+    "XAUUSD247": "XAUUSD",
+    "XTIUSD": "WTI",
+    "XBRUSD": "BRENT",
+    "ETHUSDT": "ETHUSD",
     "XAU": "XAUUSD",
     "XAG": "XAGUSD",
 }
 _METAL_SYMBOLS: frozenset[str] = frozenset({"XAUUSD", "XAGUSD"})
 _OIL_SYMBOLS: frozenset[str] = frozenset({"WTI", "BRENT"})
 _NATGAS_SYMBOLS: frozenset[str] = frozenset({"NATGAS"})
-_BTC_SYMBOLS: frozenset[str] = frozenset({"BTCUSD"})
+_BTC_SYMBOLS: frozenset[str] = frozenset({"BTCUSD", "ETHUSD"})
+_INDEX_CURRENCIES: dict[str, frozenset[str]] = {
+    "US30": frozenset({"USD"}),
+    "US500": frozenset({"USD"}),
+    "USTEC": frozenset({"USD"}),
+    "NAS100": frozenset({"USD"}),
+    "SPX500": frozenset({"USD"}),
+    "DE30": frozenset({"EUR", "USD"}),
+    "DE40": frozenset({"EUR", "USD"}),
+    "GER40": frozenset({"EUR", "USD"}),
+    "STOXX50": frozenset({"EUR", "USD"}),
+    "UK100": frozenset({"GBP", "USD"}),
+    "JP225": frozenset({"JPY", "USD"}),
+    "AU200": frozenset({"AUD", "USD"}),
+}
 _ENERGY_CATEGORIES: frozenset[str] = frozenset(
     {
         "EIA_CRUDE",
@@ -213,6 +233,8 @@ class CalendarSnapshot:
     source_id: str
     refreshed_at: datetime
     events: tuple[CalendarEvent, ...]
+    coverage_start: datetime | None = None
+    coverage_end: datetime | None = None
 
     def __post_init__(self) -> None:
         if self.refreshed_at.tzinfo is None:
@@ -261,6 +283,8 @@ class EventRiskPolicy:
     fail_safe_mode: FailSafeMode = FailSafeMode.TREAT_AS_ACTIVE
     treat_unknown_as_high: bool = True
     surprise_hook: SurpriseHook | None = field(default=None, compare=False, hash=False)
+    nfp_pre: timedelta | None = None
+    nfp_post: timedelta | None = None
 
     def __post_init__(self) -> None:
         for name, value in (
@@ -270,6 +294,8 @@ class EventRiskPolicy:
             ("medium_post", self.medium_post),
             ("stale_after", self.stale_after),
             ("surprise_extend", self.surprise_extend),
+            ("nfp_pre", self.nfp_pre or timedelta(0)),
+            ("nfp_post", self.nfp_post or timedelta(0)),
             ("conflict_tolerance", self.conflict_tolerance),
         ):
             if value < timedelta(0):
@@ -341,8 +367,37 @@ def classify_impact(value: object) -> ImpactLevel:
 
 
 def _canonical_symbol(symbol: str) -> str:
-    raw = symbol.strip().upper()
-    return _SYMBOL_ALIASES.get(raw, raw)
+    text = symbol.strip()
+    raw = text.upper()
+    if raw in _SYMBOL_ALIASES:
+        return _SYMBOL_ALIASES[raw]
+    known = (
+        raw in _INDEX_CURRENCIES
+        or raw in _METAL_SYMBOLS
+        or raw in _OIL_SYMBOLS
+        or raw in _NATGAS_SYMBOLS
+        or raw in _BTC_SYMBOLS
+        or (len(raw) == 6 and raw[:3] in _FX_CURRENCIES and raw[3:] in _FX_CURRENCIES)
+    )
+    if not known:
+        for suffix in ("m", "c", "z", ".pro", ".raw", ".a", "_SB"):
+            if text.endswith(suffix) and len(text) > len(suffix):
+                base = text[: -len(suffix)].upper()
+                candidate = _SYMBOL_ALIASES.get(base, base)
+                if (
+                    candidate in _INDEX_CURRENCIES
+                    or candidate in _METAL_SYMBOLS
+                    or candidate in _OIL_SYMBOLS
+                    or candidate in _NATGAS_SYMBOLS
+                    or candidate in _BTC_SYMBOLS
+                    or (
+                        len(candidate) == 6
+                        and candidate[:3] in _FX_CURRENCIES
+                        and candidate[3:] in _FX_CURRENCIES
+                    )
+                ):
+                    return candidate
+    return raw
 
 
 def relevant_currencies_for_symbol(symbol: str) -> frozenset[str]:
@@ -355,6 +410,8 @@ def relevant_currencies_for_symbol(symbol: str) -> frozenset[str]:
         return frozenset({"USD"})
     if canon in _BTC_SYMBOLS:
         return frozenset({"USD"})
+    if canon in _INDEX_CURRENCIES:
+        return _INDEX_CURRENCIES[canon]
     if len(canon) == 6 and canon[:3] in _FX_CURRENCIES and canon[3:] in _FX_CURRENCIES:
         return frozenset({canon[:3], canon[3:]})
     if canon.endswith("USD") and len(canon) > 3:
@@ -389,8 +446,13 @@ def event_relevant_to_symbol(event: CalendarEvent, symbol: str) -> bool:
     """Return True when `event` is relevant to the APEX instrument `symbol`."""
     canon = _canonical_symbol(symbol)
     currency = event.currency.strip().upper()
+    if currency == "ALL":
+        return True
     if canon in _BTC_SYMBOLS:
-        return currency == "USD" and _btc_macro_event(event)
+        return currency == "USD" and (
+            _btc_macro_event(event)
+            or event.impact in {ImpactLevel.HIGH, ImpactLevel.UNKNOWN}
+        )
     if canon in _OIL_SYMBOLS or canon in _NATGAS_SYMBOLS:
         if _energy_event(event):
             return True
@@ -469,6 +531,48 @@ def parse_calendar_event(
     )
 
 
+PUBLIC_CALENDAR_SOURCE_ID = "forexfactory-weekly"
+
+
+def calendar_content_sha256(payload: Mapping[str, object]) -> str:
+    """Hash all snapshot content except the hash field itself (not a signature)."""
+    body = {k: v for k, v in payload.items() if k != "content_sha256"}
+    encoded = json.dumps(
+        body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _snapshot_coverage(
+    payload: Mapping[str, object], source_id: str
+) -> tuple[datetime | None, datetime | None]:
+    if "content_sha256" in payload or source_id == PUBLIC_CALENDAR_SOURCE_ID:
+        digest = payload.get("content_sha256")
+        try:
+            expected = calendar_content_sha256(payload)
+        except (TypeError, ValueError) as exc:
+            raise CalendarError("calendar snapshot content is not valid JSON") from exc
+        if not isinstance(digest, str) or not hmac.compare_digest(
+            digest.encode("utf-8"), expected.encode("utf-8")
+        ):
+            raise CalendarError("calendar snapshot content hash mismatch")
+    if (
+        "coverage_start" not in payload
+        and "coverage_end" not in payload
+        and source_id != PUBLIC_CALENDAR_SOURCE_ID
+    ):
+        return None, None
+    start = normalize_calendar_timestamp(
+        payload.get("coverage_start"), field_name="coverage_start"
+    )
+    end = normalize_calendar_timestamp(
+        payload.get("coverage_end"), field_name="coverage_end"
+    )
+    if start >= end:
+        raise CalendarError("calendar coverage_start must precede coverage_end")
+    return start, end
+
+
 def parse_calendar_snapshot(payload: object) -> CalendarSnapshot:
     """Validate a canonical calendar snapshot object."""
     if not isinstance(payload, Mapping):
@@ -486,6 +590,7 @@ def parse_calendar_snapshot(payload: object) -> CalendarSnapshot:
         payload.get("refreshed_at"),
         field_name="refreshed_at",
     )
+    coverage_start, coverage_end = _snapshot_coverage(payload, source_id)
     raw_events = payload.get("events")
     if not isinstance(raw_events, Sequence) or isinstance(raw_events, str | bytes):
         msg = "events must be a list of event objects"
@@ -508,6 +613,8 @@ def parse_calendar_snapshot(payload: object) -> CalendarSnapshot:
         source_id=source_id,
         refreshed_at=refreshed_at,
         events=tuple(events),
+        coverage_start=coverage_start,
+        coverage_end=coverage_end,
     )
 
 
@@ -517,7 +624,7 @@ def _read_json_file(path: Path) -> object:
         raise CalendarError(msg)
     try:
         text = path.read_text(encoding="utf-8")
-    except OSError as exc:
+    except (OSError, UnicodeError) as exc:
         msg = f"unable to read calendar snapshot: {path}"
         raise CalendarError(msg) from exc
     try:
@@ -659,8 +766,8 @@ class HttpCalendarFeed:
         self._api_key_prefix = api_key_prefix
         self._http_get = http_get or _default_http_get_json
 
-    def load(self) -> CalendarSnapshot:
-        """Fetch, validate, and normalise the remote snapshot."""
+    def fetch_payload(self) -> object:
+        """Download the raw JSON payload over the existing HTTPS transport."""
         headers = {
             "User-Agent": "APEX-EconomicCalendar/1.0",
             "Accept": "application/json",
@@ -681,7 +788,11 @@ class HttpCalendarFeed:
         except Exception as exc:
             msg = f"calendar HTTP feed unavailable: {exc}"
             raise CalendarError(msg) from exc
-        return parse_calendar_snapshot(payload)
+        return payload
+
+    def load(self) -> CalendarSnapshot:
+        """Fetch, validate, and normalise the remote snapshot."""
+        return parse_calendar_snapshot(self.fetch_payload())
 
 
 def _events_conflict(
@@ -809,6 +920,19 @@ def _effective_impact(event: CalendarEvent, policy: EventRiskPolicy) -> ImpactLe
     return event.impact
 
 
+def is_us_payrolls(event: CalendarEvent) -> bool:
+    """Return True for the US headline non-farm payrolls release."""
+    if event.currency.strip().upper() != "USD":
+        return False
+    title = event.title.upper()
+    if "ADP" in title:
+        return False
+    return _category_key(event) in {"NFP", "NONFARM"} or any(
+        token in title
+        for token in ("NFP", "NONFARM", "NON-FARM", "NON FARM", "EMPLOYMENT SITUATION")
+    )
+
+
 def _windows_for_event(
     event: CalendarEvent,
     *,
@@ -816,7 +940,10 @@ def _windows_for_event(
     policy: EventRiskPolicy,
 ) -> tuple[datetime, datetime] | None:
     impact = _effective_impact(event, policy)
-    if impact is ImpactLevel.HIGH:
+    if policy.nfp_pre is not None and is_us_payrolls(event):
+        pre = max(policy.high_pre, policy.nfp_pre)
+        post = max(policy.high_post, policy.nfp_post or policy.high_post)
+    elif impact is ImpactLevel.HIGH:
         pre, post = policy.high_pre, policy.high_post
     elif impact is ImpactLevel.MEDIUM:
         if not policy.include_medium:
@@ -951,6 +1078,24 @@ class EconomicCalendarAdapter:
                 ),
                 event_count=len(self._snapshot.events),
             )
+        cover_start = self._snapshot.coverage_start
+        cover_end = self._snapshot.coverage_end
+        lookahead = max(
+            self._policy.high_pre,
+            self._policy.medium_pre if self._policy.include_medium else timedelta(0),
+            self._policy.nfp_pre or timedelta(0),
+        )
+        if (cover_start is not None and aware < cover_start) or (
+            cover_end is not None and aware + lookahead >= cover_end
+        ):
+            return CalendarHealth(
+                status=CalendarHealthStatus.STALE,
+                evaluated_at=aware,
+                refreshed_at=refreshed,
+                source_ids=source_ids,
+                detail="calendar snapshot does not cover the evaluation time",
+                event_count=len(self._snapshot.events),
+            )
         return CalendarHealth(
             status=CalendarHealthStatus.HEALTHY,
             evaluated_at=aware,
@@ -959,6 +1104,9 @@ class EconomicCalendarAdapter:
             detail="calendar snapshot is fresh",
             event_count=len(self._snapshot.events),
         )
+
+    def _is_nfp_blackout(self, event: CalendarEvent) -> bool:
+        return self._policy.nfp_pre is not None and is_us_payrolls(event)
 
     def active_windows(self, symbol: str, now: datetime) -> tuple[EventRiskWindow, ...]:
         """Return active event windows, or a fail-safe window if unassessed."""
@@ -1001,7 +1149,11 @@ class EconomicCalendarAdapter:
                         title=event.title,
                         starts_at=starts_at,
                         ends_at=ends_at,
-                        impact=_effective_impact(event, self._policy).value,
+                        impact=(
+                            ImpactLevel.HIGH.value
+                            if self._is_nfp_blackout(event)
+                            else _effective_impact(event, self._policy).value
+                        ),
                     )
                 )
         return tuple(matched)
