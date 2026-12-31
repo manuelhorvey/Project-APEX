@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Research: Monte Carlo of the 8-book Exness Pro demo portfolio at $504.51 ([research/monte_carlo](research/monte_carlo/README.md)). Stationary block bootstrap and iid comparison, 10,000 paths, 50% haircut, no-edge and BTC correlation stress, and 0.5%/1%/1.5% risk sensitivity. Research only; no runtime, risk-limit or trade-management change.
+
 - Research: pre-registered the trade-management follow-up for the two rules left untested by the canonical evaluation, `event_risk` (with a historical calendar) and `time_stop` ([plan](research/trade_management/followup_event_time/PREREGISTRATION.md)). 63 new trials; cumulative APEX trials 43,450. Trade management stays off.
 
 - Ops: MT5 demo auto-login through the read-only bridge before the runner starts,
