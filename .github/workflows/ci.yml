@@ -130,3 +130,35 @@ jobs:
 
       - name: pytest
         run: uv run --no-sync pytest
+
+  drift-parity:
+    # Non-required at introduction: runs the drift and dual-run parity checks
+    # that the root job skips when research/live/.venv is absent.
+    name: Drift parity (apex.monitoring vs apexlive)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.11
+
+      - name: Install root dependencies
+        run: uv sync --locked --python 3.11
+
+      - name: Install live shadow dependencies into research/live/.venv
+        working-directory: research/live
+        run: uv sync --locked --extra dev --python 3.11
+
+      - name: Drift parity and dual-run parity checks (no skips allowed)
+        run: |
+          uv run --no-sync pytest -rs tests/unit/test_monitoring_drift.py tests/unit/test_dual_run_harness.py | tee drift-parity.log
+          if grep -Eq "[0-9]+ skipped" drift-parity.log; then
+            echo "Parity checks were skipped; research/live/.venv was not usable."
+            exit 1
+          fi

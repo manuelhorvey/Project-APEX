@@ -1,5 +1,58 @@
 # Project APEX Handover
 
+## Status refresh: 2026-12-31
+
+Verified on 2026-12-31 against `origin/develop` at `60fae01` (PR #51). The sections below this refresh were written on 2025-12-25 against `8d302b2` and are kept as history. Where they disagree with this refresh, this refresh is current. The capability matrix is [`docs/status/CAPABILITIES.md`](docs/status/CAPABILITIES.md).
+
+**Safety invariant (unchanged):** live and demo broker order execution remain hard-locked behind `apex.execution.ExecutionInterlock`. Live order sending stays disabled.
+
+### Merged since the 2025-12-25 handover
+
+| PR | Summary |
+| --- | --- |
+| #25 | Handover, task registry, README/charter updates |
+| #26 | Local calendar snapshots wired into settings, pipeline and CLI |
+| #27, #30 | Trade-management 162-run harness and costed evaluation (results not committed) |
+| #28 | Read-only dual-run harness: runtime vs `apexbt`/`apexlive` |
+| #29, #33, #34 | Audits |
+| #31 | Random signing keys, intent-bound signatures, simulated flatten |
+| #35 | Visual analytics |
+| #36, #38 | Ghost positions, JPY FX, calendar entry gate, PnL fixes |
+| #39 | Relaxed rolling drawdown defaults (superseded by #42) |
+| #40 | Tier-1 shadow profiles, mean reversion, pre-trade hygiene |
+| #42 | Owner decision 2026-12-31 08:33 GMT: hard 4% / 6% rolling halts restored; charter limits are hard ceilings (ADR-0008) |
+| #43, #46 | Scalping decision layer (ADR-0009) and capital-aware sizing (ADR-0010) |
+| #44, #49, #50 | Research pre-registration and documentation protocol |
+| #45 | Decision expiry, corrupt risk-state halt, no default modification signing key, explicit `reduce_only`, calendar fail-closed status |
+| #47 | `data_source` selects historical, read-only MT5 bridge or Binance public feeds for `apex run-shadow` |
+| #51 | Coverage for hygiene, mean reversion, portfolio sizing and pipeline |
+
+### Corrections to the 2025-12-25 text
+
+- Risk: the charter limits are hard configuration ceilings. Looser values and non-hard rolling actions are rejected; tighter values are allowed.
+- Calendar: the adapter is wired into runtime and CLI (#26, #38). A configured snapshot that is stale or missing blocks new entries and is reported in `CycleReport.calendar_status`. No authorized live vendor snapshot is committed.
+- Feeds: `apex run-shadow` honours each book's `data_source`. Live sources are read-only.
+- Drift: `DriftMonitor` is not invoked by `ApexPipeline`.
+- ADR-0006 is written as a Proposed cut-over plan from `research/live` `apexlive` to `src/apex` runtime, gated on dual-run parity.
+- README refresh is owned by the documentation stream and is not changed here.
+
+### feat/apex-integration retirement
+
+- The uncommitted `src/apex/runtime/pipeline.py` diff and the untracked `research/live/scripts/dual_run_apex_parity.py` from the integration worktree were archived on 2026-12-31 in `/workspace/apex-archive/apex-integration-2026-12-31/`.
+- Assessment: the remote branch `feat/apex-integration` (`9ad1414`) is not protected. Its runtime content landed through PR #21. The archived pipeline diff adds a close path inferred from `risk_usd == 0.0` and an opposite-side position, which conflicts with the explicit `reduce_only` semantics from PR #45, plus an optional `record_cycle_events` switch. Its ghost-position cleanup is covered by PR #36. The archived parity script is superseded by the dual-run harness from PR #28. Nothing was ported.
+- The branch is fully superseded, but deleting a remote branch needs explicit owner confirmation. It has **not** been deleted.
+
+### Still open
+
+- Committed 2025-to-present dual-run parity results (gate for ADR-0006).
+- Committed 162-run trade-management results.
+- Authorized live calendar snapshot.
+- Owner decision on deleting `feat/apex-integration`.
+- `main` remains foundation-only pending owner approval.
+
+---
+
+
 Verified on 2026-12-25 against `origin/develop` at `8d302b2edd4e3ff2b89d463eed67fb816e01e134`. Wave 2 closed at `57c758f` (PR #20). Wave 1 streams then merged PRs #21–#24. Re-run [Verification](#verification) before treating a later commit as equivalent.
 
 Machine-readable work tracking: [`docs/governance/task-registry.json`](docs/governance/task-registry.json). Architecture decisions: [`docs/decisions/`](docs/decisions/).
