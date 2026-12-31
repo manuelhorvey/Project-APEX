@@ -35,3 +35,10 @@ For the handbook agent to link from `docs/handbook/`:
 - Update 2026-12-31: shared trade-management contract types moved to
   `apex.domain.trade_management`; `apex.trade_management.types` re-exports
   them unchanged. `ManagementContext` stays in `apex.trade_management.types`.
+- Update 2026-12-31: runtime modification decisions are evaluated by
+  `IndependentRiskAuthority.evaluate_modification`. With `risk.mode == "ipc"`
+  the pipeline uses a separate local `IndependentRiskAuthority` with the
+  pipeline signing key, because the IPC authority has no modification RPC.
+  Simulation and the `apexbt` hook default to `ModificationRiskGate` and accept
+  an injected authority. Gate and invariant code now lives in `apex.domain`
+  and is re-exported from `apex.trade_management`.

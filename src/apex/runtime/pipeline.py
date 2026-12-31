@@ -561,10 +561,23 @@ class ApexPipeline:
         )
         self._trade_manager: PipelineTradeManager | None = None
         if config.trade_management_enabled:
+            modification_authority: IndependentRiskAuthority
+            if self._in_process_authority is not None:
+                modification_authority = self._in_process_authority
+            else:
+                # risk.mode == "ipc": the remote authority has no modification
+                # RPC yet, so use a local authority with the pipeline key.
+                modification_authority = IndependentRiskAuthority(
+                    limits=config.risk.limits,
+                    broker_profile=self._profile,
+                    kill_switch=self._kill_switch,
+                    signing_key=self._signing_key,
+                )
             self._trade_manager = PipelineTradeManager(
                 state_dir=self._state_dir,
                 signing_key=self._signing_key,
                 calendar=self._calendar_provider,
+                modification_authority=modification_authority,
             )
 
     @property

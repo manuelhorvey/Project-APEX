@@ -64,3 +64,13 @@ The canonical evaluation of the production trade-management rules
 the initial-stop baseline under the adoption screen. This ADR's decision is
 unchanged: trade management stays disabled by default
 (`trade_management_enabled: false`).
+
+## Update 2026-12-31: modification decisions through the risk authority
+
+Modification proposals in the runtime pipeline are now evaluated by
+`IndependentRiskAuthority.evaluate_modification` instead of a separate
+`ModificationRiskGate` instance. The checks and signing are unchanged (same
+key, same decisions). `ModificationRiskGate` remains available and is still the
+default evaluator for the simulation harness and the `apexbt` hook unless an
+authority is injected. Details:
+`docs/engineering/trade-management.md`, section 7.
