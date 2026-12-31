@@ -1,6 +1,6 @@
 # APEX capability matrix
 
-Verified on 2026-12-31 against `origin/develop` at `c380644`. This matrix is deliberately conservative. "Implemented" means code exists. "Tested" means automated tests cover it. "Shadow-only" means it runs without broker order placement. "Not started" means no implementation is in Git.
+Verified on 2026-12-31 against `origin/develop` at `aca4a74`. This matrix is deliberately conservative. "Implemented" means code exists. "Tested" means automated tests cover it. "Shadow-only" means it runs without broker order placement. "Not started" means no implementation is in Git.
 
 Live and demo broker order execution remain hard-locked by `apex.execution.ExecutionInterlock`. Nothing here authorizes order placement.
 
@@ -27,6 +27,8 @@ Live and demo broker order execution remain hard-locked by `apex.execution.Execu
 | Drift parity CI job | Added, non-required | This change. |
 | Scalping decision layer | Implemented, shadow/observation default | ADR-0009, ADR-0010, PRs #43, #46. Owned by a separate workstream. |
 | Visual analytics | Implemented, tested | PR #35. |
-| Live or demo broker order execution | Not started (hard-locked) | `Mt5LiveBrokerAdapter` is a locked skeleton. |
+| MT5 DEMO order path (write bridge, `Mt5DemoBrokerAdapter`, `DemoExecutionCoordinator`) | Implemented, tested, shipped disabled | PR #55. Hard-disabled behind `ExecutionInterlock` and the write-bridge guards (`APEX_DEMO_ORDERS_ENABLED=1`, DEMO trade mode, allow-listed login, signed risk decision). The one-time demo micro-order verification runbook has not been executed. |
+| Live broker order execution | Not started (hard-locked) | `Mt5LiveBrokerAdapter` is a locked skeleton. |
+| Scalping walk-forward edge test | Research results committed | PR #53, `research/scalping/results/`. Owned by the scalping workstream. |
 | Cut-over from `apexlive` to `apex.runtime` | Not started | Proposed in ADR-0006, gated on dual-run parity. |
 | Live-trading readiness | Failed | `docs/audits/DELIVERABLE-B-READINESS-SCORECARD.md`. No strategy has passed the gates. |

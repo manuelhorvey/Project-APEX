@@ -2,9 +2,9 @@
 
 ## Status refresh: 2026-12-31
 
-Verified on 2026-12-31 against `origin/develop` at `c380644` (PR #52). The sections below this refresh were written on 2025-12-25 against `8d302b2` and are kept as history. Where they disagree with this refresh, this refresh is current. The capability matrix is [`docs/status/CAPABILITIES.md`](docs/status/CAPABILITIES.md).
+Verified on 2026-12-31 against `origin/develop` at `aca4a74` (PR #56). The sections below this refresh were written on 2025-12-25 against `8d302b2` and are kept as history. Where they disagree with this refresh, this refresh is current. The capability matrix is [`docs/status/CAPABILITIES.md`](docs/status/CAPABILITIES.md).
 
-**Safety invariant (unchanged):** live and demo broker order execution remain hard-locked behind `apex.execution.ExecutionInterlock`. Live order sending stays disabled.
+**Safety invariant (unchanged):** live and demo broker order execution remain hard-locked behind `apex.execution.ExecutionInterlock`. Live order sending stays disabled. PR #55 added an MT5 DEMO order path that is shipped disabled behind the interlock and four write-bridge guards; it has not been executed.
 
 ### Merged since the 2025-12-25 handover
 
@@ -28,6 +28,9 @@ Verified on 2026-12-31 against `origin/develop` at `c380644` (PR #52). The secti
 | #47 | `data_source` selects historical, read-only MT5 bridge or Binance public feeds for `apex run-shadow` |
 | #51 | Coverage for hygiene, mean reversion, portfolio sizing and pipeline |
 | #52 | Operational handbook and documentation synchronization gate |
+| #53 | Scalping 4-fold walk-forward edge test and hashed results |
+| #55 | MT5 DEMO write bridge, demo adapter and coordinator, shipped disabled; demo micro-order verification runbook |
+| #56 | Capital-aware sizing wired into the scalping execution pipeline |
 
 ### Corrections to the 2025-12-25 text
 
