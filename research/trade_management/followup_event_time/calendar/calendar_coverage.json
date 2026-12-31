@@ -1,0 +1,86 @@
+{
+ "by_currency": {
+  "USD": {
+   "high_impact_rows": 5910,
+   "by_method": {
+    "recorded": 3124,
+    "modal_clock": 1613,
+    "standard": 562,
+    "sibling:Core CPI m/m": 162,
+    "sibling:Federal Funds Rate": 146,
+    "unresolved": 94,
+    "sibling:Core Retail Sales m/m": 91,
+    "sibling:Non-Farm Employment Change": 59,
+    "sibling:Average Hourly Earnings m/m": 44,
+    "sibling:Core PPI m/m": 14,
+    "sibling:CPI m/m": 1
+   },
+   "unresolved_by_event": {
+    "Philly Fed Manufacturing Index": 24,
+    "Fed Chair Powell Speaks": 18,
+    "Fed Chairman Bernanke Speaks": 15,
+    "Fed Announcement": 7,
+    "TIC Long-Term Purchases": 4,
+    "President Trump Speaks": 4,
+    "Fed Chair Yellen Testifies": 4,
+    "Fed Chair Yellen Speaks": 3,
+    "Revised UoM Consumer Sentiment": 3,
+    "FOMC Member Kroszner Speaks": 2,
+    "Treasury Sec Mnuchin Speaks": 2,
+    "FOMC Member Dudley Speaks": 1,
+    "Treasury Sec Geithner Speaks": 1,
+    "Treasury Sec Paulson Speaks": 1,
+    "FOMC Statement": 1,
+    "FOMC Member Geithner Speaks": 1,
+    "FOMC Member Fischer Speaks": 1,
+    "President Biden Speaks": 1,
+    "Prelim UoM Inflation Expectations": 1
+   },
+   "dst_fix_applied_timed_rows": 189
+  },
+  "JPY": {
+   "high_impact_rows": 607,
+   "by_method": {
+    "recorded": 505,
+    "unresolved": 102
+   },
+   "unresolved_by_event": {
+    "Monetary Policy Statement": 43,
+    "Overnight Call Rate": 36,
+    "BOJ Policy Rate": 11,
+    "BOJ Gov Kuroda Speaks": 6,
+    "BOJ Press Conference": 5,
+    "BOJ Gov Ueda Speaks": 1
+   },
+   "dst_fix_applied_timed_rows": 16
+  },
+  "NZD": {
+   "high_impact_rows": 1353,
+   "by_method": {
+    "recorded": 1024,
+    "sibling:Official Cash Rate": 190,
+    "sibling:Employment Change q/q": 72,
+    "modal_clock": 31,
+    "standard": 28,
+    "unresolved": 8
+   },
+   "unresolved_by_event": {
+    "RBNZ Rate Statement": 3,
+    "RBNZ Gov Orr Speaks": 2,
+    "Annual Budget Release": 1,
+    "RBNZ Gov Bollard Speaks": 1,
+    "RBNZ Gov Wheeler Speaks": 1
+   },
+   "dst_fix_applied_timed_rows": 28
+  }
+ },
+ "source": {
+  "dataset": "https://huggingface.co/datasets/Ehsanrs2/Forex_Factory_Calendar",
+  "file": "forex_factory_cache.csv",
+  "sha256": "f4e92bca4168cfe6e4598d3d2a69ac933dfd6c7c94550e056498a418e3efaf5e",
+  "rows": 83427,
+  "first_local_date": "2007-01-01",
+  "last_local_date": "2025-04-07"
+ },
+ "output_sha256": "8baa19b33ffc4a75d3b381a0f5013651805b6f9d9f94e88df47313aec39f6488"
+}
