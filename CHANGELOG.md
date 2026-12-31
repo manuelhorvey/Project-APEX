@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Ops: MT5 demo auto-login through the read-only bridge before the runner starts,
+  and `scripts/apex_boot_recover.sh` for idempotent boot recovery of the terminal,
+  shadow, calendar loop, paper tracker, and demo runner.
+
+### Fixed
+
+- Demo runtime: a disconnected terminal or non-positive broker equity is treated
+  as feed unavailable. The cycle alerts and skips new entries instead of engaging
+  an equity-drift halt. Genuine positive-equity drift still halts.
+- Docs: record that `feat/apex-integration` was deleted at 09:20 GMT on
+  2026-12-31, and that continuous demo trading is live on demo account 436921728.
+
+
 - Verification: recorded the 15-minute live read-only dry run of the RPyC feed.
 
 - Data / Runtime: `data_source: mt5` now reads live bars per book timeframe,

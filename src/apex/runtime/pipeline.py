@@ -100,6 +100,7 @@ from apex.reconciliation import (
     BrokerSnapshotProvider,
     DefaultReconciler,
     ReconciliationDiscrepancy,
+    ReconciliationReport,
     ReconciliationThresholds,
 )
 from apex.regimes import CausalTrendVolRegimeClassifier, RegimeState
@@ -1393,6 +1394,49 @@ class ApexPipeline:
         )
         ledger_events += hygiene_events
 
+        feed_unavailable = False
+        if self._demo_coordinator is not None and self._demo_adapter is not None:
+            snapshot_connected = (
+                market_snapshot is not None
+                and market_snapshot.get("terminal_connected") is True
+            )
+            snapshot_equity = (
+                _snapshot_equity_usd(market_snapshot)
+                if market_snapshot is not None
+                else None
+            )
+            try:
+                broker_equity_now = self._demo_adapter.fetch_account_equity()
+            except BrokerError:
+                broker_equity_now = 0.0
+            snapshot_bad = market_snapshot is not None and (
+                not snapshot_connected or snapshot_equity is None
+            )
+            if (
+                snapshot_bad
+                or not math.isfinite(broker_equity_now)
+                or broker_equity_now <= 0.0
+            ):
+                feed_unavailable = True
+                halted = True
+                gated_intents = tuple(
+                    intent for intent in gated_intents if intent.reduce_only
+                )
+                self._demo_alerts.emit(
+                    category="feed_unavailable",
+                    severity=AlertSeverity.WARNING,
+                    title="Demo terminal disconnected or equity unavailable",
+                    message=(
+                        "Skipping reconciliation and new entries because the "
+                        "terminal is disconnected or broker equity is not positive"
+                    ),
+                    timestamp=now,
+                    details={
+                        "terminal_connected": snapshot_connected,
+                        "broker_equity_usd": broker_equity_now,
+                    },
+                )
+
         # 6. Independent Risk Authority + OMS + SimulatedBroker execution
         decisions: list[RiskDecision] = []
         orders_submitted: list[Order] = []
@@ -1508,7 +1552,15 @@ class ApexPipeline:
         # 7. Reconciliation (+ protection verification & emergency loop in demo mode)
         demo_protection_statuses: dict[str, str] = {}
         demo_emergency_records: list[dict[str, Any]] = []
-        if self._demo_coordinator is not None and self._demo_adapter is not None:
+        if feed_unavailable:
+            recon_outcome = self._reconciler.evaluate_report(
+                ReconciliationReport(
+                    checked_at=now,
+                    discrepancies=(),
+                    is_clean=False,
+                )
+            )
+        elif self._demo_coordinator is not None and self._demo_adapter is not None:
             broker_positions_now = tuple(self._demo_adapter.fetch_open_positions())
             self._sync_demo_managed_positions(broker_positions_now, now)
             specs_map = self._demo_broker_specs_map()

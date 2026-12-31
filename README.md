@@ -1,6 +1,6 @@
 # Project APEX
 
-Project APEX is a systematic, multi-asset trading research and execution platform for MetaTrader 5 (MT5). It combines a research programme, a production Python package (`src/apex`), backtest and paper-shadow engines, and an independent risk authority. **APEX sends no broker orders today:** demo order routing is disabled and real-money trading is not supported.
+Project APEX is a systematic, multi-asset trading research and execution platform for MetaTrader 5 (MT5). It combines a research programme, a production Python package (`src/apex`), backtest and paper-shadow engines, and an independent risk authority. **Demo trading is live on Exness demo account 436921728 only.** Real-money trading is not supported.
 
 - **Repository:** https://github.com/manuelhorvey/Project-APEX
 - **Owner:** manuelhorvey

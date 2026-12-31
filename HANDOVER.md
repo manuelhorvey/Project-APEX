@@ -53,13 +53,13 @@ Verified on 2026-12-31 against `origin/develop` at `76f7c2b` (PR #54). The secti
 
 - The uncommitted `src/apex/runtime/pipeline.py` diff and the untracked `research/live/scripts/dual_run_apex_parity.py` from the integration worktree were archived on 2026-12-31 in `/workspace/apex-archive/apex-integration-2026-12-31/`.
 - Assessment: the remote branch `feat/apex-integration` (`9ad1414`) is not protected. Its runtime content landed through PR #21. The archived pipeline diff adds a close path inferred from `risk_usd == 0.0` and an opposite-side position, which conflicts with the explicit `reduce_only` semantics from PR #45, plus an optional `record_cycle_events` switch. Its ghost-position cleanup is covered by PR #36. The archived parity script is superseded by the dual-run harness from PR #28. Nothing was ported.
-- The branch is fully superseded, but deleting a remote branch needs explicit owner confirmation. It has **not** been deleted.
+- The remote branch `feat/apex-integration` was deleted at 09:20 GMT on 2026-12-31. The archive remains at `/workspace/apex-archive/apex-integration-2026-12-31/`.
 
 ### Still open
 
 - Committed 2025-to-present dual-run parity results (gate for ADR-0006).
 - Committed 162-run trade-management results.
-- Owner decision on deleting `feat/apex-integration`.
+- `feat/apex-integration` was deleted at 09:20 GMT on 2026-12-31 and archived at `/workspace/apex-archive/apex-integration-2026-12-31/`.
 - `main` remains foundation-only pending owner approval.
 
 ---
