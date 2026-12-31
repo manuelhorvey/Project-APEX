@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Research: committed the 2025-to-present dual-run of `apex.runtime` versus `apexbt`/`apexlive` for the 9 pre-registered books ([findings](research/dual_run/results/exness-2025-to-present/PARITY_FINDINGS.md)). Result: `divergence` on all 9 books. Harness-only changes: economic calendar disabled in historical replay, strategy warmup seeding, replay ledger fast path, `--max-workers`. Runtime findings that block ADR-0006: simulated market orders fill at the open of the signal bar (look-ahead versus next-bar-open backtest semantics; replay/simulator path, not demo order placement), and `DQ_GAP_OPEN_MARKET` blocks after holiday closures missing from `broker_holiday_calendar.json` or missing bars. `src/apex` unchanged.
+- Test: pin the OMS clock in `test_pipeline_simulated_broker_oms_reconciler_and_sl0_protection` to the scenario time (2026-12-31 13:30 UTC). The test failed on every branch once the wall clock passed 13:35 UTC, because the 300 s risk-decision age check uses the wall clock. Test only; no `src/apex` change.
+- Docs: release-readiness and PHASE-09 status record ([docs/status/RELEASE-READINESS-2026-12-31.md](docs/status/RELEASE-READINESS-2026-12-31.md)); TM-162 recorded as complete with 0 of 162 adopted and trade management off.
+
 - Research: Monte Carlo of the 8-book Exness Pro demo portfolio at $504.51 ([research/monte_carlo](research/monte_carlo/README.md)). Stationary block bootstrap and iid comparison, 10,000 paths, 50% haircut, no-edge and BTC correlation stress, and 0.5%/1%/1.5% risk sensitivity. Research only; no runtime, risk-limit or trade-management change.
 - Research: follow-up evaluation of `event_risk` (historical high-impact calendar) and `time_stop` ([results](research/trade_management/followup_event_time/RESULTS.md)). 0 of 63 configurations adopted; neither rule beats the initial-stop baseline on any of the 9 books. `event_risk` is partially tested (about 17% of high-impact JPY rows have no recoverable time; calendar ends 2025-04-07). 63 new trials; cumulative APEX trials 43,450. Trade management stays off.
 

@@ -5,10 +5,28 @@ The dual-run harness replays **identical historical bars** through
 then writes a hashed comparison of signals, equity, fills, and related
 cycle metrics.
 
-This document describes the harness. **This change delivers the harness,
-not committed 2025-to-present Exness dual-run results.** Local Exness
-parquet is gitignored and is not present in CI. Do not treat a synthetic
-fixture run as a 2025 Exness performance claim.
+This document describes the harness. The 2025-to-present Exness dual-run
+results are committed under
+[`research/dual_run/results/exness-2025-to-present/`](../../research/dual_run/results/exness-2025-to-present/PARITY_FINDINGS.md);
+the result is `divergence`. Local Exness parquet is gitignored and is not
+present in CI. Do not treat a synthetic fixture run as a 2025 Exness
+performance claim.
+
+## Replay behaviour
+
+- The runtime replay builds `ApexPipeline` with `CalendarRuntimeConfig(enabled=False)`.
+  The runtime calendar gate reads the live snapshot and fails safe for historical
+  timestamps, while the reference engines use no economic calendar.
+- Before the first evaluation bar, the replay feeds the book strategy the warmup
+  bars through `generate_signal` without calling `pipeline.step`, so stateful
+  strategies start with the same state as after `apexlive` `warmup_bar`.
+- `research/dual_run/ledger_fastpath.py` speeds up ledger appends for the isolated
+  replay state directory only. It falls back to full verification when the ledger
+  file size differs from the instance's last write, and the replay verifies every
+  ledger chain in full at the end. `src/apex` is not modified.
+- Known runtime divergences found by the committed run (simulated fill at the
+  signal bar open, and `DQ_GAP_OPEN_MARKET` blocks after unlisted holiday
+  closures or missing bars) are described in the findings record linked above.
 
 Engine 02 already published
 `research/live/reports/shadow_p1_p3_replay_parity.json`. That file compares
@@ -50,6 +68,7 @@ Required flags: `--data-dir`, `--output-dir`.
 | `--end-date` | last available bar | Inclusive UTC evaluation end |
 | `--output-dir` | required | Artefact directory |
 | `--books` | all pre-registered books | Comma-separated book ids |
+| `--max-workers` | `1` | Worker processes for per-book replay |
 | `--warmup-bars` | per-book catalog value | Optional warmup override |
 
 Missing data directories or required series fail closed (non-zero exit).
