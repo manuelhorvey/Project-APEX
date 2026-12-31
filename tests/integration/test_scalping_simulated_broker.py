@@ -216,6 +216,9 @@ def test_pipeline_simulated_broker_oms_reconciler_and_sl0_protection(
     oms = DefaultOrderManagementSystem(
         broker=sim,
         verifier=RiskDecisionVerifier(key),
+        # The scenario time is fixed at 2026-12-31 13:30 UTC; pin the OMS clock to it
+        # so the 300 s decision-age check does not depend on the wall clock.
+        clock=lambda: datetime(2026, 12, 31, 13, 30, tzinfo=UTC),
     )
     reconciler = DefaultReconciler(kill_switch=ks)
     scanner = PulseScanner()
