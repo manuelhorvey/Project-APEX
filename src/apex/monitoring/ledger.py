@@ -257,10 +257,18 @@ class HashChainedLedgerStore:
     on the next append (fail closed).
     """
 
-    def __init__(self, path: Path, *, metrics: MetricsRegistry | None = None) -> None:
+    def __init__(
+        self,
+        path: Path,
+        *,
+        metrics: MetricsRegistry | None = None,
+        verify_on_every_append: bool = True,
+    ) -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._metrics = metrics
+        self._verify_on_every_append = verify_on_every_append
+        self._cached_head: tuple[int, str] | None = None
 
     # -- LedgerStore protocol -------------------------------------------------
     def append(self, event: LedgerEvent) -> LedgerEvent:
@@ -315,7 +323,9 @@ class HashChainedLedgerStore:
             body.setdefault("mode", "LIVE_SHADOW_NO_ORDERS")
             body["seq"] = 0
             body["prev_hash"] = GENESIS_PREV_HASH
-            return self._write_locked(body)
+            full = self._write_locked(body)
+            self._cached_head = (1, str(full["record_hash"]))
+            return full
 
     def append_record(
         self,
@@ -328,14 +338,19 @@ class HashChainedLedgerStore:
         if record_type == "header":
             raise ValueError("Use write_header() for the header record")
         with ledger_lock(self.path):
-            ver = verify_ledger_file(self.path)
-            if not ver.valid:
-                _logger.error(
-                    "Refusing append to invalid ledger %s: %s", self.path, ver.error
-                )
-                raise LedgerIntegrityError(
-                    f"Cannot append to ledger {self.path}: {ver.error}"
-                )
+            if self._verify_on_every_append or self._cached_head is None:
+                ver = verify_ledger_file(self.path)
+                if not ver.valid:
+                    _logger.error(
+                        "Refusing append to invalid ledger %s: %s", self.path, ver.error
+                    )
+                    raise LedgerIntegrityError(
+                        f"Cannot append to ledger {self.path}: {ver.error}"
+                    )
+                seq = ver.record_count
+                prev_hash = ver.last_hash
+            else:
+                seq, prev_hash = self._cached_head
             if _body_complete:
                 body = dict(payload)
             else:
@@ -347,9 +362,11 @@ class HashChainedLedgerStore:
                 body = dict(payload)
                 body["record_type"] = record_type
                 body.setdefault("written_at_utc", datetime.now(UTC).isoformat())
-            body["seq"] = ver.record_count
-            body["prev_hash"] = ver.last_hash
-            return self._write_locked(body)
+            body["seq"] = seq
+            body["prev_hash"] = prev_hash
+            full = self._write_locked(body)
+            self._cached_head = (seq + 1, str(full["record_hash"]))
+            return full
 
     def read_records(self) -> list[dict[str, Any]]:
         """Return all records."""

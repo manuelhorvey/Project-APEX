@@ -800,8 +800,10 @@ class ApexPipeline:
             )
 
         # 10. Ledgers and equity tracking (recovered on restart if persisted)
+        verify_append = config.monitoring.verify_ledger_on_every_append
         self._portfolio_ledger = HashChainedLedgerStore(
-            self._ledgers_dir / "PORTFOLIO.jsonl"
+            self._ledgers_dir / "PORTFOLIO.jsonl",
+            verify_on_every_append=verify_append,
         )
         if not self._portfolio_ledger.path.exists():
             self._portfolio_ledger.write_header(
@@ -814,7 +816,10 @@ class ApexPipeline:
             )
         self._book_ledgers: dict[str, HashChainedLedgerStore] = {}
         for book in config.books:
-            ledger = HashChainedLedgerStore(self._ledgers_dir / f"{book.book_id}.jsonl")
+            ledger = HashChainedLedgerStore(
+                self._ledgers_dir / f"{book.book_id}.jsonl",
+                verify_on_every_append=verify_append,
+            )
             if not ledger.path.exists():
                 ledger.write_header(
                     {

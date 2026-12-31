@@ -11,6 +11,7 @@ from apex.domain import Bar, Fill, Position, Signal, Timeframe
 from apex.runtime import (
     ApexPipeline,
     BookRuntimeConfig,
+    CalendarRuntimeConfig,
     CycleReport,
     MonitoringRuntimeConfig,
     RuntimeConfig,
@@ -168,7 +169,11 @@ def replay_runtime_book(
         broker_profile=book.broker_profile,
         trade_management_enabled=False,
         execution_safety=ExecutionSafetyConfig(),
-        monitoring=MonitoringRuntimeConfig(state_dir=str(state_path)),
+        calendar=CalendarRuntimeConfig(enabled=False),
+        monitoring=MonitoringRuntimeConfig(
+            state_dir=str(state_path),
+            verify_ledger_on_every_append=False,
+        ),
         books=(
             BookRuntimeConfig(
                 book_id=book.book_id,
@@ -255,6 +260,9 @@ def replay_runtime_book(
             )
         )
 
+    if not pipeline._portfolio_ledger.verify_chain():
+        msg = f"Portfolio ledger chain failed verification after replay for {book.book_id}"
+        raise RuntimeError(msg)
     final_equity = float(pipeline.equity_usd)
     return EngineTrace(
         engine_id=ENGINE_RUNTIME,
@@ -271,6 +279,7 @@ def replay_runtime_book(
             "trade_count_source": _TRADE_COUNT_SOURCE,
             "environment": Environment.SHADOW.value,
             "trade_management_enabled": False,
+            "calendar_enabled": False,
             "skip_staleness_check": True,
             "broker_profile": book.broker_profile,
             "warmup_bars": warmup,

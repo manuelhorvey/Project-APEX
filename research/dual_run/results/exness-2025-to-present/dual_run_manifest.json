@@ -1,0 +1,108 @@
+{
+  "artefact_sha256": {
+    "DUAL_RUN_REPORT.md": "b54af5f8625af0f59c02e5661bde71d75ae7d55f5d3766836065abe92560f0c0",
+    "dual_run_parity.json": "7024a15384978f826fcfcea0f153ffea1d350b6f8e8c4cf74c515e394f14fc60"
+  },
+  "config": {
+    "books": null,
+    "data_dir": "/workspace/apex-research/exness-data/parquet",
+    "end_date": null,
+    "initial_equity_usd": 500.0,
+    "output_dir": "research/dual_run/results/exness-2025-to-present",
+    "start_date": "2025-01-01",
+    "warmup_bars": null
+  },
+  "data_dir": "/workspace/apex-research/exness-data/parquet",
+  "end_date": null,
+  "engines": [
+    "apex.runtime",
+    "apexbt",
+    "apexlive"
+  ],
+  "execution_mode": "SIMULATED",
+  "extra": {
+    "book_ids": [
+      "T09_BTC_D1_CENT",
+      "T09_BTC_H4_CENT",
+      "T09_BTC_H1_CENT",
+      "P1_NZDJPY_SQZ_H4_STD",
+      "P1_XAUUSD_T09_H4_CENT",
+      "P2_BTCUSD_ROC_H4_CENT",
+      "P3_BTCUSD_VOLEXP_H4_CENT",
+      "P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20",
+      "P3_USDJPY_ORBASIA_M15_STD"
+    ],
+    "initial_equity_usd": 500.0,
+    "resolved_end": "2026-12-25T15:00:00+00:00",
+    "resolved_start": "2025-01-01T00:00:00+00:00"
+  },
+  "generated_at_utc": "2026-12-31T12:20:18.149507Z",
+  "git_sha": "288a882b03a56a903fae48937884d1b63ee621b8",
+  "input_files": [
+    {
+      "bytes": 141889,
+      "path": "/workspace/apex-research/exness-data/parquet/BTCUSD/BTCUSD_D1.parquet",
+      "rows": 2918,
+      "sha256": "c9cc54469f903f84b250ee2ea6b63bf068b4c83716f69848035c0ed5e53c0ec4",
+      "symbol": "BTCUSD",
+      "timeframe": "D1"
+    },
+    {
+      "bytes": 2087366,
+      "path": "/workspace/apex-research/exness-data/parquet/BTCUSD/BTCUSD_H1.parquet",
+      "rows": 48632,
+      "sha256": "8d662d54838b5d8f737dd3c692b328e9e36b2cf3c2187b9c3c568728d32dc932",
+      "symbol": "BTCUSD",
+      "timeframe": "H1"
+    },
+    {
+      "bytes": 599318,
+      "path": "/workspace/apex-research/exness-data/parquet/BTCUSD/BTCUSD_H4.parquet",
+      "rows": 12860,
+      "sha256": "f4c11798800be0e1d5f6deee406209618f6d08468aaf0899e6aa151a12b1873e",
+      "symbol": "BTCUSD",
+      "timeframe": "H4"
+    },
+    {
+      "bytes": 321619,
+      "path": "/workspace/apex-research/exness-data/parquet/NZDJPY/NZDJPY_H4.parquet",
+      "rows": 9252,
+      "sha256": "2c066d2847728ef837f6f11e485bd7d2aaad7342ec9db5312168f1be79bf28eb",
+      "symbol": "NZDJPY",
+      "timeframe": "H4"
+    },
+    {
+      "bytes": 370540,
+      "path": "/workspace/apex-research/exness-data/parquet/USDJPY/USDJPY_H4.parquet",
+      "rows": 9721,
+      "sha256": "61fd397c76688bf011c7a261f8de4125fb8779fc523776011fc825a34f1c5a44",
+      "symbol": "USDJPY",
+      "timeframe": "H4"
+    },
+    {
+      "bytes": 2252774,
+      "path": "/workspace/apex-research/exness-data/parquet/USDJPY/USDJPY_M15.parquet",
+      "rows": 100000,
+      "sha256": "7951c5d041767caf6dfad4dbb5eeca7a104fe3d9b74da5f6639b7dadfd50281a",
+      "symbol": "USDJPY",
+      "timeframe": "M15"
+    },
+    {
+      "bytes": 428295,
+      "path": "/workspace/apex-research/exness-data/parquet/XAUUSD/XAUUSD_H4.parquet",
+      "rows": 9659,
+      "sha256": "21a7d4c6eb3b545eae265614e33cdfa5833ed4238ce05c74dafd7a79366a8ac9",
+      "symbol": "XAUUSD",
+      "timeframe": "H4"
+    }
+  ],
+  "live_broker_enabled": false,
+  "safety": {
+    "execution_interlock": "locked",
+    "execution_mode": "SIMULATED",
+    "live_broker_enabled": false
+  },
+  "schema_version": "1.0",
+  "start_date": "2025-01-01",
+  "statement": "This report is generated from the supplied data directory; it is not a fabricated 2025 Exness result."
+}

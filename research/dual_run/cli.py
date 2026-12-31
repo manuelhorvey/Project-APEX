@@ -66,6 +66,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Comma-separated book ids (default: all pre-registered books)",
     )
     parser.add_argument(
+        "--max-workers",
+        type=int,
+        default=1,
+        help="Number of worker processes for per-book replay (default: 1).",
+    )
+    parser.add_argument(
         "--warmup-bars",
         type=int,
         default=None,
@@ -96,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
             warmup_bars=args.warmup_bars,
             books=books,
         )
-        result = run_dual_run(config)
+        result = run_dual_run(config, max_workers=max(1, int(args.max_workers)))
     except (DualRunDataError, KeyError, FileNotFoundError) as exc:
         print(f"dual_run error: {exc}", file=sys.stderr)
         return 2
