@@ -23,6 +23,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Data quality / holiday calendar: added the 8 observed 2024–2026 metals exchange holiday closures to `src/apex/data/broker_holiday_calendar.json` (Good Friday 2024/2025/2026, US Thanksgiving Friday early closes 2024/2025, US Independence Day early closes 2025/2026, US Juneteenth early close 2026), eliminating false `DQ_GAP_OPEN_MARKET` blocks on XAUUSD H4. Genuine missing open-market bars (BTCUSD H1 2025-08-23 10:00 UTC; USDJPY M15 2025-01-03 11:45–12:45 UTC) intentionally remain fail-closed.
+
 - Runtime simulation / replay: defer simulated broker fills to the next bar's open (`LocalSimulatedBrokerAdapter(defer_fills=True)` + `ApexPipeline._fill_pending_simulated_orders`). Orders decided on closed bar `t` now remain `SUBMITTED` until bar `t+1` arrives and fill at `bar_{t+1}.open` before intrabar stop/target exit checks, eliminating same-bar look-ahead and matching `apexbt`/`apexlive` semantics. Demo mode (`DemoExecutionCoordinator` / `Mt5DemoBrokerAdapter`) is unaffected.
 
 - Demo runner: skip simulated bar-level stop/target exit checks (`_update_open_positions`) when `broker_mode == "demo"`. Previously, a closed bar touching a demo position's stop or target while MT5 still held the position popped the position from OMS and triggered a reconciliation halt. Broker-side stops and broker snapshots now exclusively own demo position state.
