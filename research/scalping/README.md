@@ -5,7 +5,8 @@ This directory contains the pre-registered walk-forward evaluation of the causal
 ## Files
 - `PREREGISTRATION.md` — Round 1 pre-registered study design (Exness Pro, $54.31, 5 `PulseScanner` detectors on M15/M5).
 - `PREREGISTRATION_R2.md` — Round 2 pre-registered multi-account edge search (Exness Standard, Pro, Raw Spread, Zero; $504.31; Round-1 M15 re-evaluation + 6 new causal detectors, 210 new trials, 42,975 cumulative).
-- `run_walkforward.py` — Reproducible walk-forward evaluation harness invoking `src/apex/scalping/scanner.py` and `compute_cost_adjusted_expectancy` directly.
+- `run_walkforward.py` — Round 1 walk-forward evaluation harness invoking `src/apex/scalping/scanner.py` and `compute_cost_adjusted_expectancy` directly.
+- `run_walkforward_r2.py` — Round 2 multi-account walk-forward harness (Exness Standard, Pro, Raw Spread, Zero) covering Round-1 M15 re-evaluation plus 6 new pre-registered causal M15 detectors.
 - `results/` — SHA-256 hashed evaluation outputs (`walkforward_results.json`, `summary_table.csv`, `intraday_swing_feasibility.json`, `RESULTS.md`, `SHA256SUMS.txt`).
 - `evidence_registry.json` — Versioned, SHA-256-verified evidence registry consumed by `QuantitativeValidationAgent`.
 
