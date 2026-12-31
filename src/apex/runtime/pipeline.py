@@ -6,7 +6,11 @@ Wires the full production pipeline in strict ADR-0005 order:
   -> PortfolioConstructor -> IndependentRiskAuthority (in-process or IPC)
   -> ExecutionInterlock + OMS -> SimulatedBrokerAdapter (shadow/paper-sim)
   -> DefaultReconciler (mismatch -> kill-switch halt)
-  -> HashChainedLedgerStore + Anchor + DriftMonitor + Heartbeat + Alerts
+  -> HashChainedLedgerStore + Anchor + Heartbeat + Alerts
+
+  DriftMonitor (`apex.monitoring.ForecastBandDriftMonitor`) is not invoked by
+  this pipeline. Drift assessment against pre-registered forecast bands runs
+  separately; the pipeline only writes the ledgers and heartbeat it needs.
 
 Optional (default OFF): `apex.trade_management` policy, state machine, and
 protection/emergency controller. Enabling it never unlocks live execution.
