@@ -5,6 +5,9 @@ Safety invariants:
   through DefaultOrderManagementSystem + IndependentRiskAuthority.
 - Never submits live/demo orders while ExecutionInterlock is disabled.
 - Requires a valid ApprovalRecord before forwarding any OrderIntent.
+- Sizes every OrderIntent strictly through capital-aware sizing
+  (size_position_from_equity) and skips any trade whose minimum lot exceeds
+  the per-trade risk budget (MIN_LOT_EXCEEDS_RISK); never rounds up to 0.01.
 - Integrates DefaultReconciler, ProtectionVerifierAdapter, and
   EmergencyProtectionController (owner default: re-place stop, else flatten & halt).
 """
@@ -27,6 +30,12 @@ from apex.observability import get_logger
 from apex.portfolio import PortfolioState
 from apex.reconciliation import DefaultReconciler, ReconciliationOutcome
 from apex.scalping.agents import FinalApprovalCoordinator
+from apex.scalping.capital import (
+    AccountType,
+    PositionSizingResult,
+    SymbolSizingSpec,
+    size_position_from_equity,
+)
 from apex.scalping.horizons import (
     AdaptiveHorizonChallenger,
     EqualWeightHorizonAllocator,
@@ -93,8 +102,14 @@ class ScalpingExecutionPipeline:
         horizon_allocator: HorizonAllocator | None = None,
         shadow_horizon_challenger: AdaptiveHorizonChallenger | None = None,
         horizon_budget: HorizonBudgetConfig | None = None,
+        sizing_specs: Mapping[str, SymbolSizingSpec] | None = None,
+        account_type: AccountType = AccountType.PRO,
+        max_risk_per_trade_pct: float = 1.0,
         audit_log_path: Path | None = None,
     ) -> None:
+        if not (0.0 < max_risk_per_trade_pct <= 1.0):
+            msg = "max_risk_per_trade_pct must be in (0.0, 1.0] (charter ceiling)"
+            raise ValueError(msg)
         self._mode = mode
         self._scanner = scanner
         self._coordinator = coordinator
@@ -132,6 +147,11 @@ class ScalpingExecutionPipeline:
         self._horizon_budget = (
             horizon_budget if horizon_budget is not None else HorizonBudgetConfig()
         )
+        self._sizing_specs: Mapping[str, SymbolSizingSpec] = (
+            dict(sizing_specs) if sizing_specs is not None else {}
+        )
+        self._account_type = account_type
+        self._max_risk_per_trade_pct = max_risk_per_trade_pct
         self._audit_path = audit_log_path
 
     @property
@@ -144,25 +164,61 @@ class ScalpingExecutionPipeline:
         """Return the live execution interlock (must remain disabled in observation)."""
         return self._interlock
 
+    def _resolve_sizing_spec(
+        self,
+        snap: MarketSnapshot,
+        override_specs: Mapping[str, SymbolSizingSpec] | None = None,
+    ) -> SymbolSizingSpec:
+        """Return broker SymbolSizingSpec, deriving from snapshot if omitted."""
+        if override_specs is not None and snap.symbol in override_specs:
+            return override_specs[snap.symbol]
+        if snap.symbol in self._sizing_specs:
+            return self._sizing_specs[snap.symbol]
+        tick_value_usd = snap.point_size * snap.contract_size * snap.quote_to_usd
+        return SymbolSizingSpec(
+            symbol=snap.symbol,
+            contract_size=snap.contract_size,
+            min_lot=0.01,
+            lot_step=0.01,
+            tick_size=snap.point_size,
+            tick_value_usd=tick_value_usd,
+            account_type=self._account_type,
+        )
+
     def _build_intent(
         self,
         opp: ScalpingOpportunity,
+        snap: MarketSnapshot,
         equity_usd: float,
         now: datetime,
-    ) -> OrderIntent:
+        *,
+        sizing_spec: SymbolSizingSpec | None = None,
+    ) -> tuple[OrderIntent | None, PositionSizingResult]:
+        spec = (
+            sizing_spec if sizing_spec is not None else self._resolve_sizing_spec(snap)
+        )
+        sizing = size_position_from_equity(
+            equity_usd=equity_usd,
+            stop_distance=opp.stop_distance,
+            spec=spec,
+            max_risk_pct=self._max_risk_per_trade_pct,
+        )
+        if not sizing.feasible or sizing.lots <= 0.0:
+            return None, sizing
+
         raw = f"intent|{opp.opportunity_id}|{now.isoformat()}"
         intent_id = f"sint-{hashlib.sha256(raw.encode('utf-8')).hexdigest()[:14]}"
-        return OrderIntent(
+        intent = OrderIntent(
             intent_id=intent_id,
             strategy_id=opp.strategy_id,
             symbol=opp.symbol,
             side=opp.side,
             order_type=OrderType.MARKET,
-            lots=max(opp.expectancy.lots, 0.01),
+            lots=sizing.lots,
             entry_price=opp.entry_price,
             stop_price=opp.stop_loss,
             target_price=opp.take_profit,
-            risk_usd=round(equity_usd * 0.01, 4),
+            risk_usd=sizing.risk_usd,
             created_at=now.astimezone(UTC),
             correlation_id=f"horizon:{TradingHorizon.SCALPING.value}|{opp.opportunity_id}",
             signal_id=opp.opportunity_id,
@@ -174,6 +230,7 @@ class ScalpingExecutionPipeline:
                 )
             ).weights.get(TradingHorizon.SCALPING, 0.333333),
         )
+        return intent, sizing
 
     def _append_audit(self, record: dict[str, object]) -> None:
         if self._audit_path is None:
@@ -265,12 +322,20 @@ class ScalpingExecutionPipeline:
         reconciliation_discrepancy: bool = False,
         protective_stops_unconfirmed: bool = False,
         fx_to_usd: Mapping[str, float] | None = None,
+        sizing_specs: Mapping[str, SymbolSizingSpec] | None = None,
         now: datetime | None = None,
     ) -> PulseCycleOutcome:
         """Execute one pulse cycle across all snapshots."""
         ts = now.astimezone(UTC) if now is not None else datetime.now(UTC)
-        scan = self._scanner.scan(snapshots)
         snap_by_symbol = {s.symbol: s for s in snapshots}
+        effective_specs = {
+            s.symbol: self._resolve_sizing_spec(s, sizing_specs) for s in snapshots
+        }
+        scan = self._scanner.scan(
+            snapshots,
+            equity_usd=portfolio_state.equity_usd,
+            sizing_specs=effective_specs,
+        )
 
         any_stale = any(
             s.feed_age_seconds > self._scanner.config.max_feed_age_seconds
@@ -308,7 +373,32 @@ class ScalpingExecutionPipeline:
 
         for opp in scan.opportunities:
             snap = snap_by_symbol[opp.symbol]
-            intent = self._build_intent(opp, portfolio_state.equity_usd, ts)
+            intent, sizing = self._build_intent(
+                opp,
+                snap,
+                portfolio_state.equity_usd,
+                ts,
+                sizing_spec=effective_specs[opp.symbol],
+            )
+            if intent is None:
+                rejection_counts[sizing.reason] += 1
+                self._append_audit(
+                    {
+                        "event": "SCALPING_SIZING_SKIPPED",
+                        "timestamp": ts.isoformat(),
+                        "mode": self._mode.value,
+                        "symbol": opp.symbol,
+                        "strategy_id": opp.strategy_id,
+                        "side": opp.side.value,
+                        "reason": sizing.reason,
+                        "equity_usd": round(portfolio_state.equity_usd, 4),
+                        "min_lot_risk_usd": sizing.min_lot_risk_usd,
+                        "risk_budget_usd": sizing.risk_budget_usd,
+                        "stop_distance": opp.stop_distance,
+                    }
+                )
+                continue
+
             record = self._coordinator.evaluate(
                 opp,
                 snap,
@@ -333,6 +423,8 @@ class ScalpingExecutionPipeline:
                     "symbol": opp.symbol,
                     "strategy_id": opp.strategy_id,
                     "side": opp.side.value,
+                    "lots": intent.lots,
+                    "risk_usd": intent.risk_usd,
                     "rank_score": opp.rank_score,
                     "net_ev_usd": opp.expectancy.expected_value_usd,
                     "net_rr": opp.expectancy.net_rr,

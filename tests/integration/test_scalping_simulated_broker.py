@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from apex.scalping import (
     MarketIntelligenceAgent,
     MarketSnapshot,
     PulseScanner,
+    PulseScanResult,
     QuantitativeValidationAgent,
     RiskManagementAgent,
     ScalpingExecutionPipeline,
@@ -347,3 +349,336 @@ def test_pipeline_simulated_broker_oms_reconciler_and_sl0_protection(
     )
     assert resp2.action is EmergencyAction.FLATTEN_AND_HALT
     assert resp2.halt_new_entries is True
+
+
+def _jpy_tight_bars(symbol: str = "USDJPY") -> tuple[Bar, ...]:
+    """Build 30 M15 USDJPY bars with tight ~0.04 JPY ATR (feasible at $54.31 Pro)."""
+    t0 = datetime(2026, 12, 31, 6, 0, tzinfo=UTC)
+    out: list[Bar] = []
+    price = 156.500
+    deltas = [
+        0.025,
+        -0.012,
+        0.028,
+        -0.015,
+        0.025,
+        -0.012,
+        0.028,
+        -0.015,
+        0.022,
+        -0.012,
+        0.025,
+        -0.015,
+        0.028,
+        -0.012,
+        0.022,
+        -0.015,
+        0.025,
+        -0.012,
+        0.028,
+        -0.015,
+        0.025,
+        -0.015,
+        0.022,
+        -0.012,
+        0.025,
+        0.018,
+        -0.018,
+        -0.018,
+        -0.012,
+    ]
+    for i in range(30):
+        ts = t0 + timedelta(minutes=15 * i)
+        o = price
+        if i == 29:
+            lo = o - 0.022
+            c = o + 0.028
+            h = c + 0.004
+        else:
+            d = deltas[i]
+            c = o + d
+            h = max(o, c) + 0.015
+            lo = min(o, c) - 0.015
+        out.append(
+            Bar(
+                symbol=symbol,
+                timeframe=Timeframe.M15,
+                timestamp=ts,
+                open=round(o, 3),
+                high=round(h, 3),
+                low=round(lo, 3),
+                close=round(c, 3),
+                volume=150.0,
+                spread=0.006,
+            )
+        )
+        price = c
+    return tuple(out)
+
+
+def test_pipeline_54_31_pro_account_skips_min_lot_exceeds_risk_never_rounds_up(
+    tmp_path: Path,
+) -> None:
+    """Regression test: $54.31 Exness Pro account must NEVER round up to 0.01 lots
+    when min_lot risk exceeds 1% ($0.5431), both in scanner and in _build_intent."""
+    from apex.scalping import (
+        MIN_LOT_EXCEEDS_RISK,
+        AccountType,
+        SymbolSizingSpec,
+    )
+
+    equity_usd = 54.31
+    now = datetime(2026, 12, 31, 13, 30, tzinfo=UTC)
+    ks = FileKillSwitch(tmp_path / "ks_54.json")
+    key = generate_signing_key()
+    authority = IndependentRiskAuthority(
+        limits=charter_risk_limits(),
+        broker_profile=JsonBrokerProfileLoader().load("exness-standard"),
+        kill_switch=ks,
+        signing_key=key,
+    )
+    sim = LocalSimulatedBrokerAdapter(initial_equity_usd=equity_usd)
+    oms = DefaultOrderManagementSystem(
+        broker=sim,
+        verifier=RiskDecisionVerifier(key),
+    )
+    scanner = PulseScanner()
+
+    # EURUSD M15 stop ~0.0015 -> 0.01 lot risks ~$1.50 > $0.5431 (infeasible)
+    eur_bars = _bars("EURUSD")
+    eur_snap = MarketSnapshot(
+        symbol="EURUSD",
+        asset_class=AssetClass.FX,
+        timeframe=Timeframe.M15,
+        timestamp=now,
+        bid=eur_bars[-1].close - 0.00004,
+        ask=eur_bars[-1].close + 0.00004,
+        point_size=0.00001,
+        recent_avg_spread_points=8.0,
+        bars=eur_bars,
+        expected_slippage_points=1.0,
+    )
+    eur_spec = SymbolSizingSpec(
+        symbol="EURUSD",
+        contract_size=100_000.0,
+        min_lot=0.01,
+        lot_step=0.01,
+        tick_size=0.00001,
+        tick_value_usd=1.0,
+        account_type=AccountType.PRO,
+    )
+
+    # Probe unfiltered opportunities so we can also test _build_intent directly
+    raw_scan = scanner.scan([eur_snap])
+    assert raw_scan.opportunities
+
+    ev_map = {
+        (o.strategy_id, o.symbol): StrategyEvidence(
+            strategy_id=o.strategy_id,
+            symbol=o.symbol,
+            trials_evaluated=5,
+            oos_trades=50,
+            oos_win_rate=0.45,
+            oos_profit_factor=1.55,
+            deflated_sharpe_ratio=0.97,
+            net_expectancy_usd=1.10,
+        )
+        for o in raw_scan.opportunities
+    }
+    sks = StrategyKillSwitch(risk_kill_switch=ks)
+    coord = FinalApprovalCoordinator(
+        market_agent=MarketIntelligenceAgent(),
+        strategy_agent=StrategySpecialistAgent(),
+        quant_agent=QuantitativeValidationAgent(ev_map),
+        execution_agent=ExecutionIntelligenceAgent(
+            calendar_provider=NullCalendarProvider(),
+            require_calendar_provider=True,
+        ),
+        risk_agent=RiskManagementAgent(authority, strategy_kill_switch=sks),
+        adversarial_agent=AdversarialReviewerAgent(),
+        config=CoordinatorConfig(min_confidence_score=60.0),
+    )
+    audit_path = tmp_path / "audit_54.jsonl"
+    pipeline = ScalpingExecutionPipeline(
+        mode=ScalpingMode.SIMULATED,
+        scanner=scanner,
+        coordinator=coord,
+        strategy_kill_switch=sks,
+        oms=oms,
+        sizing_specs={"EURUSD": eur_spec},
+        account_type=AccountType.PRO,
+        audit_log_path=audit_path,
+    )
+
+    # 1) Direct _build_intent check: MUST return (None, infeasible MIN_LOT_EXCEEDS_RISK)
+    intent, sizing = pipeline._build_intent(
+        raw_scan.opportunities[0],
+        eur_snap,
+        equity_usd,
+        now,
+        sizing_spec=eur_spec,
+    )
+    assert intent is None
+    assert sizing.feasible is False
+    assert sizing.lots == 0.0
+    assert sizing.reason == MIN_LOT_EXCEEDS_RISK
+    assert sizing.min_lot_risk_usd > equity_usd * 0.01
+
+    # 2) Full run_pulse on $54.31 Pro: EURUSD filtered out (MIN_LOT_EXCEEDS_RISK)
+    outcome = pipeline.run_pulse(
+        snapshots=[eur_snap],
+        portfolio_state=PortfolioState(
+            timestamp=now, equity_usd=equity_usd, peak_equity_usd=equity_usd
+        ),
+        account_balance_usd=equity_usd,
+        free_margin_usd=equity_usd,
+        now=now,
+    )
+    assert outcome.dashboard.ineligible_symbols["EURUSD"] == (MIN_LOT_EXCEEDS_RISK,)
+    assert outcome.opportunities_scanned == 0
+    assert len(outcome.approval_records) == 0
+    assert len(outcome.submitted_orders) == 0
+
+    # 3) Even if a scanner bypasses pre-filtering and emits an opportunity,
+    #    run_pulse MUST still skip via _build_intent and log SCALPING_SIZING_SKIPPED.
+    class _UnfilteredScanner(PulseScanner):
+        def scan(
+            self,
+            snapshots: Sequence[MarketSnapshot],
+            *,
+            equity_usd: float | None = None,
+            sizing_specs: Mapping[str, SymbolSizingSpec] | None = None,
+        ) -> PulseScanResult:
+            _ = (equity_usd, sizing_specs)
+            return super().scan(snapshots)
+
+    pipeline_bypass = ScalpingExecutionPipeline(
+        mode=ScalpingMode.SIMULATED,
+        scanner=_UnfilteredScanner(),
+        coordinator=coord,
+        strategy_kill_switch=sks,
+        oms=oms,
+        sizing_specs={"EURUSD": eur_spec},
+        account_type=AccountType.PRO,
+        audit_log_path=audit_path,
+    )
+    outcome_bypass = pipeline_bypass.run_pulse(
+        snapshots=[eur_snap],
+        portfolio_state=PortfolioState(
+            timestamp=now, equity_usd=equity_usd, peak_equity_usd=equity_usd
+        ),
+        account_balance_usd=equity_usd,
+        free_margin_usd=equity_usd,
+        now=now,
+    )
+    assert outcome_bypass.opportunities_scanned >= 1
+    assert len(outcome_bypass.approval_records) == 0
+    assert len(outcome_bypass.submitted_orders) == 0
+    assert outcome_bypass.dashboard.rejections_by_reason[MIN_LOT_EXCEEDS_RISK] >= 1
+    audit_text = audit_path.read_text(encoding="utf-8")
+    assert "SCALPING_SIZING_SKIPPED" in audit_text
+    assert MIN_LOT_EXCEEDS_RISK in audit_text
+
+
+def test_pipeline_54_31_pro_account_sizes_feasible_usdjpy_within_1pct_budget(
+    tmp_path: Path,
+) -> None:
+    """On $54.31 Exness Pro, a tight-stop USDJPY setup (min_lot risk <= $0.5431)
+    is sized strictly via size_position_from_equity with exact risk_usd <= 1%."""
+    from apex.scalping import AccountType, SymbolSizingSpec
+
+    equity_usd = 54.31
+    now = datetime(2026, 12, 31, 13, 30, tzinfo=UTC)
+    jpy_bars = _jpy_tight_bars("USDJPY")
+    jpy_snap = MarketSnapshot(
+        symbol="USDJPY",
+        asset_class=AssetClass.FX,
+        timeframe=Timeframe.M15,
+        timestamp=now,
+        bid=jpy_bars[-1].close - 0.003,
+        ask=jpy_bars[-1].close + 0.003,
+        point_size=0.001,
+        pip_size=0.01,
+        recent_avg_spread_points=6.0,
+        bars=jpy_bars,
+        quote_to_usd=1.0 / jpy_bars[-1].close,
+        expected_slippage_points=1.0,
+    )
+    jpy_spec = SymbolSizingSpec(
+        symbol="USDJPY",
+        contract_size=100_000.0,
+        min_lot=0.01,
+        lot_step=0.01,
+        tick_size=0.001,
+        tick_value_usd=round(0.001 * 100_000.0 / jpy_bars[-1].close, 6),
+        account_type=AccountType.PRO,
+    )
+
+    scanner = PulseScanner()
+    scan = scanner.scan(
+        [jpy_snap], equity_usd=equity_usd, sizing_specs={"USDJPY": jpy_spec}
+    )
+    assert "USDJPY" in scan.eligible_symbols
+    assert scan.opportunities
+
+    ks = FileKillSwitch(tmp_path / "ks_jpy.json")
+    key = generate_signing_key()
+    authority = IndependentRiskAuthority(
+        limits=charter_risk_limits(),
+        broker_profile=JsonBrokerProfileLoader().load("exness-standard"),
+        kill_switch=ks,
+        signing_key=key,
+    )
+    sim = LocalSimulatedBrokerAdapter(initial_equity_usd=equity_usd)
+    sim.set_market_bars("USDJPY", list(jpy_bars))
+    oms = DefaultOrderManagementSystem(
+        broker=sim,
+        verifier=RiskDecisionVerifier(key),
+    )
+    ev_map = {
+        (o.strategy_id, o.symbol): StrategyEvidence(
+            strategy_id=o.strategy_id,
+            symbol=o.symbol,
+            trials_evaluated=5,
+            oos_trades=50,
+            oos_win_rate=0.45,
+            oos_profit_factor=1.55,
+            deflated_sharpe_ratio=0.97,
+            net_expectancy_usd=1.10,
+        )
+        for o in scan.opportunities
+    }
+    sks = StrategyKillSwitch(risk_kill_switch=ks)
+    coord = FinalApprovalCoordinator(
+        market_agent=MarketIntelligenceAgent(),
+        strategy_agent=StrategySpecialistAgent(),
+        quant_agent=QuantitativeValidationAgent(ev_map),
+        execution_agent=ExecutionIntelligenceAgent(
+            calendar_provider=NullCalendarProvider(),
+            require_calendar_provider=True,
+        ),
+        risk_agent=RiskManagementAgent(authority, strategy_kill_switch=sks),
+        adversarial_agent=AdversarialReviewerAgent(),
+        config=CoordinatorConfig(min_confidence_score=60.0),
+    )
+    pipeline = ScalpingExecutionPipeline(
+        mode=ScalpingMode.SIMULATED,
+        scanner=scanner,
+        coordinator=coord,
+        strategy_kill_switch=sks,
+        oms=oms,
+        sizing_specs={"USDJPY": jpy_spec},
+        account_type=AccountType.PRO,
+    )
+    intent, sizing = pipeline._build_intent(
+        scan.opportunities[0],
+        jpy_snap,
+        equity_usd,
+        now,
+        sizing_spec=jpy_spec,
+    )
+    assert intent is not None
+    assert sizing.feasible is True
+    assert intent.lots == 0.01
+    assert 0.0 < intent.risk_usd <= equity_usd * 0.01
+    assert intent.risk_usd == sizing.risk_usd

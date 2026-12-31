@@ -67,7 +67,9 @@ Agent 4 requires a fresh economic-calendar provider by default (`require_calenda
 
 Agent 7 approves only when all six distinct roles are present, no assessment vetoes or fails to approve, the risk decision is approved, and the summed confidence is at least `min_confidence_score` (70). Confidence never overrides a mandatory veto. `NO TRADE` is a valid outcome.
 
-## 4. Execution
+## 4. Capital-aware sizing and execution
+
+Before multi-agent evaluation, `ScalpingExecutionPipeline` passes live equity and symbol sizing specs to `PulseScanner.scan()` and sizes every candidate `OrderIntent` through `size_position_from_equity()`. If the broker minimum lot exceeds the per-trade risk budget (1% charter ceiling), the setup is skipped with `MIN_LOT_EXCEEDS_RISK` and recorded in the audit log (`SCALPING_SIZING_SKIPPED`); the pipeline never rounds up to `0.01` lots.
 
 Approved intents carry `correlation_id` prefix `horizon:SCALPING`. They are submitted only when the pipeline mode is `SIMULATED`, the circuit breaker is inactive, the record is approved, a risk decision exists and an OMS is configured. Exits use explicit reduce-only close intents (`build_reduce_only_close_intent`). Order and protection verification and broker reconciliation are delegated to `ProtectionVerifierAdapter`, `EmergencyProtectionController` and `DefaultReconciler` against the simulated broker.
 
