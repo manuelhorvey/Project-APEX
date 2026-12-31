@@ -13,6 +13,7 @@ class RiskReasonCode(StrEnum):
     # Approvals
     APPROVED = "APPROVED"
     APPROVED_RESIZED = "APPROVED_RESIZED"
+    APPROVED_MIN_LOT_EXCEPTION = "APPROVED_MIN_LOT_EXCEPTION"
 
     # Operational & integrity halts (RiskVerdict.HALTED)
     KILL_SWITCH_GLOBAL = "KILL_SWITCH_GLOBAL"
@@ -41,6 +42,7 @@ class RiskReasonCode(StrEnum):
     ZERO_SCALING = "ZERO_SCALING"
     AGGREGATE_RISK_CAP = "AGGREGATE_RISK_CAP"
     MIN_LOT_EXCEEDS_BUDGET = "MIN_LOT_EXCEEDS_BUDGET"
+    MIN_LOT_EXCEPTION_LIMIT_REACHED = "MIN_LOT_EXCEPTION_LIMIT_REACHED"
     BELOW_MIN_LOT = "BELOW_MIN_LOT"
 
     # Audit-requested portfolio & broker limits (CODE-14)

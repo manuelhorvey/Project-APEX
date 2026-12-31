@@ -50,13 +50,16 @@ These constraints describe the intended deployment target. They are requirements
 | Risk per trade | 1% of account equity |
 | Minimum reward-to-risk ratio | 1 : 2.5 |
 | Maximum concurrent positions | 4 |
-| Maximum aggregate open risk | 2% of account equity |
+| Maximum aggregate open risk | 2% of account equity (single minimum-lot exception admission: up to 4.5% total) |
+| Minimum-lot risk exception | Max 3.5% of equity at broker min lot, max 1 concurrent account-wide (never applies to scalping; approved 2026-12-31) |
 | Daily drawdown ceiling | 2.5% |
 | Rolling 5-day drawdown breaker | 4% (halt new entries; approved 2026-12-25; restored 2026-12-31) |
 | Rolling 20-day drawdown breaker | 6% (halt new entries; approved 2026-12-25; restored 2026-12-31) |
 | Timeframes under consideration | D1, H4, H1, M15 |
 
 The risk limits in this table are hard ceilings for src/apex configuration. Configuration may make them tighter but cannot loosen them. On 2026-12-31 (08:33 GMT), the owner decided: "Restore the hard 4% / 6% halts", reversing the soft-scaling defaults introduced by PR #39. Non-hard rolling drawdown actions are rejected. See [ADR-0008](decisions/0008-restore-hard-rolling-drawdown-halts.md).
+
+On 2026-12-31 (09:22 GMT), the owner approved a bounded **minimum-lot risk exception** ([ADR-0012](decisions/0012-minimum-lot-risk-exception.md)): a single non-scalping trade may be sized at the broker minimum lot when that risks between 1% and 3.5% of equity (`risk.min_lot_exception_max_risk_pct <= 3.5`, `risk.min_lot_exception_max_concurrent <= 1`). It counts fully toward aggregate open risk, with the aggregate admission check raised only for that single exception trade to `max(2%, exception_risk + other_open_risk <= 4.5%)`. All other trades remain at 1%, daily 2.5% / 5-day 4% / 20-day 6% hard halts are unchanged, and scalping is excluded.
 
 On a USD 500 reference account, 1% risk per trade is USD 5, and 2% aggregate open risk is USD 10. Whether broker minimum lot sizes, contract specifications and spreads allow these limits to be respected on every instrument is an open question to be checked during later gates, not assumed.
 

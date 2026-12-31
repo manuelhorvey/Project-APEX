@@ -29,4 +29,14 @@ The live paper shadow books today are BTCUSD on D1, H4 and H1, NZDJPY and XAUUSD
 
 Equity at or below zero, or non-finite, resets the tier to MICRO. GROWTH and FULL both enable SCALPING, INTRADAY and SWING.
 
-ADR-0010 records the feasibility measured on the Exness Pro demo on Dec 31, 2026: at 54.31 USD, 9 of 41 symbols fit an M15 scalping stop at 1% risk and none fit an H4 swing stop; on Standard Cent, 50 USD makes 41 of 41 symbols feasible for M15 scalping and 40 of 41 for H4 swing. These are measurements recorded in the ADR, not guarantees. As reported later on 2026-12-31, the Exness Pro demo balance is now 504.31 USD; see [capabilities](../status/CAPABILITIES.md).
+### Minimum-lot risk exception (non-scalping only)
+
+Per the Dec 31, 2026 (09:22 GMT) owner ruling ([ADR-0012](../decisions/0012-minimum-lot-risk-exception.md)), non-scalping trades may opt into a bounded minimum-lot risk exception (`risk.min_lot_exception_max_risk_pct <= 3.5`, `risk.min_lot_exception_max_concurrent <= 1`). When broker `min_lot` risks between 1% and 3.5% of equity, at most one such position may be open account-wide, counting fully toward aggregate open risk (admission cap `max(2%, exception_risk + other_open_risk <= 4.5%)`). Minimum-lot risk above 3.5% is always skipped (`MIN_LOT_EXCEEDS_RISK` / `MIN_LOT_EXCEEDS_BUDGET`). Scalping is strictly excluded (`allow_min_lot_exception=False` default).
+
+### Live Exness Pro feasibility snapshots
+
+- **USD 504.31 Exness Pro (current demo balance, GROWTH tier, 1% = USD 5.04):** 39 of 41 symbols fit an M15 stop at 1% risk (only `XAUUSD` and `XAGUSD` exceed 1%) and 30 of 41 fit an H4 swing stop at 1% risk; under the 3.5% minimum-lot exception (USD 17.65 cap), a single `XAUUSD` H4 trade (~3.4%) is admissible while oil D1 (~4.6%–5.2%) remains skipped.
+- **USD 54.31 Exness Pro (prior reference balance, MICRO tier, 1% = USD 0.54):** 9 of 41 symbols fit an M15 stop at 1% risk and 0 of 41 fit an H4 swing stop.
+- **USD 50.00 Exness Standard Cent (recommendation only):** 41 of 41 symbols fit M15 and 40 of 41 fit H4 swing at 1% risk.
+
+These are point-in-time measurements recorded in [ADR-0010](../decisions/0010-capital-aware-sizing-and-equity-tiers.md) and [ADR-0012](../decisions/0012-minimum-lot-risk-exception.md), not guarantees. As reported later on 2026-12-31, the Exness Pro demo balance is now 504.31 USD; see [capabilities](../status/CAPABILITIES.md).

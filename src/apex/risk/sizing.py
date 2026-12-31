@@ -41,6 +41,7 @@ class SizingResult:
     estimated_rt_cost_usd: float
     reason_code: RiskReasonCode
     detail: str = ""
+    used_min_lot_exception: bool = False
 
 
 def resolve_currency_to_usd(
@@ -239,6 +240,10 @@ def size_fixed_fractional(
     bar_spread_price: float | None = None,
     rt_cost_per_lot_override_usd: float | None = None,
     max_lot: float | None = None,
+    allow_min_lot_exception: bool = False,
+    min_lot_exception_max_risk_frac: float = 0.0,
+    min_lot_exception_max_concurrent: int = 0,
+    open_min_lot_exceptions: int = 0,
 ) -> SizingResult:
     """Compute fixed-fractional lot size rounded DOWN to `lot_step`.
 
@@ -271,7 +276,13 @@ def size_fixed_fractional(
     max_agg_budget = equity_usd * max_aggregate_risk_frac
     remaining_agg_budget = max_agg_budget - current_open_risk_usd
 
-    if remaining_agg_budget <= 1e-9:
+    exception_enabled = (
+        allow_min_lot_exception
+        and min_lot_exception_max_concurrent >= 1
+        and min_lot_exception_max_risk_frac > max_risk_per_trade_frac
+    )
+
+    if remaining_agg_budget <= 1e-9 and not exception_enabled:
         return SizingResult(
             approved=False,
             lots=0.0,
@@ -285,8 +296,6 @@ def size_fixed_fractional(
                 f">= cap USD {max_agg_budget:.2f}"
             ),
         )
-
-    eff_budget = min(per_trade_budget, remaining_agg_budget)
 
     try:
         val_per_price_lot = value_per_price_unit_per_lot_usd(spec, fx_to_usd)
@@ -318,6 +327,108 @@ def size_fixed_fractional(
     min_lot = float(spec.instrument.min_lot)
     lot_step = float(spec.instrument.lot_step)
     min_lot_risk = min_lot * total_risk_per_lot
+    effective_max_lot = max_lot if max_lot is not None else spec.max_lot
+
+    # Owner minimum-lot risk exception (ADR-0012): when broker min_lot exceeds
+    # the standard 1% per-trade budget, admit at most ONE concurrent exception
+    # trade sized at exactly min_lot if min_lot_risk <= 3.5% of equity and
+    # current_open_risk + min_lot_risk <= max(2.0%, 3.5% + 1.0%) = 4.5%.
+    if min_lot_risk > per_trade_budget + 1e-9 and exception_enabled:
+        exception_cap_usd = equity_usd * min_lot_exception_max_risk_frac
+        if min_lot_risk > exception_cap_usd + 1e-9:
+            return SizingResult(
+                approved=False,
+                lots=0.0,
+                risk_usd=min_lot_risk,
+                stop_distance=stop_distance,
+                target_distance=target_distance,
+                estimated_rt_cost_usd=min_lot * rt_cost_per_lot,
+                reason_code=RiskReasonCode.MIN_LOT_EXCEEDS_BUDGET,
+                detail=(
+                    f"{symbol} min-lot risk USD {min_lot_risk:.2f} "
+                    f"> exception cap USD {exception_cap_usd:.2f}"
+                ),
+            )
+        if open_min_lot_exceptions >= min_lot_exception_max_concurrent:
+            return SizingResult(
+                approved=False,
+                lots=0.0,
+                risk_usd=min_lot_risk,
+                stop_distance=stop_distance,
+                target_distance=target_distance,
+                estimated_rt_cost_usd=min_lot * rt_cost_per_lot,
+                reason_code=RiskReasonCode.MIN_LOT_EXCEPTION_LIMIT_REACHED,
+                detail=(
+                    f"Open min-lot exception trades {open_min_lot_exceptions} "
+                    f">= max {min_lot_exception_max_concurrent}"
+                ),
+            )
+        exception_agg_cap_frac = max(
+            max_aggregate_risk_frac,
+            min_lot_exception_max_risk_frac + max_risk_per_trade_frac,
+        )
+        exception_agg_cap_usd = equity_usd * exception_agg_cap_frac
+        if current_open_risk_usd + min_lot_risk > exception_agg_cap_usd + 1e-9:
+            return SizingResult(
+                approved=False,
+                lots=0.0,
+                risk_usd=min_lot_risk,
+                stop_distance=stop_distance,
+                target_distance=target_distance,
+                estimated_rt_cost_usd=min_lot * rt_cost_per_lot,
+                reason_code=RiskReasonCode.AGGREGATE_RISK_CAP,
+                detail=(
+                    f"Open risk USD {current_open_risk_usd:.2f} + exception "
+                    f"USD {min_lot_risk:.2f} > exception aggregate cap "
+                    f"USD {exception_agg_cap_usd:.2f}"
+                ),
+            )
+        if requested_lots is not None:
+            req_rounded = round_volume_down(
+                requested_lots, lot_step, max_lot=effective_max_lot
+            )
+            if req_rounded < min_lot - 1e-12:
+                return SizingResult(
+                    approved=False,
+                    lots=0.0,
+                    risk_usd=0.0,
+                    stop_distance=stop_distance,
+                    target_distance=target_distance,
+                    estimated_rt_cost_usd=0.0,
+                    reason_code=RiskReasonCode.BELOW_MIN_LOT,
+                    detail=f"Requested lots {req_rounded:.4f} < min_lot {min_lot:.4f}",
+                )
+        return SizingResult(
+            approved=True,
+            lots=min_lot,
+            risk_usd=min_lot_risk,
+            stop_distance=stop_distance,
+            target_distance=target_distance,
+            estimated_rt_cost_usd=min_lot * rt_cost_per_lot,
+            reason_code=RiskReasonCode.APPROVED_MIN_LOT_EXCEPTION,
+            detail=(
+                f"Min-lot exception {min_lot:.4f} lots (risk USD {min_lot_risk:.2f} / "
+                f"exception cap USD {exception_cap_usd:.2f})"
+            ),
+            used_min_lot_exception=True,
+        )
+
+    if remaining_agg_budget <= 1e-9:
+        return SizingResult(
+            approved=False,
+            lots=0.0,
+            risk_usd=0.0,
+            stop_distance=stop_distance,
+            target_distance=target_distance,
+            estimated_rt_cost_usd=0.0,
+            reason_code=RiskReasonCode.AGGREGATE_RISK_CAP,
+            detail=(
+                f"Open risk USD {current_open_risk_usd:.2f} "
+                f">= cap USD {max_agg_budget:.2f}"
+            ),
+        )
+
+    eff_budget = min(per_trade_budget, remaining_agg_budget)
 
     if min_lot_risk > eff_budget + 1e-9:
         reason = (
@@ -342,7 +453,6 @@ def size_fixed_fractional(
     raw_budget_lots = (
         eff_budget / total_risk_per_lot if total_risk_per_lot > 0.0 else 0.0
     )
-    effective_max_lot = max_lot if max_lot is not None else spec.max_lot
     budget_lots = round_volume_down(
         raw_budget_lots, lot_step, max_lot=effective_max_lot
     )

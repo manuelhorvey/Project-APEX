@@ -64,8 +64,12 @@ def _cent_profile() -> BrokerProfile:
 def _make_authority(
     tmp_path: Path, *, max_eff_lev: float = 100.0
 ) -> IndependentRiskAuthority:
+    # Legacy apexbt golden predates ADR-0012 minimum-lot risk exception
     return IndependentRiskAuthority(
-        limits=RiskLimitsConfig(),
+        limits=RiskLimitsConfig(
+            min_lot_exception_max_risk_pct=0.0,
+            min_lot_exception_max_concurrent=0,
+        ),
         broker_profile=_cent_profile(),
         kill_switch=FileKillSwitch(tmp_path / "ks.json", clock=lambda: T0),
         state_store=FileRiskStateStore(tmp_path / "risk_state.json"),

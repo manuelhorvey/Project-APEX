@@ -21,6 +21,7 @@ from apex.scalping.horizons import TradingHorizon
 
 __all__ = [
     "MIN_LOT_EXCEEDS_RISK",
+    "MIN_LOT_EXCEPTION_LIMIT_REACHED",
     "UNLIMITED_LEVERAGE_THRESHOLD",
     "AccountType",
     "EquityTier",
@@ -36,6 +37,7 @@ __all__ = [
 ]
 
 MIN_LOT_EXCEEDS_RISK = "MIN_LOT_EXCEEDS_RISK"
+MIN_LOT_EXCEPTION_LIMIT_REACHED = "MIN_LOT_EXCEPTION_LIMIT_REACHED"
 UNLIMITED_LEVERAGE_THRESHOLD = 1_000_000
 
 
@@ -121,6 +123,10 @@ def size_position_from_equity(
     stop_distance: float,
     spec: SymbolSizingSpec,
     max_risk_pct: float = 1.0,
+    allow_min_lot_exception: bool = False,
+    min_lot_exception_max_risk_pct: float = 3.5,
+    open_min_lot_exceptions: int = 0,
+    min_lot_exception_max_concurrent: int = 1,
 ) -> PositionSizingResult:
     """Size a position strictly from current equity and stop distance.
 
@@ -170,6 +176,37 @@ def size_position_from_equity(
 
     min_lot_risk_usd = spec.min_lot * risk_per_lot_usd
     if min_lot_risk_usd > risk_budget_usd + 1e-12:
+        capped_exc_pct = min(max(min_lot_exception_max_risk_pct, 0.0), 3.5)
+        capped_exc_conc = min(max(min_lot_exception_max_concurrent, 0), 1)
+        if (
+            allow_min_lot_exception
+            and capped_exc_conc >= 1
+            and capped_exc_pct > capped_risk_pct
+        ):
+            exc_budget_usd = equity_usd * (capped_exc_pct / 100.0)
+            if min_lot_risk_usd <= exc_budget_usd + 1e-12:
+                if open_min_lot_exceptions >= capped_exc_conc:
+                    return PositionSizingResult(
+                        symbol=spec.symbol,
+                        feasible=False,
+                        lots=0.0,
+                        risk_usd=0.0,
+                        risk_pct=0.0,
+                        min_lot_risk_usd=round(min_lot_risk_usd, 6),
+                        risk_budget_usd=round(exc_budget_usd, 6),
+                        reason=MIN_LOT_EXCEPTION_LIMIT_REACHED,
+                    )
+                exc_risk_pct = (min_lot_risk_usd / equity_usd) * 100.0
+                return PositionSizingResult(
+                    symbol=spec.symbol,
+                    feasible=True,
+                    lots=spec.min_lot,
+                    risk_usd=round(min_lot_risk_usd, 6),
+                    risk_pct=round(exc_risk_pct, 6),
+                    min_lot_risk_usd=round(min_lot_risk_usd, 6),
+                    risk_budget_usd=round(exc_budget_usd, 6),
+                    reason="OK_MIN_LOT_EXCEPTION",
+                )
         return PositionSizingResult(
             symbol=spec.symbol,
             feasible=False,
