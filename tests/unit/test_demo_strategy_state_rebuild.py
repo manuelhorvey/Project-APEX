@@ -79,7 +79,9 @@ def _sig(signal: object) -> tuple[int, str | None] | None:
     return (signal.direction, signal.tag)  # type: ignore[attr-defined]
 
 
-def _reference(strategy_id: str, symbol: str, tf: Timeframe, bars: list[Bar]) -> list[tuple[int, str | None] | None]:
+def _reference(
+    strategy_id: str, symbol: str, tf: Timeframe, bars: list[Bar]
+) -> list[tuple[int, str | None] | None]:
     strategy = build_shadow_strategy_registry().get(strategy_id)
     return [
         _sig(
