@@ -13,6 +13,21 @@ from apex.scalping.agents import (
     build_reduce_only_close_intent,
     charter_risk_limits,
 )
+from apex.scalping.capital import (
+    MIN_LOT_EXCEEDS_RISK,
+    UNLIMITED_LEVERAGE_THRESHOLD,
+    AccountType,
+    EquityTier,
+    EquityTierConfig,
+    EquityTierPolicy,
+    PositionSizingResult,
+    SymbolSizingSpec,
+    TradabilityAssessment,
+    assess_symbol_tradability,
+    filter_tradable_symbols,
+    is_unlimited_leverage,
+    size_position_from_equity,
+)
 from apex.scalping.costs import compute_cost_adjusted_expectancy
 from apex.scalping.horizons import (
     AdaptiveHorizonChallenger,
@@ -54,6 +69,9 @@ from apex.scalping.types import (
 
 __all__ = [
     "DEFAULT_SCALPING_UNIVERSE",
+    "MIN_LOT_EXCEEDS_RISK",
+    "UNLIMITED_LEVERAGE_THRESHOLD",
+    "AccountType",
     "AdaptiveHorizonChallenger",
     "AdversarialReviewerAgent",
     "AgentAssessment",
@@ -68,6 +86,9 @@ __all__ = [
     "CostAdjustedExpectancy",
     "EligibilityResult",
     "EqualWeightHorizonAllocator",
+    "EquityTier",
+    "EquityTierConfig",
+    "EquityTierPolicy",
     "ExecutionIntelligenceAgent",
     "FinalApprovalCoordinator",
     "HorizonAllocation",
@@ -75,6 +96,7 @@ __all__ = [
     "HorizonBudgetConfig",
     "MarketIntelligenceAgent",
     "MarketSnapshot",
+    "PositionSizingResult",
     "PulseCycleOutcome",
     "PulseScanResult",
     "PulseScanner",
@@ -91,8 +113,14 @@ __all__ = [
     "StrategyKillSwitch",
     "StrategyKillSwitchConfig",
     "StrategySpecialistAgent",
+    "SymbolSizingSpec",
+    "TradabilityAssessment",
     "TradingHorizon",
+    "assess_symbol_tradability",
     "build_reduce_only_close_intent",
     "charter_risk_limits",
     "compute_cost_adjusted_expectancy",
+    "filter_tradable_symbols",
+    "is_unlimited_leverage",
+    "size_position_from_equity",
 ]
