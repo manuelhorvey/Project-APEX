@@ -1,0 +1,34 @@
+# APEX capability matrix
+
+Verified on 2026-12-31 against `origin/develop` at `aca4a74`. This matrix is deliberately conservative. "Implemented" means code exists. "Tested" means automated tests cover it. "Shadow-only" means it runs without broker order placement. "Not started" means no implementation is in Git.
+
+Live and demo broker order execution remain hard-locked by `apex.execution.ExecutionInterlock`. Nothing here authorizes order placement.
+
+| Capability | Status | Evidence / notes |
+| --- | --- | --- |
+| Historical data loading, SQLite bar store, fail-closed data-quality gate | Implemented, tested | `src/apex/data`; duplicate and out-of-order bars rejected (#38). |
+| Read-only MT5 bridge and Binance public feed adapters | Implemented, tested | `src/apex/data`, `src/apex/brokers/mt5_bridge`. |
+| `data_source` selects feeds for `apex run-shadow` (historical, MT5 read-only, Binance public) | Implemented, tested with fakes | PR #47. Not yet exercised against the live bridge in CI by design. |
+| Strategies, regime classifier, equal-weight selection, portfolio construction | Implemented, tested, shadow-only | `src/apex/strategies`, `regimes`, `selection`, `portfolio`. |
+| Mean-reversion diversifiers, Tier-1 shadow profiles, pre-trade hygiene | Implemented, tested, shadow-only (opt-in) | PR #40. |
+| Inverse-volatility and ERC portfolio sizing | Implemented, tested, shadow-only (opt-in) | PR #37. |
+| Independent risk authority with charter limits as hard ceilings | Implemented, tested | ADR-0008, PR #42. Hard rolling halts at 5-day 4% / 20-day 6%. |
+| Decision expiry, corrupt risk-state halt, explicit reduce-only closes, calendar fail-closed status | Implemented, tested | PR #45. |
+| OMS with HMAC-verified risk decisions, WP-10 simulator, simulated broker | Implemented, tested, shadow-only | `src/apex/execution`, `src/apex/simulation`. |
+| Reconciliation, including unprotected-position detection | Implemented, tested | PR #24. |
+| Kill switch and durable risk state | Implemented, tested | `src/apex/risk`. |
+| `apex.runtime` pipeline, `apex run-shadow`, `apex replay` | Implemented, tested, shadow-only | PRs #21, #36, #38. |
+| Economic calendar adapter and runtime entry gate | Implemented, tested | PRs #23, #26, #38. PR #48 (ADR-0011) adds `apex calendar refresh` from the public ForexFactory export and makes the snapshot the default entry gate; missing or stale snapshots block entries. |
+| Trade management | Implemented, tested, default OFF | ADR-0007, PR #24. |
+| Empirical 162-run trade-management evaluation results | Not started (in Git) | Harness exists (#27, #30); results are not committed. |
+| Drift monitor (`ForecastBandDriftMonitor`) | Implemented, tested as a library | Not invoked by `ApexPipeline` (docstring corrected in #47). |
+| Hash-chained ledgers, anchoring, heartbeat, alerts | Implemented, tested | `src/apex/monitoring`. |
+| Dual-run harness (`apex.runtime` vs `apexbt`/`apexlive`) | Implemented, tested | PR #28. Committed 2025-to-present parity results: not started. |
+| Drift parity CI job | Added, non-required | This change. |
+| Scalping decision layer | Implemented, shadow/observation default | ADR-0009, ADR-0010, PRs #43, #46. Owned by a separate workstream. |
+| Visual analytics | Implemented, tested | PR #35. |
+| MT5 DEMO order path (write bridge, `Mt5DemoBrokerAdapter`, `DemoExecutionCoordinator`) | Implemented, tested, shipped disabled | PR #55. Hard-disabled behind `ExecutionInterlock` and the write-bridge guards (`APEX_DEMO_ORDERS_ENABLED=1`, DEMO trade mode, allow-listed login, signed risk decision). The one-time demo micro-order verification runbook has not been executed. |
+| Live broker order execution | Not started (hard-locked) | `Mt5LiveBrokerAdapter` is a locked skeleton. |
+| Scalping walk-forward edge test | Research results committed | PR #53, `research/scalping/results/`. Owned by the scalping workstream. |
+| Cut-over from `apexlive` to `apex.runtime` | Not started | Proposed in ADR-0006, gated on dual-run parity. |
+| Live-trading readiness | Failed | `docs/audits/DELIVERABLE-B-READINESS-SCORECARD.md`. No strategy has passed the gates. |

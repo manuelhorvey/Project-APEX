@@ -30,6 +30,8 @@ Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). 
 
 ### Added
 
+- CI and status documentation: a non-required `Drift parity (apex.monitoring vs apexlive)` CI job that syncs `research/live/.venv` and fails if the drift or dual-run parity checks are skipped; `docs/status/CAPABILITIES.md` capability matrix; ADR-0006 (Proposed) cut-over plan from `research/live` apexlive to the `src/apex` runtime gated on dual-run parity; HANDOVER and task registry refreshed to 2026-12-31, including the `feat/apex-integration` archive and supersession assessment. README is unchanged. The capability matrix and HANDOVER also record PRs #53, #55 and #56.
+
 - Coverage tests for `runtime/hygiene.py`, `strategies/mean_reversion.py`, `risk/portfolio_sizing.py` and `runtime/pipeline.py`, bringing each module to at least 85% line and branch coverage. Test-only change; no runtime behaviour changes.
 
 ### Fixed

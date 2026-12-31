@@ -4,8 +4,8 @@
   "repository": "https://github.com/manuelhorvey/Project-APEX",
   "verified_against": {
     "branch": "develop",
-    "sha": "8d302b2edd4e3ff2b89d463eed67fb816e01e134",
-    "verified_utc": "2026-12-25",
+    "sha": "aca4a747a06ee4d4a449562ffecc7d87a01edba7",
+    "verified_utc": "2026-12-31",
     "main_sha": "375f662f54266e575b473cbed23c4a06c3fb3997",
     "wave2_close_sha": "57c758fcbef41225a489b328f141b3d87463da32",
     "historical_integration_sha": "9ad14141a0335edde3f3959eb38601c4ae5b27f7",
@@ -16,7 +16,8 @@
     "This registry records verified post-audit engineering phases so later sessions can resume without redoing completed work.",
     "Wave 2 closed at 57c758f. Current develop includes Wave 1 PRs #21-#24.",
     "Statuses: Pending, In Progress, Blocked, Under Review, Completed.",
-    "Live and demo broker execution remain hard-locked. No task authorizes order placement."
+    "Live and demo broker execution remain hard-locked. No task authorizes order placement.",
+    "2026-12-31 refresh: develop includes PRs #25-#51 except open PRs. Owner restored hard 4%/6% rolling halts (PR #42, ADR-0008). Later merges #53 (scalping walk-forward results), #55 (MT5 DEMO order path, shipped disabled) and #56 (scalping capital-aware sizing)."
   ],
   "specialist_roles": [
     {"id": "ROLE-OWNER", "name": "Repository owner", "responsibility": "Sole approving authority for gates, merges to main, and any trading activity."},
@@ -46,7 +47,7 @@
     {
       "id": "PHASE-02",
       "name": "Handover documentation, task registry, and Wave 2 truth-up",
-      "status": "In Progress",
+      "status": "Completed",
       "assigned_role": "ROLE-DOCS",
       "depends_on": ["PHASE-01"],
       "owned_files": ["HANDOVER.md", "README.md", "CHANGELOG.md", "docs/project-charter.md", "docs/decisions/README.md", "docs/governance/task-registry.json"],
@@ -258,7 +259,7 @@
       "phase_id": "PHASE-02",
       "title": "Wave 1.3 handover documentation, task registry, Wave 2 truth-up",
       "assigned_role": "ROLE-DOCS",
-      "status": "In Progress",
+      "status": "Completed",
       "depends_on": ["PHASE-01"],
       "owned_files": ["HANDOVER.md", "README.md", "CHANGELOG.md", "docs/"],
       "deliverables": ["This registry", "HANDOVER.md"],
@@ -294,7 +295,7 @@
       "phase_id": "PHASE-02",
       "title": "Integration PR C remainder: CI drift job, capabilities matrix, runbook, ADR-0006",
       "assigned_role": "ROLE-DOCS",
-      "status": "Pending",
+      "status": "Completed",
       "depends_on": ["APEX-W1-1.2", "APEX-W1-1.3"],
       "owned_files": [".github/workflows/ci.yml", "docs/decisions/"],
       "deliverables": ["CI job with live venv", "Capabilities matrix", "ADR-0006 only if owner approves a decision"],
@@ -318,7 +319,7 @@
       "phase_id": "PHASE-05",
       "title": "Wire calendar adapter into runtime/CLI with an authorized snapshot source",
       "assigned_role": "ROLE-CALENDAR",
-      "status": "Pending",
+      "status": "Completed",
       "depends_on": ["APEX-W1-1.4", "APEX-W1-1.1"],
       "owned_files": ["src/apex/runtime/", "src/apex/trade_management/calendar.py"],
       "deliverables": ["Runtime consumption of EconomicCalendarAdapter"],
@@ -372,17 +373,29 @@
       "deliverables": ["Owner-approved promotion"],
       "acceptance_criteria": ["main currently foundation-only at 375f662"],
       "blockers": ["B-MAIN"]
+    },
+    {
+      "id": "APEX-INT-RETIRE",
+      "phase_id": "PHASE-02",
+      "title": "Retire historical branch feat/apex-integration after archiving uncommitted work",
+      "assigned_role": "ROLE-INTEGRATION",
+      "status": "Under Review",
+      "depends_on": ["APEX-W1-1.1"],
+      "owned_files": ["HANDOVER.md"],
+      "deliverables": ["Archive of uncommitted integration worktree files", "Supersession assessment", "Remote branch deletion only with explicit owner confirmation"],
+      "acceptance_criteria": ["Archive exists at /workspace/apex-archive/apex-integration-2026-12-31/", "Branch unprotected and fully superseded", "No deletion without owner confirmation"],
+      "blockers": []
     }
   ],
   "blockers": [
     {"id": "B-162", "summary": "162 trade-management backtest manifest/checkpoints/results absent from Git (0/162)."},
     {"id": "B-PARQUET", "summary": "Historical parquet/raw datasets are gitignored and local-only."},
-    {"id": "B-CALENDAR", "summary": "Calendar adapter landed in PR #23 but is not wired into runtime/CLI and has no authorized live snapshot source."},
+    {"id": "B-CALENDAR", "summary": "Calendar adapter wired into runtime/CLI by PRs #26 and #38; stale or missing configured snapshots fail closed (PR #45). PR #48 (ADR-0011) made a refreshed public ForexFactory snapshot the default entry gate."},
     {"id": "B-RECON-SL0", "summary": "Closed on current develop by PR #24: DefaultReconciler flags missing or non-positive stops as UNPROTECTED_POSITION."},
     {"id": "B-TM-RUNTIME", "summary": "Closed on current develop by PR #24: trade management is wired default OFF."},
     {"id": "B-DUALRUN", "summary": "No committed apex.runtime 2025-to-present dual-run versus apexbt/apexlive."},
     {"id": "B-MT5-HOST", "summary": "Fedora 43 / Wine / MT5 / Vault local machine is not connected."},
-    {"id": "B-ADR-0006", "summary": "ADR slot 0006 is vacant; no approved decision text exists."},
+    {"id": "B-ADR-0006", "summary": "Resolved 2026-12-31: ADR-0006 records the proposed cut-over plan from research/live apexlive to src/apex runtime, gated on dual-run parity (status Proposed)."},
     {"id": "B-MAIN", "summary": "main remains foundation-only; promotion needs owner approval."},
     {"id": "B-LIVE", "summary": "Live and demo execution remain hard-locked behind ExecutionInterlock."}
   ]
