@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Execution: durable hash-chained order audit log (`OrderAuditLog`) on disk. OMS, demo coordinator and MT5 demo adapter events, including broker requests and responses before and after each broker call, are appended and fsynced. The log can be verified and replayed to reconstruct open positions and comment-to-strategy origins after a process exit.
+
 ### Fixed
 
 - Risk authority: explicit reduce-only closes of an existing opposite position are no longer vetoed by the global kill switch, a daily or rolling drawdown halt, or a suspended strategy. They are still signed, audited and capped at the open position size. Entries remain vetoed while halted.

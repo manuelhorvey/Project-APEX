@@ -24,6 +24,11 @@ Safety & execution invariants:
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from apex.execution.order_audit import OrderAuditLog
+
 import hashlib
 import math
 from collections.abc import Callable, Mapping, Sequence
@@ -408,7 +413,9 @@ class Mt5DemoBrokerAdapter:
         bridge: Mt5WriteBridgeClient | None = None,
         config: Mt5DemoAdapterConfig | None = None,
         clock: Callable[[], datetime] | None = None,
+        audit_log: OrderAuditLog | None = None,
     ) -> None:
+        self._audit_log = audit_log
         self._interlock = (
             interlock
             if interlock is not None
@@ -525,7 +532,16 @@ class Mt5DemoBrokerAdapter:
             reduce_only=reduce_only,
             position_ticket=position_ticket,
         )
-        return bridge.order_check(request, intent=intent, decision=decision)
+        self._audit(
+            "BROKER_CALL_BEFORE",
+            {"method": "order_check", "order_id": order.order_id, "request": request},
+        )
+        result = bridge.order_check(request, intent=intent, decision=decision)
+        self._audit(
+            "BROKER_CALL_AFTER",
+            {"method": "order_check", "order_id": order.order_id, "response": result},
+        )
+        return result
 
     def submit_order(
         self,
@@ -606,6 +622,20 @@ class Mt5DemoBrokerAdapter:
         )
 
         # Submit to write bridge; handle disconnect/timeout mid-order safely.
+        method = "close_position" if effective_reduce_only else "order_send"
+        self._audit(
+            "BROKER_CALL_BEFORE",
+            {
+                "method": method,
+                "order_id": order.order_id,
+                "intent_id": resolved_intent.intent_id,
+                "decision_id": resolved_decision.decision_id,
+                "reduce_only": effective_reduce_only,
+                "strategy_id": order.strategy_id or resolved_intent.strategy_id,
+                "comment": comment,
+                "request": request,
+            },
+        )
         try:
             if effective_reduce_only:
                 raw_res = bridge.close_position(
@@ -615,9 +645,17 @@ class Mt5DemoBrokerAdapter:
                 raw_res = bridge.order_send(
                     request, intent=resolved_intent, decision=resolved_decision
                 )
-        except (RiskVetoError, Mt5WriteBridgeGuardError):
+        except (RiskVetoError, Mt5WriteBridgeGuardError) as exc:
+            self._audit(
+                "BROKER_CALL_REFUSED",
+                {"method": method, "order_id": order.order_id, "error": str(exc)},
+            )
             raise
         except BrokerError as exc:
+            self._audit(
+                "BROKER_CALL_ERROR",
+                {"method": method, "order_id": order.order_id, "error": str(exc)},
+            )
             # Disconnect or transport failure mid-order: never assume failure
             # and never blindly resubmit; try reconciling by idempotency comment.
             _LOGGER.error(
@@ -640,6 +678,10 @@ class Mt5DemoBrokerAdapter:
             )
             raise BrokerError(msg) from exc
 
+        self._audit(
+            "BROKER_CALL_AFTER",
+            {"method": method, "order_id": order.order_id, "response": raw_res},
+        )
         retcode = _as_int(raw_res, "retcode", default=-1)
         classified = classify_retcode(retcode)
         broker_ticket = _as_int(raw_res, "order", default=0)
@@ -690,6 +732,16 @@ class Mt5DemoBrokerAdapter:
             reduce_only=effective_reduce_only,
         )
         self._submitted_by_idempotency[comment] = verified
+        self._audit(
+            "ORDER_POST_SUBMIT_VERIFIED",
+            {
+                "order_id": order.order_id,
+                "status": verified.status,
+                "broker_order_id": verified.broker_order_id,
+                "reduce_only": effective_reduce_only,
+                "fills": list(self._fills_by_order.get(order.order_id, [])),
+            },
+        )
         if verified.broker_order_id is not None and verified.broker_order_id.isdigit():
             self._order_broker_tickets[order.order_id] = int(verified.broker_order_id)
             origin = self._origin_by_comment.get(comment)
@@ -739,8 +791,38 @@ class Mt5DemoBrokerAdapter:
             "sl": float(stop_price),
             "tp": float(tp_val),
         }
-        raw_res = bridge.modify_position_sl_tp(
-            request, intent=intent, decision=decision
+        self._audit(
+            "BROKER_CALL_BEFORE",
+            {
+                "method": "modify_position_sl_tp",
+                "position_id": position_id,
+                "intent_id": intent.intent_id,
+                "decision_id": decision.decision_id,
+                "position_before": pos_raw,
+                "request": request,
+            },
+        )
+        try:
+            raw_res = bridge.modify_position_sl_tp(
+                request, intent=intent, decision=decision
+            )
+        except BrokerError as exc:
+            self._audit(
+                "BROKER_CALL_ERROR",
+                {
+                    "method": "modify_position_sl_tp",
+                    "position_id": position_id,
+                    "error": str(exc),
+                },
+            )
+            raise
+        self._audit(
+            "BROKER_CALL_AFTER",
+            {
+                "method": "modify_position_sl_tp",
+                "position_id": position_id,
+                "response": raw_res,
+            },
         )
         retcode = _as_int(raw_res, "retcode", default=-1)
         classified = classify_retcode(retcode)
@@ -760,6 +842,16 @@ class Mt5DemoBrokerAdapter:
             )
             raise BrokerError(msg)
         confirmed = self._position_from_mt5(after[0])
+        self._audit(
+            "POSITION_MODIFY_CONFIRMED",
+            {
+                "position_id": position_id,
+                "requested_stop": stop_price,
+                "broker_stop_before": _as_float(pos_raw, "sl", default=0.0),
+                "broker_stop_after": confirmed.stop_price,
+                "broker_snapshot": after[0],
+            },
+        )
         if (
             abs(confirmed.stop_price - stop_price)
             > self._config.sl_confirm_tolerance_abs
@@ -884,7 +976,15 @@ class Mt5DemoBrokerAdapter:
             "order": ticket,
             "symbol": symbol or intent.symbol,
         }
+        self._audit(
+            "BROKER_CALL_BEFORE",
+            {"method": "cancel_order", "order_id": order_id, "request": request},
+        )
         raw_res = bridge.cancel_order(request, intent=intent, decision=decision)
+        self._audit(
+            "BROKER_CALL_AFTER",
+            {"method": "cancel_order", "order_id": order_id, "response": raw_res},
+        )
         retcode = _as_int(raw_res, "retcode", default=-1)
         classified = classify_retcode(retcode)
         if (
@@ -1247,6 +1347,11 @@ class Mt5DemoBrokerAdapter:
             unrealized_pnl_usd=_as_float(raw, "profit", default=0.0),
             accumulated_swap_usd=_as_float(raw, "swap", default=0.0),
         )
+
+    def _audit(self, event_type: str, payload: Mapping[str, object]) -> None:
+        """Append a broker-call event to the durable audit log, if configured."""
+        if self._audit_log is not None:
+            self._audit_log.append(event_type, payload, source="mt5_demo_adapter")
 
     def _origin_strategy(self, ticket: int, comment: str) -> str:
         """Map a broker position back to the strategy that opened it.
