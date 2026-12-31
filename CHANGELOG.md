@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Research: follow-up evaluation of `event_risk` (historical high-impact calendar) and `time_stop` ([results](research/trade_management/followup_event_time/RESULTS.md)). 0 of 63 configurations adopted; neither rule beats the initial-stop baseline on any of the 9 books. `event_risk` is partially tested (about 17% of high-impact JPY rows have no recoverable time; calendar ends 2025-04-07). 63 new trials; cumulative APEX trials 43,450. Trade management stays off.
+
 - Research: pre-registered the trade-management follow-up for the two rules left untested by the canonical evaluation, `event_risk` (with a historical calendar) and `time_stop` ([plan](research/trade_management/followup_event_time/PREREGISTRATION.md)). 63 new trials; cumulative APEX trials 43,450. Trade management stays off.
 
 - Ops: MT5 demo auto-login through the read-only bridge before the runner starts,

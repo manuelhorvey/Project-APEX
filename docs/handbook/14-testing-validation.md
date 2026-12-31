@@ -37,5 +37,6 @@ uv run --no-sync python scripts/docs_sync_gate.py examples
 - The scalping walk-forward edge test is pre-registered in [`research/scalping/PREREGISTRATION.md`](../../research/scalping/PREREGISTRATION.md).
 - Trade-management evaluation plans are in [`research/trade_management/preregistration/`](../../research/trade_management/preregistration/README.md).
 - The follow-up plan for the untested `event_risk` and `time_stop` rules is [`research/trade_management/followup_event_time/PREREGISTRATION.md`](../../research/trade_management/followup_event_time/PREREGISTRATION.md).
+- The follow-up results are in [`research/trade_management/followup_event_time/RESULTS.md`](../../research/trade_management/followup_event_time/RESULTS.md): neither `event_risk` nor `time_stop` beat the initial-stop baseline.
 
 Never describe a strategy as profitable without supporting evidence.
