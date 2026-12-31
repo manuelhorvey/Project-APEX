@@ -44,7 +44,7 @@ class ExtendedRiskLimits:
 
     daily_reset_hour_utc: int = 22
     rolling_breakers_enabled: bool = True
-    rolling_drawdown_action: str = "soft"
+    rolling_drawdown_action: str = "hard"
     rolling_drawdown_soft_risk_multiplier: float = 0.5
     enforce_stops_level: bool = True
     point_size_ratio: float = 0.1
@@ -81,9 +81,9 @@ class ExtendedRiskLimits:
         if self.max_clock_skew_seconds < 0.0:
             msg = "max_clock_skew_seconds must be non-negative"
             raise ValueError(msg)
-        if self.rolling_drawdown_action not in ("soft", "hard"):
+        if self.rolling_drawdown_action != "hard":
             msg = (
-                "rolling_drawdown_action must be 'soft' or 'hard', "
+                "rolling_drawdown_action must be 'hard'; "
                 f"got {self.rolling_drawdown_action!r}"
             )
             raise ValueError(msg)

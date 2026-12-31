@@ -6,7 +6,7 @@
 | Repository | https://github.com/manuelhorvey/Project-APEX |
 | Owner and approving authority | manuelhorvey |
 | Status | Research Gates 1–3C complete and independently audited (2026-12-25). Wave 2 production package (`src/apex`) closed on `develop` at `57c758f` (PRs #13–#20). Current `develop` is `8d302b2` (PRs #21–#24: runtime, drift-test fix, calendar adapter, default-OFF trade-management wiring and reconciler unprotected-stop check). `main` remains foundation-only (`375f662`). Live paper shadow is exploratory and unvalidated. Simulated execution, OMS, reconciliation, runtime, and trade management exist; live/demo broker execution stays hard-locked. No strategy validated; no demo or live trading authorized. Resume: [HANDOVER.md](../HANDOVER.md). |
-| Version of this charter | 0.2 (Wave 2 status truth-up) |
+| Version of this charter | 0.3 (hard risk ceilings, 2026-12-31) |
 
 ## 1. Objective
 
@@ -52,9 +52,11 @@ These constraints describe the intended deployment target. They are requirements
 | Maximum concurrent positions | 4 |
 | Maximum aggregate open risk | 2% of account equity |
 | Daily drawdown ceiling | 2.5% |
-| Rolling 5-day drawdown breaker | 4% (halt new entries; approved 2026-12-25) |
-| Rolling 20-day drawdown breaker | 6% (halt new entries; approved 2026-12-25) |
+| Rolling 5-day drawdown breaker | 4% (halt new entries; approved 2026-12-25; restored 2026-12-31) |
+| Rolling 20-day drawdown breaker | 6% (halt new entries; approved 2026-12-25; restored 2026-12-31) |
 | Timeframes under consideration | D1, H4, H1, M15 |
+
+The risk limits in this table are hard ceilings for src/apex configuration. Configuration may make them tighter but cannot loosen them. On 2026-12-31 (08:33 GMT), the owner decided: "Restore the hard 4% / 6% halts", reversing the soft-scaling defaults introduced by PR #39. Non-hard rolling drawdown actions are rejected. See [ADR-0008](decisions/0008-restore-hard-rolling-drawdown-halts.md).
 
 On a USD 500 reference account, 1% risk per trade is USD 5, and 2% aggregate open risk is USD 10. Whether broker minimum lot sizes, contract specifications and spreads allow these limits to be respected on every instrument is an open question to be checked during later gates, not assumed.
 

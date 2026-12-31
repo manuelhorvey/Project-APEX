@@ -1,4 +1,4 @@
-"""Integration tests for rolling drawdown soft-scaling and ledger telemetry."""
+"""Integration tests for hard rolling drawdown halts and ledger telemetry."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from apex.domain import (
     Instrument,
     OrderIntent,
     OrderType,
+    RiskVerdict,
     Side,
 )
 from apex.monitoring.ledger import HashChainedLedgerStore, read_ledger_records
@@ -92,28 +93,28 @@ def _ledger_payload(
 
 
 @pytest.mark.integration
-def test_restart_preserves_soft_scale_until_recovery(tmp_path: Path) -> None:
+def test_restart_preserves_hard_halt_until_recovery(tmp_path: Path) -> None:
     auth1 = _authority(tmp_path)
     assert auth1.evaluate(
         _intent(T0, "i0"), PortfolioState(T0, 500.0, 500.0)
     ).approved_lots == pytest.approx(2.5)
 
     t_breach = T0 + timedelta(days=2)
-    first_throttle = auth1.evaluate(
-        _intent(t_breach, "i1"), PortfolioState(t_breach, 470.0, 500.0)
+    first = auth1.evaluate(
+        _intent(t_breach, "i1"), PortfolioState(t_breach, 479.0, 500.0)
     )
-    assert first_throttle.is_approved is True
-    assert RiskReasonCode.ROLLING_5D_DD_THROTTLE.value in first_throttle.reasons
-    assert first_throttle.approved_lots == pytest.approx(1.17)
+    assert first.verdict is RiskVerdict.HALTED
+    assert first.reasons == (RiskReasonCode.ROLLING_5D_DD_HALT.value,)
+    assert first.approved_lots == 0.0
 
     t_next = T0 + timedelta(days=3)
     auth2 = _authority(tmp_path)
-    throttled = auth2.evaluate(
-        _intent(t_next, "i2"), PortfolioState(t_next, 470.0, 500.0)
+    persisted = auth2.evaluate(
+        _intent(t_next, "i2"), PortfolioState(t_next, 479.0, 500.0)
     )
-    assert throttled.is_approved is True
-    assert RiskReasonCode.ROLLING_5D_DD_THROTTLE.value in throttled.reasons
-    assert throttled.approved_lots == pytest.approx(1.17)
+    assert persisted.verdict is RiskVerdict.HALTED
+    assert persisted.reasons == (RiskReasonCode.ROLLING_5D_DD_HALT.value,)
+    assert persisted.approved_lots == 0.0
 
     recovered = auth2.evaluate(
         _intent(t_next + timedelta(hours=1), "i3"),
@@ -121,85 +122,75 @@ def test_restart_preserves_soft_scale_until_recovery(tmp_path: Path) -> None:
     )
     assert recovered.is_approved is True
     assert recovered.approved_lots == pytest.approx(2.5)
-    assert RiskReasonCode.ROLLING_5D_DD_THROTTLE.value not in recovered.reasons
 
 
 @pytest.mark.integration
-def test_20d_soft_scale_and_non_stacking_authority(tmp_path: Path) -> None:
+def test_20d_hard_halt_after_5d_peak_rolls_out(tmp_path: Path) -> None:
     auth = _authority(tmp_path)
     auth.evaluate(_intent(T0, "p0"), PortfolioState(T0, 500.0, 500.0))
 
     t_20d = T0 + timedelta(days=6)
-    d_20d = auth.evaluate(_intent(t_20d, "p1"), PortfolioState(t_20d, 460.0, 500.0))
-    assert d_20d.is_approved is True
-    assert RiskReasonCode.ROLLING_20D_DD_THROTTLE.value in d_20d.reasons
-    assert RiskReasonCode.ROLLING_5D_DD_THROTTLE.value not in d_20d.reasons
-    # $460 * 1% * 0.5 / 0.0020 = 1.15 lots
-    assert d_20d.approved_lots == pytest.approx(1.15)
+    halted = auth.evaluate(_intent(t_20d, "p1"), PortfolioState(t_20d, 469.0, 500.0))
+    assert halted.verdict is RiskVerdict.HALTED
+    assert halted.reasons == (RiskReasonCode.ROLLING_20D_DD_HALT.value,)
+    assert halted.approved_lots == 0.0
 
-    both_dir = tmp_path / "both"
-    both_dir.mkdir()
-    auth_both = _authority(both_dir)
-    auth_both.evaluate(_intent(T0, "b0"), PortfolioState(T0, 500.0, 500.0))
-    t_both = T0 + timedelta(days=2)
-    auth_both.evaluate(_intent(t_both, "b1"), PortfolioState(t_both, 460.0, 500.0))
-    t_both_next = T0 + timedelta(days=3)
-    both = auth_both.evaluate(
-        _intent(t_both_next, "b2"), PortfolioState(t_both_next, 460.0, 500.0)
+    restarted = _authority(tmp_path)
+    t_end = T0 + timedelta(days=22)
+    released = restarted.evaluate(
+        _intent(t_end, "p2"), PortfolioState(t_end, 469.0, 500.0)
     )
-    assert both.is_approved is True
-    assert RiskReasonCode.ROLLING_5D_DD_THROTTLE.value in both.reasons
-    assert RiskReasonCode.ROLLING_20D_DD_THROTTLE.value in both.reasons
-    # Non-stacking: still 0.5x, not 0.25x. $460 * 1% * 0.5 / 0.0020 = 1.15
-    assert both.approved_lots == pytest.approx(1.15)
+    assert released.is_approved is True
 
 
 @pytest.mark.integration
-def test_ledger_records_throttled_entry_multiplier(tmp_path: Path) -> None:
+def test_ledger_records_hard_halt(tmp_path: Path) -> None:
     auth = _authority(tmp_path)
     auth.evaluate(_intent(T0, "l0"), PortfolioState(T0, 500.0, 500.0))
     t_breach = T0 + timedelta(days=2)
-    auth.evaluate(_intent(t_breach, "l1"), PortfolioState(t_breach, 470.0, 500.0))
-    t_next = T0 + timedelta(days=3)
     decision = auth.evaluate(
-        _intent(t_next, "l2"), PortfolioState(t_next, 470.0, 500.0)
+        _intent(t_breach, "l1"), PortfolioState(t_breach, 470.0, 500.0)
     )
-    assert decision.is_approved is True
+    assert decision.verdict is RiskVerdict.HALTED
 
     ledger = HashChainedLedgerStore(tmp_path / "BOOK.jsonl")
     ledger.write_header({"book_id": "BOOK"})
-    multiplier = (
-        0.5 if RiskReasonCode.ROLLING_5D_DD_THROTTLE.value in decision.reasons else 1.0
-    )
+    halted = decision.verdict is RiskVerdict.HALTED
     ledger.append_record(
         "decision",
-        _ledger_payload(decision.reasons, decision.approved_lots, multiplier),
+        _ledger_payload(
+            decision.reasons, decision.approved_lots, 0.0 if halted else 1.0
+        ),
     )
     records = read_ledger_records(tmp_path / "BOOK.jsonl")
     decision_records = [r for r in records if r.get("record_type") == "decision"]
     assert len(decision_records) == 1
     recorded = decision_records[0]
-    assert recorded["rolling_risk_multiplier"] == pytest.approx(0.5)
-    assert RiskReasonCode.ROLLING_5D_DD_THROTTLE.value in recorded["reasons"]
-    assert recorded["approved_lots"] == pytest.approx(1.17)
+    assert recorded["rolling_risk_multiplier"] == pytest.approx(0.0)
+    assert recorded["verdict"] == "HALTED"
+    assert RiskReasonCode.ROLLING_20D_DD_HALT.value in recorded["reasons"]
+    assert recorded["approved_lots"] == pytest.approx(0.0)
     assert ledger.verify_chain() is True
 
 
 @pytest.mark.integration
-def test_window_rollout_releases_soft_scale_after_restart(tmp_path: Path) -> None:
+def test_window_rollout_releases_5d_halt_after_restart(tmp_path: Path) -> None:
     auth1 = _authority(tmp_path)
     auth1.evaluate(_intent(T0, "r0"), PortfolioState(T0, 500.0, 500.0))
     t_breach = T0 + timedelta(days=2)
-    auth1.evaluate(_intent(t_breach, "r1"), PortfolioState(t_breach, 470.0, 500.0))
+    breach = auth1.evaluate(
+        _intent(t_breach, "r1"), PortfolioState(t_breach, 475.0, 500.0)
+    )
+    assert breach.verdict is RiskVerdict.HALTED
 
     t_roll = T0 + timedelta(days=8)
     auth2 = _authority(tmp_path)
     released = auth2.evaluate(
-        _intent(t_roll, "r2"), PortfolioState(t_roll, 470.0, 500.0)
+        _intent(t_roll, "r2"), PortfolioState(t_roll, 475.0, 500.0)
     )
     assert released.is_approved is True
-    # $470 * 1% / 0.0020 = 2.35 lots at full risk after the 5d peak rolls out.
-    # 20d DD is 6% which is below the 8% soft threshold.
-    assert released.approved_lots == pytest.approx(2.35)
-    assert RiskReasonCode.ROLLING_5D_DD_THROTTLE.value not in released.reasons
-    assert RiskReasonCode.ROLLING_20D_DD_THROTTLE.value not in released.reasons
+    # 5% drawdown: 5d peak has rolled out; 20d drawdown remains below 6%.
+    # $475 * 1% / 0.0020 = 2.375 -> 2.37 lots
+    assert released.approved_lots == pytest.approx(2.37)
+    assert RiskReasonCode.ROLLING_5D_DD_HALT.value not in released.reasons
+    assert RiskReasonCode.ROLLING_20D_DD_HALT.value not in released.reasons
