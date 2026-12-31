@@ -255,8 +255,9 @@ def test_missing_or_stale_snapshot_blocks_entries(
 
 
 def test_demo_loop_uses_rpyc_with_in_process_execution_bridge(
-    tmp_path: Path, bridge: _Bridge
+    tmp_path: Path, bridge: _Bridge, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setenv("APEX_RISK_SIGNING_KEY", "test-demo-signing-key-32-bytes!!")
     cfg = _demo_config(tmp_path)
     book = cfg.books[0].model_copy(update={"data_source": "mt5"})
     cfg = cfg.model_copy(update={"books": (book,)})

@@ -97,3 +97,54 @@ def test_demo_supervisor_script_syntax_and_guard_refusal(tmp_path: Path) -> None
     )
     assert res.returncode != 0
     assert "APEX_DEMO_ORDERS_ENABLED" in res.stderr
+
+
+def test_supervisor_loads_mode_600_key_file_without_printing(tmp_path: Path) -> None:
+    script = Path("scripts/demo_runner_supervisor.sh")
+    bash_bin = shutil.which("bash") or "/bin/bash"
+    key_file = tmp_path / "risk_signing_key"
+    sample_key = "unit-test-signing-key-not-a-real-secret"
+    key_file.write_text(sample_key + chr(10), encoding="utf-8")
+    key_file.chmod(0o600)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("APEX_")}
+    env["APEX_DEMO_ORDERS_ENABLED"] = "1"
+    env["APEX_MT5_DEMO_ALLOWLIST_LOGINS"] = "436921728"
+    env["APEX_RISK_SIGNING_KEY_FILE"] = str(key_file)
+    env["APEX_DEMO_RUN_DIR"] = str(tmp_path / "run")
+    env["APEX_DEMO_LOG_DIR"] = str(tmp_path / "logs")
+    res = subprocess.run(  # noqa: S603
+        [bash_bin, str(script), "start", "--config", str(tmp_path / "missing.yaml")],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert res.returncode != 0
+    combined = res.stdout + res.stderr
+    assert sample_key not in combined
+    assert "signing key file" not in combined
+    assert "--config" in combined
+
+
+def test_supervisor_refuses_key_file_with_open_permissions(tmp_path: Path) -> None:
+    script = Path("scripts/demo_runner_supervisor.sh")
+    bash_bin = shutil.which("bash") or "/bin/bash"
+    key_file = tmp_path / "risk_signing_key"
+    key_file.write_text(
+        "unit-test-signing-key-not-a-real-secret" + chr(10), encoding="utf-8"
+    )
+    key_file.chmod(0o644)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("APEX_")}
+    env["APEX_DEMO_ORDERS_ENABLED"] = "1"
+    env["APEX_MT5_DEMO_ALLOWLIST_LOGINS"] = "436921728"
+    env["APEX_RISK_SIGNING_KEY_FILE"] = str(key_file)
+    res = subprocess.run(  # noqa: S603
+        [bash_bin, str(script), "start", "--config", str(tmp_path / "missing.yaml")],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert res.returncode != 0
+    assert "mode 600" in res.stderr
+    assert "unit-test-signing-key" not in res.stdout + res.stderr

@@ -9,6 +9,7 @@ always-on APEX MT5 DEMO runner (`scripts/demo_runner_supervisor.sh`).
 | --- | --- |
 | Status | `./scripts/demo_runner_supervisor.sh status` |
 | Start | `./scripts/demo_runner_supervisor.sh start --config <cfg.yaml> --poll-interval 60` |
+| Restart after reboot (loads the mode-600 key file) | `./scripts/demo_runner_restart.sh --config <cfg.yaml> --poll-interval 60` |
 | Clean stop (restores `common.ini`, stops 18813) | `./scripts/demo_runner_supervisor.sh stop` |
 | Emergency halt + reduce-only flatten | `./scripts/demo_runner_supervisor.sh kill-switch --config <cfg.yaml>` |
 
@@ -61,3 +62,19 @@ The runner reads bars, ticks and account information from the RPyC bridge on
 `readonly_market_snapshot` in the state directory's `status.json`.
 See [02 MT5 bridge](../handbook/02-mt5-wine-bridge.md#runtime-rpyc-feed-data_source-mt5)
 for a read-only probe.
+
+## Signing key file
+
+The demo write bridge and the runner must share `APEX_RISK_SIGNING_KEY`.
+Store it at `/workspace/apex-demo-live/secrets/risk_signing_key` with mode
+`600`. `scripts/demo_runner_supervisor.sh` and `scripts/demo_runner_restart.sh`
+read that file when the environment variable is unset and never print it.
+Stop and kill-switch also load the key file, so they work after a reboot:
+
+```bash
+./scripts/demo_runner_supervisor.sh kill-switch --config /workspace/apex-demo-live/demo-436921728.yaml
+./scripts/demo_runner_supervisor.sh stop
+```
+
+The AlgoTrading controller uses
+`/workspace/mt5/terminal-data/Config/common.ini`.

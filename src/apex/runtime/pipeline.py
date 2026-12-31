@@ -342,13 +342,31 @@ def _is_reducing_intent(
     return False
 
 
-def _resolve_signing_key(signing_key: bytes | None) -> bytes:
-    """Return an explicit signing key or a CSPRNG key shared by authority and OMS."""
+def _resolve_signing_key(
+    signing_key: bytes | None,
+    *,
+    require_shared_key: bool = False,
+) -> bytes:
+    """Return an explicit key, the shared env key, or a process-local CSPRNG key.
+
+    Demo execution signs decisions that the write bridge verifies with
+    APEX_RISK_SIGNING_KEY. A process-local random key would make every demo
+    order fail signature verification, so demo mode requires the shared key.
+    """
     if signing_key is not None:
         if not signing_key:
             msg = "ApexPipeline signing_key must be non-empty"
             raise ExecutionInterlockError(msg)
         return signing_key
+    env_key = os.environ.get("APEX_RISK_SIGNING_KEY", "").strip()
+    if env_key:
+        return env_key.encode("utf-8")
+    if require_shared_key:
+        msg = (
+            "broker_mode='demo' requires APEX_RISK_SIGNING_KEY so signed risk "
+            "decisions match the demo write bridge"
+        )
+        raise ExecutionInterlockError(msg)
     return secrets.token_bytes(32)
 
 
@@ -583,7 +601,10 @@ class ApexPipeline:
             self._controls_dir / "risk_kill_switch.json"
         )
         self._risk_state_store = FileRiskStateStore(self._state_dir / "risk_state.json")
-        self._signing_key = _resolve_signing_key(signing_key)
+        self._signing_key = _resolve_signing_key(
+            signing_key,
+            require_shared_key=self._broker_mode == "demo",
+        )
         self._in_process_authority: IndependentRiskAuthority | None = None
         self._risk_authority: RiskAuthority
         if config.risk.mode == "ipc":
