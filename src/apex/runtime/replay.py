@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+import logging
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from apex.data import HistoricalBarLoader, MarketDataFeed
 from apex.domain import Bar
 from apex.runtime.config import RuntimeConfig
+from apex.runtime.feeds import build_configured_feeds
 from apex.runtime.pipeline import ApexPipeline, CycleReport
+
+_LOGGER = logging.getLogger("apex.runtime.replay")
 
 __all__ = [
     "ReplaySummary",
@@ -186,10 +191,29 @@ def run_shadow_loop(
     max_cycles: int | None = 1,
     poll_interval_s: float = 0.0,
     lookback_bars: int = 300,
+    mt5_client_factory: Callable[[], Any] | None = None,
+    binance_http_get: Callable[[str, float], object] | None = None,
+    mt5_server_utc_offset_hours: float = 0.0,
 ) -> list[CycleReport]:
-    """Run one or more shadow cycles using configured feeds (or historical fallback)."""
+    """Run one or more shadow cycles.
+
+    When `feeds` is None, each book's `data_source` selects the feed:
+    `historical` reads local files, while `mt5` and `binance` use the
+    read-only MT5 bridge and Binance public market data. Staleness checks are
+    skipped only when every symbol is historical. Explicit `feeds` override
+    the configuration.
+    """
     pipe = pipeline if pipeline is not None else ApexPipeline(config)
-    historical_cache = _load_book_bars(config) if feeds is None else {}
+    injected = feeds is not None
+    if feeds is None:
+        feeds = build_configured_feeds(
+            config,
+            mt5_client_factory=mt5_client_factory,
+            binance_http_get=binance_http_get,
+            mt5_server_utc_offset_hours=mt5_server_utc_offset_hours,
+        )
+    historical_cache = {} if injected else _load_book_bars(config)
+    live_mode = injected or bool(feeds)
     reports: list[CycleReport] = []
     cycle = 0
     while max_cycles is None or cycle < max_cycles:
@@ -202,9 +226,17 @@ def run_shadow_loop(
                 if sym in bars_by_symbol:
                     continue
                 if feeds is not None and sym in feeds:
-                    bars_by_symbol[sym] = feeds[sym].fetch_bars(
-                        sym, book.timeframe, lookback_bars
-                    )
+                    try:
+                        bars_by_symbol[sym] = feeds[sym].fetch_bars(
+                            sym, book.timeframe, lookback_bars
+                        )
+                    except Exception as exc:  # fail closed: DQ blocks empty data
+                        _LOGGER.warning(
+                            "Live feed fetch failed for %s; treating as missing: %s",
+                            sym,
+                            exc,
+                        )
+                        bars_by_symbol[sym] = ()
                 elif sym in historical_cache:
                     bars_by_symbol[sym] = historical_cache[sym][-lookback_bars:]
                 elif sym == book.symbol.upper():
@@ -212,7 +244,7 @@ def run_shadow_loop(
         reports.append(
             pipe.step(
                 bars_by_symbol,
-                skip_staleness_check=(feeds is None),
+                skip_staleness_check=not live_mode,
             )
         )
         cycle += 1
