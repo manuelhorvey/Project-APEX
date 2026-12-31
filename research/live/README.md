@@ -69,6 +69,19 @@ uv run --no-sync pytest
 uv run --no-sync python scripts/verify_btc_parity.py
 ```
 
+## Restart recovery
+
+On restart, each standalone paper book combines the latest feed bars with
+`<output_dir>/bars/bars.sqlite`, retaining the warmup history preceding its first ledger
+decision. It replays previously recorded decisions without writing them again and restores the
+`blocked_reason_codes` saved on each decision. New bars are appended to the ledger. If a recorded
+bar is absent, the service first tries to fetch it from the feed; if it is still missing, that book
+fails to initialize and does not append decisions. Preserve the bar store together with the
+ledgers when backing up or moving a shadow run.
+
+Corrections must be appended as new audit events; never rewrite existing ledger entries.
+See the [2026-12-31 incident](../../docs/verification/shadow-restart-balance-2026-12-31.md).
+
 ## Known Limitations
 
 1. **Feed vs broker quote basis:** The public data feed uses Binance `BTCUSDT` spot klines (`data-api.binance.vision` primary, `api.binance.com` fallback). Exness `BTCUSDc` CFD quotes can differ slightly due to USDT/USD peg basis, broker spread widening during volatility spikes, and liquidity differences.
