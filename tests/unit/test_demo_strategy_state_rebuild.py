@@ -163,7 +163,11 @@ def test_rebuilt_state_matches_continuous_evaluation(
     assert vars(prototype) == vars(build_shadow_strategy_registry().get(strategy_id))
 
 
-def test_pipeline_rebuild_flag_changes_emitted_signal(tmp_path: Path) -> None:
+def test_pipeline_rebuild_flag_changes_emitted_signal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APEX_DEMO_ORDERS_ENABLED", "1")
+    monkeypatch.setenv("APEX_RISK_SIGNING_KEY", "unit-test-demo-signing-key-32b!!")
     cfg = _demo_config(tmp_path)
     book = cfg.books[0]
     bars = _bars(book.symbol, book.timeframe, 1200)
