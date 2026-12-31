@@ -244,7 +244,9 @@ def _config(
         initial_equity_usd=500.0,
         broker_profile="exness-standard-cent",
         trade_management_enabled=False,
-        calendar=calendar if calendar is not None else CalendarRuntimeConfig(),
+        calendar=(
+            calendar if calendar is not None else CalendarRuntimeConfig(enabled=False)
+        ),
         risk=RiskRuntimeConfig(limits=RiskLimitsConfig()),
         portfolio_sizing=sizing
         if sizing is not None

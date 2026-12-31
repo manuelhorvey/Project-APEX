@@ -10,6 +10,7 @@ import pytest
 import yaml
 
 from apex.cli.main import build_parser, main
+from apex.config.calendar_defaults import default_calendar_snapshot_path
 from apex.runtime import load_runtime_config
 
 
@@ -141,7 +142,8 @@ def test_cli_run_shadow_without_calendar_flags_keeps_defaults(
     out = json.loads(capsys.readouterr().out)
     assert out["cycles_run"] == 1
     loaded = load_runtime_config(cfg_path)
-    assert loaded.calendar.snapshot_path is None
+    assert loaded.calendar.snapshot_path == str(default_calendar_snapshot_path())
+    assert loaded.calendar.stale_after_seconds == 86400.0
     assert loaded.trade_management_enabled is False
 
 

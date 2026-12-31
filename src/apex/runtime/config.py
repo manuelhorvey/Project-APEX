@@ -14,6 +14,10 @@ from apex.config import (
     ExecutionSafetyConfig,
     RiskLimitsConfig,
 )
+from apex.config.calendar_defaults import (
+    default_calendar_snapshot_path,
+    default_calendar_stale_seconds,
+)
 from apex.domain import ConfigError, Timeframe
 
 __all__ = [
@@ -110,12 +114,19 @@ class MonitoringRuntimeConfig(BaseModel):
 class CalendarRuntimeConfig(BaseModel):
     """Local economic-calendar snapshot source for the runtime pipeline.
 
-    `snapshot_path` of None (or blank) means no calendar source is configured.
-    CSV snapshots require caller-supplied `csv_source_id` and
-    `csv_refreshed_at`; those values are never invented.
+    RuntimeConfig fills an omitted snapshot path with the shared default.
+    Set enabled=false only to disable the calendar explicitly.
+    CSV snapshots require caller-supplied csv_source_id and csv_refreshed_at;
+    those values are never invented.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = Field(default=True)
+    implicit_default: bool = Field(
+        default=False,
+        description="Set by RuntimeConfig when it selected the default snapshot.",
+    )
 
     snapshot_path: str | None = Field(
         default=None,
@@ -136,7 +147,9 @@ class CalendarRuntimeConfig(BaseModel):
             "snapshots. Never invented."
         ),
     )
-    stale_after_seconds: float = Field(default=21600.0, gt=0.0)
+    stale_after_seconds: float = Field(
+        default_factory=default_calendar_stale_seconds, gt=0.0, allow_inf_nan=False
+    )
     fail_safe_mode: Literal["TREAT_AS_ACTIVE", "RAISE"] = Field(
         default="TREAT_AS_ACTIVE"
     )
@@ -285,6 +298,27 @@ class RuntimeConfig(BaseModel):
     simulation: SimulationRuntimeConfig = Field(default_factory=SimulationRuntimeConfig)
     monitoring: MonitoringRuntimeConfig
     books: tuple[BookRuntimeConfig, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _resolve_default_calendar(self) -> RuntimeConfig:
+        cal = self.calendar
+        if cal.enabled and not (cal.snapshot_path and cal.snapshot_path.strip()):
+            resolved = cal.model_copy(
+                update={
+                    "snapshot_path": str(default_calendar_snapshot_path()),
+                    "implicit_default": True,
+                }
+            )
+            object.__setattr__(self, "calendar", resolved)
+        elif cal.snapshot_path and cal.implicit_default and not cal.enabled:
+            object.__setattr__(
+                self,
+                "calendar",
+                cal.model_copy(
+                    update={"snapshot_path": None, "implicit_default": False}
+                ),
+            )
+        return self
 
 
 def _check_no_secrets(payload: object, prefix: str = "") -> None:

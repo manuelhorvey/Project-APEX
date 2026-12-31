@@ -19,3 +19,4 @@ Slot `0006` holds the proposed cut-over plan from `research/live` (`apexlive`) t
 
 | [ADR-0009](0009-autonomous-scalping-layer.md) | Autonomous Multi-Agent Scalping Decision Layer | Accepted (Observation Default) | 2026-12-31 |
 | [ADR-0010](0010-capital-aware-sizing-and-equity-tiers.md) | Capital-Aware Position Sizing and Equity-Tier Horizon Policy | Accepted | 2026-12-31 |
+| [ADR-0011](0011-public-economic-calendar.md) | Public economic calendar as the default entry gate | Accepted | 2026-12-31 |
