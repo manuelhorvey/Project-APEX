@@ -1,7 +1,7 @@
 {
   "artefact_sha256": {
-    "DUAL_RUN_REPORT.md": "b68f917ca863d753152fc668a3d6a393c2c6561607f929a3e38ad5b6d3b60ec2",
-    "dual_run_parity.json": "40aec8db93290dc51d88cdf38d92a35057eb7a30a5a0b6a950419e1c17861080"
+    "DUAL_RUN_REPORT.md": "a5315b05c0ee3ccb6c4f040410d3ff1e15d07483ff922dfec060797807c0d926",
+    "dual_run_parity.json": "2e51c4da27f7e977fdf299e9ed49a65bcc0e40273941881583d86c37dd9058b5"
   },
   "config": {
     "books": null,
@@ -36,8 +36,8 @@
     "resolved_end": "2026-12-25T15:00:00+00:00",
     "resolved_start": "2025-01-01T00:00:00+00:00"
   },
-  "generated_at_utc": "2026-12-31T14:04:45.099688Z",
-  "git_sha": "ec5af5ee1f8b3fcdbabe906da9d51180721f4152",
+  "generated_at_utc": "2026-12-31T15:43:46.115802Z",
+  "git_sha": "23996d0416390c0a9407141346ce71be371f7048",
   "input_files": [
     {
       "bytes": 141889,
