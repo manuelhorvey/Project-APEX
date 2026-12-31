@@ -29,6 +29,14 @@ from apex.scalping.capital import (
     size_position_from_equity,
 )
 from apex.scalping.costs import compute_cost_adjusted_expectancy
+from apex.scalping.evidence import (
+    DEFAULT_EVIDENCE_REGISTRY_PATH,
+    SUPPORTED_REGISTRY_SCHEMA_VERSION,
+    EvidenceRegistry,
+    EvidenceRegistryError,
+    compute_registry_sha256,
+    load_evidence_registry,
+)
 from apex.scalping.horizons import (
     AdaptiveHorizonChallenger,
     EqualWeightHorizonAllocator,
@@ -68,8 +76,10 @@ from apex.scalping.types import (
 )
 
 __all__ = [
+    "DEFAULT_EVIDENCE_REGISTRY_PATH",
     "DEFAULT_SCALPING_UNIVERSE",
     "MIN_LOT_EXCEEDS_RISK",
+    "SUPPORTED_REGISTRY_SCHEMA_VERSION",
     "UNLIMITED_LEVERAGE_THRESHOLD",
     "AccountType",
     "AdaptiveHorizonChallenger",
@@ -89,6 +99,8 @@ __all__ = [
     "EquityTier",
     "EquityTierConfig",
     "EquityTierPolicy",
+    "EvidenceRegistry",
+    "EvidenceRegistryError",
     "ExecutionIntelligenceAgent",
     "FinalApprovalCoordinator",
     "HorizonAllocation",
@@ -120,7 +132,9 @@ __all__ = [
     "build_reduce_only_close_intent",
     "charter_risk_limits",
     "compute_cost_adjusted_expectancy",
+    "compute_registry_sha256",
     "filter_tradable_symbols",
     "is_unlimited_leverage",
+    "load_evidence_registry",
     "size_position_from_equity",
 ]

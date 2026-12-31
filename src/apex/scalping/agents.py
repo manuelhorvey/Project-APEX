@@ -14,6 +14,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from itertools import combinations
+from pathlib import Path
 from types import MappingProxyType
 
 from apex.config import RiskLimitsConfig
@@ -34,6 +35,12 @@ from apex.runtime.calendar import (
 )
 from apex.runtime.config import CalendarRuntimeConfig
 from apex.runtime.hygiene import DEFAULT_SPREAD_CAPS_POINTS, is_rollover_blackout
+from apex.scalping.evidence import (
+    DEFAULT_EVIDENCE_REGISTRY_PATH,
+    EvidenceRegistry,
+    EvidenceRegistryError,
+    load_evidence_registry,
+)
 from apex.scalping.kill_switch import StrategyKillSwitch
 from apex.scalping.types import (
     AgentAssessment,
@@ -331,9 +338,60 @@ class QuantitativeValidationAgent:
     def __init__(
         self,
         evidence_by_key: Mapping[tuple[str, str], StrategyEvidence] | None = None,
+        *,
+        registry: EvidenceRegistry | None = None,
+        registry_error_reason: str | None = None,
     ) -> None:
-        self._evidence: dict[tuple[str, str], StrategyEvidence] = (
-            dict(evidence_by_key) if evidence_by_key is not None else {}
+        self._registry = registry
+        self._registry_error_reason = registry_error_reason
+        if registry is not None:
+            self._evidence: dict[tuple[str, str], StrategyEvidence] = dict(
+                registry.evidence_by_key
+            )
+            if evidence_by_key is not None:
+                self._evidence.update(evidence_by_key)
+        else:
+            self._evidence = (
+                dict(evidence_by_key) if evidence_by_key is not None else {}
+            )
+
+    @classmethod
+    def from_registry_file(
+        cls,
+        path: Path | str = DEFAULT_EVIDENCE_REGISTRY_PATH,
+        *,
+        strict: bool = False,
+    ) -> QuantitativeValidationAgent:
+        """Construct QuantitativeValidationAgent from a SHA-256-verified registry.
+
+        When strict=False (fail-closed runtime default), a missing or tampered
+        registry yields an agent that vetoes every setup with an explicit
+        registry integrity reason code.
+        """
+        reg_path = Path(path)
+        try:
+            registry = load_evidence_registry(reg_path, verify_hash=True)
+        except EvidenceRegistryError:
+            if strict:
+                raise
+            reason = (
+                "QUANT_EVIDENCE_REGISTRY_MISSING"
+                if not reg_path.exists()
+                else "QUANT_EVIDENCE_REGISTRY_INVALID"
+            )
+            return cls(registry_error_reason=reason)
+        return cls(registry=registry)
+
+    @property
+    def registry_sha256(self) -> str | None:
+        """Return SHA-256 hash of the loaded evidence registry, if any."""
+        return self._registry.registry_sha256 if self._registry is not None else None
+
+    @property
+    def approved_pairs(self) -> tuple[tuple[str, str], ...]:
+        """Return sorted (strategy_id, symbol) pairs currently admitted."""
+        return tuple(
+            sorted(k for k, v in self._evidence.items() if v.is_statistically_valid)
         )
 
     def assess(
@@ -342,6 +400,18 @@ class QuantitativeValidationAgent:
         now: datetime,
     ) -> AgentAssessment:
         """Fail-closed statistical gate: rejects strategies lacking proven OOS edge."""
+        if self._registry_error_reason is not None:
+            return AgentAssessment(
+                agent_role=AgentRole.QUANTITATIVE_VALIDATION,
+                verdict=AgentVerdict.REJECT,
+                score=0.0,
+                max_score=self.MAX_SCORE,
+                feature_inputs=self.FEATURES,
+                mandatory_veto=True,
+                reasons=(self._registry_error_reason,),
+                evaluated_at=now.astimezone(UTC),
+            )
+
         ev = self._evidence.get((opp.strategy_id, opp.symbol))
         reasons: list[str] = []
 
