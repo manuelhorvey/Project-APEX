@@ -484,7 +484,7 @@ class IndependentRiskAuthority(RiskAuthority):
 
             # 2. Kill switch & per-strategy suspension (fail-closed)
             ks_state: KillSwitchState = self._kill_switch.status()
-            if ks_state.global_halted:
+            if ks_state.global_halted and not intent.reduce_only:
                 self._emit_alert(
                     AlertSeverity.CRITICAL,
                     "Order vetoed: global kill switch active",
@@ -500,7 +500,10 @@ class IndependentRiskAuthority(RiskAuthority):
                     start_perf=start_perf,
                 )
 
-            if intent.strategy_id in ks_state.suspended_strategies:
+            if (
+                intent.strategy_id in ks_state.suspended_strategies
+                and not intent.reduce_only
+            ):
                 return self._build_decision(
                     intent=intent,
                     verdict=RiskVerdict.REJECTED,
@@ -557,7 +560,7 @@ class IndependentRiskAuthority(RiskAuthority):
                 ks_state=ks_state,
             )
 
-            if daily_halted:
+            if daily_halted and not intent.reduce_only:
                 self._emit_alert(
                     AlertSeverity.CRITICAL,
                     "Daily drawdown halt active",
@@ -579,7 +582,7 @@ class IndependentRiskAuthority(RiskAuthority):
                     start_perf=start_perf,
                 )
 
-            if rolling_halted and binding_window is not None:
+            if rolling_halted and binding_window is not None and not intent.reduce_only:
                 code = rolling_reason_code(binding_window)
                 self._emit_alert(
                     AlertSeverity.CRITICAL,

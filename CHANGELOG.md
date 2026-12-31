@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Risk authority: explicit reduce-only closes of an existing opposite position are no longer vetoed by the global kill switch, a daily or rolling drawdown halt, or a suspended strategy. They are still signed, audited and capped at the open position size. Entries remain vetoed while halted.
+
+### Fixed
+
 - Risk authority: reduce-only closes are matched to open positions by broker ticket and symbol instead of strategy label, so an emergency close of an MT5 position (whose `strategy_id` is the `apex:<id>` comment) is recognised as reducing. Unmatched, ambiguous or oversized closes now report `REDUCE_ONLY_*` reasons instead of `INVALID_STOP`. New optional `OrderIntent.reduce_position_id` names the target ticket and is bound by the decision signature when set. `Mt5DemoBrokerAdapter` maps the MT5 comment back to the originating order, intent and strategy.
 - MT5 demo write bridge: `positions_get()` / `orders_get()` no longer pass explicit `None` filters to MetaTrader5, which made unfiltered reads return an empty list while a position was open (found during the 2026-12-31 demo micro-order verification).
 
