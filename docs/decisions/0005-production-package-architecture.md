@@ -87,3 +87,11 @@ Shared foundation files (`src/apex/domain/`, `src/apex/config/`, `src/apex/obser
 
 - **Positive:** Clean separation of concerns; automated enforcement of risk and execution boundaries; parallel development without merge conflicts; enterprise-grade typing, testing, and security gates in CI.
 - **Trade-off:** Initial foundation adds interface boilerplate before full implementations land, and streams must respect the shared domain contracts.
+
+## Update 2026-12-31: trade-management contract types in the domain layer
+
+The shared trade-management contract types listed in
+`docs/engineering/trade-management.md` now live in
+`apex.domain.trade_management` (stdlib plus `apex.domain.types` only).
+`apex.trade_management.types` re-exports them. `ManagementContext` remains in
+`apex.trade_management` because it references `apex.regimes.RegimeState`.

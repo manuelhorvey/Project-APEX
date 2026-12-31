@@ -32,3 +32,6 @@ For the handbook agent to link from `docs/handbook/`:
   described in `research/trade_management/reconciliation/RECONCILIATION.md`.
   The original design and plan are in
   `research/trade_management/preregistration/`.
+- Update 2026-12-31: shared trade-management contract types moved to
+  `apex.domain.trade_management`; `apex.trade_management.types` re-exports
+  them unchanged. `ManagementContext` stays in `apex.trade_management.types`.
