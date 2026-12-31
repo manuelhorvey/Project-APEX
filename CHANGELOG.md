@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Demo runner: broker positions whose SL is at breakeven or locks profit (SL at or beyond entry) no longer crash the cycle with `ValueError: SHORT initial_stop must be strictly above entry_price`. They are `PROTECTED` with zero open risk. Unmodelable positions become a CRITICAL `POSITION_MODELING_FAILED` finding and halt instead of raising.
+
+### Added
+
+- Demo runner: `demo_execution.foreign_positions: exclude_from_limits` (owner decision 2026-12-31 12:01 GMT). Manual positions are excluded from APEX's position and open-risk limits; protected manual positions are INFO `FOREIGN_POSITION_PROTECTED`; manual positions without an SL stay a CRITICAL `UNPROTECTED_POSITION` halt. APEX never modifies or closes manual positions in this mode. Account-level breakers unchanged.
+
 - Demo runtime: a disconnected terminal or non-positive broker equity is treated
   as feed unavailable. The cycle alerts and skips new entries instead of engaging
   an equity-drift halt. Genuine positive-equity drift still halts.

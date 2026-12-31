@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from apex.brokers import BrokerProfile, SymbolSpec
-from apex.domain import Position, RiskVetoError
+from apex.domain import Position, RiskVetoError, Side
 from apex.risk.reasons import RiskReasonCode
 
 __all__ = [
@@ -188,10 +188,18 @@ def compute_position_risk_usd(
     fx_to_usd: Mapping[str, float],
 ) -> float:
     """Compute stop-loss risk in USD for an existing open `Position`."""
-    stop_dist = abs(float(position.entry_price) - float(position.stop_price))
-    if not math.isfinite(stop_dist) or stop_dist <= 0.0:
+    stop = float(position.stop_price)
+    entry = float(position.entry_price)
+    stop_dist = abs(entry - stop)
+    if not math.isfinite(stop_dist) or (stop_dist <= 0.0 and stop <= 0.0):
         msg = f"Open position {position.position_id} has invalid stop distance"
         raise RiskVetoError(msg)
+    if stop > 0.0 and math.isfinite(stop) and math.isfinite(entry):
+        # Breakeven or profit-locking stop: the stop cannot realise a loss, so
+        # the position carries zero open risk (never negative).
+        loss_dist = entry - stop if position.side is Side.LONG else stop - entry
+        if loss_dist <= 0.0:
+            return 0.0
     val_per_price_lot = value_per_price_unit_per_lot_usd(spec, fx_to_usd)
     return float(position.lots) * stop_dist * val_per_price_lot
 

@@ -58,6 +58,7 @@ Example: [examples/runtime-replay.yaml](examples/runtime-replay.yaml). `apex che
 | `simulation.seed` | 42 | |
 | `simulation.base_latency_ms` | 50 | |
 | `simulation.enforce_market_hours` | `True` | |
+| `demo_execution.foreign_positions` | `count_toward_limits` | `count_toward_limits` or `exclude_from_limits`. Demo mode only. See [08](08-risk-controls.md#manual-foreign-positions-and-breakeven-stops-exness-pro-demo) |
 | `simulation.price_basis` | `BID` | `BID`, `ASK`, `MID` |
 | `simulation.spread_stress_mult` | 1.0 | |
 | `simulation.reject_rate` | 0.0 | 0 to 1 |
