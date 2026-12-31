@@ -56,3 +56,11 @@ The calendar adapter is now wired into the runtime and CLI, and
 `apex calendar refresh` creates a local snapshot from the public ForexFactory
 weekly export. See [ADR-0011](0011-public-economic-calendar.md). Trade management
 itself remains disabled by default.
+
+## Update 2026-12-31: canonical Phase 3 evaluation
+
+The canonical evaluation of the production trade-management rules
+(`research/trade_management/reconciliation/RESULTS.md`) found no rule that beat
+the initial-stop baseline under the adoption screen. This ADR's decision is
+unchanged: trade management stays disabled by default
+(`trade_management_enabled: false`).
