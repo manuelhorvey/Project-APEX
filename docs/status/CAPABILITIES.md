@@ -35,5 +35,5 @@ Demo order execution is enabled only for Exness demo account 436921728 after the
 | Cut-over from `apexlive` to `apex.runtime` | Not started | Proposed in ADR-0006, gated on dual-run parity. |
 | Live-trading readiness | Failed | `docs/audits/DELIVERABLE-B-READINESS-SCORECARD.md`. No strategy has passed the gates. |
 
-| Holiday data-quality calendar | Implemented, tested | PR #84. `src/apex/data/broker_holiday_calendar.json` lists Christmas 2026, New Year 2026/27, and gold's 16:00 GMT early close on 27 November 2026. Unexplained gaps stay fail-closed. |
+| Holiday data-quality calendar | Implemented, tested | PR #84 + 2024–2026 metals historical update. `src/apex/data/broker_holiday_calendar.json` lists 2024–2026 Good Friday, Juneteenth, Independence Day, Thanksgiving early closes, Christmas 2026, and New Year 2026/27. Genuine missing open-market bars (e.g. BTC H1 2025-08-23 10:00, USDJPY M15 2025-01-03 11:45–12:45) stay fail-closed. |
 | Scalping paper tracker | Running, read-only | `research/scalping/paper_tracker.py`, ledger `/workspace/apex-scalp-paper`. No orders. |
