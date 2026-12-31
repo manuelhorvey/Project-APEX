@@ -49,3 +49,10 @@ Both `apex.simulation` and `research/gate3/harness/src/apexbt` invoke the exact 
 
 - **Positive:** Single source of truth for trade-management policies across research, simulation, and paper/live-ready architecture; deterministic audit trail; fail-closed emergency protection.
 - **Negative / Residual Risk:** Until live/demo execution is explicitly approved by the owner, server-side broker stop placement is tested only against simulated brokers and failure-injection harnesses. Economic calendar integration is exposed via `EconomicCalendarProvider` protocol with no live calendar feed wired yet.
+
+## Update 2026-12-31: default economic calendar
+
+The calendar adapter is now wired into the runtime and CLI, and
+`apex calendar refresh` creates a local snapshot from the public ForexFactory
+weekly export. See [ADR-0011](0011-public-economic-calendar.md). Trade management
+itself remains disabled by default.

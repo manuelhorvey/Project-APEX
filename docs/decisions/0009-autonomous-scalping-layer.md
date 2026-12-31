@@ -74,3 +74,9 @@ on top of `src/apex`:
 - Live/demo order submission remains physically impossible until all 10 items of Section
   12 pass, OOS scalping edge is validated, and the owner explicitly authorizes demo
   enablement.
+
+## Update 2026-12-31: default economic calendar
+
+[ADR-0011](0011-public-economic-calendar.md) makes `ExecutionIntelligenceAgent`
+read the shared default calendar snapshot when no provider is supplied. Missing,
+stale or invalid snapshots still veto entries.

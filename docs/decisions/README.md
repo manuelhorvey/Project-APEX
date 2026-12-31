@@ -22,3 +22,4 @@ The only repository reference to ADR-0006 is the unchecked PR C item in [`docs/e
 This index records the gap. It does not invent an architectural decision. A future ADR-0006 may be written only after the repository owner approves the decision it would document. Until then, [ADR-0005](0005-production-package-architecture.md) and [ADR-0007](0007-trade-management.md) remain the production-architecture records, including the hard-locked live execution interlock.
 | [ADR-0009](0009-autonomous-scalping-layer.md) | Autonomous Multi-Agent Scalping Decision Layer | Accepted (Observation Default) | 2026-12-31 |
 | [ADR-0010](0010-capital-aware-sizing-and-equity-tiers.md) | Capital-Aware Position Sizing and Equity-Tier Horizon Policy | Accepted | 2026-12-31 |
+| [ADR-0011](0011-public-economic-calendar.md) | Public economic calendar as the default entry gate | Accepted | 2026-12-31 |

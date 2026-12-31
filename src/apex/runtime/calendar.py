@@ -1,7 +1,8 @@
 """Runtime wiring for local economic-calendar snapshot providers.
 
-Builds a `NullCalendarProvider` when no snapshot path is configured, or an
-`EconomicCalendarAdapter` over a caller-supplied JSON/CSV snapshot. Never
+Builds an `EconomicCalendarAdapter` over a JSON/CSV snapshot. `RuntimeConfig`
+fills in the shared default snapshot path. `NullCalendarProvider` is returned
+only when the low-level configuration has no path or the calendar is disabled. Never
 invents events, CSV refresh metadata, HTTP fetches, or API keys. Missing,
 stale, or malformed files are not validated at construction time; the adapter
 fail-safe handles load failures later.

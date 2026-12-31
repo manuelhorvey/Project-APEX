@@ -14,9 +14,10 @@ Wires the full production pipeline in strict ADR-0005 order:
 
 Optional (default OFF): `apex.trade_management` policy, state machine, and
 protection/emergency controller. Enabling it never unlocks live execution.
-When trade management is enabled, a configured local JSON/CSV calendar snapshot
-is consumed through `EconomicCalendarAdapter`; an unconfigured source uses
-`NullCalendarProvider` and never invents events.
+RuntimeConfig selects the shared default economic-calendar snapshot unless
+another snapshot is configured or the calendar is explicitly disabled. The
+entry gate consumes it through EconomicCalendarAdapter even when trade
+management is disabled, and fails closed when the snapshot is unusable.
 
 Safety invariant: `ExecutionInterlock` stays hard-disabled for live execution.
 """
