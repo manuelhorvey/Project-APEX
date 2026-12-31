@@ -110,7 +110,10 @@ def main() -> None:
         reference_symbol=args.symbol,
     )
     print(f"mt5_bridge_health ok={ok} port={args.port} detail={msg}")
-    sys.exit(0 if ok else 1)
+    if ok:
+        sys.exit(0)
+    # A responsive bridge reporting a broker disconnect is distinct from a failed bridge.
+    sys.exit(3 if msg == "terminal reports connected=False" else 1)
 
 
 if __name__ == "__main__":
