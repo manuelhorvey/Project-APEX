@@ -17,6 +17,8 @@ from apex.runtime import (
     RuntimeConfig,
     build_fx_rates_from_bars,
 )
+from apex.strategies.interfaces import StrategyContext
+from dual_run.ledger_fastpath import enable_for_pipeline
 from dual_run.safety import assert_simulated_only
 from dual_run.types import (
     ENGINE_RUNTIME,
@@ -131,6 +133,51 @@ def _causal_window(
     return bars[lo:idx], idx
 
 
+def _seed_strategy_warmup(
+    pipeline: ApexPipeline,
+    book: DualRunBook,
+    primary: Sequence[Bar],
+    *,
+    start: datetime,
+    warmup_bars: int,
+) -> int:
+    """Advance the book strategy's internal state over warmup bars before start.
+
+    Several shadow strategies (for example the T09 Donchian ensemble) keep
+    causal channel state across calls. apexlive feeds every warmup bar through
+    warmup_bar, which calls generate_signals without trading. Without the same
+    seeding the runtime strategy starts from a zero state at the first
+    evaluation bar. This calls the strategy's own generate_signal on the same
+    causal windows the replay uses, and never calls pipeline.step, so no
+    orders, positions or ledger records result. Returns the number of warmup
+    bars processed.
+    """
+    strategy = pipeline._registry.get(book.strategy_id)
+    start_u = start.astimezone(UTC)
+    cursor = 0
+    seeded = 0
+    for bar in primary:
+        ts = bar.timestamp.astimezone(UTC)
+        if ts >= start_u:
+            break
+        window, cursor = _causal_window(
+            primary,
+            as_of=ts,
+            warmup_bars=warmup_bars,
+            cursor=cursor,
+        )
+        strategy.generate_signal(
+            StrategyContext(
+                symbol=book.symbol,
+                timeframe=Timeframe(book.timeframe),
+                bars=window,
+                regime_label="UNKNOWN",
+            )
+        )
+        seeded += 1
+    return seeded
+
+
 def replay_runtime_book(
     book: DualRunBook,
     bars_by_symbol: Mapping[str, Sequence[CanonicalBar]],
@@ -170,10 +217,7 @@ def replay_runtime_book(
         trade_management_enabled=False,
         execution_safety=ExecutionSafetyConfig(),
         calendar=CalendarRuntimeConfig(enabled=False),
-        monitoring=MonitoringRuntimeConfig(
-            state_dir=str(state_path),
-            verify_ledger_on_every_append=False,
-        ),
+        monitoring=MonitoringRuntimeConfig(state_dir=str(state_path)),
         books=(
             BookRuntimeConfig(
                 book_id=book.book_id,
@@ -187,6 +231,7 @@ def replay_runtime_book(
         ),
     )
     pipeline = ApexPipeline(config)
+    enable_for_pipeline(pipeline)
 
     domain_bars: dict[str, tuple[Bar, ...]] = {
         symbol: tuple(canonical_to_bar(bar) for bar in series)
@@ -199,6 +244,16 @@ def replay_runtime_book(
             f"[{start.isoformat()}, {end.isoformat()}]"
         )
         raise ValueError(msg)
+
+    # Seed stateful strategy state over the warmup bars before start without
+    # trading, matching apexlive warmup_bar (signals only, no orders).
+    warmup_seeded = _seed_strategy_warmup(
+        pipeline,
+        book,
+        domain_bars[book.symbol],
+        start=start,
+        warmup_bars=warmup,
+    )
 
     cursors: dict[str, int] = dict.fromkeys(domain_bars, 0)
     cycles: list[BarCycle] = []
@@ -260,9 +315,13 @@ def replay_runtime_book(
             )
         )
 
-    if not pipeline._portfolio_ledger.verify_chain():
-        msg = f"Portfolio ledger chain failed verification after replay for {book.book_id}"
-        raise RuntimeError(msg)
+    for ledger in (pipeline._portfolio_ledger, *pipeline._book_ledgers.values()):
+        if not ledger.verify_chain():
+            msg = (
+                f"Ledger chain {ledger.path.name} failed verification after replay "
+                f"for {book.book_id}"
+            )
+            raise RuntimeError(msg)
     final_equity = float(pipeline.equity_usd)
     return EngineTrace(
         engine_id=ENGINE_RUNTIME,
@@ -280,6 +339,7 @@ def replay_runtime_book(
             "environment": Environment.SHADOW.value,
             "trade_management_enabled": False,
             "calendar_enabled": False,
+            "strategy_warmup_seeded_bars": warmup_seeded,
             "skip_staleness_check": True,
             "broker_profile": book.broker_profile,
             "warmup_bars": warmup,

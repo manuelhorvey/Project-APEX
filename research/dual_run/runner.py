@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor
 import subprocess
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -117,9 +117,7 @@ def _run_one_book(
 ) -> dict[str, Any]:
     from dual_run.metrics import compare_book_traces
 
-    with tempfile.TemporaryDirectory(
-        prefix=f"dual_run_runtime_{book.book_id}_"
-    ) as tmp:
+    with tempfile.TemporaryDirectory(prefix=f"dual_run_runtime_{book.book_id}_") as tmp:
         runtime_trace = replay_runtime_book(
             book,
             loaded_book.bars_by_symbol,

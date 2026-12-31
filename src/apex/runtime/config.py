@@ -155,7 +155,6 @@ class MonitoringRuntimeConfig(BaseModel):
     anchor_dir: str | None = Field(default=None)
     forecast_bands_path: str | None = Field(default=None)
     heartbeat_filename: str = Field(default="heartbeat.json", min_length=1)
-    verify_ledger_on_every_append: bool = Field(default=True)
 
 
 class CalendarRuntimeConfig(BaseModel):
