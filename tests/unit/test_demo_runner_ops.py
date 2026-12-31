@@ -75,7 +75,7 @@ def test_algotrading_ctl_refuses_tampered_backup(tmp_path: Path) -> None:
         restore_algotrading(ini, bak)
 
 
-def test_demo_supervisor_script_syntax_and_guard_refusal() -> None:
+def test_demo_supervisor_script_syntax_and_guard_refusal(tmp_path: Path) -> None:
     script = Path("scripts/demo_runner_supervisor.sh")
     assert script.exists()
     bash_bin = shutil.which("bash") or "/bin/bash"
@@ -86,6 +86,8 @@ def test_demo_supervisor_script_syntax_and_guard_refusal() -> None:
 
     # Without APEX_DEMO_ORDERS_ENABLED=1, start must fail closed immediately
     env = {k: v for k, v in os.environ.items() if not k.startswith("APEX_")}
+    env["APEX_DEMO_RUN_DIR"] = str(tmp_path / "run")
+    env["APEX_DEMO_LOG_DIR"] = str(tmp_path / "logs")
     res = subprocess.run(  # noqa: S603
         [bash_bin, str(script), "start"],
         capture_output=True,

@@ -58,8 +58,6 @@ RUNNER_LOG="$LOG_DIR/demo_runner.log"
 ALGO_CTL="$REPO_ROOT/scripts/mt5_algotrading_ctl.py"
 BRIDGE_LAUNCHER="$REPO_ROOT/scripts/start_mt5_demo_write_bridge.sh"
 
-mkdir -p "$RUN_DIR" "$LOG_DIR"
-
 if [[ "$WRITE_BRIDGE_PORT" == "18812" ]]; then
   echo "ERROR: Refusing to use read-only bridge port 18812 for write bridge." >&2
   exit 1
@@ -90,6 +88,7 @@ require_start_guards() {
 
 cmd_start() {
   require_start_guards
+  mkdir -p "$RUN_DIR" "$LOG_DIR"
   if [[ -f "$RUNNER_PID_FILE" ]] && kill -0 "$(cat "$RUNNER_PID_FILE")" 2>/dev/null; then
     echo "Demo runner already running (pid=$(cat "$RUNNER_PID_FILE"))"
     exit 0
