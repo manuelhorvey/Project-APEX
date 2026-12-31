@@ -6,7 +6,7 @@ General order: contain, preserve evidence, diagnose, recover, record.
 
 ## MT5 terminal not logged in (`connected=False`)
 
-- **Symptoms:** FX, metals and other MT5 books stop receiving bars; `feed_health.mt5.ok = false`; `/workspace/mt5/logs/mt5_supervisor.log` repeatedly logs `bridge HUNG on port 18812 (read probe failed); killing and restarting`; the health probe reports `terminal reports connected=False`.
+- **Symptoms:** FX, metals and other MT5 books stop receiving bars; `feed_health.mt5.ok = false`; `/workspace/mt5/logs/mt5_supervisor.log` logs `terminal is disconnected from broker; bridge left running` (older supervisors repeatedly logged `bridge HUNG on port 18812 (read probe failed); killing and restarting`); the health probe reports `terminal reports connected=False`.
 - **Likely cause:** the MT5 terminal is running but not authorized on the broker server, for example after the terminal restarted. Seen on Dec 30–31, 2026 ([02](02-mt5-wine-bridge.md#incident-mt5-restart-without-login-dec-30-2026)).
 - **Diagnose:**
   ```bash
@@ -19,7 +19,7 @@ General order: contain, preserve evidence, diagnose, recover, record.
 
 ## Bridge hung or unreachable
 
-See [incident-response.md](../runbooks/incident-response.md#bridge-hang). If the port is not listening, `mt5_supervisor.sh ensure` starts the bridge. Never enable order functions to test the bridge.
+See [incident-response.md](../runbooks/incident-response.md#bridge-hang). If Wine itself is missing after a box replacement, see [Missing Wine](../runbooks/restart-boot-recovery.md#missing-wine). If the port is not listening, `mt5_supervisor.sh ensure` starts the bridge. Never enable order functions to test the bridge.
 
 ## Invalid credentials
 
