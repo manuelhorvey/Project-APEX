@@ -632,13 +632,35 @@ class Mt5DemoWriteBridgeService:
         if method == "symbol_info_tick":
             return _as_dict(self._backend.symbol_info_tick(str(params["symbol"])))
         if method == "positions_get":
-            sym = str(params["symbol"]) if params.get("symbol") is not None else None
+            # MetaTrader5 treats an explicit symbol=None / ticket=None as a filter
+            # that matches nothing, so only pass filters that were supplied.
             ticket = _extract_int(params, "ticket")
-            return _as_dict_list(self._backend.positions_get(symbol=sym, ticket=ticket))
+            if params.get("symbol") is not None:
+                sym = str(params["symbol"])
+                raw_positions = (
+                    self._backend.positions_get(symbol=sym, ticket=ticket)
+                    if ticket is not None
+                    else self._backend.positions_get(symbol=sym)
+                )
+            elif ticket is not None:
+                raw_positions = self._backend.positions_get(ticket=ticket)
+            else:
+                raw_positions = self._backend.positions_get()
+            return _as_dict_list(raw_positions)
         if method == "orders_get":
-            sym = str(params["symbol"]) if params.get("symbol") is not None else None
-            ticket = _extract_int(params, "ticket")
-            return _as_dict_list(self._backend.orders_get(symbol=sym, ticket=ticket))
+            oticket = _extract_int(params, "ticket")
+            if params.get("symbol") is not None:
+                osym = str(params["symbol"])
+                raw_orders = (
+                    self._backend.orders_get(symbol=osym, ticket=oticket)
+                    if oticket is not None
+                    else self._backend.orders_get(symbol=osym)
+                )
+            elif oticket is not None:
+                raw_orders = self._backend.orders_get(ticket=oticket)
+            else:
+                raw_orders = self._backend.orders_get()
+            return _as_dict_list(raw_orders)
         if method == "history_deals_get":
             d_from = _extract_int(params, "date_from") or 0
             d_to = _extract_int(params, "date_to") or 0
