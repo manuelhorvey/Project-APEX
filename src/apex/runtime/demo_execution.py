@@ -84,8 +84,9 @@ def is_foreign_broker_position(
     """True when a broker position was not opened by APEX.
 
     APEX entry orders carry the MT5 idempotency comment prefix apex:. Each
-    demo cycle is a fresh process, so the adapter reports that comment as
-    strategy_id. A configured APEX strategy id also marks an APEX position.
+    demo cycle is a fresh process, so the adapter recovers the strategy from
+    the order audit log, or reports that comment when no entry is recorded.
+    A configured APEX strategy id also marks an APEX position.
     """
     sid = (pos.strategy_id or "").strip()
     if sid.startswith("apex:"):
