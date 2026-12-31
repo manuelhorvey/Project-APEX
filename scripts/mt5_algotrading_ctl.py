@@ -21,7 +21,6 @@ import hashlib
 import json
 import re
 import shutil
-import socket
 import subprocess
 import sys
 import time
@@ -228,19 +227,31 @@ def restart_terminal_and_relogin(
     time.sleep(2.0)
     subprocess.run([str(bridge_dir / "start_terminal.sh")], check=True)  # noqa: S603
     time.sleep(wait_seconds)
-    # Trigger read-only bridge health/login check (never touches write bridge 18813)
-    probe_ok = False
-    try:
-        with socket.create_connection(("127.0.0.1", readonly_port), timeout=6) as sock:
-            sock.sendall(b'{"method":"account_info"}\n')
-            data = sock.recv(4096)
-            probe_ok = bool(data)
-    except OSError:
-        probe_ok = False
+    login = login_demo_terminal(mt5_root=mt5_root)
     return {
         "restarted": True,
         "readonly_port": readonly_port,
-        "readonly_bridge_ok": probe_ok,
+        "readonly_bridge_ok": bool(login.get("ok")),
+        "login": login,
+    }
+
+
+def login_demo_terminal(*, mt5_root: Path = Path("/workspace/mt5")) -> dict[str, Any]:
+    """Log the demo account in through the read-only bridge and verify equity."""
+    script = Path(__file__).resolve().parent / "mt5_readonly_login.py"
+    bridge_python = mt5_root / "bridge" / ".venv" / "bin" / "python"
+    python = str(bridge_python) if bridge_python.exists() else sys.executable
+    proc = subprocess.run(  # noqa: S603
+        [python, str(script), "--bridge-dir", str(mt5_root / "bridge")],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return {
+        "ok": proc.returncode == 0,
+        "returncode": proc.returncode,
+        "stdout": proc.stdout.strip(),
+        "stderr": proc.stderr.strip(),
     }
 
 
@@ -271,6 +282,14 @@ def main(argv: list[str] | None = None) -> int:
             mt5_root=args.mt5_root,
             readonly_port=args.readonly_port,
         )
+        if not res["terminal"].get("readonly_bridge_ok"):
+            print(json.dumps(res, indent=2, sort_keys=True))
+            return 1
+    elif args.action == "enable":
+        res["login"] = login_demo_terminal(mt5_root=args.mt5_root)
+        if not res["login"].get("ok"):
+            print(json.dumps(res, indent=2, sort_keys=True))
+            return 1
     print(json.dumps(res, indent=2, sort_keys=True))
     return 0
 

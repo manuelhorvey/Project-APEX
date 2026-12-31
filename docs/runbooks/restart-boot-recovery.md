@@ -1,33 +1,55 @@
 # Restart and Boot Recovery
 
-## Restart the shadow stack
+## One recovery command
+
+The box has no systemd or cron that we control. After a reboot, or when the
+15-minute alert routine finds a service down, run:
 
 ```bash
-cd /workspace/apex-live-run/research/live
-./scripts/supervisor.sh status
-./scripts/mt5_supervisor.sh status
+/workspace/apex-wt-boot-recovery/scripts/apex_boot_recover.sh
 ```
 
-To restart: stop then start the MT5 supervisor, then the shadow supervisor.
-Ledgers are append-only; on restart each ledger resumes from its verified tail.
-A ledger that fails verification is not resumed (fail closed).
+Use the checkout that contains the script. After this change is merged, the
+demo runner source checkout is `/workspace/apex-demo-runner-src`, so the
+command is:
 
-## Boot recovery
+```bash
+/workspace/apex-demo-runner-src/scripts/apex_boot_recover.sh
+```
 
-The host has no cron/systemd, so recovery after a reboot relies on
-`research/live/scripts/boot_start.sh` (starts MT5 supervisor, shadow supervisor,
-then an off-box backup) and on the 4-hourly health check, which restarts
-services if needed and takes and verifies a backup.
+The script is idempotent and takes a lock, so repeated runs do not start a
+second copy of anything. It restores services in this order:
 
-After any reboot:
-1. Run `boot_start.sh` if services are not running.
-2. `uv run apex status --shadow-dir /workspace/apex-shadow --json`
-3. `uv run apex verify-ledgers --shadow-dir /workspace/apex-shadow --gist`
-4. Confirm the kill switch and suspension state are unchanged from before.
+1. MT5 terminal, demo login through the read-only bridge, and `127.0.0.1:18812`.
+   Login uses `APEX_MT5_INVESTOR_PASSWORD` and never prints it. It waits until
+   the terminal is connected, the login is 436921728, and equity is above 0.
+2. Production shadow supervisor from `/workspace/apex-live-run/research/live`,
+   state in `/workspace/apex-shadow`.
+3. Calendar refresh loop from `/workspace/apex-calendar/service`.
+4. Scalping paper tracker from `/workspace/apex-wt-scalp-r3`, ledger
+   `/workspace/apex-scalp-paper`.
+5. Demo runner via `scripts/demo_runner_restart.sh`, loading
+   `/workspace/apex-demo-live/secrets/risk_signing_key`. It starts only if the
+   runner is not already running and the demo config is `broker_mode: demo`.
+   Recovery sets `APEX_DEMO_RESTART_MT5=0` so it does not restart the terminal
+   again after login.
 
-## Economic calendar refresh
+## MT5 auto-login
 
-After a reboot, start the independent calendar loop with
-`research/live/scripts/calendar_refresh.sh start` from a `src/apex` checkout.
-The existing boot script does not start it automatically. See
-[the calendar runbook](economic-calendar.md).
+`scripts/mt5_readonly_login.py` logs the demo account in through the read-only
+bridge. `scripts/mt5_algotrading_ctl.py enable` calls it before returning, both
+when the terminal is restarted and when it is not. The demo supervisor therefore
+does not start the first cycle until the connection is verified and equity is
+above 0.
+
+If the terminal is disconnected or broker equity is not positive, the demo
+runner treats the cycle as feed unavailable: it alerts, skips new entries, and
+does not engage the equity-drift kill switch. Genuine equity drift, where broker
+equity is positive and differs from local equity, still halts.
+
+## Shadow-only restart
+
+The older shadow boot script remains
+`/workspace/apex-live-run/research/live/scripts/boot_start.sh`. It starts the
+MT5 supervisor and the shadow supervisor only. It does not start the calendar
+loop, the paper tracker, or the demo runner.
