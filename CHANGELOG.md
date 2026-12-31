@@ -32,6 +32,8 @@ Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). 
 
 ### Changed
 
+- Trade-management modification decisions in the runtime pipeline are routed through `IndependentRiskAuthority.evaluate_modification` (new `verify_modification_signature`). Checks and signatures are unchanged. In `risk.mode == "ipc"` the pipeline uses a separate local `IndependentRiskAuthority` keyed with the pipeline signing key. Simulation and the `apexbt` hook accept an injected authority and otherwise default to `ModificationRiskGate`. `ModificationRiskGate` and the invariant helpers moved to `apex.domain` and are re-exported from `apex.trade_management`.
+
 - Trade-management contract types moved to `apex.domain.trade_management` and re-exported unchanged from `apex.trade_management.types`; existing imports keep working. `ManagementContext` stays in `apex.trade_management.types` because it references `RegimeState`.
 
 - **Owner decision 2026-12-31 (09:22 GMT):** added a bounded **minimum-lot risk exception** (`risk.min_lot_exception_max_risk_pct = 3.5` hard ceiling, `risk.min_lot_exception_max_concurrent = 1` hard ceiling; tighter/0 allowed). At most one non-scalping trade may be sized at broker `min_lot` when its risk is between 1% and 3.5% of equity; `min_lot` risk above 3.5% is skipped (`MIN_LOT_EXCEEDS_BUDGET` / `MIN_LOT_EXCEEDS_RISK`), a second concurrent exception is rejected (`MIN_LOT_EXCEPTION_LIMIT_REACHED`), and aggregate open risk admission allows `max(2%, exception_risk + other_open_risk <= 4.5%)` while standard trades remain at 1% / 2%. Hard 2.5% daily, 4% 5-day and 6% 20-day drawdown halts are unchanged, and scalping is excluded. See [ADR-0012](docs/decisions/0012-minimum-lot-risk-exception.md).

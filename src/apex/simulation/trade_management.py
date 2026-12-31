@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 
 from apex.domain import Bar, Position, Side
+from apex.domain.trade_management_modification import ModificationRiskEvaluator
 from apex.simulation.broker_adapter import LocalSimulatedBrokerAdapter
 from apex.trade_management import (
     BrokerSpecView,
@@ -63,7 +64,7 @@ class TradeManagedSimulatedBroker:
         *,
         policy: TradeManagementPolicy,
         broker: LocalSimulatedBrokerAdapter | None = None,
-        risk_gate: ModificationRiskGate | None = None,
+        risk_gate: ModificationRiskEvaluator | None = None,
         emergency_config: EmergencyConfig | None = None,
         state_store: PositionStateStore | None = None,
         event_calendar: EconomicCalendarProvider | None = None,
@@ -71,7 +72,9 @@ class TradeManagedSimulatedBroker:
     ) -> None:
         self._policy = policy
         self._broker = broker if broker is not None else LocalSimulatedBrokerAdapter()
-        self._risk_gate = risk_gate if risk_gate is not None else ModificationRiskGate()
+        self._risk_gate: ModificationRiskEvaluator = (
+            risk_gate if risk_gate is not None else ModificationRiskGate()
+        )
         self._sm = PositionStateMachine()
         self._verifier = ProtectionVerifierAdapter()
         self._emergency = EmergencyProtectionController(

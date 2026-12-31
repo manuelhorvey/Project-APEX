@@ -7,7 +7,9 @@ When enabled in simulated/shadow mode, the coordinator:
 - tracks each open position with `PositionStateMachine`
 - verifies broker-side protection via `ProtectionVerifierAdapter`
 - evaluates `TradeManagementPolicy` on protected positions
-- routes every modification/flatten through `ModificationRiskGate`
+- routes every modification/flatten through the injected risk authority
+  (`IndependentRiskAuthority` in the runtime pipeline) or, if none is
+  injected, through `ModificationRiskGate`
 - never unlocks live execution or bypasses the independent risk authority
 """
 
@@ -21,6 +23,7 @@ from pathlib import Path
 
 from apex.brokers import SymbolSpec
 from apex.domain import Bar, Position, Side
+from apex.domain.trade_management_modification import ModificationRiskEvaluator
 from apex.strategies.indicators import atr
 from apex.trade_management import (
     BrokerSpecView,
@@ -138,6 +141,7 @@ class PipelineTradeManager:
         signing_key: bytes,
         policy: TradeManagementPolicy | None = None,
         calendar: EconomicCalendarProvider | None = None,
+        modification_authority: ModificationRiskEvaluator | None = None,
     ) -> None:
         self._calendar = calendar
         if policy is not None:
@@ -150,7 +154,13 @@ class PipelineTradeManager:
         self._store = PositionStateStore(state_dir / "trade_management_state.json")
         self._verifier = ProtectionVerifierAdapter()
         self._emergency = EmergencyProtectionController(state_machine=self._sm)
-        self._risk_gate = ModificationRiskGate(signing_key=signing_key)
+        # Modification decisions come from the injected risk authority when
+        # given; otherwise from a gate keyed with the pipeline signing key.
+        self._risk_gate: ModificationRiskEvaluator = (
+            modification_authority
+            if modification_authority is not None
+            else ModificationRiskGate(signing_key=signing_key)
+        )
         self._managed: dict[str, ManagedPosition] = self._store.load()
 
     @property

@@ -64,7 +64,7 @@ missing ledger.
 
 ### Automated Owner-Approved Response (Paper / Demo Default)
 1. **Re-place stop:** `EmergencyProtectionController` proposes `EMERGENCY_REPLACE_STOP` (up to `max_replace_attempts=2` within `replace_timeout_seconds=15s`).
-2. **Escalate if unconfirmed:** If broker snapshot does not confirm `PROTECTED` within timeout/attempts (or on disconnect / stale feed / unexpected exposure), the controller requests immediate **flatten** (`CLOSE`) through `ModificationRiskGate`, sets `halt_new_entries=True`, and emits `CRITICAL` alert + ledger audit events.
+2. **Escalate if unconfirmed:** If broker snapshot does not confirm `PROTECTED` within timeout/attempts (or on disconnect / stale feed / unexpected exposure), the controller requests immediate **flatten** (`CLOSE`) through the modification risk evaluator (`IndependentRiskAuthority` in the runtime pipeline, otherwise `ModificationRiskGate`), sets `halt_new_entries=True`, and emits `CRITICAL` alert + ledger audit events.
 
 ### Operator Recovery Checklist
 1. Verify broker terminal connectivity and inspect broker open positions and deal history directly.

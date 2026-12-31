@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from typing import Protocol
 
 from apex.domain import Bar, Side, Timeframe
+from apex.domain.trade_management_modification import ModificationRiskEvaluator
 from apex.trade_management.policy import TradeManagementPolicy
 from apex.trade_management.protection import ModificationRiskGate
 from apex.trade_management.state_machine import PositionStateMachine
@@ -92,12 +93,14 @@ class ApexBtTradeManagementHook:
         self,
         policy: TradeManagementPolicy,
         *,
-        risk_gate: ModificationRiskGate | None = None,
+        risk_gate: ModificationRiskEvaluator | None = None,
         event_calendar: EconomicCalendarProvider | None = None,
         max_history_bars: int = 100,
     ) -> None:
         self._policy = policy
-        self._risk_gate = risk_gate if risk_gate is not None else ModificationRiskGate()
+        self._risk_gate: ModificationRiskEvaluator = (
+            risk_gate if risk_gate is not None else ModificationRiskGate()
+        )
         self._calendar = event_calendar
         self._max_history = max_history_bars
         self._sm = PositionStateMachine()

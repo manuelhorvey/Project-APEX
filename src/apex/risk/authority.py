@@ -43,6 +43,14 @@ from apex.domain import (
     RiskVetoError,
     Side,
 )
+from apex.domain.trade_management import (
+    BrokerSpecView,
+    ManagedPosition,
+    ManagementProposal,
+    ModificationDecision,
+    QuoteView,
+)
+from apex.domain.trade_management_modification import ModificationRiskGate
 from apex.observability import (
     AlertDispatcher,
     AlertEvent,
@@ -204,6 +212,7 @@ class IndependentRiskAuthority(RiskAuthority):
             signing_key if signing_key is not None else generate_signing_key()
         )
         self._lock = RLock()
+        self._modification_gate = ModificationRiskGate(signing_key=self._signing_key)
 
         self._daily_tracker = DailyDrawdownTracker(
             halt_pct=self._limits.daily_drawdown_halt_pct / 100.0,
@@ -860,6 +869,48 @@ class IndependentRiskAuthority(RiskAuthority):
                 detail=approval_detail,
                 start_perf=start_perf,
             )
+
+    def evaluate_modification(
+        self,
+        proposal: ManagementProposal,
+        position: ManagedPosition,
+        quote: QuoteView,
+        spec: BrokerSpecView,
+        now: datetime,
+        *,
+        daily_loss_limit_reached: bool = False,
+        halted: bool = False,
+    ) -> ModificationDecision:
+        """Evaluate a trade-management modification proposal (ADR-0007).
+
+        Same checks as the former separate ``ModificationRiskGate``: stale
+        proposals, monotonic stops, broker distance, partial lots, and the
+        halt / daily-loss rules. Decisions are signed with this authority's
+        signing key. ``halted`` is supplied by the caller; this method does not
+        read the kill switch itself.
+        """
+        with self._lock:
+            return self._modification_gate.evaluate_modification(
+                proposal,
+                position,
+                quote,
+                spec,
+                now,
+                daily_loss_limit_reached=daily_loss_limit_reached,
+                halted=halted,
+            )
+
+    def verify_modification_signature(self, decision: ModificationDecision) -> bool:
+        """Verify the HMAC-SHA256 signature on a modification decision."""
+        return self._modification_gate.verify_signature(decision)
+
+    def verify_signature(self, decision: ModificationDecision) -> bool:
+        """Alias of :meth:`verify_modification_signature`.
+
+        Lets the authority satisfy the ``ModificationRiskEvaluator`` interface
+        used by trade-management coordinators.
+        """
+        return self.verify_modification_signature(decision)
 
     def _validate_clocks(
         self,
