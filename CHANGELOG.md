@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Runtime / Portfolio: added Exness Pro 8-book demo profile (`exness_pro_demo_8book` in `src/apex/runtime/demo_profiles.py`, example `docs/handbook/examples/demo-exness-pro-436921728.yaml`), `OrderIntent.horizon` tagging, MT5 hedging `reduce_position_id` population on exits, `allow_opposite_symbol_positions` and `max_positions_per_symbol` guards in `EqualWeightPortfolioConstructor`, ADR-0012 min-lot exception proposal wiring for non-scalping demo entries, and fail-closed `evaluate_scalping_horizon_gate`.
+
 - Verification: committed re-runnable MT5 demo micro-order driver (`scripts/verify_mt5_demo_micro_order.py`) with no-retry and duplicate-safe guards. Default mode sends no orders.
 
 - Execution: durable hash-chained order audit log (`OrderAuditLog`) on disk. OMS, demo coordinator and MT5 demo adapter events, including broker requests and responses before and after each broker call, are appended and fsynced. The log can be verified and replayed to reconstruct open positions and comment-to-strategy origins after a process exit.

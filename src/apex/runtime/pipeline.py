@@ -43,6 +43,7 @@ from apex.brokers import (
     SymbolSpec,
     default_profiles_dir,
 )
+from apex.config import Environment
 from apex.data import (
     CRYPTO_24_7_SYMBOLS,
     FailClosedDataQualityGate,
@@ -415,12 +416,28 @@ class ApexPipeline:
                     priority=book.priority,
                     slot_risk_pct=book.slot_risk_pct,
                     fx_to_usd=book.fx_to_usd,
+                    horizon=book.resolved_horizon,
                 )
             )
+        allow_min_lot_exc = (
+            config.environment is Environment.DEMO
+            and config.risk.limits.min_lot_exception_max_concurrent >= 1
+            and config.risk.limits.min_lot_exception_max_risk_pct
+            > config.risk.limits.max_risk_per_trade_pct
+        )
         self._portfolio = EqualWeightPortfolioConstructor(
             slots,
             max_concurrent_positions=config.max_concurrent_positions,
             metrics=self._metrics,
+            allow_opposite_symbol_positions=config.allow_opposite_symbol_positions,
+            max_positions_per_symbol=config.max_positions_per_symbol,
+            allow_min_lot_exception=allow_min_lot_exc,
+            min_lot_exception_max_risk_pct=(
+                config.risk.limits.min_lot_exception_max_risk_pct / 100.0
+            ),
+            min_lot_exception_max_concurrent=(
+                config.risk.limits.min_lot_exception_max_concurrent
+            ),
         )
 
         # 7. Independent Risk Authority (in-process or IPC) + KillSwitch
