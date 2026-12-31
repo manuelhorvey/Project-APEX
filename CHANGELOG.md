@@ -10,6 +10,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Research: pre-registered the trade-management follow-up for the two rules left untested by the canonical evaluation, `event_risk` (with a historical calendar) and `time_stop` ([plan](research/trade_management/followup_event_time/PREREGISTRATION.md)). 63 new trials; cumulative APEX trials 43,450. Trade management stays off.
 
+- Ops: MT5 demo auto-login through the read-only bridge before the runner starts,
+  and `scripts/apex_boot_recover.sh` for idempotent boot recovery of the terminal,
+  shadow, calendar loop, paper tracker, and demo runner.
+
+### Fixed
+
+- Demo runtime: a disconnected terminal or non-positive broker equity is treated
+  as feed unavailable. The cycle alerts and skips new entries instead of engaging
+  an equity-drift halt. Genuine positive-equity drift still halts.
+- Docs: record that `feat/apex-integration` was deleted at 09:20 GMT on
+  2026-12-31, and that continuous demo trading is live on demo account 436921728.
+
+
 - Verification: recorded the 15-minute live read-only dry run of the RPyC feed.
 
 - Data / Runtime: `data_source: mt5` now reads live bars per book timeframe,
@@ -84,6 +97,8 @@ Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). 
 
 ### Changed
 
+- `CausalTrendVolRegimeClassifier` now uses float64 rolling sample volatility, an exact sorted-window median, and a per-symbol cache keyed on bar timestamps and OHLC fingerprints. Repeated `classify` calls on a growing history update incrementally instead of recomputing the full series. Regime labels stay causal, `hysteresis_band` behaviour is unchanged, and cold starts, sliding windows, resets, and mutated bars rebuild from the provided sequence. Indicators and reference engines under `research/backtest/` and `research/live/` are unchanged. Live broker execution and trade management remain default `False`.
+- Production rolling drawdown defaults in `src/apex` are now soft-only: 5-day 6% and 20-day 8% apply a 0.5x risk multiplier to new entries. Multipliers do not stack when both windows breach. The hard 2.5% daily drawdown ceiling is unchanged. Hard rolling halt remains available as an explicit opt-in (`rolling_drawdown_action="hard"`). Reference engines under `research/` are unchanged. Live broker execution and trade management remain default `False`.
 - Trade-management modification decisions in the runtime pipeline are routed through `IndependentRiskAuthority.evaluate_modification` (new `verify_modification_signature`). Checks and signatures are unchanged. In `risk.mode == "ipc"` the pipeline uses a separate local `IndependentRiskAuthority` keyed with the pipeline signing key. Simulation and the `apexbt` hook accept an injected authority and otherwise default to `ModificationRiskGate`. `ModificationRiskGate` and the invariant helpers moved to `apex.domain` and are re-exported from `apex.trade_management`.
 
 - Trade-management contract types moved to `apex.domain.trade_management` and re-exported unchanged from `apex.trade_management.types`; existing imports keep working. `ManagementContext` stays in `apex.trade_management.types` because it references `RegimeState`.

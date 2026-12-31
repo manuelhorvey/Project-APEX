@@ -2,7 +2,7 @@
 
 Verified on 2026-12-31 against `origin/develop` at `76f7c2b`. This matrix is deliberately conservative. "Implemented" means code exists. "Tested" means automated tests cover it. "Shadow-only" means it runs without broker order placement. "Not started" means no implementation is in Git.
 
-Live and demo broker order execution remain hard-locked by `apex.execution.ExecutionInterlock`. Nothing here authorizes order placement.
+Demo order execution is enabled only for Exness demo account 436921728 after the owner approval at 10:44 GMT on 2026-12-31. Real-money execution remains hard-locked.
 
 | Capability | Status | Evidence / notes |
 | --- | --- | --- |
@@ -27,10 +27,13 @@ Live and demo broker order execution remain hard-locked by `apex.execution.Execu
 | Drift parity CI job | Added, non-required | PR #54. |
 | Scalping decision layer | Implemented, shadow/observation default | ADR-0009, ADR-0010, PRs #43, #46. Owned by a separate workstream. |
 | Visual analytics | Implemented, tested | PR #35. |
-| MT5 DEMO order path (write bridge, `Mt5DemoBrokerAdapter`, `DemoExecutionCoordinator`) | Implemented, tested, shipped disabled | PR #55. Hard-disabled behind `ExecutionInterlock` and the write-bridge guards (`APEX_DEMO_ORDERS_ENABLED=1`, DEMO trade mode, allow-listed login, signed risk decision). The one-time demo micro-order verification runbook has not been executed. |
+| MT5 DEMO order path (write bridge, `Mt5DemoBrokerAdapter`, `DemoExecutionCoordinator`) | Implemented, tested, live on demo 436921728 | Owner-approved continuous demo trading started at 10:49 GMT on 2026-12-31. Guards remain: demo environment, owner authorization, `APEX_DEMO_ORDERS_ENABLED=1`, DEMO trade mode, allow-listed login, signed risk decision. |
 | Live broker order execution | Not started (hard-locked) | `Mt5LiveBrokerAdapter` is a locked skeleton. |
 | Scalping walk-forward edge test | Research results committed; verdict NO TRADE | PR #53, [`research/scalping/results/RESULTS.md`](../../research/scalping/results/RESULTS.md): 0 of 85 strategy×symbol pairs passed the pre-registered criteria. Owned by the scalping workstream. |
 | Scalping evidence registry | Implemented, tested; 0 of 85 pairs approved | PR #57, `src/apex/scalping/evidence.py` and `research/scalping/evidence_registry.json`. A missing, corrupt or tampered registry fails closed. All scalping setups remain vetoed. |
-| Exness Pro demo balance | $504.31 (reported 2026-12-31) | Previously $54.31. The committed walk-forward and minimum-lot feasibility results were measured at $54.31 and have not been re-run at the new balance. The verdict remains NO TRADE. |
+| Exness Pro demo balance | $504.51 equity on 2026-12-31 | Previously $54.31, then $504.31. The committed walk-forward and minimum-lot feasibility results were measured at $54.31. Scalping rounds 1-3 remain NO TRADE. |
 | Cut-over from `apexlive` to `apex.runtime` | Not started | Proposed in ADR-0006, gated on dual-run parity. |
 | Live-trading readiness | Failed | `docs/audits/DELIVERABLE-B-READINESS-SCORECARD.md`. No strategy has passed the gates. |
+
+| Holiday data-quality calendar | Implemented, tested | PR #84. `src/apex/data/broker_holiday_calendar.json` lists Christmas 2026, New Year 2026/27, and gold's 16:00 GMT early close on 27 November 2026. Unexplained gaps stay fail-closed. |
+| Scalping paper tracker | Running, read-only | `research/scalping/paper_tracker.py`, ledger `/workspace/apex-scalp-paper`. No orders. |
