@@ -1132,7 +1132,10 @@ class ApexPipeline:
         self._last_mark_prices = dict(mark_prices)
 
         # 2. Mark-to-market open positions & check intrabar stop/target exits
-        self._update_open_positions(bars_by_symbol, resolved_fx)
+        # In demo mode, broker-side stops/targets own exits; position state
+        # comes exclusively from the demo broker adapter.
+        if self._broker_mode != "demo":
+            self._update_open_positions(bars_by_symbol, resolved_fx)
 
         halted = self._kill_switch.status().global_halted
         if self._flatten_requested():
@@ -2267,6 +2270,8 @@ class ApexPipeline:
         fx_rates: Mapping[str, float],
     ) -> None:
         """Close positions hitting stop/target on latest bar and update equity."""
+        if self._broker_mode == "demo":
+            return
         open_positions = list(self._oms.list_positions())
         for pos in open_positions:
             bars = bars_by_symbol.get(pos.symbol.upper())
