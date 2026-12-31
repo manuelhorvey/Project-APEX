@@ -14,6 +14,10 @@ Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). 
 
 - (Superseded by the 2026-12-31 owner decision above.) Production rolling drawdown defaults in `src/apex` were changed by PR #39 to soft-only: 5-day 6% and 20-day 8% apply a 0.5x risk multiplier to new entries. Multipliers do not stack when both windows breach. The hard 2.5% daily drawdown ceiling is unchanged. Hard rolling halt remains available as an explicit opt-in (`rolling_drawdown_action="hard"`). Reference engines under `research/` are unchanged. Live broker execution and trade management remain default `False`.
 
+### Added
+
+- Coverage tests for `runtime/hygiene.py`, `strategies/mean_reversion.py`, `risk/portfolio_sizing.py` and `runtime/pipeline.py`, bringing each module to at least 85% line and branch coverage. Test-only change; no runtime behaviour changes.
+
 ### Fixed
 
 - Runtime feed selection: `run_shadow_loop` (and therefore `apex run-shadow`) now honours each book's `data_source`. `historical` keeps reading local files, `mt5` reads the read-only MT5 bridge at `127.0.0.1:18812`, and `binance` reads Binance public market data. Staleness checks run whenever any live feed is used, and a failed live fetch yields no bars so the data-quality gate blocks entries. Symbols configured with conflicting sources are rejected. The pipeline module docstring no longer claims that `DriftMonitor` is wired into `ApexPipeline`. Live order sending stays disabled.
