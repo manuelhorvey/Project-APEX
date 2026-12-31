@@ -30,7 +30,7 @@ import math
 import os
 import secrets
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -56,6 +56,7 @@ from apex.domain import (
     Fill,
     Order,
     OrderIntent,
+    OrderType,
     Position,
     RiskDecision,
     RiskVerdict,
@@ -64,12 +65,19 @@ from apex.domain import (
     Signal,
 )
 from apex.execution import (
+    ACCOUNT_TRADE_MODE_DEMO,
     DefaultOrderManagementSystem,
     ExecutionInterlock,
     ExecutionMode,
     JsonOmsStateStore,
+    Mt5DemoAdapterConfig,
+    Mt5DemoBrokerAdapter,
+    Mt5DemoWriteBridgeClient,
+    Mt5WriteBridgeClient,
+    Mt5WriteBridgeGuardError,
     RiskDecisionVerifier,
 )
+from apex.execution.order_audit import OrderAuditLog
 from apex.monitoring.anchor import LocalFileAnchorBackend, anchor_ledgers
 from apex.monitoring.controls import FileRiskControl
 from apex.monitoring.ledger import HashChainedLedgerStore
@@ -113,6 +121,9 @@ from apex.risk import (
 )
 from apex.runtime.calendar import build_calendar_provider, calendar_source_configured
 from apex.runtime.config import BookRuntimeConfig, RuntimeConfig
+from apex.runtime.demo_alerts import DemoAlertSink
+from apex.runtime.demo_execution import DemoExecutionCoordinator
+from apex.runtime.demo_profiles import evaluate_scalping_horizon_gate
 from apex.runtime.hygiene import (
     NFP_ENTRY_BLACKOUT,
     ROLLOVER_BLACKOUT,
@@ -147,9 +158,17 @@ from apex.strategies import (
     build_shadow_strategy_registry,
 )
 from apex.trade_management import (
+    BrokerSpecView,
     CalendarError,
     EconomicCalendarProvider,
+    EmergencyAction,
+    EmergencyConfig,
+    EmergencyProtectionController,
+    ManagedPosition,
     ManagementAction,
+    PositionMgmtState,
+    ProtectionStatus,
+    ProtectionVerifierAdapter,
     TradeManagementAuditEvent,
 )
 
@@ -337,22 +356,58 @@ class ApexPipeline:
         alert_dispatcher: AlertDispatcher | None = None,
         metrics: MetricsRegistry | None = None,
         signing_key: bytes | None = None,
+        demo_bridge: Mt5WriteBridgeClient | None = None,
+        demo_env_getter: Callable[[str], str | None] | None = None,
     ) -> None:
         self._config = config
         self._metrics = metrics if metrics is not None else MetricsRegistry()
         self._alerts = alert_dispatcher
 
-        # 0. Hard safety interlock: refuse live broker execution in Wave 2 runtime.
-        self._interlock = ExecutionInterlock(config.execution_safety)
-        if (
-            self._interlock.mode is ExecutionMode.LIVE_BROKER
-            or config.execution_safety.live_broker_enabled
-        ):
-            msg = (
-                "ApexPipeline refuses LIVE_BROKER mode; ExecutionInterlock must "
-                "remain disabled (SIMULATED only)."
-            )
-            raise ExecutionInterlockError(msg)
+        # 0. Hard safety interlock: simulated is default; demo requires all 4 guards.
+        self._interlock = ExecutionInterlock(
+            config.execution_safety,
+            has_non_readonly_credentials=(
+                config.broker_mode == "demo"
+                and config.execution_safety.live_broker_enabled
+            ),
+        )
+        self._broker_mode = config.broker_mode
+        self._env_get: Callable[[str], str | None] = (
+            demo_env_getter if demo_env_getter is not None else os.environ.get
+        )
+        if self._broker_mode == "demo":
+            if config.environment is not Environment.DEMO:
+                msg = (
+                    "broker_mode='demo' requires environment='demo'; "
+                    f"got {config.environment.value!r}."
+                )
+                raise ExecutionInterlockError(msg)
+            self._interlock.assert_live_allowed()
+            if self._env_get("APEX_DEMO_ORDERS_ENABLED") != "1":
+                msg = (
+                    "broker_mode='demo' requires APEX_DEMO_ORDERS_ENABLED=1 "
+                    "in the process environment."
+                )
+                raise ExecutionInterlockError(msg)
+            if not config.demo_execution.allowed_logins:
+                msg = (
+                    "broker_mode='demo' requires a non-empty "
+                    "demo_execution.allowed_logins allow-list."
+                )
+                raise ExecutionInterlockError(msg)
+            if config.demo_execution.bridge_port == 18812:
+                msg = "broker_mode='demo' refuses read-only bridge port 18812."
+                raise ExecutionInterlockError(msg)
+        else:
+            if (
+                self._interlock.mode is ExecutionMode.LIVE_BROKER
+                or config.execution_safety.live_broker_enabled
+            ):
+                msg = (
+                    "ApexPipeline refuses LIVE_BROKER mode in simulated broker_mode; "
+                    "ExecutionInterlock must remain disabled (SIMULATED only)."
+                )
+                raise ExecutionInterlockError(msg)
 
         # 1. Persistent state directories
         self._state_dir = Path(config.monitoring.state_dir)
@@ -516,31 +571,128 @@ class ApexPipeline:
             max_decision_age_seconds=config.risk.max_decision_age_seconds,
             authority_id=config.risk.authority_id,
         )
-        self._oms = DefaultOrderManagementSystem(
-            self._broker,
-            self._verifier,
-            store=self._oms_store,
-            metrics=self._metrics,
+        self._order_audit_log: OrderAuditLog | None = None
+        self._demo_adapter: Mt5DemoBrokerAdapter | None = None
+        self._demo_coordinator: DemoExecutionCoordinator | None = None
+        self._demo_alerts = DemoAlertSink(
+            self._state_dir / config.demo_execution.alerts_filename,
+            dispatcher=self._alerts,
         )
-        # Rehydrate simulated broker positions/orders from persisted OMS on restart
-        self._rehydrate_broker_from_oms()
+        self._demo_managed_positions: dict[str, ManagedPosition] = {}
+        self._demo_account_login: int | None = None
 
-        # 9. Reconciliation engine (mismatch -> kill-switch halt)
-        self._snapshot_provider: BrokerSnapshotProvider = (
-            broker_snapshot_provider
-            if broker_snapshot_provider is not None
-            else AdapterBrokerSnapshotProvider(
-                self._broker,
-                open_orders_fn=lambda: tuple(self._broker.fetch_open_orders()),
-                equity_fn=lambda: self._broker.equity_usd,
+        if self._broker_mode == "demo":
+            self._order_audit_log = OrderAuditLog(
+                self._state_dir / config.demo_execution.audit_log_filename
             )
-        )
-        self._reconciler = DefaultReconciler(
-            thresholds=ReconciliationThresholds(),
-            alert_dispatcher=self._alerts,
-            kill_switch=self._kill_switch,
-            metrics=self._metrics,
-        )
+            bridge_client: Mt5WriteBridgeClient = (
+                demo_bridge
+                if demo_bridge is not None
+                else Mt5DemoWriteBridgeClient(
+                    host=config.demo_execution.bridge_host,
+                    port=config.demo_execution.bridge_port,
+                )
+            )
+            self._demo_adapter = Mt5DemoBrokerAdapter(
+                self._interlock,
+                bridge=bridge_client,
+                config=Mt5DemoAdapterConfig(
+                    allowed_logins=frozenset(config.demo_execution.allowed_logins),
+                    magic_number=config.demo_execution.magic_number,
+                    deviation_points=config.demo_execution.deviation_points,
+                ),
+                audit_log=self._order_audit_log,
+            )
+            # Pre-flight: confirm DEMO trade_mode and allow-listed login
+            acct_info = bridge_client.account_info()
+            if not isinstance(acct_info, Mapping):
+                msg = "Demo broker pre-flight failed: account_info unavailable."
+                raise Mt5WriteBridgeGuardError(msg)
+            raw_trade_mode = acct_info.get("trade_mode")
+            if raw_trade_mode != ACCOUNT_TRADE_MODE_DEMO:
+                msg = (
+                    "Demo broker pre-flight refused non-DEMO account: "
+                    f"trade_mode={raw_trade_mode!r} (expected DEMO=0)."
+                )
+                raise Mt5WriteBridgeGuardError(msg)
+            raw_login = acct_info.get("login")
+            if (
+                not isinstance(raw_login, int)
+                or isinstance(raw_login, bool)
+                or raw_login not in config.demo_execution.allowed_logins
+            ):
+                msg = (
+                    "Demo broker pre-flight refused non-allow-listed login: "
+                    f"login={raw_login!r} not in "
+                    f"{config.demo_execution.allowed_logins}."
+                )
+                raise Mt5WriteBridgeGuardError(msg)
+            self._demo_account_login = raw_login
+            preflight_equity = self._demo_adapter.fetch_account_equity()
+            self._oms = DefaultOrderManagementSystem(
+                self._demo_adapter,
+                self._verifier,
+                store=self._oms_store,
+                metrics=self._metrics,
+                audit_log=self._order_audit_log,
+            )
+            self._snapshot_provider = (
+                broker_snapshot_provider
+                if broker_snapshot_provider is not None
+                else AdapterBrokerSnapshotProvider(
+                    self._demo_adapter,
+                    open_orders_fn=lambda: tuple(
+                        self._demo_adapter.fetch_open_orders()  # type: ignore[union-attr]
+                    ),
+                    equity_fn=lambda: self._demo_adapter.fetch_account_equity(),  # type: ignore[union-attr]
+                )
+            )
+            self._reconciler = DefaultReconciler(
+                thresholds=ReconciliationThresholds(),
+                alert_dispatcher=self._alerts,
+                kill_switch=self._kill_switch,
+                metrics=self._metrics,
+            )
+            self._demo_coordinator = DemoExecutionCoordinator(
+                oms=self._oms,
+                adapter=self._demo_adapter,
+                reconciler=self._reconciler,
+                kill_switch=self._kill_switch,
+                protection_verifier=ProtectionVerifierAdapter(),
+                emergency_controller=EmergencyProtectionController(
+                    config=EmergencyConfig(
+                        max_replace_attempts=config.demo_execution.max_replace_attempts,
+                        replace_timeout_seconds=(
+                            config.demo_execution.verification_timeout_seconds
+                        ),
+                    )
+                ),
+            )
+            self._broker._equity_usd = preflight_equity
+        else:
+            self._oms = DefaultOrderManagementSystem(
+                self._broker,
+                self._verifier,
+                store=self._oms_store,
+                metrics=self._metrics,
+            )
+            # Rehydrate simulated broker positions/orders from persisted OMS on restart
+            self._rehydrate_broker_from_oms()
+            self._snapshot_provider = (
+                broker_snapshot_provider
+                if broker_snapshot_provider is not None
+                else AdapterBrokerSnapshotProvider(
+                    self._broker,
+                    open_orders_fn=lambda: tuple(self._broker.fetch_open_orders()),
+                    equity_fn=lambda: self._broker.equity_usd,
+                )
+            )
+            self._reconciler = DefaultReconciler(
+                thresholds=ReconciliationThresholds(),
+                alert_dispatcher=self._alerts,
+                kill_switch=self._kill_switch,
+                metrics=self._metrics,
+            )
 
         # 10. Ledgers and equity tracking (recovered on restart if persisted)
         self._portfolio_ledger = HashChainedLedgerStore(
@@ -574,6 +726,7 @@ class ApexPipeline:
         self._peak_equity_usd = self._recover_peak_equity_usd(self._equity_usd)
         self._broker._equity_usd = self._equity_usd
         self._last_mark_prices: dict[str, float] = {}
+        self._last_step_ts: datetime | None = None
         self._last_fx_rates: dict[str, float] = {"USD": 1.0}
         self._calendar_provider: EconomicCalendarProvider = build_calendar_provider(
             config.calendar
@@ -623,6 +776,16 @@ class ApexPipeline:
     def metrics(self) -> MetricsRegistry:
         """In-process metrics registry."""
         return self._metrics
+
+    @property
+    def demo_coordinator(self) -> DemoExecutionCoordinator | None:
+        """Return the DemoExecutionCoordinator when broker_mode == 'demo'."""
+        return self._demo_coordinator
+
+    @property
+    def order_audit_log(self) -> OrderAuditLog | None:
+        """Return the persistent hash-chained OrderAuditLog in demo mode."""
+        return self._order_audit_log
 
     @property
     def calendar_provider(self) -> EconomicCalendarProvider:
@@ -731,6 +894,7 @@ class ApexPipeline:
         now = (latest_ts if latest_ts is not None else datetime.now(UTC)).astimezone(
             UTC
         )
+        self._last_step_ts = now
         resolved_fx = build_fx_rates_from_bars(
             bars_by_symbol,
             as_of=now,
@@ -969,12 +1133,29 @@ class ApexPipeline:
             )
 
         # 5. Portfolio construction (uses PortfolioState.mark_prices)
+        active_positions: tuple[Position, ...] = tuple(self._oms.list_positions())
+        if self._demo_adapter is not None:
+            try:
+                live_equity = self._demo_adapter.fetch_account_equity()
+                if math.isfinite(live_equity) and live_equity > 0.0:
+                    self._equity_usd = live_equity
+                active_positions = tuple(self._demo_adapter.fetch_open_positions())
+            except BrokerError as exc:
+                self._demo_alerts.emit(
+                    category="broker_connectivity",
+                    severity=AlertSeverity.CRITICAL,
+                    title="Demo broker snapshot failed",
+                    message=str(exc),
+                    timestamp=now,
+                )
+                self._kill_switch.halt_all(f"Demo broker snapshot failed: {exc}")
+                halted = True
         self._peak_equity_usd = max(self._peak_equity_usd, self._equity_usd)
         portfolio_state = PortfolioState(
             timestamp=now,
             equity_usd=self._equity_usd,
             peak_equity_usd=self._peak_equity_usd,
-            open_positions=self._oms.list_positions(),
+            open_positions=active_positions,
             mark_prices=MappingProxyType(mark_prices),
         )
         slot_risk_multipliers = self._vol_contraction_multipliers(regimes_by_symbol)
@@ -1078,9 +1259,26 @@ class ApexPipeline:
                 ledger_events += 1
 
             if decision.is_approved:
-                positions_before = self._oms.list_positions()
+                positions_before = (
+                    tuple(self._demo_adapter.fetch_open_positions())
+                    if self._demo_adapter is not None
+                    else self._oms.list_positions()
+                )
                 try:
-                    order = self._oms.submit_intent(intent, decision)
+                    if self._demo_coordinator is not None:
+                        if intent.reduce_only and intent.reduce_position_id:
+                            order = self._demo_coordinator.close_position(
+                                intent.reduce_position_id,
+                                intent=intent,
+                                decision=decision,
+                                lots=decision.approved_lots,
+                            )
+                        else:
+                            order = self._demo_coordinator.submit_entry(
+                                intent, decision
+                            )
+                    else:
+                        order = self._oms.submit_intent(intent, decision)
                 except BrokerError as exc:
                     ledger_events += self._handle_broker_order_error(
                         intent, exc, now=now, corr_id=corr_id
@@ -1093,9 +1291,15 @@ class ApexPipeline:
                     halted = True
                     break
                 orders_submitted.append(order)
-                order_fills = self._broker.fetch_fills(order.order_id)
+                active_adapter = (
+                    self._demo_adapter
+                    if self._demo_adapter is not None
+                    else self._broker
+                )
+                order_fills = active_adapter.fetch_fills(order.order_id)
                 for fill in order_fills:
-                    self._oms.record_fill(order.order_id, fill)
+                    if self._demo_adapter is None or not intent.reduce_only:
+                        self._oms.record_fill(order.order_id, fill)
                     self._book_fill_driven_accounting(
                         fill, positions_before, resolved_fx
                     )
@@ -1115,17 +1319,77 @@ class ApexPipeline:
             if tm_halted:
                 halted = True
 
-        # 7. Reconciliation against broker snapshot (mismatch -> kill-switch halt)
-        broker_snap = self._snapshot_provider.fetch_snapshot()
-        recon_report = self._reconciler.reconcile(
-            local_positions=self._oms.list_positions(),
-            broker_positions=broker_snap.positions,
-            local_orders=self._oms.list_open_orders(),
-            broker_orders=broker_snap.open_orders,
-            local_equity_usd=self._equity_usd,
-            broker_equity_usd=broker_snap.equity_usd,
-        )
-        recon_outcome = self._reconciler.evaluate_report(recon_report)
+        # 7. Reconciliation (+ protection verification & emergency loop in demo mode)
+        demo_protection_statuses: dict[str, str] = {}
+        demo_emergency_records: list[dict[str, Any]] = []
+        if self._demo_coordinator is not None and self._demo_adapter is not None:
+            broker_positions_now = tuple(self._demo_adapter.fetch_open_positions())
+            self._sync_demo_managed_positions(broker_positions_now, now)
+            specs_map = self._demo_broker_specs_map()
+            default_spec = next(iter(specs_map.values()))
+            feed_stale = any(not ok for ok in dq_passed.values())
+            demo_verif = self._demo_coordinator.reconcile_and_verify_protection(
+                managed_positions=self._demo_managed_positions,
+                specs_by_symbol=specs_map,
+                default_spec=default_spec,
+                local_equity_usd=self._equity_usd,
+                emergency_auth_factory=self._make_demo_emergency_auth_factory(now),
+                broker_connected=True,
+                feed_stale=feed_stale,
+                now=now,
+            )
+            self._demo_managed_positions = dict(demo_verif.updated_positions)
+            recon_outcome = demo_verif.reconciliation
+            demo_protection_statuses = {
+                pid: st.value for pid, st in demo_verif.protection_statuses.items()
+            }
+            demo_emergency_records = [
+                {
+                    "position_id": rec.position_id,
+                    "symbol": rec.symbol,
+                    "protection_status": rec.protection_status.value,
+                    "action": rec.action.value,
+                    "succeeded": rec.succeeded,
+                    "detail": rec.detail,
+                }
+                for rec in demo_verif.emergency_actions
+            ]
+            if demo_verif.halted_new_entries:
+                halted = True
+            for pid, st in demo_verif.protection_statuses.items():
+                if st is not ProtectionStatus.PROTECTED:
+                    self._demo_alerts.emit(
+                        category="unprotected_position",
+                        severity=AlertSeverity.CRITICAL,
+                        title=f"Unprotected position {pid}",
+                        message=f"Protection status={st.value}",
+                        timestamp=now,
+                        details={"position_id": pid, "status": st.value},
+                    )
+            for rec in demo_verif.emergency_actions:
+                self._demo_alerts.emit(
+                    category="emergency_protection",
+                    severity=AlertSeverity.CRITICAL,
+                    title=f"Emergency {rec.action.value} on {rec.symbol}",
+                    message=rec.detail,
+                    timestamp=now,
+                    details={
+                        "position_id": rec.position_id,
+                        "succeeded": rec.succeeded,
+                    },
+                )
+        else:
+            broker_snap = self._snapshot_provider.fetch_snapshot()
+            recon_report = self._reconciler.reconcile(
+                local_positions=self._oms.list_positions(),
+                broker_positions=broker_snap.positions,
+                local_orders=self._oms.list_open_orders(),
+                broker_orders=broker_snap.open_orders,
+                local_equity_usd=self._equity_usd,
+                broker_equity_usd=broker_snap.equity_usd,
+            )
+            recon_outcome = self._reconciler.evaluate_report(recon_report)
+
         if recon_outcome.should_halt:
             halted = True
             self._portfolio_ledger.append_record(
@@ -1138,6 +1402,15 @@ class ApexPipeline:
                 },
             )
             ledger_events += 1
+            if self._broker_mode == "demo":
+                self._demo_alerts.emit(
+                    category="reconciliation_desync",
+                    severity=AlertSeverity.CRITICAL,
+                    title="Reconciliation mismatch halt",
+                    message=recon_outcome.halt_reason or "reconciliation_mismatch",
+                    timestamp=now,
+                    details={"discrepancies": len(recon_outcome.report.discrepancies)},
+                )
 
         # 8. Portfolio cycle ledger event & heartbeat for ServiceSupervisor
         self._portfolio_ledger.append_record(
@@ -1176,6 +1449,96 @@ class ApexPipeline:
             },
         )
 
+        if self._broker_mode == "demo":
+            stale_syms = [s for s, ok in dq_passed.items() if not ok]
+            if stale_syms:
+                self._demo_alerts.emit(
+                    category="stale_feed",
+                    severity=AlertSeverity.WARNING,
+                    title="Stale or failed market data feed",
+                    message=f"DQ blocked symbols: {', '.join(stale_syms)}",
+                    timestamp=now,
+                    details={"symbols": stale_syms},
+                )
+            if calendar_halt:
+                self._demo_alerts.emit(
+                    category="stale_calendar",
+                    severity=AlertSeverity.WARNING,
+                    title="Economic calendar halted new entries",
+                    message=str(calendar_status),
+                    timestamp=now,
+                    details={"calendar_status": str(calendar_status)},
+                )
+            if halted:
+                ks = self._kill_switch.status()
+                self._demo_alerts.emit(
+                    category="breaker_trip",
+                    severity=AlertSeverity.CRITICAL,
+                    title="Demo runner halted new entries",
+                    message=ks.reason or "risk_or_protection_halt",
+                    timestamp=now,
+                    details={"global_halted": ks.global_halted},
+                )
+            reg_path = (
+                Path(self._config.demo_execution.scalping_evidence_registry_path)
+                if self._config.demo_execution.scalping_evidence_registry_path
+                else None
+            )
+            scalp_gate = evaluate_scalping_horizon_gate(reg_path)
+            live_pos_summary = [
+                {
+                    "position_id": p.position_id,
+                    "symbol": p.symbol,
+                    "side": p.side.value,
+                    "lots": p.lots,
+                    "entry_price": p.entry_price,
+                    "stop_price": p.stop_price,
+                    "strategy_id": p.strategy_id,
+                }
+                for p in (
+                    self._demo_adapter.fetch_open_positions()
+                    if self._demo_adapter is not None
+                    else self._oms.list_positions()
+                )
+            ]
+            _atomic_write_json(
+                self._state_dir / self._config.demo_execution.status_filename,
+                {
+                    "timestamp_utc": now.isoformat(),
+                    "broker_mode": self._broker_mode,
+                    "environment": self._config.environment.value,
+                    "account_login": self._demo_account_login,
+                    "equity_usd": round(self._equity_usd, 4),
+                    "peak_equity_usd": round(self._peak_equity_usd, 4),
+                    "halted": halted,
+                    "kill_switch": {
+                        "global_halted": self._kill_switch.status().global_halted,
+                        "reason": self._kill_switch.status().reason,
+                    },
+                    "reconciliation_ok": recon_outcome.report.is_clean,
+                    "open_positions_count": len(live_pos_summary),
+                    "open_positions": live_pos_summary,
+                    "protection_statuses": demo_protection_statuses,
+                    "emergency_actions": demo_emergency_records,
+                    "calendar_status": calendar_status,
+                    "scalping_horizon_gate": {
+                        "horizon": scalp_gate.horizon,
+                        "allowed": scalp_gate.allowed,
+                        "reason": scalp_gate.reason,
+                        "approved_pairs": [list(p) for p in scalp_gate.approved_pairs],
+                    },
+                    "feeds": {
+                        sym: {"ok": ok, "reasons": list(dq_reasons.get(sym, ()))}
+                        for sym, ok in dq_passed.items()
+                    },
+                    "order_audit_log_path": (
+                        str(self._order_audit_log.path)
+                        if self._order_audit_log is not None
+                        else None
+                    ),
+                },
+            )
+
         if self._config.monitoring.anchor_dir is not None:
             anchor_ledgers(
                 self._state_dir,
@@ -1209,8 +1572,88 @@ class ApexPipeline:
         snapshot = FileRiskControl(self._state_dir).kill_switch()
         return bool(snapshot.active and snapshot.flatten_paper_positions)
 
-    def flatten_open_positions(self, *, reason: str = "kill_switch_flatten") -> int:
-        """Flatten simulated OMS and broker positions; never routes to a live broker."""
+    def flatten_open_positions(
+        self,
+        *,
+        reason: str = "kill_switch_flatten",
+        as_of: datetime | None = None,
+    ) -> int:
+        """Flatten open positions (reduce-only closes in demo; simulated otherwise)."""
+        if self._broker_mode == "demo":
+            if self._demo_coordinator is None or self._demo_adapter is None:
+                raise ExecutionInterlockError("Demo coordinator is not initialized.")
+            wall = datetime.now(UTC)
+            if as_of is not None:
+                now = as_of.astimezone(UTC)
+            elif self._last_step_ts is not None:
+                now = max(wall, self._last_step_ts)
+            else:
+                now = wall
+            broker_positions = list(self._demo_adapter.fetch_open_positions())
+            closed = 0
+            for pos in broker_positions:
+                close_side = Side.SHORT if pos.side is Side.LONG else Side.LONG
+                mark_px = self._last_mark_prices.get(
+                    pos.symbol.upper(), pos.entry_price
+                )
+                offset = max(
+                    abs(pos.entry_price - pos.stop_price), abs(mark_px) * 0.001, 1e-4
+                )
+                stop_px = (
+                    mark_px + offset
+                    if close_side is Side.SHORT
+                    else max(mark_px - offset, 1e-6)
+                )
+                close_intent = OrderIntent(
+                    intent_id=f"ks-flat-{pos.position_id}-{int(now.timestamp())}",
+                    strategy_id=pos.strategy_id,
+                    symbol=pos.symbol,
+                    side=close_side,
+                    order_type=OrderType.MARKET,
+                    lots=pos.lots,
+                    entry_price=mark_px,
+                    stop_price=stop_px,
+                    target_price=None,
+                    risk_usd=0.0,
+                    created_at=now,
+                    reduce_position_id=pos.position_id,
+                    reduce_only=True,
+                )
+                ps = PortfolioState(
+                    timestamp=now,
+                    equity_usd=self._equity_usd,
+                    peak_equity_usd=max(self._peak_equity_usd, self._equity_usd),
+                    open_positions=tuple(broker_positions),
+                    mark_prices=MappingProxyType(dict(self._last_mark_prices)),
+                )
+                decision = self._risk_authority.evaluate(close_intent, ps)
+                if not decision.is_approved:
+                    self._demo_alerts.emit(
+                        category="kill_switch_flatten_rejected",
+                        severity=AlertSeverity.CRITICAL,
+                        title=f"Flatten rejected for {pos.position_id}",
+                        message=f"reasons={decision.reasons}",
+                        timestamp=now,
+                    )
+                    continue
+                self._demo_coordinator.close_position(
+                    pos.position_id,
+                    intent=close_intent,
+                    decision=decision,
+                    lots=decision.approved_lots,
+                )
+                closed += 1
+            self._demo_alerts.emit(
+                category="kill_switch_flatten",
+                severity=AlertSeverity.CRITICAL,
+                title="Kill switch reduce-only flatten executed",
+                message=(
+                    f"Closed {closed}/{len(broker_positions)} demo positions ({reason})"
+                ),
+                timestamp=now,
+            )
+            return closed
+
         if (
             self._interlock.mode is ExecutionMode.LIVE_BROKER
             or self._config.execution_safety.live_broker_enabled
@@ -1231,6 +1674,138 @@ class ApexPipeline:
         flattened += len(leftover_oms)
         self._broker._positions.clear()
         return flattened
+
+    def _demo_broker_specs_map(self) -> dict[str, BrokerSpecView]:
+        specs: dict[str, BrokerSpecView] = {}
+        for book in self._config.books:
+            sym = book.symbol.upper()
+            if sym not in specs:
+                specs[sym] = broker_spec_from_symbol(self._require_symbol_spec(sym))
+        return specs
+
+    def _sync_demo_managed_positions(
+        self, broker_positions: Sequence[Position], now: datetime
+    ) -> None:
+        live_ids = {p.position_id for p in broker_positions}
+        for stale_id in list(self._demo_managed_positions):
+            if stale_id not in live_ids:
+                del self._demo_managed_positions[stale_id]
+        for pos in broker_positions:
+            if pos.position_id in self._demo_managed_positions:
+                continue
+            stop_px = (
+                pos.stop_price
+                if pos.stop_price > 0.0
+                else (
+                    pos.entry_price * 0.99
+                    if pos.side is Side.LONG
+                    else pos.entry_price * 1.01
+                )
+            )
+            self._demo_managed_positions[pos.position_id] = ManagedPosition(
+                position_id=pos.position_id,
+                strategy_id=pos.strategy_id,
+                symbol=pos.symbol,
+                side=pos.side,
+                initial_lots=pos.lots,
+                confirmed_lots=pos.lots,
+                entry_price=pos.entry_price,
+                initial_stop=stop_px,
+                initial_target=pos.target_price,
+                confirmed_stop=pos.stop_price if pos.stop_price > 0.0 else None,
+                confirmed_target=pos.target_price,
+                best_extreme=pos.entry_price,
+                best_close=pos.entry_price,
+                mfe_r=0.0,
+                mae_r=0.0,
+                bars_held=0,
+                partials_done=0,
+                accrued_cost_price=0.0,
+                state=PositionMgmtState.OPEN_INITIAL,
+                protection=(
+                    ProtectionStatus.PROTECTED
+                    if pos.stop_price > 0.0
+                    else ProtectionStatus.UNPROTECTED
+                ),
+                opened_at=pos.opened_at or now,
+            )
+
+    def _make_demo_emergency_auth_factory(
+        self, now: datetime
+    ) -> Callable[
+        [ManagedPosition, EmergencyAction, float], tuple[OrderIntent, RiskDecision]
+    ]:
+        def _factory(
+            mpos: ManagedPosition,
+            action: EmergencyAction,
+            target_sl: float,
+        ) -> tuple[OrderIntent, RiskDecision]:
+            broker_positions = (
+                list(self._demo_adapter.fetch_open_positions())
+                if self._demo_adapter is not None
+                else list(self._oms.list_positions())
+            )
+            if action is EmergencyAction.FLATTEN_AND_HALT:
+                close_side = Side.SHORT if mpos.side is Side.LONG else Side.LONG
+                mark_px = self._last_mark_prices.get(
+                    mpos.symbol.upper(), mpos.entry_price
+                )
+                ps = PortfolioState(
+                    timestamp=now,
+                    equity_usd=self._equity_usd,
+                    peak_equity_usd=max(self._peak_equity_usd, self._equity_usd),
+                    open_positions=tuple(broker_positions),
+                    mark_prices=MappingProxyType(dict(self._last_mark_prices)),
+                )
+                offset = max(mpos.initial_risk_per_unit, abs(mark_px) * 0.001, 1e-4)
+                stop_px = (
+                    mark_px + offset
+                    if close_side is Side.SHORT
+                    else max(mark_px - offset, 1e-6)
+                )
+                intent = OrderIntent(
+                    intent_id=f"emg-flat-{mpos.position_id}-{int(now.timestamp())}",
+                    strategy_id=mpos.strategy_id,
+                    symbol=mpos.symbol,
+                    side=close_side,
+                    order_type=OrderType.MARKET,
+                    lots=mpos.confirmed_lots,
+                    entry_price=mark_px,
+                    stop_price=stop_px,
+                    target_price=None,
+                    risk_usd=0.0,
+                    created_at=now,
+                    reduce_position_id=mpos.position_id,
+                    reduce_only=True,
+                )
+                decision = self._risk_authority.evaluate(intent, ps)
+                return intent, decision
+            # REPLACE_STOP: create signed approval for re-placing protective SL
+            ps = PortfolioState(
+                timestamp=now,
+                equity_usd=self._equity_usd,
+                peak_equity_usd=max(self._peak_equity_usd, self._equity_usd),
+                open_positions=tuple(broker_positions),
+                mark_prices=MappingProxyType(dict(self._last_mark_prices)),
+            )
+            sl_val = target_sl if target_sl > 0.0 else mpos.initial_stop
+            intent = OrderIntent(
+                intent_id=f"emg-sl-{mpos.position_id}-{int(now.timestamp())}",
+                strategy_id=mpos.strategy_id,
+                symbol=mpos.symbol,
+                side=mpos.side,
+                order_type=OrderType.MARKET,
+                lots=mpos.confirmed_lots,
+                entry_price=mpos.entry_price,
+                stop_price=sl_val,
+                target_price=mpos.confirmed_target,
+                risk_usd=0.0,
+                created_at=now,
+            )
+            decision = self._risk_authority.evaluate(intent, ps)
+            return intent, decision
+
+        return _factory
 
     def _update_open_positions(
         self,

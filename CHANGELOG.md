@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Runtime / CLI: wired `broker_mode: demo` into `ApexPipeline`, `run_demo_loop`, and `apex run-demo` with all four mandatory startup guards (`environment: demo`, `ExecutionInterlock` + `owner_authorization_ref`, `APEX_DEMO_ORDERS_ENABLED=1`, pre-flight `trade_mode == DEMO` + allow-listed login, port 18812 refused). Connects `DemoExecutionCoordinator` / `Mt5DemoBrokerAdapter` / `OrderAuditLog`, live broker equity sizing, per-cycle reconciliation + `ProtectionVerifierAdapter` + `EmergencyProtectionController` (re-place SL or reduce-only flatten + halt), reduce-only kill-switch flattening, atomic `status.json`, and durable `alerts.jsonl`. `apex run-shadow` refuses `broker_mode: demo`; simulated mode stays the default.
+
 - Runtime / Portfolio: added Exness Pro 8-book demo profile (`exness_pro_demo_8book` in `src/apex/runtime/demo_profiles.py`, example `docs/handbook/examples/demo-exness-pro-436921728.yaml`), `OrderIntent.horizon` tagging, MT5 hedging `reduce_position_id` population on exits, `allow_opposite_symbol_positions` and `max_positions_per_symbol` guards in `EqualWeightPortfolioConstructor`, ADR-0012 min-lot exception proposal wiring for non-scalping demo entries, and fail-closed `evaluate_scalping_horizon_gate`.
 
 - Verification: committed re-runnable MT5 demo micro-order driver (`scripts/verify_mt5_demo_micro_order.py`) with no-retry and duplicate-safe guards. Default mode sends no orders.

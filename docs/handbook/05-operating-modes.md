@@ -45,3 +45,14 @@ The scalping layer is a Python library. It has no `apex` CLI command. A caller b
 ## Demo orders
 
 The owner approved demo orders on the Exness MT5 demo only after every checkpoint of the scalping mission passes. Until the order path exists, is reviewed and is enabled deliberately, APEX cannot place demo orders. The enablement checklist is [paper-trading-enablement.md](../runbooks/paper-trading-enablement.md).
+
+### Guarded MT5 demo runner (`broker_mode: demo`)
+
+`ApexPipeline` and `apex run-demo --config <runtime-config.yaml>` support `broker_mode: demo` (paper/shadow `broker_mode: simulated` remains the default, and `apex run-shadow` refuses `broker_mode: demo`). Starting in `broker_mode: demo` requires **all four** guards simultaneously; missing any guard fails closed before any order is built:
+
+1. `environment: demo` in the runtime config.
+2. `ExecutionInterlock` enabled (`execution_safety.live_broker_enabled: true`) with a non-empty `execution_safety.owner_authorization_ref`.
+3. `APEX_DEMO_ORDERS_ENABLED=1` in the process environment.
+4. Pre-flight broker account verification confirming `trade_mode == DEMO` and `login` in `demo_execution.allowed_logins` on a non-18812 write-bridge port (default `18813`).
+
+In `demo` mode, approved entries route through `DemoExecutionCoordinator` -> `DefaultOrderManagementSystem` -> `Mt5DemoBrokerAdapter` with a durable hash-chained `OrderAuditLog`, live equity synced from broker snapshots, per-cycle reconciliation (broker truth wins) + `ProtectionVerifierAdapter` + `EmergencyProtectionController` (re-place SL first; if unconfirmed quickly, reduce-only flatten and halt entries), and reduce-only kill-switch flattening by broker ticket.

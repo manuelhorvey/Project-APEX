@@ -56,3 +56,11 @@ Each pulse returns a `ScalpingDashboardSnapshot` with balance, equity, free marg
 - The adapter records `BROKER_CALL_BEFORE` before `order_check`, `order_send`, `close_position`, SL/TP modification and cancel, and `BROKER_CALL_AFTER`, `BROKER_CALL_REFUSED` or `BROKER_CALL_ERROR` afterwards, plus `ORDER_POST_SUBMIT_VERIFIED` and `POSITION_MODIFY_CONFIRMED`.
 
 Each append is flushed and fsynced under a cross-process lock, so the evidence survives a process exit. `OrderAuditLog.verify()` detects edited, deleted or reordered records. `reconstruct_open_positions()` rebuilds open tickets, size and stops from the log alone, and `reconstruct_origins()` maps an MT5 comment (`apex:<id>`) or ticket back to the originating order, intent and strategy.
+
+## Demo runner status and alert files
+
+When running in `broker_mode: demo`, `ApexPipeline` writes three operational artifacts inside `monitoring.state_dir`:
+
+- `status.json` (atomic JSON snapshot): broker mode, verified demo login, live equity and peak equity, kill-switch state, open broker position tickets, per-ticket protection statuses, emergency actions, economic-calendar status, `scalping_horizon_gate` status, feed health, and `order_audit_log_path`.
+- `alerts.jsonl` (append-only, fsynced JSONL): structured alerts emitted on unprotected positions, emergency protection actions, reconciliation desyncs, stale or failed market-data feeds, stale/active economic-calendar halts, breaker/kill-switch trips, and kill-switch flatten operations.
+- `order_audit.jsonl` (hash-chained, fsynced JSONL via `OrderAuditLog`): full pre/post broker request and response lifecycle evidence.
