@@ -277,7 +277,7 @@ def test_rpyc_path_fetches_per_book_lookback(
     pipe = ApexPipeline(cfg, rebuild_strategy_state=True)
     run_shadow_loop(
         cfg,
-        feeds=feeds,  # type: ignore[arg-type]
+        feeds=feeds,
         pipeline=pipe,
         max_cycles=1,
         rebuild_strategy_state=True,
