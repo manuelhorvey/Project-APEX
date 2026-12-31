@@ -18,10 +18,10 @@ Example: [examples/settings-shadow.yaml](examples/settings-shadow.yaml).
 | `observability.log_level` | string | `INFO` | — | |
 | `observability.json_logs` | bool | `True` | — | |
 | `observability.service_name` | string | `apex` | — | |
-| `calendar.snapshot_path` | string or null | `None` | path | `None` means no calendar source |
+| `calendar.snapshot_path` | string or null | shared default snapshot (`/workspace/apex-calendar/snapshot.json` on this host) | path | Override with `APEX_CALENDAR__SNAPSHOT_PATH` |
 | `calendar.snapshot_format` | string | `auto` | `auto`, `json`, `csv` | |
 | `calendar.csv_source_id`, `calendar.csv_refreshed_at` | string or null | `None` | — | Required for CSV snapshots; never invented |
-| `calendar.stale_after_seconds` | float | 21600 | > 0 | |
+| `calendar.stale_after_seconds` | float | 86400 (24 h) | > 0 | Override with `APEX_CALENDAR__STALE_AFTER_SECONDS` |
 | `calendar.fail_safe_mode` | string | `TREAT_AS_ACTIVE` | `TREAT_AS_ACTIVE`, `RAISE` | |
 | `trade_management_enabled` | bool | `False` | — | Never unlocks execution |
 | `mt5_investor_password`, `mt5_trading_password` | secret | `None` | environment only | Forbidden in files |
@@ -64,7 +64,7 @@ Example: [examples/runtime-replay.yaml](examples/runtime-replay.yaml). `apex che
 | `regime.hysteresis_band` | 0.0 | |
 | `regime.vol_contraction_half_size` | `False` | |
 | `pretrade_hygiene.enabled` | `False` | Spread caps, rollover and NFP gates default off |
-| `calendar.*` | as settings | Plus `high_pre_minutes`, `high_post_minutes`, `nfp_pre_minutes`, `nfp_post_minutes` (30 each) |
+| `calendar.*` | as settings | Plus `enabled` (default `True`; `False` disables the calendar explicitly) and `high_pre_minutes`, `high_post_minutes`, `nfp_pre_minutes`, `nfp_post_minutes` (30 each). An omitted `snapshot_path` resolves to the shared default snapshot. |
 | `books[]` | required, at least one | See below |
 
 Each book: `book_id`, `strategy_id`, `symbol`, `timeframe` (required); `broker_profile` (default `exness-standard-cent`), `priority` (1), `slot_risk_pct` (0.005, at most 0.01), `data_source` (`historical`, `binance` or `mt5`), `data_path` (for historical; relative paths resolve against the working directory), `fx_symbol`, `fx_to_usd` (1.0).
@@ -74,3 +74,7 @@ Historical `data_path` files may be Parquet, CSV or JSONL bars.
 ## Calendar CLI overrides
 
 `run-shadow` and `replay` accept `--calendar-snapshot`, `--calendar-format`, `--calendar-csv-source-id`, `--calendar-csv-refreshed-at`, `--calendar-stale-after-seconds` and `--calendar-fail-safe-mode`. Snapshot schema: [economic-calendar.md](../engineering/economic-calendar.md).
+
+## Economic calendar commands
+
+`apex calendar refresh` downloads the free public ForexFactory weekly export into the cached local snapshot, and `apex calendar status` reports snapshot health without network access. The refresh loop and troubleshooting are in the [calendar runbook](../runbooks/economic-calendar.md); the decision is [ADR-0011](../decisions/0011-public-economic-calendar.md).

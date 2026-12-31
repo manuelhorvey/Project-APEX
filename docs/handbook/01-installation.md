@@ -68,6 +68,8 @@ No variable is required for offline research, tests or replay. Variables read by
 | `APEX_LIVE_DIR` | `research/live/scripts/boot_start.sh` | Live shadow checkout (default `/workspace/apex-live-run/research/live`) |
 | `APEX_PROFILES_DIR` | `apex.brokers.profiles` | Broker profile directory (default `research/brokers/profiles`) |
 | `APEX_DATA_ROOT` | `apex.data.historical` | Historical data root |
+| `APEX_CALENDAR__SNAPSHOT_PATH`, `APEX_CALENDAR__STALE_AFTER_SECONDS` | `apex.config.calendar_defaults` | Shared calendar snapshot path and maximum age (default 24 h) |
+| `APEX_PYTHON` | `research/live/scripts/calendar_refresh.sh` | Python interpreter for the calendar refresh loop |
 
 See [.env.example](../../.env.example) for a placeholder template. `.env` files are gitignored; APEX does not load them automatically, so export variables in the shell or service environment.
 

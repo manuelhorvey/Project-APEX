@@ -39,7 +39,7 @@ The scalping scanner marks symbols ineligible with `SPREAD_CAP_EXCEEDED`, `SPREA
 
 ## Economic calendar missing or stale
 
-Runtime cycles record `calendar_status` as `CALENDAR_NOT_CONFIGURED`, `CALENDAR_HEALTHY`, `CALENDAR_MISSING`, `CALENDAR_STALE` or `CALENDAR_MALFORMED`. In scalping, Execution Intelligence vetoes with `EXEC_CALENDAR_SNAPSHOT_UNCONFIGURED` when no provider is configured and one is required. Configure a local snapshot ([11](11-configuration-reference.md#calendar-cli-overrides)).
+Runtime cycles record `calendar_status` as `CALENDAR_NOT_CONFIGURED`, `CALENDAR_HEALTHY`, `CALENDAR_MISSING`, `CALENDAR_STALE` or `CALENDAR_MALFORMED`. Runtime and scalping use the shared default snapshot by default and block new entries when it is missing, corrupt, older than 24 hours or outside its weekly coverage. Recovery steps are in the [calendar runbook](../runbooks/economic-calendar.md#troubleshoot).
 
 ## Risk authority rejection
 

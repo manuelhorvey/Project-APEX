@@ -63,7 +63,7 @@ Each assessor records the `feature_inputs` it used. `AgentCorrelationTracker` re
 
 Agent 3 requires, per strategy and symbol: at least 30 out-of-sample trades, deflated Sharpe ratio at least 0.95, profit factor above 1.0, positive net expectancy, and a win rate strictly between 0 and 1.
 
-Agent 4 requires a configured, fresh economic-calendar provider by default (`require_calendar_provider=True`).
+Agent 4 requires a fresh economic-calendar provider by default (`require_calendar_provider=True`). Unless the caller passes a provider, it uses the shared default snapshot written by `apex calendar refresh` ([calendar runbook](../runbooks/economic-calendar.md)). A missing, stale or malformed snapshot blocks approval.
 
 Agent 7 approves only when all six distinct roles are present, no assessment vetoes or fails to approve, the risk decision is approved, and the summed confidence is at least `min_confidence_score` (70). Confidence never overrides a mandatory veto. `NO TRADE` is a valid outcome.
 

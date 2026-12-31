@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - HANDOVER link to its Verification section pointed at a missing anchor.
+- HANDOVER link to ADR-0011 pointed at a path relative to `docs/` instead of the repository root.
+- Handbook and configuration reference updated for the default economic calendar added by PR #48 (default snapshot path, 24-hour staleness, `apex calendar` commands).
 
 Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). Wave 1 follow-ups PRs #21–#24 are also merged (`8d302b2`). GitHub default branch `main` remains the foundation commit `375f662`. Live and demo broker execution stay hard-locked behind `apex.execution.ExecutionInterlock`. Resume notes: [HANDOVER.md](HANDOVER.md).
 
