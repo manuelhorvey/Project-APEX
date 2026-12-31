@@ -2,7 +2,7 @@
 
 ## Status refresh: 2026-12-31
 
-Verified on 2026-12-31 against `origin/develop` at `7f2685c` (PR #48). The sections below this refresh were written on 2025-12-25 against `8d302b2` and are kept as history. Where they disagree with this refresh, this refresh is current. The capability matrix is [`docs/status/CAPABILITIES.md`](docs/status/CAPABILITIES.md).
+Verified on 2026-12-31 against `origin/develop` at `c380644` (PR #52). The sections below this refresh were written on 2025-12-25 against `8d302b2` and are kept as history. Where they disagree with this refresh, this refresh is current. The capability matrix is [`docs/status/CAPABILITIES.md`](docs/status/CAPABILITIES.md).
 
 **Safety invariant (unchanged):** live and demo broker order execution remain hard-locked behind `apex.execution.ExecutionInterlock`. Live order sending stays disabled.
 
@@ -27,6 +27,7 @@ Verified on 2026-12-31 against `origin/develop` at `7f2685c` (PR #48). The secti
 | #45 | Decision expiry, corrupt risk-state halt, no default modification signing key, explicit `reduce_only`, calendar fail-closed status |
 | #47 | `data_source` selects historical, read-only MT5 bridge or Binance public feeds for `apex run-shadow` |
 | #51 | Coverage for hygiene, mean reversion, portfolio sizing and pipeline |
+| #52 | Operational handbook and documentation synchronization gate |
 
 ### Corrections to the 2025-12-25 text
 
@@ -53,7 +54,7 @@ Verified on 2026-12-31 against `origin/develop` at `7f2685c` (PR #48). The secti
 ---
 
 
-Verified on 2026-12-25 against `origin/develop` at `8d302b2edd4e3ff2b89d463eed67fb816e01e134`. Wave 2 closed at `57c758f` (PR #20). Wave 1 streams then merged PRs #21–#24. Re-run [Verification](#verification) before treating a later commit as equivalent.
+Verified on 2026-12-25 against `origin/develop` at `8d302b2edd4e3ff2b89d463eed67fb816e01e134`. Wave 2 closed at `57c758f` (PR #20). Wave 1 streams then merged PRs #21–#24. Re-run [Verification](#6-verification) before treating a later commit as equivalent.
 
 Machine-readable work tracking: [`docs/governance/task-registry.json`](docs/governance/task-registry.json). Architecture decisions: [`docs/decisions/`](docs/decisions/).
 
@@ -249,7 +250,7 @@ Expect 56 and 54 passed.
 Do not redo Wave 2 package work or the already-merged Wave 1 streams (runtime rebase, drift-clock fix, calendar adapter, trade-management wiring, reconciler `sl=0` fix).
 
 1. Land this documentation truth-up onto `develop`.
-2. Done: the economic calendar is wired into runtime/CLI and uses the public ForexFactory weekly export by default ([ADR-0011](0011-public-economic-calendar.md)). Keep Null/Static providers for tests. Never commit API keys.
+2. Done: the economic calendar is wired into runtime/CLI and uses the public ForexFactory weekly export by default ([ADR-0011](docs/decisions/0011-public-economic-calendar.md)). Keep Null/Static providers for tests. Never commit API keys.
 3. Create the missing 162-run trade-management manifest, then checkpoints and results (`0/162` today). Keep `trade_management_enabled` default OFF until that evidence exists.
 4. Commit `apex.runtime` 2025-to-present dual-run artefacts against `apexbt`/`apexlive`.
 5. Restore local parquet datasets from recorded sources. Do not commit parquet.

@@ -1,0 +1,18 @@
+# Example runtime configuration (schema of apex.runtime.config.RuntimeConfig).
+# data_path is relative to the working directory; point it at a local JSONL/CSV/Parquet
+# bar file before running:
+#   uv run --no-sync apex replay --config docs/handbook/examples/runtime-replay.yaml --from 2026-06-02 --to 2026-06-15
+schema_version: "1.0"
+environment: shadow
+initial_equity_usd: 500.0
+broker_profile: exness-standard-cent
+monitoring:
+  state_dir: /tmp/apex-handbook-example
+books:
+  - book_id: T09_BTC_H4_CENT
+    strategy_id: T09_BTC_H4_CENT
+    symbol: BTCUSD
+    timeframe: H4
+    broker_profile: exness-standard-cent
+    data_source: historical
+    data_path: data/BTCUSD_H4.jsonl

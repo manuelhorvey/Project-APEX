@@ -1,6 +1,6 @@
 # APEX capability matrix
 
-Verified on 2026-12-31 against `origin/develop` at `7f2685c`. This matrix is deliberately conservative. "Implemented" means code exists. "Tested" means automated tests cover it. "Shadow-only" means it runs without broker order placement. "Not started" means no implementation is in Git.
+Verified on 2026-12-31 against `origin/develop` at `c380644`. This matrix is deliberately conservative. "Implemented" means code exists. "Tested" means automated tests cover it. "Shadow-only" means it runs without broker order placement. "Not started" means no implementation is in Git.
 
 Live and demo broker order execution remain hard-locked by `apex.execution.ExecutionInterlock`. Nothing here authorizes order placement.
 
