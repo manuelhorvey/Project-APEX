@@ -1,118 +1,103 @@
 # Dual-run 2025-to-present: parity findings and divergence classification
 
-Research record, 2026-12-31. Harness: `research/dual_run`. Generated artefacts in this
-directory: `DUAL_RUN_REPORT.md`, `dual_run_parity.json`, `dual_run_manifest.json`,
-`dual_run_checksums.json`.
+Research record, updated 2026-12-31 after PR #92 (`8230d26`), PR #93 (`1c4cc99`), and PR #95 (`23996d0`).
+Harness: `research/dual_run`. Generated artefacts in this directory: `DUAL_RUN_REPORT.md`,
+`dual_run_parity.json`, `dual_run_manifest.json`, `dual_run_checksums.json`.
 
-This record does not authorize a runtime cut-over (ADR-0006), demo or live order
-placement, or promotion of `develop` to `main`. `src/apex` is unchanged by this change.
+This record does not authorize a runtime cut-over (ADR-0006), live real-money trading,
+or promotion of `develop` to `main`.
 
 ## Run
 
-- Command: `PYTHONPATH=research uv run --no-sync python -m dual_run --data-dir /workspace/apex-research/exness-data/parquet --start-date 2025-01-01 --output-dir research/dual_run/results/exness-2025-to-present --max-workers 6` (needs the `parquet` extra for pyarrow).
-- Code: branch `research/dual-run-2025-parity` after merging `origin/develop` at `bf4477d`; manifest `git_sha` `ec5af5e`.
+- Command: `PYTHONPATH=research uv run --no-sync python -m dual_run --data-dir /workspace/apex-research/exness-data/parquet --start-date 2025-01-01 --output-dir research/dual_run/results/exness-2025-to-present --max-workers 6`
+- Code: `develop` at `23996d0416390c0a9407141346ce71be371f7048` (includes PR #92 demo stop-check guard, PR #93 next-bar-open simulated fill deferral, PR #95 2024–2026 metals holiday closures).
 - Window: 2025-01-01 00:00 UTC to 2026-12-25 15:00 UTC. Initial equity 500 USD per book. Nine pre-registered books.
 - Engines: `apex.runtime` (shadow, simulated broker), `apexbt`, `apexlive` (unmodified reference engines).
-- Run finished in 18 min 47 s wall time with 6 workers. A run on `00c4fea` before the develop merge produced identical per-book metrics; only the recorded SHA, generation time and checksums differ.
+- Wall time: 21 min 36 s with 6 workers.
+- Verification rerun: the same command was run again from this branch after merging origin/develop at f65d31c (output outside the repository, finished 2026-12-31 16:10 UTC). Every per-book metric in dual_run_parity.json and the aggregate were identical to the committed rerun; only the recorded SHA, generation time and checksums differ. PR #97 changed research/live/src/apexlive/runner.py only; engine.py, research/dual_run and src/apex are unchanged since 23996d0.
 
-## Harness changes used for this run
+## Fixes applied since the PR #91 baseline (`ec5af5e`)
 
-These change only `research/dual_run`; `src/apex` is identical to `origin/develop`.
+1. **Live demo safety check (PR #92, `8230d26`):** Confirmed `ApexPipeline._update_open_positions` ran in `broker_mode == "demo"` and could delete an open demo position from `_oms._positions` if a closed bar touched stop/target while MT5 still held the position, causing a CRITICAL reconciliation halt. Guarded `_update_open_positions` so it is a strict no-op in `demo` mode. Deployed to the live demo runner.
+2. **Next-bar-open simulated fill timing (PR #93, `1c4cc99`):** `LocalSimulatedBrokerAdapter` now supports `defer_fills=True` (enabled by default in `ApexPipeline`). Orders decided on closed bar `t` remain `SUBMITTED` until bar `t+1` arrives and fill at `bar_{t+1}.open` before intrabar stop/target exit checks, eliminating same-bar look-ahead. Demo mode (`DemoExecutionCoordinator` / `Mt5DemoBrokerAdapter`) is unaffected.
+3. **2024–2026 metals holiday calendar (PR #95, `23996d0`):** Added the 8 observed 2024–2026 US/CME metals exchange closures (Good Friday 2024/2025/2026, US Thanksgiving Friday early closes 2024/2025, US Independence Day early closes 2025/2026, US Juneteenth early close 2026) to `src/apex/data/broker_holiday_calendar.json`. Genuine missing open-market bars (`BTCUSD H1 2025-08-23 10:00 UTC`; `USDJPY M15 2025-01-03 11:45–12:45 UTC`) intentionally remain fail-closed (`DQ_GAP_OPEN_MARKET`). Deployed to the live demo runner.
 
-1. **Economic calendar off in replay.** The runtime calendar gate reads the live snapshot and treats historical timestamps as an active event (fail safe), so the first run produced 0 runtime trades. The reference engines use no economic calendar. The adapter now builds the replay pipeline with `CalendarRuntimeConfig(enabled=False)`, so both sides see no calendar.
-2. **Strategy warmup seeding.** Stateful strategies (T09 Donchian ensemble) were evaluated from a zero state because the replay never fed the warmup bars, while `apexlive` warms state through `warmup_bar`. The replay now calls the strategy on the warmup bars without trading. This removed the BTC D1 start-of-window mismatches (14 before) and the BTC H4 mismatches (7 before).
-3. **Ledger fast path inside the harness.** `research/dual_run/ledger_fastpath.py` patches ledger instances created by one replay so appends do not re-verify the whole chain each time. It falls back to full verification if the file size differs from this instance's last write, and every ledger chain is verified in full at the end of the replay.
-4. **`--max-workers`.** Per-book replays run in a process pool.
-
-## Per-book parity (runtime vs apexlive)
+## Per-book parity: after fixes (`23996d0`) vs before (`ec5af5e`, PR #91)
 
 PnL is final equity minus 500 USD. Trade counts use each engine's own definition: runtime `closed_position_events`, reference `closed_trades_overlapping_eval_window`.
 
-| Book | Bars | Signal alignment | Signal mismatches | Trades runtime / apexlive / apexbt | Final PnL runtime | Final PnL apexlive | Final PnL apexbt | Main divergence cause |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | --- |
-| T09_BTC_D1_CENT | 723 | 1.000000 | 0 | 16 / 31 / 31 | 61.95 | 12.96 | 16.20 | Fill timing (runtime bug) |
-| T09_BTC_H4_CENT | 4342 | 1.000000 | 0 | 81 / 116 / 116 | 189.83 | 19.66 | 19.66 | Fill timing (runtime bug) |
-| T09_BTC_H1_CENT | 17367 | 0.991766 | 143 | 91 / 121 / 121 | 186.27 | 27.67 | 26.77 | Fill timing (runtime bug) + DQ gap (missing BTC H1 bar) |
-| P1_NZDJPY_SQZ_H4_STD | 3190 | 1.000000 | 0 | 42 / 48 / 48 | 203.75 | 17.55 | 32.76 | Fill timing (runtime bug) |
-| P1_XAUUSD_T09_H4_CENT | 3171 | 0.965941 | 108 | 32 / 138 / 139 | 408.23 | 76.78 | 81.10 | DQ gaps (unlisted gold holiday closures), 101 of 108 mismatches; 7 mismatches not on DQ-blocked cycles; fill timing |
-| P2_BTCUSD_ROC_H4_CENT | 4342 | 1.000000 | 0 | 120 / 128 / 128 | 676.95 | 65.63 | 62.92 | Fill timing (runtime bug) |
-| P3_BTCUSD_VOLEXP_H4_CENT | 4342 | 1.000000 | 0 | 21 / 43 / 43 | 114.20 | 48.96 | 47.75 | Fill timing (runtime bug); position resize vs exit/re-entry |
-| P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20 | 49339 | 0.999858 | 7 | 433 / 371 / 371 | 4720.67 | 119.24 | 198.73 | Fill timing (runtime bug); 7 signal mismatches in 6-10 Jan 2025 near the 2025-01-03 M15 gap |
-| P3_USDJPY_ORBASIA_M15_STD | 49339 | 0.999899 | 5 | 352 / 328 / 328 | 906.49 | 98.98 | 101.14 | Fill timing (runtime bug); 5 signal mismatches in 6-13 Jan 2025 near the 2025-01-03 M15 gap |
+| Book | Bars | Signal align (before -> after) | Signal mismatches (before -> after) | Pos-mismatch bars (after) | Trades rt / live / bt (after) | Final PnL rt before -> after | Final PnL live / bt | Max \|dEq\| vs live | Remaining divergence cause |
+| --- | ---: | --- | --- | ---: | --- | --- | --- | ---: | --- |
+| T09_BTC_D1_CENT | 723 | 1.000000 -> 1.000000 | 0 -> 0 | 0 | 20 / 31 / 31 | 61.95 -> -1.06 | 12.96 / 16.20 | 17.78 | Matched entries; cost/spread and swap differences; runtime equity not marked to market |
+| T09_BTC_H4_CENT | 4342 | 1.000000 -> 1.000000 | 0 -> 0 | 0 | 96 / 116 / 116 | 189.83 -> 30.49 | 19.66 / 19.66 | 20.66 | Matched entries; cost/spread and swap differences; runtime equity not marked to market |
+| T09_BTC_H1_CENT | 17367 | 0.991766 -> 0.991766 | 143 -> 143 | 123 | 111 / 121 / 121 | 186.27 -> 46.17 | 27.67 / 26.77 | 80.86 | All 143 mismatches on DQ-blocked cycles after missing BTC H1 bar; stop-anchor exit differences on 3 bars |
+| P1_NZDJPY_SQZ_H4_STD | 3190 | 1.000000 -> 1.000000 | 0 -> 0 | 40 | 44 / 48 / 48 | 203.75 -> 65.78 | 17.55 / 32.76 | 49.40 | Stop-anchor exit differences (4 runs, 40 bars); cost/swap; runtime equity not marked to market |
+| P1_XAUUSD_T09_H4_CENT | 3171 | 0.965941 -> 0.990539 | 108 -> 30 | 347 | 118 / 138 / 139 | 408.23 -> 94.51 | 76.78 / 81.10 | 48.14 | Fixed 400-bar window disables shadow stop sync (30 mismatches); CURRENCY_EXPOSURE_CAP vetoes; apexlive DD halts |
+| P2_BTCUSD_ROC_H4_CENT | 4342 | 1.000000 -> 1.000000 | 0 -> 0 | 4 | 121 / 128 / 128 | 676.95 -> 102.12 | 65.63 / 62.92 | 53.97 | Stop-anchor exit differences; one runtime CURRENCY_EXPOSURE_CAP veto; cost/swap |
+| P3_BTCUSD_VOLEXP_H4_CENT | 4342 | 1.000000 -> 1.000000 | 0 -> 0 | 16 | 42 / 43 / 43 | 114.20 -> 80.49 | 48.96 / 47.75 | 31.53 | One run (16 bars) where apexlive rolling 5D DD halt blocked an entry runtime took |
+| P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20 | 49339 | 0.999858 -> 0.999858 | 7 -> 7 | 1872 | 388 / 371 / 371 | 4720.67 -> 397.94 | 119.24 / 198.73 | 334.12 | All 7 mismatches on DQ-blocked cycles after the 2025-01-03 gap; apexlive rolling DD halts block entries runtime takes; leverage vetoes; exit timing |
+| P3_USDJPY_ORBASIA_M15_STD | 49339 | 0.999899 -> 0.999899 | 5 -> 5 | 764 | 327 / 328 / 328 | 906.49 -> 131.20 | 98.98 / 101.14 | 42.10 | All 5 mismatches on DQ-blocked cycles after the 2025-01-03 gap; apexlive MIN_LOT_EXCEEDS_BUDGET skips; runtime DD vetoes; exit timing |
 
-Aggregate: status `divergence`; mean signal alignment 0.995274 against both reference engines; 9 of 9 books diverged.
+Aggregate:
+- Status: `divergence` (9 of 9 books still have non-zero equity deltas; ADR-0006 gate 1 not yet met).
+- Mean signal alignment: **0.998007** (improved from 0.995274).
+- Max equity divergence: **$334.12** on `P3_USDJPY_ORBLON_M15_CENT_DSTFIX_BRK20` (down from >$4,600 before the fill-timing fix).
 
-## Divergence classification
+## Remaining divergence causes
 
-### 1. Fill timing: runtime bug (replay / simulated broker path)
+Diagnosed from per-bar traces. The harness does not save per-bar traces, so each book was replayed again with the
+same adapters and window (`replay_runtime_book` / `replay_reference_book`) and the cycles were compared bar by bar.
+Those diagnostic replays reproduced the committed mismatch counts.
 
-On every book, runtime entry fills are stamped one bar earlier than the matching `apexlive` entry:
-
-| Book | Runtime fill records | Matching an apexlive entry at the same bar | Matching an apexlive entry one bar later |
-| --- | ---: | ---: | ---: |
-| T09_BTC_D1_CENT | 57 | 0 | 43 |
-| T09_BTC_H4_CENT | 209 | 3 | 137 |
-| T09_BTC_H1_CENT | 187 | 3 | 112 |
-| P1_NZDJPY_SQZ_H4_STD | 49 | 0 | 49 |
-| P1_XAUUSD_T09_H4_CENT | 62 | 2 | 35 |
-| P2_BTCUSD_ROC_H4_CENT | 233 | 35 | 126 |
-| P3_BTCUSD_VOLEXP_H4_CENT | 59 | 0 | 40 |
-
-Open-position counts agree better when the runtime series is compared with `apexlive` one bar later. For example BTC ROC H4: 4109/4342 bars agree on the same bar, 4318/4341 agree at +1; BTC D1: 688/723 same bar, 716/722 at +1; BTC H4: 4173/4342 same bar, 4317/4341 at +1.
-
-Example, NZDJPY H4: runtime opens SHORT at the 2025-01-10 12:00 bar; `apexlive` opens SHORT at 2025-01-10 16:00. Example, BTC VOLEXP H4: runtime opens LONG at 2025-01-17 12:00; `apexlive` opens LONG at 2025-01-17 16:00.
-
-Code path:
-
-- The replay passes a causal window that includes the bar stamped `as_of` (`research/dual_run/runtime_adapter.py`, `_causal_window`, bars with timestamp `<= as_of`; bar timestamps are open times). The strategy therefore decides on the completed bar `t`.
-- `ApexPipeline.step` gives the simulated broker only that latest bar: `self._broker.set_market_bars(sym, [bars[-1]])` (`src/apex/runtime/pipeline.py`, around lines 1094-1102).
-- A market order fills at that bar's open: `RealisticExecutionSimulator._order_trigger_price` returns `bar.open` for `OrderType.MARKET` (`src/apex/simulation/simulator.py`, lines 357 and 362).
-- `apexlive` instead queues the order and executes pending orders from the previous bar at the current bar open (`research/live/src/apexlive/engine.py` line 311: "Execute pending orders from previous bar at CURRENT bar open").
-
-So the runtime replay fills a signal computed from bar `t` at the open of bar `t`, before that signal could exist. That is look-ahead relative to the backtest semantics (signal on bar `t`, fill at the open of bar `t+1`). It inflates runtime PnL on every book. Classification: runtime bug in the replay / simulated-broker fill timing. It blocks ADR-0006 gate 1. Not fixed in this change.
-
-### 2. Does the fill timing affect the live demo runner?
-
-No for order placement and fill price. Evidence from the code on `develop` (`bf4477d`, identical `src/apex`):
-
-- The demo runner (`apex run-demo`, `run_demo_loop` in `src/apex/runtime/replay.py`) feeds `ApexPipeline.step` with bars from the MT5 feed. `MT5MarketDataFeed.fetch_bars` drops any bar whose close time is after the current clock (`src/apex/data/mt5_feed.py` line 317), so decisions use closed bars, as in the replay.
-- With `broker_mode: demo` (the live demo config), an approved entry goes to `DemoExecutionCoordinator.submit_entry` (`src/apex/runtime/pipeline.py` line 1567; `src/apex/runtime/demo_execution.py` line 197), not to the simulated broker.
-- `Mt5DemoBrokerAdapter._build_order_request` prices a MARKET order from the current broker quote, `bridge.symbol_info_tick(order.symbol)` (ask for long, bid for short) (`src/apex/execution/mt5_demo_adapter.py` lines 1070-1081). Entries are MARKET orders (`src/apex/portfolio/constructor.py` lines 383 and 625). The order is sent after the signal bar has closed, at the prevailing market price, which corresponds to the next bar, not the signal bar's open.
-- Fills recorded for demo orders are read from the demo adapter, not the simulator (`active_adapter = self._demo_adapter ...`, `src/apex/runtime/pipeline.py` line 1584).
-
-The simulator still receives `[bars[-1]]` in demo mode for marks, but demo entry orders are not filled by it. One related caveat: the simulated stop/target exit check `_update_open_positions` (`src/apex/runtime/pipeline.py` line 1135) runs on the latest closed bar in every mode. Whether it changes demo position state was not tested here; broker-side stops remain on the MT5 position.
-
-### 3. DQ gaps: runtime behaviour / data issue
-
-The runtime data-quality gate flags `DQ_GAP_OPEN_MARKET` when the causal window contains a gap that is not a recognised closure (`src/apex/data/quality.py` line 245) and blocks decisions for that book while the gap stays inside the window (window length = book warmup bars).
-
-Open-market gaps found in the input data:
-
-| Series | Gaps | Detail |
-| --- | ---: | --- |
-| XAUUSD H4 | 7 | 2024-11-29 16:00 to 2024-12-01 20:00; 2025-04-17 20:00 to 2025-04-20 20:00; 2025-07-04 16:00 to 2025-07-06 20:00; 2025-11-28 16:00 to 2025-11-30 20:00; 2026-04-02 20:00 to 2026-04-05 20:00; 2026-06-19 16:00 to 2026-06-21 20:00; 2026-07-03 16:00 to 2026-07-05 20:00. These are US Thanksgiving, Good Friday, July 4 and Juneteenth closures. |
-| BTCUSD H1 | 1 | Missing bar 2025-08-23 10:00 (between 09:00 and 11:00). |
-| USDJPY M15 | 1 | 2025-01-03 11:45 to 12:45, 3 missing bars. |
-
-`src/apex/data/broker_holiday_calendar.json` (after PR #84) lists only the 2026 Thanksgiving gold early close, Christmas 2026 and New Year 2026 closures, so the earlier holiday closures above are treated as open-market gaps.
-
-Attribution of signal mismatches:
-
-- BTC H1: 419 cycles blocked with `DQ_GAP_OPEN_MARKET`; all 143 mismatches fall on blocked cycles. Runtime emits no signal (direction 0) where `apexlive` holds a direction. Mismatches start 2025-08-23 11:00.
-- XAUUSD H4: 2206 cycles blocked with `DQ_GAP_OPEN_MARKET`; 101 of 108 mismatches fall on blocked cycles. The other 7 do not (2025-03-04, 2025-03-11 twice, 2025-10-05, 2026-10-29, 2026-11-25, 2026-11-26) and are not explained here.
-- USDJPY M15 books: 7 and 5 mismatches, all between 2025-01-06 and 2025-01-13, shortly after the 2025-01-03 gap. Per-cycle DQ attribution was not completed for these two books.
-
-Classification: runtime behaviour combined with an incomplete broker holiday calendar and missing source bars. Not a harness artefact. Not fixed in this change. It blocks ADR-0006 gate 1 for the affected books.
-
-### 4. Harness artefacts, fixed in the harness
-
-- Live calendar gate in historical replay (runtime 0 trades). Fixed by disabling the calendar in the replay adapter.
-- Missing strategy warmup state (BTC D1 start, BTC H4). Fixed by warmup seeding.
-
-### 5. Trade-count and position handling differences
-
-Trade counts are not directly comparable: runtime counts closed-position events, the reference counts closed trades overlapping the window. On BTC VOLEXP H4, runtime position opens/closes are 21/21 while `apexlive` has 42/42: on 2025-01-19 20:00 runtime records a new LONG fill of 0.12 lots while staying in one position, where `apexlive` exits at 20:00 and re-enters at 2025-01-20 00:00. This contributes to trade-count deltas on top of fill timing.
+1. **Runtime equity is not marked to market.** While a runtime position is open, runtime `equity_usd` stays constant
+   (for example BTC D1 stays at 499.999 from 2025-01-02 to 2025-02-02 while `apexlive` equity moves between about
+   499.8 and 501.1). `apexlive` marks open positions to market on every bar. `max |dEquity|` therefore includes
+   unrealised PnL that the runtime series does not carry, and it is largest while positions are open. On bars where
+   both engines are flat, the largest `|dEquity|` is 2.50 on BTC D1 (max `|dEquity|` 17.78), 10.03 on BTC H4 (20.66)
+   and 17.73 on XAUUSD H4 (48.14).
+2. **Cost, swap and sizing differences on matched trades.** On BTC D1 and BTC H4 every runtime entry falls on the
+   same bar as an `apexlive` entry (32/32 and 117/117), with the same side and lots, but entry prices differ by a few
+   USD (spread/slippage models differ) and the realised equity gap on flat bars grows trade by trade.
+   `apexlive` accrues daily rollover swaps (`research/live/src/apexlive/engine.py`, rollover swap step);
+   `RealisticExecutionSimulator.simulate_overnight_swaps` exists but is not called anywhere in `src/apex`.
+   On USDJPY London, matched entries often have different lots (for example 3.20 vs 2.82 on 2025-02-06).
+   The swap share of the gap was not measured separately.
+3. **Stop/target anchor differences change some exits.** Runtime anchors SL/TP to the signal price used by the
+   portfolio constructor (the signal-bar close), while `apexlive` anchors them to the next-bar-open fill price, so the
+   stop levels differ slightly. On several bars the price crosses one engine's stop but not the other's:
+   BTC H1 2025-02-14 21:00 (low 96659.38; `apexlive` stop 96666.69, runtime stop 96652.17),
+   BTC H1 2026-10-11 21:00 (low 83188.73; 83198.24 vs 83177.33),
+   BTC ROC H4 2026-03-31 16:00 (short; high 68538.83; `apexlive` stop 68535.75, runtime stop 68549.26),
+   NZDJPY H4 2026-04-07 00:00 (low 90.988; 90.989 vs 90.975) and 2026-12-22 04:00 (low 86.565; 86.578 vs 86.564).
+   In each case `apexlive` exits and the runtime stays in, or exits later.
+4. **XAUUSD H4: 30 residual signal mismatches from a fixed-length runtime window.** None of the 30 falls on a
+   `DQ_GAP_OPEN_MARKET` block (0 DQ-blocked runtime cycles on this book). On every one of the 30 bars the runtime
+   `XauT09DonchianStrategy` still holds an internal shadow position (`_pos_dir != 0`) in the direction that `apexlive`
+   enters or re-enters. The strategy clears that shadow position after an intrabar stop/target hit only when
+   `bar_idx > self._entry_bar_idx` (`src/apex/strategies/donchian.py`). The dual-run replay passes a window capped at
+   the book's warmup (400 bars), so `bar_idx = len(bars) - 1` stays 399 and equals `_entry_bar_idx` after entry;
+   the condition never holds once the window is full. `apexlive` passes the full growing history, so its index
+   advances. 19 mismatches are bars where `apexlive` emits an entry and runtime does not; 11 are later runtime
+   entries after its shadow position finally exits. The same fixed lookback is the default in the demo loop
+   (`run_demo_loop`, `lookback_bars: int = 300`), so this can affect demo XAUUSD signals too; that was not tested.
+5. **Runtime risk vetoes that `apexlive` does not apply, and vice versa.** XAUUSD runtime rejects 10 intents with
+   `CURRENCY_EXPOSURE_CAP` (for example 2025-03-12 16:00, 2026-02-20 12:00); several XAUUSD position-mismatch runs
+   start there. USDJPY Asia: `apexlive` skips entries with `MIN_LOT_EXCEEDS_BUDGET` (55 records) while runtime opens
+   0.01 lot (for example 2025-03-07 08:45, 2025-03-11 06:15). USDJPY London: runtime rejects 8 intents with
+   `LEVERAGE_EXCEEDED` while `apexlive` holds a position.
+6. **Drawdown-halt differences.** `apexlive` flags rolling/daily DD halt bars (London 9,897 halted bars, Asia 368,
+   VOLEXP 31, ROC 27, XAUUSD 19); runtime records `ROLLING_20D_DD_HALT` vetoes on 50 London and 4 Asia cycles and no
+   halted bars elsewhere. On USDJPY London, 51 of 109 position-mismatch runs start with `apexlive` reporting a
+   rolling DD halt while runtime opens a position; runtime opened 56 positions on bars where `apexlive` was halted.
+   Because runtime equity is not marked to market (cause 1), the two engines also measure drawdown differently.
+7. **Intentional fail-closed DQ blocks on genuine missing bars.** All 143 BTC H1 mismatches fall on runtime cycles
+   blocked with `DQ_GAP_OPEN_MARKET` (419 blocked cycles, 2025-08-23 11:00 to 2025-09-09 21:00) after the missing
+   BTCUSD H1 bar 2025-08-23 10:00 UTC. All 7 London and 5 Asia USDJPY mismatches fall on DQ-blocked cycles between
+   2025-01-06 and 2025-01-14, after the missing USDJPY M15 bars 2025-01-03 11:45-12:45 UTC.
+8. **Fill-count accounting difference.** Runtime stop/target exits inside `_update_open_positions` close positions
+   without emitting a `Fill` record, so runtime fill counts are lower than `apexlive` fill counts even when
+   position counts match.
 
 ## Conclusion
 
-The 2025-to-present dual-run is committed and shows divergence on all 9 books. ADR-0006 gate 1 (parity, with differences explained and accepted by the owner) is not met. Two runtime issues need a decision and a fix outside this change: simulated fill timing (look-ahead) and DQ suppression after unlisted holiday closures or missing bars.
+The two major parity blockers identified in PR #91, same-bar look-ahead fill timing and unlisted 2024-2026 metals holiday closures, are fixed. Entries on the matched books now fall on the same bars, the look-ahead PnL inflation is gone, and BTC D1 and BTC H4 have 0 signal mismatches and 0 position-count mismatch bars. The aggregate status is still `divergence` on 9 of 9 books. Signal directions still differ on BTC H1 (143), XAUUSD H4 (30) and the two USDJPY M15 books (7 and 5), and equity differs on every book. ADR-0006 gate 1 requires per-bar causal signal directions to match, with any difference in entries, risk vetoes or equity explained and accepted by the owner. It is not met: the XAUUSD mismatches come from a runtime window defect, and the remaining differences have not been accepted by the owner.
