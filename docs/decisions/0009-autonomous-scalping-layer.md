@@ -68,6 +68,20 @@ on top of `src/apex`:
    runs strictly as a zero-authority shadow challenger (is_shadow_only=True) until
    it beats equal weight prospectively.
 
+
+9. **Versioned, Hash-Verified Evidence Registry (`apex.scalping.evidence`):**
+   `QuantitativeValidationAgent.from_registry_file()` loads the versioned,
+   SHA-256-verified registry (`research/scalping/evidence_registry.json`).
+   Only `(strategy_id, symbol)` pairs passing all pre-registered walk-forward
+   criteria (OOS trades >= 30, OOS net expectancy > 0, PF > 1.0, cumulative
+   DSR >= 0.95, CSCV PBO < 0.50, and >= 50% min-lot feasibility at the target
+   account size) are admitted. Missing, malformed, or tampered registries
+   fail closed (`QUANT_EVIDENCE_REGISTRY_MISSING` /
+   `QUANT_EVIDENCE_REGISTRY_INVALID`). As of the 2026-12-31 4-fold
+   walk-forward evaluation (85 pairs, 765 study / 42,765 cumulative trials),
+   **0 pairs passed**, so the committed registry holds 0 approved pairs and
+   all scalping setups remain vetoed (**NO TRADE**).
+
 ## Consequences
 
 - `src/apex/scalping` is registered in `tests/unit/test_architecture_boundaries.py`.
