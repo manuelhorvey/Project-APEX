@@ -74,6 +74,7 @@ The scalping layer has a separate in-memory per-strategy kill switch ([09](09-mu
 
 ## Restart, disconnect and failure behaviour
 
+- The legacy paper shadow service (`apexlive`) restores standalone books from stored and recently fetched bars, using each book's original warmup and the entry blocks recorded in its ledger. If a recorded bar cannot be recovered from the bar store or the feed, that book stops initializing. See [shadow restart recovery](../../research/live/README.md#restart-recovery).
 - On restart, each ledger resumes from its verified tail. A ledger that fails verification is not resumed.
 - A corrupt or tampered `risk_state.json` at startup engages the global kill switch (`RISK_STATE_CORRUPT_HALT`).
 - If the MT5 feed is stale during market hours, decisions for that feed are suspended and the data-quality gate forces `NO_TRADE`.
