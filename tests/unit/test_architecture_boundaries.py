@@ -132,6 +132,7 @@ ALLOWED_IMPORTS: dict[str, frozenset[str]] = {
     "runtime": frozenset(
         {
             "domain",
+            "scalping",
             "config",
             "observability",
             "data",

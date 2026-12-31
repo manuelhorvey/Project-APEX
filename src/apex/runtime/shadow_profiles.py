@@ -18,6 +18,10 @@ from apex.runtime.config import (
     PreTradeHygieneRuntimeConfig,
     RegimeRuntimeConfig,
 )
+from apex.runtime.demo_profiles import (
+    EXNESS_PRO_DEMO_8BOOK,
+    exness_pro_demo_profile_overlay,
+)
 from apex.strategies.mean_reversion import (
     AUDCAD_H4_MR_STRATEGY_ID,
     GBPAUD_H4_MR_STRATEGY_ID,
@@ -36,7 +40,7 @@ __all__ = [
 EIGHT_BOOK_STATIC_INVOL_1PCT = "eight_book_static_invvol_1pct"
 TEN_BOOK_ERC_CENT_500 = "ten_book_erc_cent_500"
 SHADOW_PROFILE_IDS: frozenset[str] = frozenset(
-    {EIGHT_BOOK_STATIC_INVOL_1PCT, TEN_BOOK_ERC_CENT_500}
+    {EIGHT_BOOK_STATIC_INVOL_1PCT, TEN_BOOK_ERC_CENT_500, EXNESS_PRO_DEMO_8BOOK}
 )
 
 CORE_8_BOOK_IDS: tuple[str, ...] = (
@@ -53,6 +57,7 @@ CORE_8_BOOK_IDS: tuple[str, ...] = (
 ShadowProfileId = Literal[
     "eight_book_static_invvol_1pct",
     "ten_book_erc_cent_500",
+    "exness_pro_demo_8book",
 ]
 
 
@@ -210,6 +215,8 @@ def _profile_overlay(profile_id: str) -> dict[str, Any]:
                 nfp_entry_blackout_enabled=True,
             ).model_dump(mode="json"),
         }
+    if profile_id == EXNESS_PRO_DEMO_8BOOK:
+        return exness_pro_demo_profile_overlay()
     msg = f"Unknown shadow_profile {profile_id!r}"
     raise ValueError(msg)
 
@@ -238,6 +245,9 @@ PROFILE_OVERLAYS: Mapping[str, Mapping[str, Any]] = MappingProxyType(
         ),
         TEN_BOOK_ERC_CENT_500: MappingProxyType(
             _profile_overlay(TEN_BOOK_ERC_CENT_500)
+        ),
+        EXNESS_PRO_DEMO_8BOOK: MappingProxyType(
+            _profile_overlay(EXNESS_PRO_DEMO_8BOOK)
         ),
     }
 )

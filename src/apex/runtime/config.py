@@ -62,6 +62,16 @@ class BookRuntimeConfig(BaseModel):
     data_path: str | None = Field(default=None)
     fx_symbol: str | None = Field(default=None)
     fx_to_usd: float = Field(default=1.0, gt=0.0)
+    horizon: Literal["SWING", "INTRADAY", "SCALPING"] | None = Field(default=None)
+
+    @property
+    def resolved_horizon(self) -> str:
+        """Return explicit horizon or infer canonical TradingHorizon from timeframe."""
+        if self.horizon is not None:
+            return self.horizon
+        if self.timeframe in (Timeframe.D1, Timeframe.H4, Timeframe.H1):
+            return "SWING"
+        return "INTRADAY"
 
 
 class RiskRuntimeConfig(BaseModel):
@@ -268,6 +278,8 @@ class RuntimeConfig(BaseModel):
     broker_profile: str = Field(default="exness-standard-cent")
     broker_profiles_dir: str | None = Field(default=None)
     max_concurrent_positions: int = Field(default=4, ge=1, le=4)
+    allow_opposite_symbol_positions: bool = Field(default=True)
+    max_positions_per_symbol: int | None = Field(default=None, ge=1, le=4)
     challengers_enabled: bool = Field(default=True)
     trade_management_enabled: bool = Field(
         default=False,
@@ -288,6 +300,7 @@ class RuntimeConfig(BaseModel):
         Literal[
             "eight_book_static_invvol_1pct",
             "ten_book_erc_cent_500",
+            "exness_pro_demo_8book",
         ]
         | None
     ) = Field(default=None)

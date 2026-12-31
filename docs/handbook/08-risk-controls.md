@@ -53,3 +53,12 @@ Runtime books size from `slot_risk_pct` (default 0.005, maximum 0.01). Portfolio
 ## Kill switches
 
 See [06](06-start-stop-kill-switch.md#global-kill-switch-production-cli).
+
+## Multi-book symbol netting and BTCUSD priority (Exness Pro demo)
+
+The `exness_pro_demo_8book` profile (`src/apex/runtime/demo_profiles.py`, example [demo-exness-pro-436921728.yaml](examples/demo-exness-pro-436921728.yaml)) runs the Core-8 shadow books on Exness Pro at equal weight from live equity with trade management disabled (PR #61) and the USDJPY Asian ORB negative control excluded:
+
+- **No-opposite-symbol guard (`allow_opposite_symbol_positions: false`):** MT5 demo 436921728 is a hedging account; APEX blocks any new entry whose side opposes an open position or a higher-priority same-cycle intent on the same symbol (`opposite_symbol_position_blocked`).
+- **BTCUSD priority and per-symbol cap (`max_positions_per_symbol: 2`):** Five of the eight books trade `BTCUSD`. Entries are admitted in strict priority order (`T09_BTC_D1_CENT` > `T09_BTC_H4_CENT` > `T09_BTC_H1_CENT` > `P2_BTCUSD_ROC_H4_CENT` > `P3_BTCUSD_VOLEXP_H4_CENT`) up to at most 2 same-direction `BTCUSD` positions inside the shared 4-position portfolio ceiling.
+- **Horizon tagging and scalping gate:** Every `OrderIntent` carries its canonical horizon (`SWING` for D1/H4/H1, `INTRADAY` for M15, `SCALPING` for M5/M1). The `SCALPING` horizon stays wired through `evaluate_scalping_horizon_gate` and remains vetoed while `research/scalping/evidence_registry.json` has zero approved pairs.
+- **Exness Pro min-lot exception (ADR-0012):** In `environment: demo`, `EqualWeightPortfolioConstructor` proposes broker `min_lot` (0.01) for non-scalping books whose 1% risk floors below `min_lot` when `min_lot` risk is <= 3.5% of live equity and no other min-lot exception is open; `IndependentRiskAuthority` remains the sole approval authority.

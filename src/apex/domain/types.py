@@ -199,6 +199,9 @@ class OrderIntent:
     not reduce an existing opposite position is rejected, never opened.
     """
 
+    horizon: str = ""
+    """Canonical trading horizon tag (SWING, INTRADAY, SCALPING) when known."""
+
     def __post_init__(self) -> None:
         if self.lots <= 0:
             msg = "OrderIntent lots must be positive"
