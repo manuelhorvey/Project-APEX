@@ -7,6 +7,10 @@ per ledger), stored in a GitHub **secret** gist. A secret gist is unlisted, not
 private; ledgers contain only paper decisions and no secrets. Each update adds
 an immutable gist revision, forming the anchor history.
 
+This backup does not include `bars/bars.sqlite`. The paper shadow service uses that bar store to
+restore each book's original warmup history; keep a separate local copy of it while the service is
+stopped. Without it, restart recovery depends on the feed supplying the missing history.
+
 ## Back up
 
 ```bash

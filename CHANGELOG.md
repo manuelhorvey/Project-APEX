@@ -27,6 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Paper shadow restart: restore each book's original warmup and replay the entry blocks recorded in its ledger; refuse to rebuild a book when recorded bars are missing ([incident](docs/verification/shadow-restart-balance-2026-12-31.md)).
+
 - Data quality / holiday calendar: added the 8 observed 2024–2026 metals exchange holiday closures to `src/apex/data/broker_holiday_calendar.json` (Good Friday 2024/2025/2026, US Thanksgiving Friday early closes 2024/2025, US Independence Day early closes 2025/2026, US Juneteenth early close 2026), eliminating false `DQ_GAP_OPEN_MARKET` blocks on XAUUSD H4. Genuine missing open-market bars (BTCUSD H1 2025-08-23 10:00 UTC; USDJPY M15 2025-01-03 11:45–12:45 UTC) intentionally remain fail-closed.
 
 - MT5 supervisor: leave a responsive read-only bridge running during broker disconnects, and log and retry other failed health probes before restarting it.

@@ -26,6 +26,7 @@ from apexlive.feed import (
     DataFeedAdapter,
     FeedBar,
     evaluate_bar_data_quality,
+    get_timeframe_spec,
     validate_bars,
 )
 from apexlive.ledger import HashChainLedger
@@ -292,6 +293,111 @@ class ShadowService:
                 out.append(b)
         return out
 
+    def _restore_bootstrap_history(
+        self,
+        rt: _ConfigRuntime,
+        cleaned: list[FeedBar],
+        recorded_times: set[datetime],
+    ) -> list[FeedBar]:
+        """Combine recent feed bars with persisted history from the book's original start."""
+        first_logged = min(recorded_times)
+        last_logged = max(recorded_times)
+        latest = cleaned[-1].open_time.astimezone(UTC)
+        feed = rt.feed or self.feed
+
+        merged: dict[datetime, FeedBar] = {}
+        stored, _ = validate_bars(self.store.load_bars(rt.symbol, rt.timeframe), rt.timeframe)
+        for bar in stored:
+            ts = bar.open_time.astimezone(UTC)
+            if ts <= latest:
+                merged[ts] = bar
+        for bar in cleaned:
+            merged[bar.open_time.astimezone(UTC)] = bar
+
+        step = timedelta(seconds=get_timeframe_spec(rt.timeframe).duration_seconds)
+        missing = sorted(ts for ts in recorded_times if ts not in merged)
+        fetched_start = cleaned[0].open_time.astimezone(UTC)
+        downtime_gap = fetched_start > last_logged + step
+        warmup_available = sum(1 for ts in merged if ts < first_logged)
+        initial_warmup = rt.warmup_bars + 9
+        recovery_start: datetime | None = None
+        if missing:
+            recovery_start = missing[0]
+        if downtime_gap:
+            recovery_start = (
+                min(recovery_start, last_logged + step)
+                if recovery_start is not None
+                else last_logged + step
+            )
+        # If the local bar store lost the original warmup, ask the feed for the earlier range.
+        # Allow for weekends and holidays when choosing the start of that range.
+        if warmup_available < min(rt.warmup_bars, initial_warmup) and recorded_times:
+            warmup_start = first_logged - step * (initial_warmup * 2 + 1)
+            if missing or not stored:
+                recovery_start = (
+                    min(recovery_start, warmup_start)
+                    if recovery_start is not None
+                    else warmup_start
+                )
+        if recovery_start is not None:
+            try:
+                extra = feed.fetch_closed_bars(
+                    rt.symbol,
+                    rt.timeframe,
+                    start_time=recovery_start,
+                    limit=max(rt.warmup_bars + 10, len(merged)),
+                )
+            except Exception:
+                if missing:
+                    raise
+                LOGGER.warning(
+                    "Could not fetch additional bootstrap history for %s",
+                    rt.config_id,
+                    exc_info=True,
+                )
+                extra = []
+            extra_clean, _ = validate_bars(extra, rt.timeframe)
+            added: list[FeedBar] = []
+            for bar in extra_clean:
+                ts = bar.open_time.astimezone(UTC)
+                if ts <= latest and ts not in merged:
+                    merged[ts] = bar
+                    added.append(bar)
+            if added:
+                self.store.upsert_bars(added, export_parquet=False)
+
+        missing = sorted(ts for ts in recorded_times if ts not in merged)
+        if missing:
+            raise RuntimeError(
+                f"Cannot restore {rt.config_id}: {len(missing)} recorded bar(s) missing "
+                f"from feed and bar store (first missing {missing[0].isoformat()}). "
+                "Refusing to rebuild the book from incomplete history."
+            )
+
+        ordered = [merged[ts] for ts in sorted(merged)]
+        warmup = [bar for bar in ordered if bar.open_time.astimezone(UTC) < first_logged]
+        trading = [bar for bar in ordered if bar.open_time.astimezone(UTC) >= first_logged]
+        # The initial bootstrap fetched warmup_bars + 10 bars and traded only on the last one.
+        # Other books can share this symbol and store a longer history, so anchor to this book.
+        keep = (
+            {bar.open_time.astimezone(UTC): bar for bar in warmup[-initial_warmup:]}
+            if (initial_warmup > 0)
+            else {}
+        )
+        for bar in cleaned:
+            ts = bar.open_time.astimezone(UTC)
+            if ts < first_logged:
+                keep[ts] = bar
+        warmup = [keep[ts] for ts in sorted(keep)]
+        if len(warmup) < rt.warmup_bars:
+            LOGGER.warning(
+                "Restored %s with %d warmup bar(s); original configuration used %d",
+                rt.config_id,
+                len(warmup),
+                rt.warmup_bars,
+            )
+        return warmup + trading
+
     def _bootstrap_runtime(self, rt: _ConfigRuntime) -> int:
         """Backfill warmup bars and replay any prior ledger bars without duplicating entries."""
         raw_bars = (rt.feed or self.feed).fetch_closed_bars(
@@ -316,13 +422,13 @@ class ShadowService:
 
         existing_records = rt.ledger.read_records()
         existing_decisions = [r for r in existing_records if r.get("record_type") == "decision"]
-        existing_open_times = {
-            datetime.fromisoformat(str(d["bar_open_time_utc"])).astimezone(UTC)
+        existing_by_time = {
+            datetime.fromisoformat(str(d["bar_open_time_utc"])).astimezone(UTC): d
             for d in existing_decisions
         }
 
         logged_now = 0
-        if not existing_open_times:
+        if not existing_by_time:
             for bar in cleaned[:-1]:
                 self._feed_aux(rt, bar.open_time, include_current=True)
                 rt.loop.warmup_bar(bar)
@@ -330,14 +436,27 @@ class ShadowService:
             rt.loop.on_closed_bars(self._slice(rt, cleaned[-1]), record_to_ledger=True)
             logged_now = 1
         else:
-            first_logged = min(existing_open_times)
-            for bar in cleaned:
-                if bar.open_time < first_logged:
+            first_logged = min(existing_by_time)
+            restored = self._restore_bootstrap_history(rt, cleaned, set(existing_by_time))
+            if rt.aux_symbols and restored[0].open_time < cleaned[0].open_time:
+                self._load_aux(rt, since=restored[0].open_time)
+            for bar in restored:
+                bar_time = bar.open_time.astimezone(UTC)
+                if bar_time < first_logged:
                     self._feed_aux(rt, bar.open_time, include_current=True)
                     rt.loop.warmup_bar(bar)
-                elif bar.open_time in existing_open_times:
+                elif bar_time in existing_by_time:
                     self._feed_aux(rt, bar.open_time, include_current=False)
-                    rt.loop.on_closed_bars(self._slice(rt, bar), record_to_ledger=False)
+                    recorded = existing_by_time[bar_time]
+                    # Legacy decisions without this field were processed without entry blocks.
+                    blocks = tuple(
+                        str(code) for code in (recorded.get("blocked_reason_codes") or ())
+                    )
+                    rt.loop.on_closed_bars(
+                        self._slice(rt, bar),
+                        record_to_ledger=False,
+                        entry_block_reasons=blocks,
+                    )
                 else:
                     self._feed_aux(rt, bar.open_time, include_current=False)
                     rt.loop.on_closed_bars(self._slice(rt, bar), record_to_ledger=True)
