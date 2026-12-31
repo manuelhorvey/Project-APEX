@@ -11,11 +11,24 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from scripts.mt5_algotrading_ctl import (
-    enable_algotrading,
-    read_experts_flags,
-    restore_algotrading,
-)
+import importlib.util
+from types import ModuleType
+
+
+def _load_algotrading_ctl() -> ModuleType:
+    repo_root = Path(__file__).resolve().parents[2]
+    script_path = repo_root / "scripts" / "mt5_algotrading_ctl.py"
+    spec = importlib.util.spec_from_file_location("mt5_algotrading_ctl", script_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_ctl = _load_algotrading_ctl()
+enable_algotrading = _ctl.enable_algotrading
+read_experts_flags = _ctl.read_experts_flags
+restore_algotrading = _ctl.restore_algotrading
 
 
 def test_algotrading_ctl_utf8_enable_and_exact_restore(tmp_path: Path) -> None:
