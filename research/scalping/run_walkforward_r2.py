@@ -1136,7 +1136,7 @@ def update_evidence_registry_if_passed(
         "trials_cumulative": CUMULATIVE_TRIALS_R2,
         "pairs_evaluated": len(all_rows),
         "pairs_passed": len(approved),
-        "approved_pairs": approved,
+        "approved_evidence": approved,
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode(
         "utf-8"
