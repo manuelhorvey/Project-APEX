@@ -28,15 +28,9 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ ! -f "$KEY_FILE" ]]; then
-  echo "ERROR: signing key file not found: $KEY_FILE" >&2
-  exit 1
-fi
-mode="$(stat -c '%a' "$KEY_FILE")"
-if [[ "$mode" != "600" ]]; then
-  echo "ERROR: signing key file must be mode 600 (got $mode)." >&2
-  exit 1
-fi
+# shellcheck source=scripts/demo_signing_key.sh
+source "$REPO_ROOT/scripts/demo_signing_key.sh"
+load_signing_key refuse
 
 export APEX_RISK_SIGNING_KEY_FILE="$KEY_FILE"
 export APEX_DEMO_ORDERS_ENABLED=1

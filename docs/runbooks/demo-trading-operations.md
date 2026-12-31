@@ -68,8 +68,11 @@ for a read-only probe.
 The demo write bridge and the runner must share `APEX_RISK_SIGNING_KEY`.
 Store it at `/workspace/apex-demo-live/secrets/risk_signing_key` with mode
 `600`. `scripts/demo_runner_supervisor.sh` and `scripts/demo_runner_restart.sh`
-read that file when the environment variable is unset and never print it.
-Stop and kill-switch also load the key file, so they work after a reboot:
+always load that file and never print it.
+
+The configured key file (`APEX_RISK_SIGNING_KEY_FILE`, default `/workspace/apex-demo-live/secrets/risk_signing_key`) is authoritative for `scripts/demo_runner_supervisor.sh start` and `scripts/demo_runner_restart.sh`. Both use `scripts/demo_signing_key.sh` to load it and require the file to exist, be non-empty and have mode `600`. If an inherited `APEX_RISK_SIGNING_KEY` differs from the file, startup is refused before any change to MT5, the bridges or `common.ini`, and the error reports only the first 12 hexadecimal characters of each key's SHA-256 fingerprint. To restart with the file key, run the script with `env -u APEX_RISK_SIGNING_KEY`. A matching inherited key is accepted. The emergency `kill-switch` command emits a CRITICAL message on a mismatch but continues with the key file so an operator can still halt trading. Neither script prints the key.
+
+The kill switch also loads the key file, so it works after a reboot:
 
 ```bash
 ./scripts/demo_runner_supervisor.sh kill-switch --config /workspace/apex-demo-live/demo-436921728.yaml
