@@ -1,7 +1,13 @@
 # APEX Demo Trading Runner — Dry-Run Verification Report (31 Dec 2026)
 
 End-to-end verification of the `exness_pro_demo_8book` runner before any live
-demo enablement. **No broker orders were sent.** Port `18813` remained stopped
+demo enablement.
+
+The separate owner-approved BTCUSD micro-order rerun passed checkpoint items
+8, 9 and 10 at 09:51 GMT on 31 December 2026
+(PR #73, `2d3e1a6`; [rerun report](mt5-demo-micro-order-rerun-2026-12-31.md)).
+Continuous demo trading still requires its own owner authorization.
+ **No broker orders were sent.** Port `18813` remained stopped
 and MT5 terminal `trade_allowed` remained `False` throughout. All times UTC (GMT).
 
 ## Dry Run A — Full `broker_mode: demo` Replay Against Fake MT5 Write Bridge
@@ -54,4 +60,4 @@ Skipped signals: `T09_BTC_H4_CENT:below_min_lot` (63), `T09_BTC_D1_CENT:below_mi
 ## Defects Caught & Operational Finding
 
 1. **Fixed in this PR:** `ApexPipeline` now syncs local OMS positions on confirmed demo reduce-only closes and emergency `FLATTEN_AND_HALT` actions, and scopes `feed_stale` in protection verification to symbols that actually have open positions (preventing weekend FX/Gold closures from false-triggering emergency flattens on open 24/7 `BTCUSD` positions).
-2. **Pre-enablement blocker to resolve:** `src/apex/runtime/feeds.py` defaults to `apex.brokers.mt5_bridge.MT5ReadOnlyClient` (TCP JSON-RPC), whereas the live read-only bridge on `127.0.0.1:18812` (`/workspace/mt5/bridge/apex_mt5.py`) speaks **RPyC**. Wire an RPyC read-only client adapter into `build_configured_feeds` before unattended `data_source: mt5` demo enablement.
+2. **Blocker found at the time, since resolved by the RPyC feed adapter:** `src/apex/runtime/feeds.py` defaults to `apex.brokers.mt5_bridge.MT5ReadOnlyClient` (TCP JSON-RPC), whereas the live read-only bridge on `127.0.0.1:18812` (`/workspace/mt5/bridge/apex_mt5.py`) speaks **RPyC**. Wire an RPyC read-only client adapter into `build_configured_feeds` before unattended `data_source: mt5` demo enablement.

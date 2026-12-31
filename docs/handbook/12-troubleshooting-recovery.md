@@ -68,3 +68,20 @@ The shadow supervisor restarts the worker 10 s after it exits. After a host rebo
 ## Configuration errors
 
 `apex check-config` exits 2 for a missing, unparsable or invalid settings file, an unsupported `schema_version`, or a secret key in the file. Runtime config errors make `run-shadow` and `replay` exit with code 2; other APEX errors exit 1.
+
+## Runtime reports "RPyC feed requires the 'mt5' extra"
+
+Install RPyC into the runtime environment with `uv sync --frozen --extra mt5`,
+or run the command with `uv run --frozen --extra mt5`. A plain `uv run --frozen`
+synchronizes the environment without optional extras.
+
+## FX or gold book blocked by `DQ_GAP_OPEN_MARKET` after a holiday
+
+The data quality gate checks the whole history fetched for the book (300 closed
+bars by default). A historical gap remains a block until that gap leaves the
+history. The gate recognizes normal weekends and holiday closures whose two ends
+are both listed holiday dates. It does not recognize every early close adjacent
+to a holiday or weekend, such as the Christmas 2026 closure from Thursday
+24 December to Sunday 27 December. Such a book stays blocked while other books
+continue. Check the exact timestamps with
+`apex.data.quality.validate_bars` before changing any session rule.

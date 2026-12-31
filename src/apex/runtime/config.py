@@ -24,6 +24,7 @@ __all__ = [
     "BookRuntimeConfig",
     "CalendarRuntimeConfig",
     "DemoExecutionRuntimeConfig",
+    "MT5FeedRuntimeConfig",
     "MonitoringRuntimeConfig",
     "PortfolioSizingRuntimeConfig",
     "PreTradeHygieneRuntimeConfig",
@@ -302,6 +303,14 @@ class PreTradeHygieneRuntimeConfig(BaseModel):
         return self
 
 
+class MT5FeedRuntimeConfig(BaseModel):
+    """Transport used by `data_source: mt5` read-only market data."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    protocol: Literal["rpyc", "json"] = "rpyc"
+
+
 class RuntimeConfig(BaseModel):
     """Top-level config-driven specification for `ApexPipeline`."""
 
@@ -310,6 +319,7 @@ class RuntimeConfig(BaseModel):
     schema_version: str = Field(default=SUPPORTED_SCHEMA_VERSION)
     environment: Environment = Field(default=Environment.SHADOW)
     broker_mode: Literal["simulated", "demo"] = Field(default="simulated")
+    mt5_feed: MT5FeedRuntimeConfig = Field(default_factory=MT5FeedRuntimeConfig)
     initial_equity_usd: float = Field(default=500.0, gt=0.0)
     broker_profile: str = Field(default="exness-standard-cent")
     broker_profiles_dir: str | None = Field(default=None)

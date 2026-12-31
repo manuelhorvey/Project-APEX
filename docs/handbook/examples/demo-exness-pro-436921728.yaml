@@ -10,6 +10,8 @@ max_concurrent_positions: 4
 allow_opposite_symbol_positions: false
 max_positions_per_symbol: 2
 trade_management_enabled: false
+mt5_feed:
+  protocol: rpyc
 execution_safety:
   live_broker_enabled: false
   owner_authorization_ref: ""

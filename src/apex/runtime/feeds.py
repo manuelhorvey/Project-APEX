@@ -3,7 +3,8 @@
 Each book's `data_source` selects where its bars come from:
 
 - `historical`: local files at `data_path` (offline, staleness checks skipped).
-- `mt5`: the read-only MT5 bridge (default `127.0.0.1:18812`).
+- `mt5`: the read-only RPyC MT5 bridge (default `127.0.0.1:18812`).
+  Set `mt5_feed.protocol: json` only for the legacy TCP JSON bridge.
 - `binance`: Binance public REST market data.
 
 Only read-only market data is used. Nothing here can send orders.
@@ -15,6 +16,7 @@ from collections.abc import Callable
 from typing import Any
 
 from apex.brokers.mt5_bridge import MT5ReadOnlyClient
+from apex.brokers.mt5_bridge.rpyc_client import MT5RpycReadOnlyClient
 from apex.data import BinancePublicFeed, MarketDataFeed, MT5MarketDataFeed
 from apex.runtime.config import RuntimeConfig
 
@@ -80,14 +82,24 @@ def build_configured_feeds(
     for sym, src in sources.items():
         if src == "mt5":
             if mt5_feed is None:
-                factory = mt5_client_factory or (
-                    lambda: MT5ReadOnlyClient(
+                factory: Callable[[], Any]
+                feed_retries = 3
+                if mt5_client_factory is not None:
+                    factory = mt5_client_factory
+                elif config.mt5_feed.protocol == "json":
+                    factory = lambda: MT5ReadOnlyClient(  # noqa: E731
                         host=mt5_bridge_host, port=mt5_bridge_port
                     )
-                )
+                else:
+                    factory = lambda: MT5RpycReadOnlyClient(  # noqa: E731
+                        host=mt5_bridge_host, port=mt5_bridge_port
+                    )
+                    # The RPyC client already retries gently; avoid multiplying retries.
+                    feed_retries = 1
                 mt5_feed = MT5MarketDataFeed(
                     factory,
                     server_utc_offset_hours=mt5_server_utc_offset_hours,
+                    max_retries=feed_retries,
                 )
             built[sym] = mt5_feed
         elif src == "binance":

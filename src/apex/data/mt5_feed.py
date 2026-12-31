@@ -204,6 +204,73 @@ class MT5MarketDataFeed:
         self._last_clock_skew_ms = 0.0
         return self._last_clock_skew_ms
 
+    @property
+    def supports_market_snapshot(self) -> bool:
+        """Whether the underlying client provides the live RPyC snapshot."""
+        return bool(getattr(self._get_client(), "supports_market_snapshot", False))
+
+    def fetch_market_snapshot(self, symbols: Sequence[str]) -> dict[str, Any]:
+        """Read account, terminal connection and latest ticks; fail-closed fields."""
+        snapshot: dict[str, Any] = {
+            "captured_at_utc": self._clock().astimezone(UTC).isoformat(),
+            "source": "mt5-rpyc-readonly",
+            "account": None,
+            "terminal_connected": False,
+            "ticks": {},
+            "errors": [],
+        }
+        errors: list[str] = snapshot["errors"]
+
+        def _read(name: str, *args: str) -> object:
+            try:
+                client: Any = self._get_client()
+                return getattr(client, name)(*args)
+            except Exception as exc:
+                errors.append(f"{name}{list(args) if args else ''}: {exc}")
+                return None
+
+        account = _read("account_info")
+        if isinstance(account, Mapping):
+            currency = str(account.get("currency", "")).upper()
+            equity_usd: float | None = None
+            try:
+                equity = float(account["equity"])
+                if currency == "USD":
+                    equity_usd = equity
+                elif currency == "USC":
+                    equity_usd = equity / 100.0
+            except (KeyError, TypeError, ValueError):
+                equity_usd = None
+            snapshot["account"] = {
+                "login": account.get("login"),
+                "trade_mode": account.get("trade_mode"),
+                "server": account.get("server"),
+                "currency": currency,
+                "balance": account.get("balance"),
+                "equity": account.get("equity"),
+                "equity_usd": equity_usd,
+            }
+        terminal = _read("terminal_info")
+        if isinstance(terminal, Mapping):
+            snapshot["terminal_connected"] = terminal.get("connected") is True
+            snapshot["terminal_trade_allowed"] = terminal.get("trade_allowed")
+        for sym in symbols:
+            canonical = sym.strip().upper()
+            broker_sym = self._resolve_broker_symbol(canonical)
+            tick = _read("symbol_info_tick", broker_sym)
+            if isinstance(tick, Mapping):
+                try:
+                    offset = self._server_utc_offset_hours * 3600.0
+                    snapshot["ticks"][canonical] = {
+                        "time": float(tick["time"]) - offset,
+                        "bid": float(tick["bid"]),
+                        "ask": float(tick["ask"]),
+                    }
+                except (KeyError, TypeError, ValueError):
+                    errors.append(f"symbol_info_tick[{canonical}]: invalid tick")
+        snapshot["captured_at_utc"] = self._clock().astimezone(UTC).isoformat()
+        return snapshot
+
     def fetch_bars(
         self,
         symbol: str,

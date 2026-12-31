@@ -42,6 +42,8 @@ Example: [examples/runtime-replay.yaml](examples/runtime-replay.yaml). `apex che
 | `max_concurrent_positions` | 4 | 1 to 4 |
 | `challengers_enabled` | `True` | Challengers log only; zero authority |
 | `trade_management_enabled` | `False` | |
+| `broker_mode` | `simulated` | `demo` requires all guarded demo checks ([05](05-operating-modes.md)) |
+| `mt5_feed.protocol` | `rpyc` | `rpyc`: read-only RPyC on 127.0.0.1:18812; `json`: legacy TCP JSON bridge |
 | `shadow_profile` | `None` | `eight_book_static_invvol_1pct` or `ten_book_erc_cent_500` |
 | `monitoring.state_dir` | required | Output directory for ledgers, heartbeat and controls |
 | `monitoring.anchor_dir` | `None` | |
