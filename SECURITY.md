@@ -23,4 +23,4 @@ Please do **not** open a public issue for a security problem, because this repos
 
 ## Supported versions
 
-The project has no released versions yet. Only the current `main` branch is maintained.
+The project has no released versions yet. `develop` is the active integration branch, and `main` holds releases.

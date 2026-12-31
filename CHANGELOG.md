@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Status documentation now records PR #57 (scalping evidence registry, 0 of 85 pairs approved), the scalping walk-forward verdict (NO TRADE) and the current Exness Pro demo balance ($504.31). The handbook index links to the capability matrix and ADR-0006.
+- The pull request template now uses the `feat/` branch prefix, SECURITY.md states that `develop` is the active integration branch and `main` holds releases, and the `research/live` README uses a path relative to the repository root.
 - HANDOVER link to its Verification section pointed at a missing anchor.
 - HANDOVER link to ADR-0011 pointed at a path relative to `docs/` instead of the repository root.
 - Handbook and configuration reference updated for the default economic calendar added by PR #48 (default snapshot path, 24-hour staleness, `apex calendar` commands).

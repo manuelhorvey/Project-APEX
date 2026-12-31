@@ -2,7 +2,7 @@
 
 ## Status refresh: 2026-12-31
 
-Verified on 2026-12-31 against `origin/develop` at `aca4a74` (PR #56). The sections below this refresh were written on 2025-12-25 against `8d302b2` and are kept as history. Where they disagree with this refresh, this refresh is current. The capability matrix is [`docs/status/CAPABILITIES.md`](docs/status/CAPABILITIES.md).
+Verified on 2026-12-31 against `origin/develop` at `76f7c2b` (PR #54). The sections below this refresh were written on 2025-12-25 against `8d302b2` and are kept as history. Where they disagree with this refresh, this refresh is current. The capability matrix is [`docs/status/CAPABILITIES.md`](docs/status/CAPABILITIES.md).
 
 **Safety invariant (unchanged):** live and demo broker order execution remain hard-locked behind `apex.execution.ExecutionInterlock`. Live order sending stays disabled. PR #55 added an MT5 DEMO order path that is shipped disabled behind the interlock and four write-bridge guards; it has not been executed.
 
@@ -30,7 +30,15 @@ Verified on 2026-12-31 against `origin/develop` at `aca4a74` (PR #56). The secti
 | #52 | Operational handbook and documentation synchronization gate |
 | #53 | Scalping 4-fold walk-forward edge test and hashed results |
 | #55 | MT5 DEMO write bridge, demo adapter and coordinator, shipped disabled; demo micro-order verification runbook |
+| #54 | Capabilities matrix, ADR-0006 cut-over plan, HANDOVER and registry refresh, drift-parity CI job |
 | #56 | Capital-aware sizing wired into the scalping execution pipeline |
+| #57 | Scalping evidence registry: 0 of 85 pairs approved |
+
+### Scalping research and demo account
+
+- The scalping walk-forward verdict is **NO TRADE**: 0 of 85 strategy×symbol pairs passed the pre-registered criteria ([`research/scalping/results/RESULTS.md`](research/scalping/results/RESULTS.md)).
+- PR #57 added the scalping evidence registry, which holds 0 approved pairs out of 85. All scalping setups remain vetoed.
+- The Exness Pro demo balance is now **$504.31** (previously $54.31), as reported on 2026-12-31. The committed scalping results were measured at $54.31. The higher demo balance does not change the NO TRADE verdict or authorize broker orders.
 
 ### Corrections to the 2025-12-25 text
 

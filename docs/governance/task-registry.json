@@ -4,7 +4,7 @@
   "repository": "https://github.com/manuelhorvey/Project-APEX",
   "verified_against": {
     "branch": "develop",
-    "sha": "aca4a747a06ee4d4a449562ffecc7d87a01edba7",
+    "sha": "76f7c2b56d3e662d43c6a4be916d7b3ffe71f356",
     "verified_utc": "2026-12-31",
     "main_sha": "375f662f54266e575b473cbed23c4a06c3fb3997",
     "wave2_close_sha": "57c758fcbef41225a489b328f141b3d87463da32",
@@ -17,7 +17,11 @@
     "Wave 2 closed at 57c758f. Current develop includes Wave 1 PRs #21-#24.",
     "Statuses: Pending, In Progress, Blocked, Under Review, Completed.",
     "Live and demo broker execution remain hard-locked. No task authorizes order placement.",
-    "2026-12-31 refresh: develop includes PRs #25-#51 except open PRs. Owner restored hard 4%/6% rolling halts (PR #42, ADR-0008). Later merges #53 (scalping walk-forward results), #55 (MT5 DEMO order path, shipped disabled) and #56 (scalping capital-aware sizing)."
+    "2026-12-31 refresh: develop includes PRs #25-#51 except open PRs. Owner restored hard 4%/6% rolling halts (PR #42, ADR-0008). Later merges #53 (scalping walk-forward results), #55 (MT5 DEMO order path, shipped disabled) and #56 (scalping capital-aware sizing).",
+    "PR #54 added the capabilities matrix, ADR-0006 and the drift-parity CI job.",
+    "Scalping walk-forward verdict: NO TRADE; 0 of 85 strategy x symbol pairs passed the pre-registered criteria (PR #53, research/scalping/results/RESULTS.md).",
+    "PR #57 added the scalping evidence registry: 0 of 85 pairs approved; all scalping setups remain vetoed.",
+    "Exness Pro demo balance is now $504.31 (previously $54.31), as reported on 2026-12-31. Committed scalping results were measured at $54.31; the NO TRADE verdict and execution locks are unchanged."
   ],
   "specialist_roles": [
     {"id": "ROLE-OWNER", "name": "Repository owner", "responsibility": "Sole approving authority for gates, merges to main, and any trading activity."},
