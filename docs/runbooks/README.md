@@ -14,6 +14,7 @@ paper trading (see [paper-trading-enablement.md](paper-trading-enablement.md)).
 | [backup-restore.md](backup-restore.md) | Off-box ledger backup, anchoring, verification and restore |
 | [release-procedure.md](release-procedure.md) | Releasing code to `develop`/`main` and deploying |
 | [paper-trading-enablement.md](paper-trading-enablement.md) | Checklist that requires explicit owner approval |
+| [mt5-demo-micro-order-verification.md](mt5-demo-micro-order-verification.md) | One-time MT5 demo micro-order verification for checkpoints 8, 9, and 10 (shipped disabled) |
 
 Conventions: all times are UTC. The production shadow directory is
 `/workspace/apex-shadow`; the CLI never defaults to it, so pass
