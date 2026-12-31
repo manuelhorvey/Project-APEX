@@ -22,8 +22,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from apex.execution.order_audit import OrderAuditLog
 
+import math
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from types import MappingProxyType
 
@@ -43,8 +44,12 @@ from apex.execution import (
 from apex.observability import get_logger
 from apex.reconciliation import (
     AdapterBrokerSnapshotProvider,
+    BrokerStateSnapshot,
     DefaultReconciler,
+    DiscrepancySeverity,
+    ReconciliationDiscrepancy,
     ReconciliationOutcome,
+    ReconciliationReport,
 )
 from apex.risk import KillSwitch
 from apex.trade_management import (
@@ -62,6 +67,7 @@ __all__ = [
     "DemoExecutionCoordinator",
     "DemoVerificationCycleResult",
     "EmergencyAuthFactory",
+    "is_foreign_broker_position",
 ]
 
 _LOGGER = get_logger("apex.runtime.demo_execution")
@@ -70,6 +76,45 @@ EmergencyAuthFactory = Callable[
     [ManagedPosition, EmergencyAction, float],
     tuple[OrderIntent, RiskDecision],
 ]
+
+
+def is_foreign_broker_position(
+    pos: Position, apex_strategy_ids: frozenset[str] | set[str] = frozenset()
+) -> bool:
+    """True when a broker position was not opened by APEX.
+
+    APEX entry orders carry the MT5 idempotency comment prefix apex:. Each
+    demo cycle is a fresh process, so the adapter reports that comment as
+    strategy_id. A configured APEX strategy id also marks an APEX position.
+    """
+    sid = (pos.strategy_id or "").strip()
+    if sid.startswith("apex:"):
+        return False
+    return sid not in apex_strategy_ids
+
+
+def _has_valid_stop(pos: Position) -> bool:
+    sl = pos.stop_price
+    return sl is not None and math.isfinite(sl) and sl > 0.0
+
+
+class _ExcludingSnapshotProvider:
+    """Snapshot provider view that hides foreign positions from reconciliation."""
+
+    def __init__(
+        self, inner: AdapterBrokerSnapshotProvider, excluded_ids: frozenset[str]
+    ) -> None:
+        self._inner = inner
+        self._excluded_ids = excluded_ids
+
+    def fetch_snapshot(self) -> BrokerStateSnapshot:
+        snap = self._inner.fetch_snapshot()
+        return replace(
+            snap,
+            positions=tuple(
+                p for p in snap.positions if p.position_id not in self._excluded_ids
+            ),
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,7 +155,13 @@ class DemoExecutionCoordinator:
         emergency_controller: EmergencyProtectionController | None = None,
         clock: Callable[[], datetime] | None = None,
         audit_log: OrderAuditLog | None = None,
+        exclude_foreign_positions: bool = False,
+        apex_strategy_ids: frozenset[str] = frozenset(),
+        foreign_unprotected_warn: bool = False,
     ) -> None:
+        self._exclude_foreign_positions = bool(exclude_foreign_positions)
+        self._foreign_unprotected_warn = bool(foreign_unprotected_warn)
+        self._apex_strategy_ids = frozenset(apex_strategy_ids)
         self._audit_log = audit_log
         self._oms = oms
         self._adapter = adapter
@@ -247,15 +298,103 @@ class DemoExecutionCoordinator:
             source="mt5_demo_bridge",
             clock=lambda: ts,
         )
-        recon_outcome = self._reconciler.reconcile_oms_with_provider(
-            self._oms,
-            provider,
-            local_equity_usd=local_equity_usd,
-        )
-
         broker_positions = (
             tuple(self._adapter.fetch_open_positions()) if broker_connected else ()
         )
+        foreign_positions: tuple[Position, ...] = ()
+        if self._exclude_foreign_positions:
+            foreign_positions = tuple(
+                p
+                for p in broker_positions
+                if is_foreign_broker_position(p, self._apex_strategy_ids)
+            )
+        if foreign_positions:
+            # Foreign positions are reconciled separately below so that a
+            # protected manual trade is not a CRITICAL ghost finding.
+            filtered = _ExcludingSnapshotProvider(
+                provider, frozenset(p.position_id for p in foreign_positions)
+            )
+            base = self._reconciler.reconcile_oms_with_provider(
+                self._oms,
+                filtered,
+                local_equity_usd=local_equity_usd,
+            )
+            extra: list[ReconciliationDiscrepancy] = []
+            for fp in foreign_positions:
+                if _has_valid_stop(fp):
+                    extra.append(
+                        ReconciliationDiscrepancy(
+                            code="FOREIGN_POSITION_PROTECTED",
+                            severity=DiscrepancySeverity.INFO,
+                            symbol=fp.symbol,
+                            description=(
+                                f"Foreign (non-APEX) {fp.side.value} {fp.lots:.4f} "
+                                f"lots on {fp.symbol} ticket {fp.position_id} has "
+                                f"broker SL={fp.stop_price}; excluded from APEX "
+                                "limits, not modified by APEX"
+                            ),
+                        )
+                    )
+                elif self._foreign_unprotected_warn:
+                    extra.append(
+                        ReconciliationDiscrepancy(
+                            code="FOREIGN_POSITION_UNPROTECTED",
+                            severity=DiscrepancySeverity.WARNING,
+                            symbol=fp.symbol,
+                            description=(
+                                f"Foreign (non-APEX) broker open {fp.side.value} "
+                                f"{fp.lots:.4f} lots on {fp.symbol} ticket "
+                                f"{fp.position_id} has no valid protective stop "
+                                f"(stop_price={fp.stop_price}); warn-only by "
+                                "demo_execution.foreign_unprotected_action=warn, "
+                                "not modified by APEX"
+                            ),
+                        )
+                    )
+                else:
+                    extra.append(
+                        ReconciliationDiscrepancy(
+                            code="UNPROTECTED_POSITION",
+                            severity=DiscrepancySeverity.CRITICAL,
+                            symbol=fp.symbol,
+                            description=(
+                                f"Foreign (non-APEX) broker open {fp.side.value} "
+                                f"{fp.lots:.4f} lots on {fp.symbol} ticket "
+                                f"{fp.position_id} has no valid protective stop "
+                                f"(stop_price={fp.stop_price})"
+                            ),
+                        )
+                    )
+            merged_report = ReconciliationReport(
+                checked_at=base.report.checked_at,
+                is_clean=base.report.is_clean
+                and not any(
+                    d.severity
+                    in (DiscrepancySeverity.WARNING, DiscrepancySeverity.CRITICAL)
+                    for d in extra
+                ),
+                discrepancies=(*base.report.discrepancies, *extra),
+                local_equity_usd=base.report.local_equity_usd,
+                broker_equity_usd=base.report.broker_equity_usd,
+            )
+            recon_outcome = self._reconciler.evaluate_report(merged_report)
+            for d in extra:
+                if d.severity is DiscrepancySeverity.INFO:
+                    log = _LOGGER.info
+                elif d.severity is DiscrepancySeverity.WARNING:
+                    log = _LOGGER.warning
+                else:
+                    log = _LOGGER.critical
+                log(
+                    d.code,
+                    extra={"symbol": d.symbol, "detail": d.description},
+                )
+        else:
+            recon_outcome = self._reconciler.reconcile_oms_with_provider(
+                self._oms,
+                provider,
+                local_equity_usd=local_equity_usd,
+            )
         broker_views = tuple(
             broker_view_from_domain_position(pos, ts) for pos in broker_positions
         )
@@ -275,8 +414,13 @@ class DemoExecutionCoordinator:
         halted = recon_outcome.should_halt
         halt_reason = recon_outcome.halt_reason
 
+        foreign_ids = {p.position_id for p in foreign_positions}
         for pid, mpos in managed_positions.items():
             status = statuses.get(pid, ProtectionStatus.UNVERIFIED)
+            if pid in foreign_ids:
+                # Never modify or close the owner's manual positions. Their
+                # protection state is handled by reconciliation above.
+                continue
             spec = specs_by_symbol.get(mpos.symbol, default_spec)
             resp = self._emergency.handle_position_protection(
                 mpos,

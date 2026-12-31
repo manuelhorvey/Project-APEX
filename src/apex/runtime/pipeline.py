@@ -99,6 +99,7 @@ from apex.reconciliation import (
     AdapterBrokerSnapshotProvider,
     BrokerSnapshotProvider,
     DefaultReconciler,
+    DiscrepancySeverity,
     ReconciliationDiscrepancy,
     ReconciliationReport,
     ReconciliationThresholds,
@@ -684,6 +685,7 @@ class ApexPipeline:
             dispatcher=self._alerts,
         )
         self._demo_managed_positions: dict[str, ManagedPosition] = {}
+        self._demo_unmodeled_positions: dict[str, str] = {}
         self._demo_account_login: int | None = None
 
         if self._broker_mode == "demo":
@@ -771,6 +773,13 @@ class ApexPipeline:
                             config.demo_execution.verification_timeout_seconds
                         ),
                     )
+                ),
+                exclude_foreign_positions=(
+                    config.demo_execution.foreign_positions == "exclude_from_limits"
+                ),
+                apex_strategy_ids=frozenset(self._books_by_strategy),
+                foreign_unprotected_warn=(
+                    config.demo_execution.foreign_unprotected_action == "warn"
                 ),
             )
             self._broker._equity_usd = preflight_equity
@@ -1336,11 +1345,34 @@ class ApexPipeline:
                     self._broker._equity_usd = snapshot_equity
                 self._live_snapshot_equity_applied = True
         self._peak_equity_usd = max(self._peak_equity_usd, self._equity_usd)
+        limit_positions = active_positions
+        if self._foreign_positions_excluded():
+            limit_positions = tuple(
+                p for p in active_positions if not self._is_foreign_position(p)
+            )
+            foreign_now = [p for p in active_positions if self._is_foreign_position(p)]
+            if foreign_now:
+                _LOGGER.info(
+                    "Foreign broker positions excluded from APEX position/risk limits",
+                    extra={
+                        "foreign_positions": [
+                            {
+                                "position_id": p.position_id,
+                                "symbol": p.symbol,
+                                "side": p.side.value,
+                                "lots": p.lots,
+                                "stop_price": p.stop_price,
+                            }
+                            for p in foreign_now
+                        ],
+                        "apex_positions_counted": len(limit_positions),
+                    },
+                )
         portfolio_state = PortfolioState(
             timestamp=now,
             equity_usd=self._equity_usd,
             peak_equity_usd=self._peak_equity_usd,
-            open_positions=active_positions,
+            open_positions=limit_positions,
             mark_prices=MappingProxyType(mark_prices),
         )
         slot_risk_multipliers = self._vol_contraction_multipliers(regimes_by_symbol)
@@ -1441,6 +1473,36 @@ class ApexPipeline:
         decisions: list[RiskDecision] = []
         orders_submitted: list[Order] = []
         fills_recorded: list[Fill] = []
+        if self._foreign_positions_excluded() and self._demo_adapter is not None:
+            # Reconciliation runs after entries, so check foreign protection
+            # here too: an unprotected manual position must block entries in
+            # the same cycle, even if an operator cleared the halt meanwhile.
+            try:
+                unprotected_foreign = [
+                    p
+                    for p in self._demo_adapter.fetch_open_positions()
+                    if self._is_foreign_position(p)
+                    and not (math.isfinite(p.stop_price) and p.stop_price > 0.0)
+                ]
+            except BrokerError:
+                unprotected_foreign = []
+            if unprotected_foreign and self._foreign_unprotected_warn_only():
+                # Warn-only: reconciliation later in this cycle records the
+                # WARNING FOREIGN_POSITION_UNPROTECTED finding and alert.
+                _LOGGER.warning(
+                    "Foreign broker positions without SL (warn-only, entries "
+                    "not blocked)",
+                    extra={
+                        "position_ids": [p.position_id for p in unprotected_foreign]
+                    },
+                )
+            elif unprotected_foreign:
+                ids = ", ".join(p.position_id for p in unprotected_foreign)
+                self._kill_switch.halt_all(
+                    "Reconciliation CRITICAL mismatch (foreign unprotected: "
+                    f"UNPROTECTED_POSITION {ids})"
+                )
+                halted = True
         halted = halted or self._kill_switch.status().global_halted
 
         for intent in gated_intents:
@@ -1552,6 +1614,7 @@ class ApexPipeline:
         # 7. Reconciliation (+ protection verification & emergency loop in demo mode)
         demo_protection_statuses: dict[str, str] = {}
         demo_emergency_records: list[dict[str, Any]] = []
+        foreign_unprotected_warnings: list[dict[str, Any]] = []
         if feed_unavailable:
             recon_outcome = self._reconciler.evaluate_report(
                 ReconciliationReport(
@@ -1586,6 +1649,28 @@ class ApexPipeline:
             )
             self._demo_managed_positions = dict(demo_verif.updated_positions)
             recon_outcome = demo_verif.reconciliation
+            if self._demo_unmodeled_positions:
+                unmodeled = [
+                    ReconciliationDiscrepancy(
+                        code="POSITION_MODELING_FAILED",
+                        severity=DiscrepancySeverity.CRITICAL,
+                        symbol=detail.split(" ", 1)[0],
+                        description=(
+                            f"Broker position {pid} could not be modeled: {detail}"
+                        ),
+                    )
+                    for pid, detail in sorted(self._demo_unmodeled_positions.items())
+                ]
+                base_report = recon_outcome.report
+                merged = ReconciliationReport(
+                    checked_at=base_report.checked_at,
+                    is_clean=False,
+                    discrepancies=(*base_report.discrepancies, *unmodeled),
+                    local_equity_usd=base_report.local_equity_usd,
+                    broker_equity_usd=base_report.broker_equity_usd,
+                )
+                recon_outcome = self._reconciler.evaluate_report(merged)
+                halted = True
             demo_protection_statuses = {
                 pid: st.value for pid, st in demo_verif.protection_statuses.items()
             }
@@ -1602,8 +1687,45 @@ class ApexPipeline:
             ]
             if demo_verif.halted_new_entries:
                 halted = True
+            warn_foreign_ids: set[str] = set()
+            if (
+                self._foreign_positions_excluded()
+                and self._foreign_unprotected_warn_only()
+            ):
+                warn_foreign_ids = {
+                    p.position_id
+                    for p in broker_positions_now
+                    if self._is_foreign_position(p)
+                }
+            foreign_unprotected_warnings = []
             for pid, st in demo_verif.protection_statuses.items():
                 if st is not ProtectionStatus.PROTECTED:
+                    if pid in warn_foreign_ids:
+                        foreign_unprotected_warnings.append(
+                            {
+                                "position_id": pid,
+                                "status": st.value,
+                                "code": "FOREIGN_POSITION_UNPROTECTED",
+                                "severity": "WARNING",
+                            }
+                        )
+                        self._demo_alerts.emit(
+                            category="foreign_position_unprotected",
+                            severity=AlertSeverity.WARNING,
+                            title=f"FOREIGN_POSITION_UNPROTECTED {pid}",
+                            message=(
+                                f"Manual (foreign) position {pid} has "
+                                f"protection status={st.value}; warn-only, "
+                                "APEX keeps trading and does not modify it"
+                            ),
+                            timestamp=now,
+                            details={
+                                "position_id": pid,
+                                "status": st.value,
+                                "code": "FOREIGN_POSITION_UNPROTECTED",
+                            },
+                        )
+                        continue
                     self._demo_alerts.emit(
                         category="unprotected_position",
                         severity=AlertSeverity.CRITICAL,
@@ -1751,6 +1873,7 @@ class ApexPipeline:
                     "entry_price": p.entry_price,
                     "stop_price": p.stop_price,
                     "strategy_id": p.strategy_id,
+                    "foreign": self._is_foreign_position(p),
                 }
                 for p in (
                     self._demo_adapter.fetch_open_positions()
@@ -1776,6 +1899,10 @@ class ApexPipeline:
                     "open_positions_count": len(live_pos_summary),
                     "open_positions": live_pos_summary,
                     "protection_statuses": demo_protection_statuses,
+                    "foreign_unprotected_action": (
+                        self._config.demo_execution.foreign_unprotected_action
+                    ),
+                    "foreign_unprotected_warnings": foreign_unprotected_warnings,
                     "emergency_actions": demo_emergency_records,
                     "calendar_status": calendar_status,
                     "feeds_by_book": _book_feed_status(dq_book_passed, dq_book_reasons),
@@ -1963,6 +2090,31 @@ class ApexPipeline:
                 specs[sym] = broker_spec_from_symbol(self._require_symbol_spec(sym))
         return specs
 
+    def _foreign_positions_excluded(self) -> bool:
+        """True when demo config excludes non-APEX positions from APEX limits."""
+        return (
+            self._demo_adapter is not None
+            and self._config.demo_execution.foreign_positions == "exclude_from_limits"
+        )
+
+    def _foreign_unprotected_warn_only(self) -> bool:
+        """True when unprotected foreign positions are warn-only."""
+        return self._config.demo_execution.foreign_unprotected_action == "warn"
+
+    def _is_foreign_position(self, pos: Position) -> bool:
+        """Return True when a broker position was not opened by APEX.
+
+        Each demo cycle runs in a fresh process, so the adapter's in-memory
+        origin registry is empty and an APEX position carries its MT5
+        idempotency comment (prefix apex:) as strategy_id. A position
+        whose strategy_id is a configured APEX strategy id is also APEX's.
+        Anything else (manual/mobile trades carry an empty comment) is foreign.
+        """
+        sid = (pos.strategy_id or "").strip()
+        if sid.startswith("apex:"):
+            return False
+        return sid not in self._books_by_strategy
+
     def _sync_demo_managed_positions(
         self, broker_positions: Sequence[Position], now: datetime
     ) -> None:
@@ -1970,45 +2122,67 @@ class ApexPipeline:
         for stale_id in list(self._demo_managed_positions):
             if stale_id not in live_ids:
                 del self._demo_managed_positions[stale_id]
+        self._demo_unmodeled_positions = {}
         for pos in broker_positions:
             if pos.position_id in self._demo_managed_positions:
                 continue
-            stop_px = (
-                pos.stop_price
-                if pos.stop_price > 0.0
-                else (
-                    pos.entry_price * 0.99
-                    if pos.side is Side.LONG
-                    else pos.entry_price * 1.01
+            has_stop = math.isfinite(pos.stop_price) and pos.stop_price > 0.0
+            synthetic_stop = (
+                pos.entry_price * 0.99
+                if pos.side is Side.LONG
+                else pos.entry_price * 1.01
+            )
+            # ManagedPosition requires the initial stop strictly on the loss
+            # side of entry. A broker SL at breakeven or locking profit is a
+            # valid protection, so keep the real SL as confirmed_stop and use a
+            # synthetic loss-side initial stop only to satisfy that invariant.
+            stop_on_loss_side = has_stop and (
+                pos.stop_price < pos.entry_price
+                if pos.side is Side.LONG
+                else pos.stop_price > pos.entry_price
+            )
+            stop_px = pos.stop_price if stop_on_loss_side else synthetic_stop
+            try:
+                self._demo_managed_positions[pos.position_id] = ManagedPosition(
+                    position_id=pos.position_id,
+                    strategy_id=pos.strategy_id,
+                    symbol=pos.symbol,
+                    side=pos.side,
+                    initial_lots=pos.lots,
+                    confirmed_lots=pos.lots,
+                    entry_price=pos.entry_price,
+                    initial_stop=stop_px,
+                    initial_target=pos.target_price,
+                    confirmed_stop=pos.stop_price if has_stop else None,
+                    confirmed_target=pos.target_price,
+                    best_extreme=pos.entry_price,
+                    best_close=pos.entry_price,
+                    mfe_r=0.0,
+                    mae_r=0.0,
+                    bars_held=0,
+                    partials_done=0,
+                    accrued_cost_price=0.0,
+                    state=PositionMgmtState.OPEN_INITIAL,
+                    protection=(
+                        ProtectionStatus.PROTECTED
+                        if has_stop
+                        else ProtectionStatus.UNPROTECTED
+                    ),
+                    opened_at=pos.opened_at or now,
                 )
-            )
-            self._demo_managed_positions[pos.position_id] = ManagedPosition(
-                position_id=pos.position_id,
-                strategy_id=pos.strategy_id,
-                symbol=pos.symbol,
-                side=pos.side,
-                initial_lots=pos.lots,
-                confirmed_lots=pos.lots,
-                entry_price=pos.entry_price,
-                initial_stop=stop_px,
-                initial_target=pos.target_price,
-                confirmed_stop=pos.stop_price if pos.stop_price > 0.0 else None,
-                confirmed_target=pos.target_price,
-                best_extreme=pos.entry_price,
-                best_close=pos.entry_price,
-                mfe_r=0.0,
-                mae_r=0.0,
-                bars_held=0,
-                partials_done=0,
-                accrued_cost_price=0.0,
-                state=PositionMgmtState.OPEN_INITIAL,
-                protection=(
-                    ProtectionStatus.PROTECTED
-                    if pos.stop_price > 0.0
-                    else ProtectionStatus.UNPROTECTED
-                ),
-                opened_at=pos.opened_at or now,
-            )
+            except (ValueError, TypeError) as exc:
+                # Never let one unmodelable broker position kill the cycle.
+                self._demo_unmodeled_positions[pos.position_id] = (
+                    f"{pos.symbol} {pos.side.value} {pos.lots} lots: {exc}"
+                )
+                _LOGGER.error(
+                    "Broker position could not be modeled for protection sync",
+                    extra={
+                        "position_id": pos.position_id,
+                        "symbol": pos.symbol,
+                        "error": str(exc),
+                    },
+                )
 
     def _make_demo_emergency_auth_factory(
         self, now: datetime

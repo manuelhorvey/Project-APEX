@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Research: Monte Carlo of the 8-book Exness Pro demo portfolio at $504.51 ([research/monte_carlo](research/monte_carlo/README.md)). Stationary block bootstrap and iid comparison, 10,000 paths, 50% haircut, no-edge and BTC correlation stress, and 0.5%/1%/1.5% risk sensitivity. Research only; no runtime, risk-limit or trade-management change.
 - Research: follow-up evaluation of `event_risk` (historical high-impact calendar) and `time_stop` ([results](research/trade_management/followup_event_time/RESULTS.md)). 0 of 63 configurations adopted; neither rule beats the initial-stop baseline on any of the 9 books. `event_risk` is partially tested (about 17% of high-impact JPY rows have no recoverable time; calendar ends 2025-04-07). 63 new trials; cumulative APEX trials 43,450. Trade management stays off.
 
 - Research: pre-registered the trade-management follow-up for the two rules left untested by the canonical evaluation, `event_risk` (with a historical calendar) and `time_stop` ([plan](research/trade_management/followup_event_time/PREREGISTRATION.md)). 63 new trials; cumulative APEX trials 43,450. Trade management stays off.
@@ -17,6 +18,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   shadow, calendar loop, paper tracker, and demo runner.
 
 ### Fixed
+
+- Demo runner: `demo_execution.foreign_unprotected_action: halt | warn` (default `halt`; owner decision 2026-12-31 12:33 GMT, `owner-chat-2026-12-31T12:33Z-foreign-unprotected-warn-only`). With `foreign_positions: exclude_from_limits` and `warn`, a manual (foreign) position without an SL is a WARNING `FOREIGN_POSITION_UNPROTECTED` finding, logged, written to `alerts.jsonl` at WARNING and listed in `status.json` `foreign_unprotected_warnings`, and it neither halts nor blocks entries. APEX's own unprotected positions still halt and follow the emergency re-protect/flatten logic. APEX never modifies or closes manual positions. Account-level breakers and limit values unchanged.
+
+- Demo runner: broker positions whose SL is at breakeven or locks profit (SL at or beyond entry) no longer crash the cycle with `ValueError: SHORT initial_stop must be strictly above entry_price`. They are `PROTECTED` with zero open risk. Unmodelable positions become a CRITICAL `POSITION_MODELING_FAILED` finding and halt instead of raising.
+
+### Added
+
+- Demo runner: `demo_execution.foreign_positions: exclude_from_limits` (owner decision 2026-12-31 12:01 GMT). Manual positions are excluded from APEX's position and open-risk limits; protected manual positions are INFO `FOREIGN_POSITION_PROTECTED`; manual positions without an SL stay a CRITICAL `UNPROTECTED_POSITION` halt. APEX never modifies or closes manual positions in this mode. Account-level breakers unchanged.
 
 - Demo runtime: a disconnected terminal or non-positive broker equity is treated
   as feed unavailable. The cycle alerts and skips new entries instead of engaging

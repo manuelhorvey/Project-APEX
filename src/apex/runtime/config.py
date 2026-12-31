@@ -121,6 +121,38 @@ class DemoExecutionRuntimeConfig(BaseModel):
         default=10.0, gt=0.0, le=120.0, allow_inf_nan=False
     )
     scalping_evidence_registry_path: str | None = Field(default=None)
+    foreign_positions: Literal["count_toward_limits", "exclude_from_limits"] = Field(
+        default="count_toward_limits",
+        description=(
+            "How broker positions APEX did not open (no 'apex:' comment and no "
+            "known APEX strategy id) are treated in demo mode. "
+            "'count_toward_limits' (default) keeps the legacy behaviour. "
+            "'exclude_from_limits' leaves foreign positions out of APEX's "
+            "concurrent-position, per-symbol, opposite-side and aggregate "
+            "open-risk limits; a foreign position with a valid broker SL is "
+            "reported as INFO FOREIGN_POSITION_PROTECTED instead of a CRITICAL "
+            "ghost, while a foreign position without an SL stays a CRITICAL "
+            "UNPROTECTED_POSITION halt. APEX never modifies or closes foreign "
+            "positions in this mode. Account-level drawdown breakers are "
+            "unchanged."
+        ),
+    )
+
+    foreign_unprotected_action: Literal["halt", "warn"] = Field(
+        default="halt",
+        description=(
+            "What demo mode does when a foreign (manual, non-APEX) position has "
+            "no broker SL while demo_execution.foreign_positions is "
+            "'exclude_from_limits'. 'halt' (default) keeps the CRITICAL "
+            "UNPROTECTED_POSITION halt, also checked before entries. 'warn' "
+            "records a WARNING FOREIGN_POSITION_UNPROTECTED finding instead: it "
+            "is logged, written to alerts.jsonl at WARNING severity and listed "
+            "in status.json, and it neither halts nor blocks entries. APEX's own "
+            "positions without an SL still halt and follow the ADR-0007 "
+            "emergency re-protect/flatten logic in both settings. Has no effect "
+            "when foreign_positions is 'count_toward_limits'."
+        ),
+    )
 
     @model_validator(mode="after")
     def _refuse_readonly_bridge_port(self) -> DemoExecutionRuntimeConfig:
