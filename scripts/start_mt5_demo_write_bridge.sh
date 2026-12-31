@@ -42,7 +42,9 @@ LOG_FILE="$LOG_DIR/demo_write_bridge.log"
 export WINEPREFIX="$MT5_ROOT/wineprefix"
 export WINEDEBUG=-all
 export WINEDLLOVERRIDES="mscoree,mshtml="
-export PYTHONPATH="Z:${REPO_ROOT}/src"
+# Wine embedded Python ignores PYTHONPATH (python311._pth). The launcher
+# adds the repository src directory to sys.path itself.
+LAUNCHER="Z:${REPO_ROOT}/scripts/mt5_demo_write_bridge_launcher.py"
 
 mkdir -p "$RUN_DIR" "$LOG_DIR"
 
@@ -51,7 +53,7 @@ if ss -tln 2>/dev/null | grep -q ":${WRITE_BRIDGE_PORT} "; then
   exit 0
 fi
 
-nohup "$WINE" "$WIN_PY" "Z:${REPO_ROOT}/scripts/mt5_demo_write_bridge.py" \
+nohup "$WINE" "$WIN_PY" "$LAUNCHER" \
   --host 127.0.0.1 \
   --port "$WRITE_BRIDGE_PORT" \
   >>"$LOG_FILE" 2>&1 &
