@@ -526,7 +526,7 @@ def extract_new_causal_signals(
         kind_val = sig.kind.value
         if (
             "SCALP_TOD_EMA_PULLBACK_M15" in out
-            and kind_val == "SCALP_EMA_PULLBACK"
+            and kind_val == "EMA_PULLBACK"
             and 7 <= hour < 17
         ):
             out["SCALP_TOD_EMA_PULLBACK_M15"].append(
@@ -541,7 +541,7 @@ def extract_new_causal_signals(
             )
         elif (
             "SCALP_TOD_BREAKOUT_RETEST_M15" in out
-            and kind_val == "SCALP_BREAKOUT_RETEST"
+            and kind_val == "BREAKOUT_RETEST"
             and 7 <= hour < 17
         ):
             out["SCALP_TOD_BREAKOUT_RETEST_M15"].append(
@@ -556,7 +556,7 @@ def extract_new_causal_signals(
             )
         elif (
             "SCALP_TOD_MEAN_REVERSION_M15" in out
-            and kind_val == "SCALP_MEAN_REVERSION_SCALP"
+            and kind_val == "MEAN_REVERSION_SCALP"
             and (hour < 7 or 16 <= hour < 21)
         ):
             out["SCALP_TOD_MEAN_REVERSION_M15"].append(
@@ -947,7 +947,7 @@ def _run_wf_for_strategy(
     oos_span_start = FOLDS[0][3].timestamp()
     oos_span_end = min(FOLDS[-1][4].timestamp(), float(ts_epochs[-1]))
     block_edges = np.linspace(oos_span_start, oos_span_end, 9)
-    block_mat = np.zeros((len(param_grid), 8), dtype=np.float64)
+    block_mat = np.zeros((8, len(param_grid)), dtype=np.float64)
     for c_idx, (stop_m, rr_m) in enumerate(param_grid):
         all_tr = simulate_config_r2(
             signals,
@@ -968,7 +968,7 @@ def _run_wf_for_strategy(
         for tr in all_tr:
             b = int(np.searchsorted(block_edges, tr.entry_epoch, side="right") - 1)
             b = max(0, min(7, b))
-            block_mat[c_idx, b] += tr.net_r
+            block_mat[b, c_idx] += tr.net_r
     pbo = compute_cscv_pbo(block_mat)
 
     agg = summarize_trades(oos_trades_all)
@@ -1136,7 +1136,7 @@ def update_evidence_registry_if_passed(
         "trials_cumulative": CUMULATIVE_TRIALS_R2,
         "pairs_evaluated": len(all_rows),
         "pairs_passed": len(approved),
-        "approved_pairs": approved,
+        "approved_evidence": approved,
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode(
         "utf-8"

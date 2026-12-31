@@ -7,10 +7,18 @@ This directory contains the pre-registered walk-forward evaluation of the causal
 - `PREREGISTRATION_R2.md` — Round 2 pre-registered multi-account edge search (Exness Standard, Pro, Raw Spread, Zero; $504.31; Round-1 M15 re-evaluation + 6 new causal detectors, 210 new trials, 42,975 cumulative).
 - `run_walkforward.py` — Round 1 walk-forward evaluation harness invoking `src/apex/scalping/scanner.py` and `compute_cost_adjusted_expectancy` directly.
 - `run_walkforward_r2.py` — Round 2 multi-account walk-forward harness (Exness Standard, Pro, Raw Spread, Zero) covering Round-1 M15 re-evaluation plus 6 new pre-registered causal M15 detectors.
-- `results/` — SHA-256 hashed evaluation outputs (`walkforward_results.json`, `summary_table.csv`, `intraday_swing_feasibility.json`, `RESULTS.md`, `SHA256SUMS.txt`).
+- `results/` — Round 1 SHA-256 hashed evaluation outputs (`walkforward_results.json`, `summary_table.csv`, `intraday_swing_feasibility.json`, `RESULTS.md`, `SHA256SUMS.txt`).
+- `results_r2/` — Round 2 SHA-256 hashed multi-account evaluation outputs (`walkforward_r2_results.json`, `summary_r2_table.csv`, `RESULTS_R2.md`, `SHA256SUMS.txt`).
 - `evidence_registry.json` — Versioned, SHA-256-verified evidence registry consumed by `QuantitativeValidationAgent`.
 
-## Latest Evaluation Verdict (2026-12-31)
+## Latest Evaluation Verdict (2026-12-31 — Round 2 Multi-Account)
+
+- **Round 2 Verdict:** **NO TRADE** — `0 / 320` `(strategy, symbol, account_type)` evaluations passed across Exness `standard`, `pro`, `raw_spread`, and `zero` (45 Round-1 M15 pairs + 35 new Round-2 causal M15 pairs × 4 accounts; `210` new alpha trials, `42,975` cumulative APEX trials; reference balance `$504.31`).
+- **Best Round 2 candidate (OOS trades ≥ 30):** `SCALP_VWAP_REVERSION_M15` on `EURUSD` under Exness `zero` (`370` OOS trades, `+0.1863R`, PF `1.27`, Sharpe `+1.19`, study DSR `0.2209`, cumulative DSR `0.0123`, PBO `0.00`, `100.0%` feasible at `$504.31` — still far below the `0.95` DSR bar).
+- **Account-type conclusion:** Switching from Exness Pro to Raw Spread or Zero does **not** make any tested scalping strategy viable. Mean net expectancy remains negative on all four account types (`-0.074R` to `-0.121R`).
+- **Approved pairs in `evidence_registry.json`:** `0` (SHA-256 verified).
+
+### Round 1 Verdict (2026-12-31)
 
 - **Verdict:** **NO TRADE** — `0 / 85` strategy×symbol pairs passed the pre-registered criteria across 4 anchored expanding-window OOS folds (765 study trials; 42,765 cumulative APEX trials).
 - **Approved pairs in `evidence_registry.json`:** `0` (SHA-256 verified).
