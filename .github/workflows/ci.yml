@@ -141,15 +141,6 @@ jobs:
         with:
           fetch-depth: 0
 
-  drift-parity:
-    # Non-required at introduction: runs the drift and dual-run parity checks
-    # that the root job skips when research/live/.venv is absent.
-    name: Drift parity (apex.monitoring vs apexlive)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
       - name: Install uv
         uses: astral-sh/setup-uv@v6
         with:
@@ -173,6 +164,23 @@ jobs:
           DOCS_GATE_BASE: ${{ github.event.pull_request.base.sha }}
           DOCS_GATE_HEAD: ${{ github.event.pull_request.head.sha }}
         run: uv run --no-sync python scripts/docs_sync_gate.py sync
+
+  drift-parity:
+    # Non-required at introduction: runs the drift and dual-run parity checks
+    # that the root job skips when research/live/.venv is absent.
+    name: Drift parity (apex.monitoring vs apexlive)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.11
 
       - name: Install root dependencies
         run: uv sync --locked --python 3.11
