@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from test_demo_trading_runner import _demo_config
 
+from apex.config import Environment
 from apex.domain import Bar, Timeframe
 from apex.runtime.pipeline import (
     ApexPipeline,
@@ -166,9 +167,15 @@ def test_rebuilt_state_matches_continuous_evaluation(
 def test_pipeline_rebuild_flag_changes_emitted_signal(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("APEX_DEMO_ORDERS_ENABLED", "1")
-    monkeypatch.setenv("APEX_RISK_SIGNING_KEY", "unit-test-demo-signing-key-32b!!")
-    cfg = _demo_config(tmp_path)
+    # Signal generation does not depend on broker mode; use simulated mode so
+    # the test never needs the demo interlock or the MT5 write bridge.
+    monkeypatch.delenv("APEX_DEMO_ORDERS_ENABLED", raising=False)
+    cfg = _demo_config(
+        tmp_path,
+        environment=Environment.SHADOW,
+        broker_mode="simulated",
+        live_broker_enabled=False,
+    )
     book = cfg.books[0]
     bars = _bars(book.symbol, book.timeframe, 1200)
     reference = _reference(book.strategy_id, book.symbol, book.timeframe, bars)
