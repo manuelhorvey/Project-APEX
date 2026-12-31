@@ -80,6 +80,9 @@ class _FakeMt5Module:
     def initialize(self) -> bool:
         return True
 
+    def last_error(self) -> tuple[int, str]:
+        return (0, "ok")
+
     def terminal_info(self) -> dict[str, Any]:
         return {"connected": True, "trade_allowed": True}
 
