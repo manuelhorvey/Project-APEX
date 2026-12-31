@@ -47,7 +47,7 @@ Runtime books size from `slot_risk_pct` (default 0.005, maximum 0.01). Portfolio
 4. **Live adapter skeleton.** `Mt5LiveBrokerAdapter` raises on submission; order routing is not implemented.
 5. **Read-only bridge.** The MT5 bridge rejects `order_send`, `order_check` and `market_book*`.
 6. **Scalping approval.** In the scalping layer, all six assessor agents must approve, there must be no mandatory veto, confidence must be at least 70, and the risk decision must be approved. Orders are submitted only in `SIMULATED` mode.
-7. **Explicit closes.** `OrderIntent.reduce_only` marks close intents explicitly; an opposite-side order is not treated as a close unless flagged.
+7. **Explicit closes.** `OrderIntent.reduce_only` marks close intents explicitly; an opposite-side order is not treated as a close unless flagged. A reduce-only close is matched to an open position by symbol and opposite side, and by broker ticket when the intent sets `reduce_position_id`. Strategy labels are not used, because broker snapshots can carry the MT5 comment (`apex:<id>`) instead of the strategy. The adapter maps that comment back to the originating order, intent and strategy when it opened the position. A close that matches no position, several positions without a ticket, or more lots than the position holds is rejected with `REDUCE_ONLY_NO_MATCHING_POSITION`, `REDUCE_ONLY_AMBIGUOUS_POSITION` or `REDUCE_ONLY_EXCEEDS_POSITION`, never `INVALID_STOP`.
 8. **Protection checks.** `DefaultReconciler` flags missing or non-positive stops as `UNPROTECTED_POSITION`. Trade management (default off) uses the owner default emergency policy: re-place the stop, otherwise flatten and halt new entries.
 
 ## Kill switches

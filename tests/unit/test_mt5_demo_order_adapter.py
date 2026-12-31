@@ -1017,3 +1017,41 @@ def test_write_bridge_unfiltered_positions_get_does_not_pass_none() -> None:
     by_ticket = [p["ticket"] for p in client.positions_get(ticket=3600061697)]
     assert by_ticket == [3600061697]
     assert client.orders_get() == []
+
+
+def test_adapter_maps_mt5_comment_back_to_originating_strategy() -> None:
+    backend = _FakeMt5Backend()
+    adapter, _, _ = _build_stack(backend)
+    intent = _make_intent(intent_id="map-1", stop_price=89960.0)
+    decision = _sign(intent)
+    placed = adapter.submit_order(
+        _make_order(intent, decision, order_id="ord-map-1", stop_price=89960.0),
+        intent=intent,
+        decision=decision,
+    )
+    assert placed.broker_order_id is not None
+    raw = next(iter(backend.positions.values()))
+    assert str(raw["comment"]).startswith("apex:")
+    pos = adapter.fetch_open_positions()[0]
+    assert pos.strategy_id == "demo-micro-test"
+    origin = adapter.origin_for_position(int(placed.broker_order_id))
+    assert origin == ("ord-map-1", "map-1", "demo-micro-test")
+
+
+def test_adapter_keeps_comment_for_positions_it_did_not_open() -> None:
+    backend = _FakeMt5Backend()
+    adapter, _, _ = _build_stack(backend)
+    backend.positions[777] = {
+        "ticket": 777,
+        "symbol": "BTCUSD",
+        "type": 0,
+        "volume": 0.01,
+        "price_open": 90000.0,
+        "sl": 89900.0,
+        "tp": 0.0,
+        "comment": "manual",
+        "time": int(NOW.timestamp()),
+    }
+    pos = adapter.fetch_open_positions()[0]
+    assert pos.strategy_id == "manual"
+    assert adapter.origin_for_position(777) is None
