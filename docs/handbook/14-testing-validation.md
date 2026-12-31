@@ -36,5 +36,6 @@ uv run --no-sync python scripts/docs_sync_gate.py examples
 - Shadow verdict checkpoints are planned at about 30, 60 and 90 days of prospective results.
 - The scalping walk-forward edge test is pre-registered in [`research/scalping/PREREGISTRATION.md`](../../research/scalping/PREREGISTRATION.md).
 - Trade-management evaluation plans are in [`research/trade_management/preregistration/`](../../research/trade_management/preregistration/README.md).
+- The follow-up plan for the untested `event_risk` and `time_stop` rules is [`research/trade_management/followup_event_time/PREREGISTRATION.md`](../../research/trade_management/followup_event_time/PREREGISTRATION.md).
 
 Never describe a strategy as profitable without supporting evidence.

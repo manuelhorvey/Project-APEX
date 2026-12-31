@@ -42,3 +42,4 @@ For the handbook agent to link from `docs/handbook/`:
   Simulation and the `apexbt` hook default to `ModificationRiskGate` and accept
   an injected authority. Gate and invariant code now lives in `apex.domain`
   and is re-exported from `apex.trade_management`.
+- Update 2026-12-31: follow-up for `event_risk` and `time_stop` pre-registered in [`research/trade_management/followup_event_time/PREREGISTRATION.md`](../../../research/trade_management/followup_event_time/PREREGISTRATION.md).
