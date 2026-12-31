@@ -138,6 +138,22 @@ class DemoExecutionRuntimeConfig(BaseModel):
         ),
     )
 
+    foreign_unprotected_action: Literal["halt", "warn"] = Field(
+        default="halt",
+        description=(
+            "What demo mode does when a foreign (manual, non-APEX) position has "
+            "no broker SL while demo_execution.foreign_positions is "
+            "'exclude_from_limits'. 'halt' (default) keeps the CRITICAL "
+            "UNPROTECTED_POSITION halt, also checked before entries. 'warn' "
+            "records a WARNING FOREIGN_POSITION_UNPROTECTED finding instead: it "
+            "is logged, written to alerts.jsonl at WARNING severity and listed "
+            "in status.json, and it neither halts nor blocks entries. APEX's own "
+            "positions without an SL still halt and follow the ADR-0007 "
+            "emergency re-protect/flatten logic in both settings. Has no effect "
+            "when foreign_positions is 'count_toward_limits'."
+        ),
+    )
+
     @model_validator(mode="after")
     def _refuse_readonly_bridge_port(self) -> DemoExecutionRuntimeConfig:
         if self.bridge_port == 18812:

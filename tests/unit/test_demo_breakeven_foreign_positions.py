@@ -44,8 +44,22 @@ def _manual(
     }
 
 
-def _pipe(tmp_path: Path, fake: _FakeMt5Module, *, exclude: bool) -> ApexPipeline:
+def _pipe(
+    tmp_path: Path,
+    fake: _FakeMt5Module,
+    *,
+    exclude: bool,
+    unprotected_action: str | None = None,
+) -> ApexPipeline:
     cfg = _demo_config(tmp_path)
+    if unprotected_action is not None:
+        cfg = cfg.model_copy(
+            update={
+                "demo_execution": cfg.demo_execution.model_copy(
+                    update={"foreign_unprotected_action": unprotected_action}
+                )
+            }
+        )
     if exclude:
         cfg = cfg.model_copy(
             update={
@@ -246,3 +260,109 @@ def test_excluded_foreign_opposite_position_does_not_block_apex_same_symbol(
     report = _step(pipe, _make_bars("BTCUSD"))
     assert len(report.orders_submitted) == 1
     assert 77 in fake.positions
+
+
+# --- foreign_unprotected_action: halt | warn ---------------------------------
+
+
+def _alerts(tmp_path: Path) -> list[dict[str, Any]]:
+    path = tmp_path / "state" / "alerts.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def test_foreign_unprotected_action_defaults_to_halt() -> None:
+    assert DemoExecutionRuntimeConfig().foreign_unprotected_action == "halt"
+    with pytest.raises(ValueError):
+        DemoExecutionRuntimeConfig(foreign_unprotected_action="ignore")  # type: ignore[arg-type]
+
+
+def test_warn_foreign_unprotected_does_not_halt_and_warns(tmp_path: Path) -> None:
+    fake = _FakeMt5Module(equity=504.55)
+    _owner_like_positions(fake, ukoil_sl=0.0)
+    fake.positions[3600537723] = _manual(3600537723, "USOIL", 1, 80.258, 0.0)
+    pipe = _pipe(tmp_path, fake, exclude=True, unprotected_action="warn")
+    bars = _make_bars("BTCUSD")
+    report = _step(pipe, bars)
+    status = _status(tmp_path)
+    assert status["halted"] is False
+    assert pipe.kill_switch.status().global_halted is False
+    assert status["foreign_unprotected_action"] == "warn"
+    warned = {w["position_id"] for w in status["foreign_unprotected_warnings"]}
+    assert warned == {"3600471541", "3600537723"}
+    codes = {d.code for d in report.reconciliation_discrepancies}
+    assert "FOREIGN_POSITION_UNPROTECTED" in codes
+    assert "UNPROTECTED_POSITION" not in codes
+    warn_alerts = [
+        a for a in _alerts(tmp_path) if a["category"] == "foreign_position_unprotected"
+    ]
+    assert {a["details"]["position_id"] for a in warn_alerts} == warned
+    assert all(a["severity"] == "WARNING" for a in warn_alerts)
+    assert not any(
+        a["severity"] == "CRITICAL" and a["category"] == "unprotected_position"
+        for a in _alerts(tmp_path)
+    )
+    # APEX still opens its own trade alongside the unprotected manual trades.
+    assert len(report.orders_submitted) == 1
+    # Manual positions untouched.
+    assert fake.positions[3600471541]["sl"] == 0.0
+    assert fake.positions[3600537723]["sl"] == 0.0
+    assert 3600450166 in fake.positions
+
+    # A later cycle stays unhalted while the manual trades have no SL.
+    _step(pipe, bars)
+    assert pipe.kill_switch.status().global_halted is False
+    assert _status(tmp_path)["halted"] is False
+
+
+@pytest.mark.parametrize("action", [None, "halt"])
+def test_halt_foreign_unprotected_still_halts(
+    tmp_path: Path, action: str | None
+) -> None:
+    fake = _FakeMt5Module(equity=504.55)
+    _owner_like_positions(fake, ukoil_sl=0.0)
+    pipe = _pipe(tmp_path, fake, exclude=True, unprotected_action=action)
+    _step(pipe, _make_bars("BTCUSD"))
+    status = _status(tmp_path)
+    assert status["halted"] is True
+    assert "UNPROTECTED_POSITION" in pipe.kill_switch.status().reason
+    assert status["foreign_unprotected_warnings"] == []
+    assert fake.positions[3600471541]["sl"] == 0.0
+
+
+def test_warn_apex_own_unprotected_position_still_halts(tmp_path: Path) -> None:
+    from datetime import timedelta
+
+    from apex.domain import Timeframe
+
+    fake = _FakeMt5Module(equity=504.55)
+    pipe = _pipe(tmp_path, fake, exclude=True, unprotected_action="warn")
+    bars = _make_bars("BTCUSD")
+    r1 = _step(pipe, bars)
+    assert len(r1.orders_submitted) == 1
+    ticket = next(t for t, p in fake.positions.items() if p["symbol"] == "BTCUSD")
+    assert str(fake.positions[ticket]["comment"]).startswith("apex:")
+    fake.positions[ticket]["sl"] = 0.0
+    next_ts = bars[-1].timestamp + timedelta(hours=4)
+    bars2 = [
+        *bars,
+        Bar(
+            symbol="BTCUSD",
+            timeframe=Timeframe.H4,
+            timestamp=next_ts,
+            open=50120.0,
+            high=50150.0,
+            low=50090.0,
+            close=50120.0,
+            volume=100.0,
+        ),
+    ]
+    r2 = pipe.step({"BTCUSD": bars2}, as_of=next_ts, skip_staleness_check=True)
+    assert r2.halted is True
+    assert pipe.kill_switch.status().global_halted is True
+    status = _status(tmp_path)
+    assert status["halted"] is True
+    assert str(ticket) not in {
+        w["position_id"] for w in status["foreign_unprotected_warnings"]
+    }
