@@ -25,6 +25,7 @@ Safety invariant: `ExecutionInterlock` stays hard-disabled for live execution.
 from __future__ import annotations
 
 import contextlib
+import copy
 import hashlib
 import json
 import math
@@ -67,6 +68,7 @@ from apex.domain import (
     RiskVetoError,
     Side,
     Signal,
+    Timeframe,
 )
 from apex.execution import (
     ACCOUNT_TRADE_MODE_DEMO,
@@ -159,6 +161,7 @@ from apex.simulation import (
     SimulationConfig,
 )
 from apex.strategies import (
+    Strategy,
     StrategyContext,
     StrategyRegistry,
     build_shadow_strategy_registry,
@@ -448,6 +451,61 @@ def _snapshot_entry_errors(
     return tuple(errors)
 
 
+def clone_fresh_strategy(strategy: Strategy) -> Strategy:
+    """Return an independent copy of ``strategy`` with its initial (fresh) state.
+
+    Strategy metadata holds ``mappingproxy`` objects, which ``copy.deepcopy``
+    cannot pickle, so that type is copied explicitly for this call only.
+    """
+    dispatch = copy._deepcopy_dispatch  # type: ignore[attr-defined]
+    sentinel = object()
+    previous = dispatch.get(MappingProxyType, sentinel)
+    dispatch[MappingProxyType] = lambda mp, memo: MappingProxyType(
+        copy.deepcopy(dict(mp), memo)
+    )
+    try:
+        return copy.deepcopy(strategy)
+    finally:
+        if previous is sentinel:
+            del dispatch[MappingProxyType]
+        else:
+            dispatch[MappingProxyType] = previous
+
+
+def replay_strategy_state(
+    prototype: Strategy,
+    *,
+    symbol: str,
+    timeframe: Timeframe,
+    bars: Sequence[Bar],
+    regime_label: str | None,
+) -> Signal | None:
+    """Rebuild a stateful strategy's state from the bars it is given.
+
+    Shadow strategies keep causal state (channel states, shadow positions,
+    holding counters) across ``generate_signal`` calls and assume they are
+    evaluated once per newly closed bar. A process that evaluates only the
+    latest window once, such as the ``--once`` demo loop, starts from fresh
+    state and sees only the last bar's transition. Replaying every bar of the
+    window on expanding prefixes from a fresh instance reproduces the state a
+    continuously running engine would hold, and makes the result independent
+    of process lifetime. Prefixes grow, so strategies that index bars by
+    ``len(bars) - 1`` see advancing indices.
+    """
+    strategy = clone_fresh_strategy(prototype)
+    signal: Signal | None = None
+    for end in range(1, len(bars) + 1):
+        signal = strategy.generate_signal(
+            StrategyContext(
+                symbol=symbol,
+                timeframe=timeframe,
+                bars=bars[:end],
+                regime_label=regime_label,
+            )
+        )
+    return signal
+
+
 class ApexPipeline:
     """Production composition root wiring all APEX subpackages end-to-end."""
 
@@ -464,8 +522,13 @@ class ApexPipeline:
         signing_key: bytes | None = None,
         demo_bridge: Mt5WriteBridgeClient | None = None,
         demo_env_getter: Callable[[str], str | None] | None = None,
+        rebuild_strategy_state: bool = False,
     ) -> None:
         self._config = config
+        # Live loops that start a fresh process per cycle (``apex run-demo
+        # --once``) cannot carry strategy state between bars; rebuild it from
+        # the fetched window instead. See ``replay_strategy_state``.
+        self._rebuild_strategy_state = bool(rebuild_strategy_state)
         self._metrics = metrics if metrics is not None else MetricsRegistry()
         self._alerts = alert_dispatcher
 
@@ -985,8 +1048,14 @@ class ApexPipeline:
         skip_staleness_check: bool = False,
         bars_by_book: Mapping[str, Sequence[Bar]] | None = None,
         market_snapshot: Mapping[str, Any] | None = None,
+        dq_tail_bars: int | None = None,
     ) -> CycleReport:
-        """Execute one deterministic end-to-end pipeline cycle."""
+        """Execute one deterministic end-to-end pipeline cycle.
+
+        ``dq_tail_bars`` limits the data-quality gap scan to the most recent
+        bars of each series, so fetching a longer window for strategy state
+        does not change which gaps the DQ gate sees.
+        """
         with correlation_context() as corr_id:
             return self._step_with_corr(
                 bars_by_symbol,
@@ -996,6 +1065,7 @@ class ApexPipeline:
                 corr_id=corr_id,
                 bars_by_book=bars_by_book,
                 market_snapshot=market_snapshot,
+                dq_tail_bars=dq_tail_bars,
             )
 
     def _step_with_corr(
@@ -1008,6 +1078,7 @@ class ApexPipeline:
         corr_id: str,
         bars_by_book: Mapping[str, Sequence[Bar]] | None = None,
         market_snapshot: Mapping[str, Any] | None = None,
+        dq_tail_bars: int | None = None,
     ) -> CycleReport:
         latest_ts = as_of
         total_bars = 0
@@ -1064,8 +1135,13 @@ class ApexPipeline:
                 if (skip_staleness_check and bars)
                 else now
             )
+            dq_bars = (
+                bars[-dq_tail_bars:]
+                if dq_tail_bars is not None and dq_tail_bars > 0
+                else bars
+            )
             report = self._dq_gate.evaluate(
-                bars, symbol=sym, timeframe=book.timeframe, now=dq_now
+                dq_bars, symbol=sym, timeframe=book.timeframe, now=dq_now
             )
             book_reasons = tuple(report.reasons)
             if per_book:
@@ -1206,7 +1282,16 @@ class ApexPipeline:
                 bars=bars,
                 regime_label=regime.label.value,
             )
-            sig = strategy.generate_signal(ctx)
+            if self._rebuild_strategy_state:
+                sig = replay_strategy_state(
+                    strategy,
+                    symbol=sym,
+                    timeframe=book.timeframe,
+                    bars=bars,
+                    regime_label=regime.label.value,
+                )
+            else:
+                sig = strategy.generate_signal(ctx)
             if sig is not None:
                 signals.append(_stamp_signal_id(sig))
 
