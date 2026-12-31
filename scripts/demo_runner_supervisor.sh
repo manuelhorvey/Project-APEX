@@ -70,27 +70,8 @@ port_listening() {
 
 KEY_FILE="${APEX_RISK_SIGNING_KEY_FILE:-/workspace/apex-demo-live/secrets/risk_signing_key}"
 
-load_signing_key() {
-  if [[ -n "${APEX_RISK_SIGNING_KEY:-}" ]]; then
-    return 0
-  fi
-  if [[ ! -f "$KEY_FILE" ]]; then
-    echo "ERROR: signing key file not found: $KEY_FILE" >&2
-    exit 1
-  fi
-  local mode
-  mode="$(stat -c '%a' "$KEY_FILE")"
-  if [[ "$mode" != "600" ]]; then
-    echo "ERROR: signing key file must be mode 600 (got $mode)." >&2
-    exit 1
-  fi
-  APEX_RISK_SIGNING_KEY="$(tr -d '\n' < "$KEY_FILE")"
-  export APEX_RISK_SIGNING_KEY
-  if [[ -z "$APEX_RISK_SIGNING_KEY" ]]; then
-    echo "ERROR: signing key file is empty." >&2
-    exit 1
-  fi
-}
+# shellcheck source=scripts/demo_signing_key.sh
+source "$REPO_ROOT/scripts/demo_signing_key.sh"
 
 require_start_guards() {
   if [[ "${APEX_DEMO_ORDERS_ENABLED:-0}" != "1" ]]; then
@@ -101,7 +82,11 @@ require_start_guards() {
     echo "ERROR: APEX_MT5_DEMO_ALLOWLIST_LOGINS must be set (e.g. 436921728)." >&2
     exit 1
   fi
-  load_signing_key
+  if [[ "$ACTION" == "kill-switch" ]]; then
+    load_signing_key emergency
+  else
+    load_signing_key refuse
+  fi
   if [[ -z "${APEX_RISK_SIGNING_KEY:-}" ]]; then
     echo "ERROR: APEX_RISK_SIGNING_KEY must be set." >&2
     exit 1

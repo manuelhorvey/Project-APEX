@@ -31,6 +31,8 @@ second copy of anything. It restores services in this order:
 5. Demo runner via `scripts/demo_runner_restart.sh`, loading
    `/workspace/apex-demo-live/secrets/risk_signing_key`. It starts only if the
    runner is not already running and the demo config is `broker_mode: demo`.
+   If an inherited `APEX_RISK_SIGNING_KEY` differs from the key file, recovery
+   refuses to start the demo runner and reports fingerprints only.
    Recovery sets `APEX_DEMO_RESTART_MT5=0` so it does not restart the terminal
    again after login.
 
