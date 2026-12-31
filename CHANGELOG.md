@@ -10,7 +10,9 @@ Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). 
 
 ### Changed
 
-- Production rolling drawdown defaults in `src/apex` are now soft-only: 5-day 6% and 20-day 8% apply a 0.5x risk multiplier to new entries. Multipliers do not stack when both windows breach. The hard 2.5% daily drawdown ceiling is unchanged. Hard rolling halt remains available as an explicit opt-in (`rolling_drawdown_action="hard"`). Reference engines under `research/` are unchanged. Live broker execution and trade management remain default `False`.
+- **Owner decision 2026-12-31 (08:33 GMT):** restored hard rolling drawdown halts at 5-day 4% and 20-day 6%, reversing PR #39. Charter risk limits are now hard ceilings in src/apex configuration: looser per-trade, aggregate, concurrency, reward-to-risk and drawdown settings, and non-hard rolling actions, are rejected; tighter settings remain allowed. See [ADR-0008](docs/decisions/0008-restore-hard-rolling-drawdown-halts.md).
+
+- (Superseded by the 2026-12-31 owner decision above.) Production rolling drawdown defaults in `src/apex` were changed by PR #39 to soft-only: 5-day 6% and 20-day 8% apply a 0.5x risk multiplier to new entries. Multipliers do not stack when both windows breach. The hard 2.5% daily drawdown ceiling is unchanged. Hard rolling halt remains available as an explicit opt-in (`rolling_drawdown_action="hard"`). Reference engines under `research/` are unchanged. Live broker execution and trade management remain default `False`.
 
 ### Fixed
 

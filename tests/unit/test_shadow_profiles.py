@@ -61,7 +61,9 @@ def test_load_runtime_config_expands_ten_book_erc_profile(tmp_path: Path) -> Non
     assert cfg.execution_safety.live_broker_enabled is False
     assert cfg.risk.limits.max_currency_risk_pct == 1.5
     assert cfg.risk.limits.daily_drawdown_halt_pct == 2.5
-    assert cfg.risk.limits.rolling_drawdown_action == "soft"
+    assert cfg.risk.limits.rolling_drawdown_action == "hard"
+    assert cfg.risk.limits.rolling_5d_drawdown_halt_pct == 4.0
+    assert cfg.risk.limits.rolling_20d_drawdown_halt_pct == 6.0
     assert len(cfg.books) == 10
     assert "T09_BTC_H1_CENT" in {book.book_id for book in cfg.books}
 

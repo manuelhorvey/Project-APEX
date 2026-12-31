@@ -6,7 +6,7 @@ Deterministic, offline (no network, no live broker) tests covering:
 - Fail-closed DQ block
 - Risk reject and risk resize
 - Kill switch (global halt + per-strategy suspend)
-- Drawdown breaker trip (daily 2.5% hard halt / rolling 5D 6% / 20D 8% soft-scale)
+- Drawdown breaker trip (daily 2.5% hard halt / rolling 5D 4% / 20D 6% hard halts)
 - Reconciliation mismatch -> immediate kill-switch halt
 - Restart recovery from persisted state
 - IPC RiskAuthorityServer + RiskAuthorityClient mode

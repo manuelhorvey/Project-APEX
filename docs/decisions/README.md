@@ -11,6 +11,7 @@ Project APEX records significant decisions as Architecture Decision Records (ADR
 | [0005](0005-production-package-architecture.md) | Production package architecture (`src/apex`) | Accepted |
 | 0006 | *(unassigned)* | Vacant slot. No decision recorded. |
 | [0007](0007-trade-management.md) | Advanced trade management and capital protection | Accepted |
+| [0008](0008-restore-hard-rolling-drawdown-halts.md) | Restore hard rolling drawdown halts and enforce charter risk ceilings | Accepted (2026-12-31) |
 
 ## Vacant slot 0006
 

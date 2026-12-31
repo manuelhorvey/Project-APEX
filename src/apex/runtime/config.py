@@ -244,7 +244,7 @@ class RuntimeConfig(BaseModel):
     initial_equity_usd: float = Field(default=500.0, gt=0.0)
     broker_profile: str = Field(default="exness-standard-cent")
     broker_profiles_dir: str | None = Field(default=None)
-    max_concurrent_positions: int = Field(default=4, ge=1)
+    max_concurrent_positions: int = Field(default=4, ge=1, le=4)
     challengers_enabled: bool = Field(default=True)
     trade_management_enabled: bool = Field(
         default=False,

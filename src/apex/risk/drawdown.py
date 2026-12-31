@@ -221,20 +221,20 @@ class RollingDrawdownBreaker:
     """Rolling multi-day equity drawdown circuit breaker.
 
     Tracks peak mark-to-market equity observed within each trailing `days`
-    calendar-day window (inclusive). Default production action is soft
-    risk-scaling (`risk_multiplier`, typically 0.5) while any window is
-    breached. Hard-halt mode remains available as an explicit opt-in and
+    calendar-day window (inclusive). The default action is a hard halt, which
     blocks new entries until equity recovers or the prior peak rolls out of
-    the window. Soft scaling never stacks: one or both windows apply the
-    same configured multiplier.
+    the window. The low-level soft-scaling mode is retained only for explicit
+    isolated calculations; production configuration and IndependentRiskAuthority
+    reject it. Soft scaling never stacks: one or both windows apply the same
+    configured multiplier.
     """
 
     windows: tuple[RollingDrawdownWindow, ...] = (
-        RollingDrawdownWindow(days=5, limit_pct=0.06),
-        RollingDrawdownWindow(days=20, limit_pct=0.08),
+        RollingDrawdownWindow(days=5, limit_pct=0.04),
+        RollingDrawdownWindow(days=20, limit_pct=0.06),
     )
     enabled: bool = True
-    action: RollingDrawdownAction = "soft"
+    action: RollingDrawdownAction = "hard"
     soft_risk_multiplier: float = 0.5
     _history: deque[tuple[datetime, float]] = field(default_factory=deque)
     breached: tuple[RollingDrawdownWindow, ...] = ()

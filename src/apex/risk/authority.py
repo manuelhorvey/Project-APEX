@@ -9,8 +9,7 @@ Architectural invariant (ADR-0005):
   * Max 4 concurrent positions
   * 2.0% aggregate open risk cap
   * 2.5% equity-based daily drawdown halt with UTC rollover reset
-  * Rolling 5-day 6.0% and 20-day 8.0% drawdown soft-scaling (0.5x risk)
-  * Optional hard-halt mode for the rolling windows when explicitly configured
+  * Rolling 5-day 4.0% and 20-day 6.0% drawdown circuit breakers (hard halts)
 - Enforces audit-requested enterprise limits (CODE-14):
   * Per-currency exposure caps
   * Correlation / concentration cluster caps
@@ -173,7 +172,8 @@ class IndependentRiskAuthority(RiskAuthority):
         authority_id: str = "apex-risk-authority-v1",
         signing_key: bytes | None = None,
     ) -> None:
-        self._limits = limits
+        # Revalidate to reject instances altered with model_copy()/model_construct().
+        self._limits = RiskLimitsConfig.model_validate(limits.model_dump())
         self._profile = broker_profile
         self._kill_switch = kill_switch
         self._state_store = state_store
@@ -496,7 +496,7 @@ class IndependentRiskAuthority(RiskAuthority):
                     start_perf=start_perf,
                 )
 
-            # 3. Equity & drawdown: hard 2.5% daily halt; rolling 5d/20d soft-scale
+            # 3. Equity & drawdown circuit breakers (daily 2.5%, rolling 5d 4%, 20d 6%)
             equity_usd = float(portfolio_state.equity_usd)
             if not math.isfinite(equity_usd) or equity_usd <= 0.0:
                 return self._build_decision(
