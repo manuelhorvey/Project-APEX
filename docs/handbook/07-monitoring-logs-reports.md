@@ -46,3 +46,13 @@ Alarm meanings and actions are listed in [daily-operations.md](../runbooks/daily
 When `audit_log_path` is set, `ScalpingExecutionPipeline` appends one JSON object per decision with `event: SCALPING_DECISION`, timestamp, mode, symbol, strategy id, side, rank score, net expected value, net reward-to-risk, spread cost, `approved`, `confidence_score`, `mandatory_vetoes` and `circuit_breaker_active`.
 
 Each pulse returns a `ScalpingDashboardSnapshot` with balance, equity, free margin, floating and daily P&L, open positions, symbols scanned, eligible and ineligible symbols, regimes, opportunities, approvals, rejections by reason, strategy health, circuit-breaker status and the agent-correlation report. There is no dashboard UI or CLI for it; the caller decides how to store or display the snapshot.
+
+## Durable order audit log
+
+`apex.execution.order_audit.OrderAuditLog` writes an append-only, SHA-256 hash-chained JSONL file for the demo order path. Pass the same instance as `audit_log=` to `DefaultOrderManagementSystem`, `Mt5DemoBrokerAdapter` and `DemoExecutionCoordinator`.
+
+- OMS lifecycle events (`ORDER_CREATED`, fills, rejections) are mirrored to the file.
+- The coordinator records entry, modify, close and verification-cycle requests, including failures.
+- The adapter records `BROKER_CALL_BEFORE` before `order_check`, `order_send`, `close_position`, SL/TP modification and cancel, and `BROKER_CALL_AFTER`, `BROKER_CALL_REFUSED` or `BROKER_CALL_ERROR` afterwards, plus `ORDER_POST_SUBMIT_VERIFIED` and `POSITION_MODIFY_CONFIRMED`.
+
+Each append is flushed and fsynced under a cross-process lock, so the evidence survives a process exit. `OrderAuditLog.verify()` detects edited, deleted or reordered records. `reconstruct_open_positions()` rebuilds open tickets, size and stops from the log alone, and `reconstruct_origins()` maps an MT5 comment (`apex:<id>`) or ticket back to the originating order, intent and strategy.

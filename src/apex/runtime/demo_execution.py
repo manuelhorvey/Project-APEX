@@ -17,6 +17,11 @@ Implements the owner-approved ADR-0007 emergency protection default on top of
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from apex.execution.order_audit import OrderAuditLog
+
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -104,7 +109,9 @@ class DemoExecutionCoordinator:
         protection_verifier: ProtectionVerifierAdapter | None = None,
         emergency_controller: EmergencyProtectionController | None = None,
         clock: Callable[[], datetime] | None = None,
+        audit_log: OrderAuditLog | None = None,
     ) -> None:
+        self._audit_log = audit_log
         self._oms = oms
         self._adapter = adapter
         self._reconciler = reconciler
@@ -120,6 +127,11 @@ class DemoExecutionCoordinator:
             else EmergencyProtectionController()
         )
         self._clock = clock if clock is not None else (lambda: datetime.now(UTC))
+
+    def _audit(self, event_type: str, payload: Mapping[str, object]) -> None:
+        """Append a coordinator event to the durable audit log, if configured."""
+        if self._audit_log is not None:
+            self._audit_log.append(event_type, payload, source="demo_coordinator")
 
     @property
     def oms(self) -> DefaultOrderManagementSystem:
@@ -137,6 +149,10 @@ class DemoExecutionCoordinator:
         decision: RiskDecision,
     ) -> Order:
         """Submit a risk-approved entry order through OMS -> Mt5DemoBrokerAdapter."""
+        self._audit(
+            "COORDINATOR_ENTRY_REQUESTED",
+            {"intent": intent, "decision_id": decision.decision_id},
+        )
         ks_state = self._kill_switch.status()
         if ks_state.global_halted:
             msg = (
@@ -145,7 +161,16 @@ class DemoExecutionCoordinator:
             )
             raise RiskVetoError(msg)
         self._adapter.stage_authorization(intent, decision)
-        return self._oms.submit_intent(intent, decision)
+        try:
+            order = self._oms.submit_intent(intent, decision)
+        except Exception as exc:
+            self._audit(
+                "COORDINATOR_ENTRY_FAILED",
+                {"intent_id": intent.intent_id, "error": repr(exc)},
+            )
+            raise
+        self._audit("COORDINATOR_ENTRY_RESULT", {"order": order})
+        return order
 
     def modify_protection(
         self,
@@ -157,6 +182,16 @@ class DemoExecutionCoordinator:
         decision: RiskDecision,
     ) -> Position:
         """Modify SL/TP on an open hedging ticket and confirm via broker snapshot."""
+        self._audit(
+            "COORDINATOR_MODIFY_REQUESTED",
+            {
+                "position_id": position_id,
+                "stop_price": stop_price,
+                "target_price": target_price,
+                "intent": intent,
+                "decision_id": decision.decision_id,
+            },
+        )
         return self._adapter.modify_position_sl_tp(
             position_id,
             stop_price=stop_price,
@@ -174,6 +209,15 @@ class DemoExecutionCoordinator:
         lots: float | None = None,
     ) -> Order:
         """Execute an explicit reduce-only close on a hedging position ticket."""
+        self._audit(
+            "COORDINATOR_CLOSE_REQUESTED",
+            {
+                "position_id": position_id,
+                "lots": lots,
+                "intent": intent,
+                "decision_id": decision.decision_id,
+            },
+        )
         return self._adapter.close_position(
             position_id,
             intent=intent,
@@ -297,6 +341,19 @@ class DemoExecutionCoordinator:
                 halt_reason = reason
                 self._kill_switch.halt_all(reason)
 
+        self._audit(
+            "COORDINATOR_VERIFICATION_CYCLE",
+            {
+                "reconciliation_is_clean": recon_outcome.report.is_clean,
+                "reconciliation_action": recon_outcome.action,
+                "discrepancies": recon_outcome.report.discrepancies,
+                "protection_statuses": dict(statuses),
+                "emergency_actions": actions,
+                "halted_new_entries": halted,
+                "halt_reason": halt_reason,
+                "broker_positions": broker_positions,
+            },
+        )
         return DemoVerificationCycleResult(
             reconciliation=recon_outcome,
             protection_statuses=MappingProxyType(statuses),
