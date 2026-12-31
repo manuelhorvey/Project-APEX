@@ -376,6 +376,7 @@ class EqualWeightPortfolioConstructor:
                             correlation_id=correlation_id,
                             signal_id=exit_sig.signal_id,
                             portfolio_weight=slot_weights.get(slot.slot_id, 0.0),
+                            reduce_only=True,
                         )
                     )
                     remaining_positions.remove(pos)

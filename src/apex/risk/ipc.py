@@ -64,6 +64,7 @@ def intent_to_dict(intent: OrderIntent) -> dict[str, object]:
         "correlation_id": intent.correlation_id,
         "signal_id": intent.signal_id,
         "portfolio_weight": intent.portfolio_weight,
+        "reduce_only": bool(intent.reduce_only),
     }
 
 
@@ -85,6 +86,7 @@ def intent_from_dict(data: Mapping[str, object]) -> OrderIntent:
         correlation_id=str(data.get("correlation_id", "")),
         signal_id=str(data.get("signal_id", "")),
         portfolio_weight=float(str(data.get("portfolio_weight", 0.0))),
+        reduce_only=data.get("reduce_only", False) is True,
     )
 
 

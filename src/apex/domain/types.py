@@ -184,6 +184,14 @@ class OrderIntent:
     correlation_id: str = ""
     signal_id: str = ""
     portfolio_weight: float = 0.0
+    reduce_only: bool = False
+    """Explicit reduce-only/close flag.
+
+    Entry filters and the risk authority treat an intent as a close only when
+    this flag is set. An opposite-side intent without the flag is an entry (or
+    a flip) and is subject to every entry check. A flagged intent that would
+    not reduce an existing opposite position is rejected, never opened.
+    """
 
     def __post_init__(self) -> None:
         if self.lots <= 0:
