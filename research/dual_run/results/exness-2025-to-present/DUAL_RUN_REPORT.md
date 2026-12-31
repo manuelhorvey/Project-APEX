@@ -1,7 +1,7 @@
 # Dual-run comparison report
 
-- Git SHA: `288a882b03a56a903fae48937884d1b63ee621b8`
-- Generated at (UTC): `2026-12-31T12:20:18.149507Z`
+- Git SHA: `ec5af5ee1f8b3fcdbabe906da9d51180721f4152`
+- Generated at (UTC): `2026-12-31T14:04:45.099688Z`
 - Date range: `2025-01-01` to `(open)`
 - Data directory: `/workspace/apex-research/exness-data/parquet`
 - Output directory: `research/dual_run/results/exness-2025-to-present`
@@ -21,26 +21,26 @@ This report is generated from the supplied data directory; it is not a fabricate
 - Status: `divergence`
 - Books compared: `9`
 - Any divergence: `True`
-- Mean signal alignment rate (runtime vs apexlive): `0.9929433419`
-- Mean signal alignment rate (runtime vs apexbt): `0.9929433419`
+- Mean signal alignment rate (runtime vs apexlive): `0.9952737912`
+- Mean signal alignment rate (runtime vs apexbt): `0.9952737912`
 - Max equity divergence: `4640.0557942444`
-- Total fill-count delta: `-1128`
-- Total trade-count delta: `-275`
+- Total fill-count delta: `-1120`
+- Total trade-count delta: `-273`
 
 ## Per-book metrics
 
 | Book | Symbol | TF | Comparison | Align | Signal mismatch | Fill delta | Trade delta | Max |dEquity| | First divergence |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| T09_BTC_D1_CENT | BTCUSD | D1 | runtime_vs_apexlive | 0.9806362379 | 14 | -6 | -14 | 65.4474713898 | 2025-01-01T00:00:00Z |
-| T09_BTC_D1_CENT | BTCUSD | D1 | runtime_vs_apexbt | 0.9806362379 | 14 | -4 | -14 | 62.2091571971 | 2025-01-01T00:00:00Z |
-| T09_BTC_H4_CENT | BTCUSD | H4 | runtime_vs_apexlive | 0.9983878397 | 7 | -26 | -36 | 170.7879844269 | 2025-01-01T00:00:00Z |
-| T09_BTC_H4_CENT | BTCUSD | H4 | runtime_vs_apexbt | 0.9983878397 | 7 | -24 | -36 | 170.7802369307 | 2025-01-01T00:00:00Z |
+| T09_BTC_D1_CENT | BTCUSD | D1 | runtime_vs_apexlive | 1.0 | 0 | -6 | -15 | 67.5072813924 | 2025-01-01T00:00:00Z |
+| T09_BTC_D1_CENT | BTCUSD | D1 | runtime_vs_apexbt | 1.0 | 0 | -4 | -15 | 64.2689671997 | 2025-01-01T00:00:00Z |
+| T09_BTC_H4_CENT | BTCUSD | H4 | runtime_vs_apexlive | 1.0 | 0 | -24 | -35 | 170.1772371545 | 2025-01-01T00:00:00Z |
+| T09_BTC_H4_CENT | BTCUSD | H4 | runtime_vs_apexbt | 1.0 | 0 | -22 | -35 | 170.1694896583 | 2025-01-01T00:00:00Z |
 | T09_BTC_H1_CENT | BTCUSD | H1 | runtime_vs_apexlive | 0.991765993 | 143 | -56 | -30 | 160.9041462779 | 2025-01-02T09:00:00Z |
 | T09_BTC_H1_CENT | BTCUSD | H1 | runtime_vs_apexbt | 0.991765993 | 143 | -55 | -30 | 161.8038054954 | 2025-01-01T00:00:00Z |
-| P1_NZDJPY_SQZ_H4_STD | NZDJPY | H4 | runtime_vs_apexlive | 0.9996865204 | 1 | -48 | -7 | 185.8407166029 | 2025-01-10T12:00:00Z |
-| P1_NZDJPY_SQZ_H4_STD | NZDJPY | H4 | runtime_vs_apexbt | 0.9996865204 | 1 | -48 | -7 | 170.6371812856 | 2025-01-01T20:00:00Z |
-| P1_XAUUSD_T09_H4_CENT | XAUUSD | H4 | runtime_vs_apexlive | 0.9662567014 | 107 | -215 | -106 | 337.2005783775 | 2025-01-01T20:00:00Z |
-| P1_XAUUSD_T09_H4_CENT | XAUUSD | H4 | runtime_vs_apexbt | 0.9662567014 | 107 | -216 | -107 | 332.8812032164 | 2025-01-01T20:00:00Z |
+| P1_NZDJPY_SQZ_H4_STD | NZDJPY | H4 | runtime_vs_apexlive | 1.0 | 0 | -47 | -6 | 186.1978700095 | 2025-01-10T12:00:00Z |
+| P1_NZDJPY_SQZ_H4_STD | NZDJPY | H4 | runtime_vs_apexbt | 1.0 | 0 | -47 | -6 | 170.9943346923 | 2025-01-01T20:00:00Z |
+| P1_XAUUSD_T09_H4_CENT | XAUUSD | H4 | runtime_vs_apexlive | 0.9659413434 | 108 | -214 | -106 | 331.44676413 | 2025-01-01T20:00:00Z |
+| P1_XAUUSD_T09_H4_CENT | XAUUSD | H4 | runtime_vs_apexbt | 0.9659413434 | 108 | -215 | -107 | 327.1273889689 | 2025-01-01T20:00:00Z |
 | P2_BTCUSD_ROC_H4_CENT | BTCUSD | H4 | runtime_vs_apexlive | 1.0 | 0 | -23 | -8 | 611.3222268577 | 2025-01-09T08:00:00Z |
 | P2_BTCUSD_ROC_H4_CENT | BTCUSD | H4 | runtime_vs_apexbt | 1.0 | 0 | -23 | -8 | 614.0313182972 | 2025-01-01T00:00:00Z |
 | P3_BTCUSD_VOLEXP_H4_CENT | BTCUSD | H4 | runtime_vs_apexlive | 1.0 | 0 | -27 | -22 | 65.2410998699 | 2025-01-17T12:00:00Z |
@@ -64,5 +64,5 @@ This report is generated from the supplied data directory; it is not a fabricate
 
 ## Artefact hashes
 
-- `dual_run_parity.json`: `7024a15384978f826fcfcea0f153ffea1d350b6f8e8c4cf74c515e394f14fc60`
+- `dual_run_parity.json`: `40aec8db93290dc51d88cdf38d92a35057eb7a30a5a0b6a950419e1c17861080`
 - `dual_run_manifest.json`, `DUAL_RUN_REPORT.md`, and `dual_run_checksums.json` digests are recorded in `dual_run_checksums.json` after those files are written. The report omits its own digest so the checksum remains stable.

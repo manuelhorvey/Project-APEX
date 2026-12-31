@@ -12,7 +12,7 @@ Verified on 2026-12-31 against `origin/develop` at `76f7c2b` (PR #54). The secti
 | --- | --- |
 | #25 | Handover, task registry, README/charter updates |
 | #26 | Local calendar snapshots wired into settings, pipeline and CLI |
-| #27, #30 | Trade-management 162-run harness and costed evaluation (results not committed) |
+| #27, #30 | Trade-management 162-run harness and costed evaluation (results committed later in PR #61) |
 | #28 | Read-only dual-run harness: runtime vs `apexbt`/`apexlive` |
 | #29, #33, #34 | Audits |
 | #31 | Random signing keys, intent-bound signatures, simulated flatten |
@@ -216,10 +216,10 @@ Recorded by the Phase 1 audit and re-run during this stream, CI-equivalent root 
 
 | ID | Blocker | Evidence on current `develop` |
 | --- | --- | --- |
-| B-162 | Pre-registered trade-management backtests: **0/162**. Manifest, checkpoints, and results are not in Git. | No 162-run tree. Empirical evaluation remains a later quantitative gate. |
+| B-162 | Closed: the canonical 162-cell trade-management evaluation is committed (PR #61). | 0 of 162 adopted; follow-up PR #87 adopted 0 of 63. `trade_management_enabled` stays default `False`. |
 | B-PARQUET | Historical parquet/raw datasets are gitignored and local-only. | `.gitignore`; Gate 3 manifest is tracked, bars are not. |
 | B-CALENDAR | Calendar adapter exists (PR #23) but is not wired into runtime/CLI, and no authorized live snapshot source is configured. | [`docs/engineering/economic-calendar.md`](docs/engineering/economic-calendar.md) §7. |
-| B-DUALRUN | No committed `apex.runtime` 2025-to-present dual-run. | Integration PR B checklist still open for dual-run parity. |
+| B-DUALRUN | Committed, result `divergence`. | [`research/dual_run/results/exness-2025-to-present/PARITY_FINDINGS.md`](research/dual_run/results/exness-2025-to-present/PARITY_FINDINGS.md). Parity is not achieved; ADR-0006 gate 1 is not met. |
 | B-MT5-HOST | Fedora 43 / Wine / MT5 / Vault local machine is not connected. | Scripts exist; host runtime does not. |
 | B-ADR-0006 | ADR slot `0006` is vacant. | [`docs/decisions/README.md`](docs/decisions/README.md). |
 | B-MAIN | `main` is still foundation-only. | Promotion requires owner approval. |
@@ -262,8 +262,8 @@ Do not redo Wave 2 package work or the already-merged Wave 1 streams (runtime re
 
 1. Land this documentation truth-up onto `develop`.
 2. Done: the economic calendar is wired into runtime/CLI and uses the public ForexFactory weekly export by default ([ADR-0011](docs/decisions/0011-public-economic-calendar.md)). Keep Null/Static providers for tests. Never commit API keys.
-3. Create the missing 162-run trade-management manifest, then checkpoints and results (`0/162` today). Keep `trade_management_enabled` default OFF until that evidence exists.
-4. Commit `apex.runtime` 2025-to-present dual-run artefacts against `apexbt`/`apexlive`.
+3. Done: the 162 trade-management backtests are committed (PR #61); 0 of 162 adopted. Keep `trade_management_enabled` default OFF.
+4. Done: `apex.runtime` 2025-to-present dual-run artefacts are committed; result `divergence`. Resolve the runtime fill-timing and DQ holiday-gap findings before any ADR-0006 cut-over.
 5. Restore local parquet datasets from recorded sources. Do not commit parquet.
 6. Connect the owner's Fedora / Wine / MT5 host with the existing read-only scripts. Document local paths. Add Vault authentication only if the owner wants more than environment/`SecretStr`.
 7. Promote `develop` to `main` only with explicit owner approval. WP-11 demo paper trading remains blocked on the paper-trading checklist.

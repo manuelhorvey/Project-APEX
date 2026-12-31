@@ -20,10 +20,10 @@ Demo order execution is enabled only for Exness demo account 436921728 after the
 | `apex.runtime` pipeline, `apex run-shadow`, `apex replay` | Implemented, tested, shadow-only | PRs #21, #36, #38. |
 | Economic calendar adapter and runtime entry gate | Implemented, tested | PRs #23, #26, #38. PR #48 (ADR-0011) adds `apex calendar refresh` from the public ForexFactory export and makes the snapshot the default entry gate; missing or stale snapshots block entries. |
 | Trade management | Implemented, tested, default OFF | ADR-0007, PR #24. |
-| Empirical 162-run trade-management evaluation results | Not started (in Git) | Harness exists (#27, #30); results are not committed. |
+| Empirical 162-run trade-management evaluation results | Complete; 0 of 162 adopted | Canonical evaluation committed in PR #61 (`research/trade_management/reconciliation/RESULTS.md`); follow-up PR #87 adopted 0 of 63. Trade management stays default OFF. |
 | Drift monitor (`ForecastBandDriftMonitor`) | Implemented, tested as a library | Not invoked by `ApexPipeline` (docstring corrected in #47). |
 | Hash-chained ledgers, anchoring, heartbeat, alerts | Implemented, tested | `src/apex/monitoring`. |
-| Dual-run harness (`apex.runtime` vs `apexbt`/`apexlive`) | Implemented, tested | PR #28. Committed 2025-to-present parity results: not started. |
+| Dual-run harness (`apex.runtime` vs `apexbt`/`apexlive`) | Implemented, tested; 2025-to-present run committed with result `divergence` | PR #28. Results: [`research/dual_run/results/exness-2025-to-present/`](../../research/dual_run/results/exness-2025-to-present/PARITY_FINDINGS.md). Runtime fill timing and DQ holiday-gap findings block ADR-0006 cut-over. |
 | Drift parity CI job | Added, non-required | PR #54. |
 | Scalping decision layer | Implemented, shadow/observation default | ADR-0009, ADR-0010, PRs #43, #46. Owned by a separate workstream. |
 | Visual analytics | Implemented, tested | PR #35. |
