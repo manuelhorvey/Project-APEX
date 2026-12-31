@@ -31,6 +31,11 @@ def _canonical_payload(intent: OrderIntent, decision: RiskDecision) -> bytes:
         f"order_type={intent.order_type.value}",
         f"intent_lots={intent.lots:.8f}",
         f"reduce_only={int(bool(intent.reduce_only))}",
+        *(
+            (f"reduce_position_id={intent.reduce_position_id}",)
+            if intent.reduce_position_id
+            else ()
+        ),
         f"approved_lots={decision.approved_lots:.8f}",
         f"verdict={decision.verdict.value}",
         f"decided_at={decision.decided_at.astimezone(UTC).isoformat()}",

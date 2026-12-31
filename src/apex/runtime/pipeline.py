@@ -301,7 +301,9 @@ def _is_reducing_intent(
     for pos in open_positions:
         if pos.symbol != intent.symbol:
             continue
-        if pos.strategy_id and pos.strategy_id != intent.strategy_id:
+        # Match by broker ticket and symbol, never by strategy label: broker
+        # snapshots may carry the MT5 comment as strategy_id.
+        if intent.reduce_position_id and pos.position_id != intent.reduce_position_id:
             continue
         if pos.side is intent.side:
             continue

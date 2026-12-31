@@ -71,7 +71,11 @@ def test_reducing_intent_requires_matching_opposite_position() -> None:
     pos = _long_position()
     flagged = _intent(side=Side.SHORT, reduce_only=True)
     assert _is_reducing_intent(flagged, [replace(pos, symbol="GBPUSD")]) is False
-    assert _is_reducing_intent(flagged, [replace(pos, strategy_id="OTHER")]) is False
+    # Strategy labels are not used for matching (broker snapshots carry
+    # MT5 comments).
+    assert _is_reducing_intent(flagged, [replace(pos, strategy_id="OTHER")]) is True
+    other = replace(flagged, reduce_position_id="other-ticket")
+    assert _is_reducing_intent(other, [pos]) is False
     assert _is_reducing_intent(replace(flagged, side=Side.LONG), [pos]) is False
     assert _is_reducing_intent(replace(flagged, lots=pos.lots * 2), [pos]) is False
     assert _is_reducing_intent(flagged, [pos]) is True

@@ -424,6 +424,10 @@ class Mt5DemoBrokerAdapter:
         self._fills_by_order: dict[str, list[Fill]] = {}
         self._order_broker_tickets: dict[str, int] = {}
         self._order_symbols: dict[str, str] = {}
+        # MT5 comment (idempotency key) -> (client order id, intent id, strategy id)
+        self._origin_by_comment: dict[str, tuple[str, str, str]] = {}
+        # Broker hedging ticket -> (client order id, intent id, strategy id)
+        self._origin_by_ticket: dict[int, tuple[str, str, str]] = {}
 
     @property
     def interlock(self) -> ExecutionInterlock:
@@ -586,6 +590,12 @@ class Mt5DemoBrokerAdapter:
             )
             raise BrokerError(msg)
 
+        if not effective_reduce_only:
+            self._origin_by_comment[comment] = (
+                order.order_id,
+                resolved_intent.intent_id,
+                order.strategy_id or resolved_intent.strategy_id,
+            )
         request = self._build_order_request(
             bridge=bridge,
             order=order,
@@ -682,6 +692,9 @@ class Mt5DemoBrokerAdapter:
         self._submitted_by_idempotency[comment] = verified
         if verified.broker_order_id is not None and verified.broker_order_id.isdigit():
             self._order_broker_tickets[order.order_id] = int(verified.broker_order_id)
+            origin = self._origin_by_comment.get(comment)
+            if origin is not None and not effective_reduce_only:
+                self._origin_by_ticket[int(verified.broker_order_id)] = origin
         self._order_symbols[order.order_id] = order.symbol
         return verified
 
@@ -1223,7 +1236,7 @@ class Mt5DemoBrokerAdapter:
         tp_raw = _as_float(raw, "tp", default=0.0)
         return Position(
             position_id=str(ticket),
-            strategy_id=str(raw.get("comment", "")),
+            strategy_id=self._origin_strategy(ticket, str(raw.get("comment", ""))),
             symbol=str(raw.get("symbol", "")),
             side=side,
             lots=_as_float(raw, "volume"),
@@ -1234,6 +1247,25 @@ class Mt5DemoBrokerAdapter:
             unrealized_pnl_usd=_as_float(raw, "profit", default=0.0),
             accumulated_swap_usd=_as_float(raw, "swap", default=0.0),
         )
+
+    def _origin_strategy(self, ticket: int, comment: str) -> str:
+        """Map a broker position back to the strategy that opened it.
+
+        MT5 stores the idempotency comment (``apex:<client order id>``) on the
+        position, not the strategy id. Resolve it through the ticket or comment
+        registry recorded at submission; fall back to the raw comment when the
+        position was not opened by this adapter instance.
+        """
+        origin = self._origin_by_ticket.get(ticket) or self._origin_by_comment.get(
+            comment
+        )
+        if origin is not None and origin[2]:
+            return origin[2]
+        return comment
+
+    def origin_for_position(self, ticket: int) -> tuple[str, str, str] | None:
+        """Return ``(client_order_id, intent_id, strategy_id)`` for a ticket."""
+        return self._origin_by_ticket.get(ticket)
 
     def _order_from_mt5(self, raw: Mapping[str, object]) -> Order:
         """Convert a pending MT5 order record into an `apex.domain.Order`."""

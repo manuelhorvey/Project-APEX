@@ -128,6 +128,11 @@ def sign_decision(
             intent.order_type.value,
             f"{intent.lots:.8f}",
             f"reduce_only={int(bool(intent.reduce_only))}",
+            *(
+                (f"reduce_position_id={intent.reduce_position_id}",)
+                if intent.reduce_position_id
+                else ()
+            ),
             verdict.value,
             decided_at.astimezone(UTC).isoformat(),
             f"{approved_lots:.8f}",
@@ -614,29 +619,9 @@ class IndependentRiskAuthority(RiskAuthority):
                     },
                 )
 
-            reducing_pos = self._reducing_position(
-                intent, portfolio_state.open_positions
-            )
-            if reducing_pos is not None:
-                return self._approve_reducing_intent(
-                    intent=intent,
-                    position=reducing_pos,
-                    decided_at=decided_at,
-                    start_perf=start_perf,
-                )
             if intent.reduce_only:
-                return self._build_decision(
-                    intent=intent,
-                    verdict=RiskVerdict.REJECTED,
-                    decided_at=decided_at,
-                    reason_codes=(RiskReasonCode.INVALID_STOP,),
-                    approved_lots=0.0,
-                    detail=(
-                        "REDUCE_ONLY_NO_MATCHING_POSITION: reduce-only intent "
-                        f"{intent.intent_id} does not reduce an open opposite "
-                        f"{intent.symbol} position; refusing to open exposure"
-                    ),
-                    start_perf=start_perf,
+                return self._evaluate_reduce_only(
+                    intent, portfolio_state, decided_at, start_perf
                 )
 
             # 4. Concurrent position cap
@@ -954,24 +939,93 @@ class IndependentRiskAuthority(RiskAuthority):
                 )
         return None
 
+    def _evaluate_reduce_only(
+        self,
+        intent: OrderIntent,
+        portfolio_state: PortfolioState,
+        decided_at: datetime,
+        start_perf: float,
+    ) -> RiskDecision:
+        """Approve or reject an explicit reduce-only close."""
+        pos, code, detail = self._reducing_position(
+            intent, portfolio_state.open_positions
+        )
+        if pos is not None:
+            return self._approve_reducing_intent(
+                intent=intent,
+                position=pos,
+                decided_at=decided_at,
+                start_perf=start_perf,
+            )
+        return self._build_decision(
+            intent=intent,
+            verdict=RiskVerdict.REJECTED,
+            decided_at=decided_at,
+            reason_codes=(code or RiskReasonCode.REDUCE_ONLY_NO_MATCHING_POSITION,),
+            approved_lots=0.0,
+            detail=detail,
+            start_perf=start_perf,
+        )
+
     def _reducing_position(
         self,
         intent: OrderIntent,
         open_positions: tuple[Position, ...] | list[Position],
-    ) -> Position | None:
-        """Return the open position this intent would reduce or flatten, if any."""
+    ) -> tuple[Position | None, RiskReasonCode | None, str]:
+        """Find the open position a reduce-only intent would reduce or flatten.
+
+        Positions are matched by broker ticket (when the intent names one via
+        ``reduce_position_id``) and symbol, never by strategy label: broker
+        snapshots carry the MT5 comment (``apex:<id>``) as ``strategy_id``.
+        Returns ``(position, None, "")`` on a match, otherwise
+        ``(None, reason_code, detail)`` describing why the close is refused.
+        """
         if not intent.reduce_only:
-            return None
+            return None, None, ""
+        ticket = intent.reduce_position_id.strip()
+        candidates: list[Position] = []
         for pos in open_positions:
             if pos.symbol != intent.symbol:
                 continue
-            if pos.strategy_id and pos.strategy_id != intent.strategy_id:
+            if ticket and pos.position_id != ticket:
                 continue
             if pos.side is intent.side:
                 continue
-            if intent.lots <= pos.lots + 1e-9:
-                return pos
-        return None
+            candidates.append(pos)
+        if not candidates:
+            target = f" ticket {ticket}" if ticket else ""
+            return (
+                None,
+                RiskReasonCode.REDUCE_ONLY_NO_MATCHING_POSITION,
+                (
+                    "REDUCE_ONLY_NO_MATCHING_POSITION: reduce-only intent "
+                    f"{intent.intent_id} does not reduce an open opposite "
+                    f"{intent.symbol}{target} position; refusing to open exposure"
+                ),
+            )
+        if len(candidates) > 1:
+            return (
+                None,
+                RiskReasonCode.REDUCE_ONLY_AMBIGUOUS_POSITION,
+                (
+                    "REDUCE_ONLY_AMBIGUOUS_POSITION: reduce-only intent "
+                    f"{intent.intent_id} matches {len(candidates)} open "
+                    f"{intent.symbol} positions; name the broker ticket via "
+                    "reduce_position_id"
+                ),
+            )
+        pos = candidates[0]
+        if intent.lots > pos.lots + 1e-9:
+            return (
+                None,
+                RiskReasonCode.REDUCE_ONLY_EXCEEDS_POSITION,
+                (
+                    "REDUCE_ONLY_EXCEEDS_POSITION: reduce-only intent "
+                    f"{intent.intent_id} lots {intent.lots} exceed open position "
+                    f"{pos.position_id} lots {pos.lots}"
+                ),
+            )
+        return pos, None, ""
 
     def _approve_reducing_intent(
         self,
@@ -988,7 +1042,7 @@ class IndependentRiskAuthority(RiskAuthority):
                 intent=intent,
                 verdict=RiskVerdict.REJECTED,
                 decided_at=decided_at,
-                reason_codes=(RiskReasonCode.INVALID_STOP,),
+                reason_codes=(RiskReasonCode.REDUCE_ONLY_INVALID_PRICE,),
                 approved_lots=0.0,
                 detail=f"Close intent entry ({entry}) must be finite and positive",
                 start_perf=start_perf,
@@ -999,7 +1053,7 @@ class IndependentRiskAuthority(RiskAuthority):
                 intent=intent,
                 verdict=RiskVerdict.REJECTED,
                 decided_at=decided_at,
-                reason_codes=(RiskReasonCode.INVALID_STOP,),
+                reason_codes=(RiskReasonCode.REDUCE_ONLY_EXCEEDS_POSITION,),
                 approved_lots=0.0,
                 detail="Close intent lots must be positive",
                 start_perf=start_perf,

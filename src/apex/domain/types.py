@@ -184,6 +184,12 @@ class OrderIntent:
     correlation_id: str = ""
     signal_id: str = ""
     portfolio_weight: float = 0.0
+    reduce_position_id: str = ""
+    """Broker hedging ticket a reduce-only close targets (optional).
+
+    When set on a reduce-only intent, the risk authority matches the open
+    position by this broker ticket and symbol instead of by strategy label.
+    """
     reduce_only: bool = False
     """Explicit reduce-only/close flag.
 
