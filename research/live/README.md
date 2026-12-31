@@ -37,7 +37,7 @@ All runtime artifacts live under `/workspace/apex-shadow/` (outside Git and outs
 ### Start / Stop / Check
 
 ```bash
-cd /workspace/Project-APEX/research/live
+cd research/live   # from the repository root
 
 # Start persistent auto-restarting shadow supervisor
 ./scripts/supervisor.sh start
@@ -58,7 +58,7 @@ tail -n 50 /workspace/apex-shadow/shadow.log
 ### Verify Parity & Tests
 
 ```bash
-cd /workspace/Project-APEX/research/live
+cd research/live   # from the repository root
 uv sync --locked --extra dev --python 3.11
 uv run --no-sync ruff check src/ tests/ scripts/
 uv run --no-sync ruff format --check src/ tests/ scripts/
@@ -91,7 +91,7 @@ supervisor only restarts the terminal or the bridge when they are down. Stopping
 the supervisor leaves both running.
 
 ```bash
-cd /workspace/Project-APEX/research/live
+cd research/live   # from the repository root
 
 # Start the supervisor loop (checks every 30s)
 ./scripts/mt5_supervisor.sh start

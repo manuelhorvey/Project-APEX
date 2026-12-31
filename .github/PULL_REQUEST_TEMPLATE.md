@@ -12,7 +12,7 @@
 ## Checklist
 
 - [ ] The change is within the authorized scope and does not expand it.
-- [ ] Branch name follows the convention (`feature/`, `research/`, `fix/`, `docs/`).
+- [ ] Branch name follows the convention (`feat/`, `research/`, `fix/`, `docs/`).
 - [ ] Commits follow Conventional Commits.
 - [ ] `uv run ruff check .` passes.
 - [ ] `uv run ruff format --check .` passes.

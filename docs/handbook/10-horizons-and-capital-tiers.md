@@ -29,4 +29,4 @@ The live paper shadow books today are BTCUSD on D1, H4 and H1, NZDJPY and XAUUSD
 
 Equity at or below zero, or non-finite, resets the tier to MICRO. GROWTH and FULL both enable SCALPING, INTRADAY and SWING.
 
-ADR-0010 records the feasibility measured on the Exness Pro demo on Dec 31, 2026: at 54.31 USD, 9 of 41 symbols fit an M15 scalping stop at 1% risk and none fit an H4 swing stop; on Standard Cent, 50 USD makes 41 of 41 symbols feasible for M15 scalping and 40 of 41 for H4 swing. These are measurements recorded in the ADR, not guarantees.
+ADR-0010 records the feasibility measured on the Exness Pro demo on Dec 31, 2026: at 54.31 USD, 9 of 41 symbols fit an M15 scalping stop at 1% risk and none fit an H4 swing stop; on Standard Cent, 50 USD makes 41 of 41 symbols feasible for M15 scalping and 40 of 41 for H4 swing. These are measurements recorded in the ADR, not guarantees. As reported later on 2026-12-31, the Exness Pro demo balance is now 504.31 USD; see [capabilities](../status/CAPABILITIES.md).

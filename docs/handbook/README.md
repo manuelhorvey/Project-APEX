@@ -38,7 +38,8 @@ Example configuration files live in [examples/](examples/). CI loads them throug
 - [Handover](../../HANDOVER.md): repository topology, component status and open blockers (dated; check its verification section).
 - [Runbooks](../runbooks/README.md): daily operations, incident response, restart and boot recovery, backup and restore, release procedure, paper-trading enablement checklist.
 - [Live shadow runbook](../../research/live/README.md): Engine 02 (`apexlive`) operations.
-- [Decision records](../decisions/README.md).
+- [Capability matrix](../status/CAPABILITIES.md): what is implemented, tested, shadow-only or not started.
+- [Decision records](../decisions/README.md), including [ADR-0006](../decisions/0006-runtime-cutover-plan.md): proposed cut-over from `apexlive` to the `src/apex` runtime, gated on dual-run parity.
 - [Project charter](../project-charter.md): objective, scope and owner risk limits.
 - [Security policy](../../SECURITY.md).
 

@@ -5,6 +5,11 @@
 > account `436921728` (`Exness-MT5Trial9`, Pro, USD, reference balance
 > **$54.31**). It NEVER touches a real-money account and NEVER modifies the
 > running read-only shadow bridge on `127.0.0.1:18812`.
+>
+> **Balance update (2026-12-31):** the Pro demo balance is now **$504.31**.
+> The calculations below use the earlier $54.31 reference balance. Re-read the
+> current balance from MT5 and recompute sizing before any owner-approved
+> verification.
 
 ---
 
