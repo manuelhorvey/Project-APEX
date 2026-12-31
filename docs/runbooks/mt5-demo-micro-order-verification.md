@@ -183,3 +183,30 @@ Execute every step below immediately after capturing the evidence for Items 8–
 ## 7. Execution Record
 
 The runbook was executed once on 2026-12-31. Results, defects found and evidence are in [docs/verification/mt5-demo-micro-order-verification-2026-12-31.md](../verification/mt5-demo-micro-order-verification-2026-12-31.md). Item 9 passed; items 8 and 10 failed. Do not re-run without fresh owner approval.
+
+
+## 8. Re-runnable driver
+
+The verification sequence is the committed script `scripts/verify_mt5_demo_micro_order.py`, with the single-pass lifecycle in `scripts/mt5_demo_verification_sequence.py`.
+
+Default invocation is read-only and sends no orders:
+
+```bash
+uv run --no-sync python scripts/verify_mt5_demo_micro_order.py
+```
+
+An order-sending run requires all of `--execute`, `--owner-approval-ref <fresh approval>`, and `APEX_DEMO_ORDERS_ENABLED=1`. The 2026-12-31 approval is used up.
+
+No-retry and duplicate-safe rules:
+
+- `ENTRY_ATTEMPTED` is appended and fsynced to the run ledger before the single entry call. A later invocation that finds that record refuses to send another entry.
+- The entry intent id is fixed (`demo-micro-btcusd-entry-1`), so its MT5 comment is stable (`apex:apex-03b3c450868911d5`). If broker history already contains that comment, the driver refuses a new entry.
+- Evidence is created with exclusive-create semantics. An existing evidence file for the same run id is never overwritten.
+- A failed or unconfirmed entry stops the sequence. The driver does not resubmit.
+- AlgoTrading disabled, a non-demo login, or existing positions or orders also refuse the entry.
+
+Driver preflight and step events are appended to the durable order audit log (`order-audit.jsonl` under the state directory) together with OMS, coordinator and broker-call records.
+
+The write bridge is started with `scripts/start_mt5_demo_write_bridge.sh`, which uses `scripts/mt5_demo_write_bridge_launcher.py` because Wine Python ignores `PYTHONPATH`.
+
+Reduce-only closes of an existing ticket are matched by broker ticket and symbol, and they remain allowed while the kill switch, a drawdown halt, or a strategy suspension blocks new entries. A rerun of items 8 and 10 is still not authorized by this change.

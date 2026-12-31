@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Verification: committed re-runnable MT5 demo micro-order driver (`scripts/verify_mt5_demo_micro_order.py`) with no-retry and duplicate-safe guards. Default mode sends no orders.
+
 - Execution: durable hash-chained order audit log (`OrderAuditLog`) on disk. OMS, demo coordinator and MT5 demo adapter events, including broker requests and responses before and after each broker call, are appended and fsynced. The log can be verified and replayed to reconstruct open positions and comment-to-strategy origins after a process exit.
 
 ### Fixed
