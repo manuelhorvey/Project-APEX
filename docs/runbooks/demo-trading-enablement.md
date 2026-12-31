@@ -23,7 +23,12 @@ Every item below must be satisfied before running `start`:
    `127.0.0.1:18812` by default. Confirm the bridge is up and run the read-only
    probe in [handbook 02](../handbook/02-mt5-wine-bridge.md#runtime-rpyc-feed-data_source-mt5).
 4. **Dry-run sign-off:** Both the fake-MT5 historical replay and the live
-   read-only simulated-broker dry run have completed cleanly.
+   read-only simulated-broker dry run have completed. The 15-minute live run on
+   31 December 2026 had no halts and clean reconciliation, but NZDJPY H4 and
+   XAUUSD H4 were blocked by historical holiday gaps
+   ([report](../verification/demo-runner-dry-run-2026-12-31.md#repeated-dry-run-b--built-in-rpyc-feed-15-minutes)).
+   The owner should accept that these two books will not trade while blocked,
+   or approve a separate change to the session rules.
 5. **Account & risk invariants confirmed:**
    - Account login `436921728`, `trade_mode == 0` (DEMO), 0 unexpected open positions.
    - Charter limits intact: 1% per trade, 2% aggregate open risk, ADR-0012 3.5%
