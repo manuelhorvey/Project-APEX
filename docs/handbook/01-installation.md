@@ -13,7 +13,7 @@ APEX is developed and run on Linux. The current research host runs Debian 13 (tr
 | Git and GitHub CLI (`gh`) | any recent | Cloning, pull requests, off-box ledger anchors |
 | Wine (WineHQ 11.23), Xvfb, Windows Python 3.11 | see [02](02-mt5-wine-bridge.md) | Only for MT5 market data |
 
-Runtime dependencies of the root package are `pydantic`, `pydantic-settings` and `pyyaml`. Optional extras: `parquet` (`pyarrow`), `mt5` (`rpyc`), `visual` (`matplotlib`).
+Runtime dependencies of the root package are `pydantic`, `pydantic-settings` and `pyyaml`. Optional extras: `parquet` (`pyarrow`), `mt5` (`rpyc`, required by the default runtime MT5 feed; `uv sync --frozen --extra mt5`), `visual` (`matplotlib`).
 
 ## Install
 

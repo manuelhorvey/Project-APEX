@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Data / Runtime: `data_source: mt5` now reads live bars per book timeframe,
+  ticks and account information from the read-only RPyC bridge on
+  `127.0.0.1:18812` using a query-only whitelist. The demo supervisor runs with
+  `--extra mt5` and checks the configuration before enabling AlgoTrading.
+
 - Ops / Runbooks: added `scripts/mt5_algotrading_ctl.py` (SHA-256-verified `common.ini` backup/enable/restore), `scripts/demo_runner_supervisor.sh` (`start|stop|status|kill-switch`), [docs/runbooks/demo-trading-enablement.md](docs/runbooks/demo-trading-enablement.md), [docs/runbooks/demo-trading-operations.md](docs/runbooks/demo-trading-operations.md), and the [2026-12-31 dry-run verification report](docs/verification/demo-runner-dry-run-2026-12-31.md).
 
 ### Fixed

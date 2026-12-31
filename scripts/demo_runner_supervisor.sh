@@ -94,6 +94,23 @@ cmd_start() {
     exit 0
   fi
 
+  echo "[demo-supervisor] Checking demo configuration and RPyC dependency..."
+  (
+    cd "$REPO_ROOT"
+    uv run --frozen --extra mt5 python -c '
+import sys
+from pathlib import Path
+from apex.runtime.config import load_runtime_config
+cfg = load_runtime_config(Path(sys.argv[1]))
+if (cfg.broker_mode != "demo" or cfg.environment.value != "demo"
+    or not cfg.execution_safety.live_broker_enabled
+    or not cfg.execution_safety.owner_authorization_ref
+    or not cfg.demo_execution.allowed_logins):
+    raise SystemExit("ERROR: demo configuration is disabled or missing owner authorization/allow-list.")
+print("Demo configuration preflight OK")
+' "$CONFIG_PATH"
+  )
+
   echo "[demo-supervisor] Enabling MT5 AlgoTrading via common.ini..."
   if [[ "$RESTART_MT5" == "1" ]]; then
     python3 "$ALGO_CTL" enable --restart-and-relogin --mt5-root "$MT5_ROOT" --readonly-port "$READONLY_BRIDGE_PORT"
@@ -109,7 +126,7 @@ cmd_start() {
     cd "$REPO_ROOT"
     trap 'exit 0' TERM INT
     while true; do
-      uv run --frozen apex run-demo --config "$CONFIG_PATH" --once --json || true
+      uv run --frozen --extra mt5 apex run-demo --config "$CONFIG_PATH" --once --json || true
       sleep "$POLL_INTERVAL"
     done
   ) >>"$RUNNER_LOG" 2>&1 &
@@ -173,7 +190,7 @@ cmd_kill_switch() {
   echo "[demo-supervisor] Engaging kill switch + reduce-only flatten..."
   (
     cd "$REPO_ROOT"
-    uv run --frozen python -c '
+    uv run --frozen --extra mt5 python -c '
 import sys
 from pathlib import Path
 from apex.runtime import ApexPipeline, load_runtime_config

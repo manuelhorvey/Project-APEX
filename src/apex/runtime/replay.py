@@ -10,8 +10,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from apex.data import HistoricalBarLoader, MarketDataFeed
-from apex.domain import Bar
+from apex.data import HistoricalBarLoader, MarketDataFeed, MT5MarketDataFeed
+from apex.data.timeframes import get_timeframe_spec
+from apex.domain import Bar, Timeframe
 from apex.execution import Mt5WriteBridgeClient
 from apex.runtime.config import RuntimeConfig
 from apex.runtime.feeds import build_configured_feeds
@@ -220,6 +221,7 @@ def run_shadow_loop(
     cycle = 0
     while max_cycles is None or cycle < max_cycles:
         bars_by_symbol: dict[str, Sequence[Bar]] = {}
+        cache: dict[tuple[str, Timeframe], Sequence[Bar]] = {}
         for book in config.books:
             needed = [book.symbol.upper()]
             if book.fx_symbol:
@@ -239,16 +241,82 @@ def run_shadow_loop(
                             exc,
                         )
                         bars_by_symbol[sym] = ()
+                    cache[(sym, book.timeframe)] = bars_by_symbol[sym]
                 elif sym in historical_cache:
                     bars_by_symbol[sym] = historical_cache[sym][-lookback_bars:]
                 elif sym == book.symbol.upper():
                     bars_by_symbol[sym] = ()
-        reports.append(
-            pipe.step(
-                bars_by_symbol,
-                skip_staleness_check=not live_mode,
+        rpyc_symbols = [
+            sym
+            for sym, feed in (feeds or {}).items()
+            if isinstance(feed, MT5MarketDataFeed) and feed.supports_market_snapshot
+        ]
+        if rpyc_symbols and feeds is not None:
+            requested: list[tuple[str, Timeframe]] = []
+            for book in config.books:
+                for sym in (book.symbol.upper(), (book.fx_symbol or "").upper()):
+                    if sym in rpyc_symbols:
+                        requested.append((sym, book.timeframe))
+            for sym, tf in requested:
+                if (sym, tf) not in cache:
+                    try:
+                        cache[(sym, tf)] = feeds[sym].fetch_bars(sym, tf, lookback_bars)
+                    except Exception as exc:
+                        _LOGGER.warning(
+                            "Live feed fetch failed for %s %s; treating as missing: %s",
+                            sym,
+                            tf.value,
+                            exc,
+                        )
+                        cache[(sym, tf)] = ()
+            bars_by_book = {
+                book.book_id: cache[(book.symbol.upper(), book.timeframe)]
+                for book in config.books
+                if book.symbol.upper() in rpyc_symbols
+            }
+            # Use the shortest available timeframe for marks and FX conversion.
+            for sym in rpyc_symbols:
+                available = sorted(
+                    (
+                        get_timeframe_spec(tf).duration_seconds,
+                        tf.value,
+                    )
+                    for (s, tf), data in cache.items()
+                    if s == sym and data
+                )
+                if available:
+                    bars_by_symbol[sym] = cache[(sym, Timeframe(available[0][1]))]
+            snapshots: dict[str, Any] = {}
+            groups: dict[int, tuple[MT5MarketDataFeed, list[str]]] = {}
+            for sym in rpyc_symbols:
+                selected_feed = feeds[sym]
+                if isinstance(selected_feed, MT5MarketDataFeed):
+                    groups.setdefault(id(selected_feed), (selected_feed, []))[1].append(
+                        sym
+                    )
+            for mt5_feed, symbols in groups.values():
+                snap = mt5_feed.fetch_market_snapshot(symbols)
+                if not snapshots:
+                    snapshots = snap
+                else:
+                    snapshots["ticks"].update(snap["ticks"])
+                    snapshots["errors"].extend(snap["errors"])
+            reports.append(
+                pipe.step(
+                    bars_by_symbol,
+                    as_of=datetime.now(UTC),
+                    skip_staleness_check=False,
+                    bars_by_book=bars_by_book,
+                    market_snapshot=snapshots,
+                )
             )
-        )
+        else:
+            reports.append(
+                pipe.step(
+                    bars_by_symbol,
+                    skip_staleness_check=not live_mode,
+                )
+            )
         cycle += 1
         if (max_cycles is None or cycle < max_cycles) and poll_interval_s > 0.0:
             time.sleep(poll_interval_s)

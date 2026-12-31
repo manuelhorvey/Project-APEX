@@ -1,6 +1,6 @@
 # 02 MT5, Wine and the Read-Only Bridge
 
-Status: **Implemented**, **shadow-only** for market data. The bridge is read-only by design.
+Status: **Implemented**. Used for market data by the shadow and guarded demo runners. The bridge is read-only by design.
 
 ## How it fits together
 
@@ -26,6 +26,50 @@ flowchart LR
 ```
 
 The bridge server is version-controlled at [`src/apex/brokers/mt5_bridge/server.py`](../../src/apex/brokers/mt5_bridge/server.py). The whitelist is in [`whitelist.py`](../../src/apex/brokers/mt5_bridge/whitelist.py): `version`, `last_error`, `terminal_info`, `account_info`, symbol, tick, bar, order, position and history **read** functions, plus `order_calc_margin` and `order_calc_profit`. `order_send`, `order_check`, `market_book*`, unknown methods and dunder names are rejected on both the server and the Linux client.
+
+## Runtime RPyC feed (`data_source: mt5`)
+
+`apex run-shadow` and `apex run-demo` use
+[`MT5RpycReadOnlyClient`](../../src/apex/brokers/mt5_bridge/rpyc_client.py)
+for `data_source: mt5`. It speaks RPyC to the existing bridge at
+`127.0.0.1:18812`, the same service used by `/workspace/mt5/bridge/apex_mt5.py`.
+Install the dependency with `uv sync --frozen --extra mt5`; individual runs can
+use `uv run --frozen --extra mt5 ...`. The demo supervisor always adds
+`--extra mt5`.
+
+- Each book fetches the closed bars for its own timeframe and passes the data
+  quality gate independently. BTCUSD D1, H4 and H1 books therefore use different
+  series.
+- Each cycle also reads the latest tick per symbol, terminal connection state
+  and account information. These reads appear as
+  `readonly_market_snapshot` in `heartbeat.json` and, in demo mode,
+  `status.json`, together with per-book data quality in `feeds_by_book`.
+- Entries for a book are blocked when its tick is missing, invalid or older than
+  30 minutes (outside expected market closures), or when the terminal is
+  disconnected or the account cannot be read. In demo mode the read-only account
+  must also be an allow-listed DEMO account.
+- A fresh simulated run starts at the live account equity read through 18812 and
+  then keeps its own simulated P&L. Demo execution continues to size from the
+  demo execution bridge's live equity.
+- The client permits query methods only. It does not log in, shut down the
+  terminal, change MarketWatch or send orders. It refuses any port other than
+  18812, including the 18813 write bridge. Connections close after every read,
+  with pickling disabled. Failed reads are retried once after one second; after
+  that the cycle fails closed.
+- The legacy TCP JSON bridge remains available with `mt5_feed.protocol: json`.
+
+Read-only probe (does not start or change any bridge):
+
+```bash
+uv run --frozen --extra mt5 python -c '
+from apex.brokers.mt5_bridge.rpyc_client import MT5RpycReadOnlyClient
+c = MT5RpycReadOnlyClient()
+a = c.account_info() or {}
+print({k: a.get(k) for k in ("login", "trade_mode", "equity", "currency", "server")})
+print(c.symbol_info_tick("BTCUSD"))
+print(c.copy_rates_from_pos("BTCUSD", "H1", 1, 2))
+'
+```
 
 ## Host layout (not stored in Git)
 

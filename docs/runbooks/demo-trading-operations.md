@@ -52,3 +52,12 @@ Inside `monitoring.state_dir`:
    [economic-calendar.md](economic-calendar.md)).
 4. **Full emergency stop:** Run `kill-switch` followed by `stop` and confirm
    0 open positions and `trade_allowed == False`.
+
+## Live read-only market data
+
+The runner reads bars, ticks and account information from the RPyC bridge on
+`127.0.0.1:18812`. The supervisor runs each cycle with
+`uv run --frozen --extra mt5`. Check `feeds_by_book` and
+`readonly_market_snapshot` in the state directory's `status.json`.
+See [02 MT5 bridge](../handbook/02-mt5-wine-bridge.md#runtime-rpyc-feed-data_source-mt5)
+for a read-only probe.

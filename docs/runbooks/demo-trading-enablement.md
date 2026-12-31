@@ -9,16 +9,19 @@ leverage). **Real-money trading is never supported.**
 
 Every item below must be satisfied before running `start`:
 
-1. **Micro-order verification passed (items 8, 9, 10):** The owner-approved
-   one-time BTCUSD 0.01-lot test order rerun ([mt5-demo-micro-order-verification.md](mt5-demo-micro-order-verification.md))
-   must pass order tracking/reconciliation, SL placement/modification, and
-   emergency reduce-only flatten+halt.
+1. **Micro-order verification passed (items 8, 9, 10) — DONE:** The owner-approved
+   one-time BTCUSD 0.01-lot test order rerun passed items 8, 9 and 10 at
+   09:51 GMT on 31 December 2026 (PR #73, `2d3e1a6`;
+   [rerun report](../verification/mt5-demo-micro-order-rerun-2026-12-31.md)).
+   Order tracking/reconciliation, stop-loss placement/modification and
+   emergency reduce-only flatten+halt were all verified. This approval covered
+   only that test; continuous demo trading still needs the separate approval below.
 2. **Explicit owner approval for continuous demo trading:** Record a unique
    `owner_authorization_ref` (e.g. `owner-approval-2026-12-31-demo-runner-436921728`)
    citing the owner's authorization message.
-3. **Read-only 18812 feed compatibility:** Verify `data_source: mt5` feed
-   connectivity against the RPyC read-only bridge on `127.0.0.1:18812` (see
-   [dry-run report](../verification/demo-runner-dry-run-2026-12-31.md)).
+3. **Read-only 18812 feed compatibility:** `data_source: mt5` uses RPyC on
+   `127.0.0.1:18812` by default. Confirm the bridge is up and run the read-only
+   probe in [handbook 02](../handbook/02-mt5-wine-bridge.md#runtime-rpyc-feed-data_source-mt5).
 4. **Dry-run sign-off:** Both the fake-MT5 historical replay and the live
    read-only simulated-broker dry run have completed cleanly.
 5. **Account & risk invariants confirmed:**
@@ -39,6 +42,7 @@ Copy [demo-exness-pro-436921728.yaml](../handbook/examples/demo-exness-pro-43692
 to an operator path (e.g. `/workspace/apex-demo-live/demo-436921728.yaml`) and set:
 
 - `broker_mode: demo`
+- `mt5_feed.protocol: rpyc`
 - `execution_safety.live_broker_enabled: true`
 - `execution_safety.owner_authorization_ref: "<owner-approval-ref>"`
 - `demo_execution.allowed_logins: [436921728]`
@@ -62,7 +66,9 @@ export APEX_RISK_SIGNING_KEY="<32+ byte secret from vault>"
   --poll-interval 60
 ```
 
-The supervisor atomically backs up `common.ini` (with SHA-256 manifest), sets
+Before changing anything, the supervisor installs/checks the `mt5` extra and
+refuses a configuration that is disabled or lacks an owner authorization or
+allow-list. The supervisor atomically backs up `common.ini` (with SHA-256 manifest), sets
 `[Experts] AllowLiveTrading=1` and `Enabled=1`, performs a brief MT5 terminal
 restart and re-login via `127.0.0.1:18812`, starts the isolated write bridge
 on `127.0.0.1:18813` via `scripts/start_mt5_demo_write_bridge.sh`, and launches

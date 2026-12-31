@@ -49,6 +49,7 @@ from apex.data import (
     FailClosedDataQualityGate,
     resolve_broker_session_schedule,
 )
+from apex.data.sessions import is_market_closed_for_staleness
 from apex.domain import (
     Bar,
     BrokerError,
@@ -209,6 +210,15 @@ class CycleReport:
     )
     shadow_suspended_books: tuple[str, ...] = ()
     calendar_status: str = "CALENDAR_NOT_CONFIGURED"
+    dq_passed_by_book: Mapping[str, bool] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
+    dq_reasons_by_book: Mapping[str, tuple[str, ...]] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
+    market_snapshot: Mapping[str, Any] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
 
 
 def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
@@ -340,6 +350,79 @@ def _resolve_signing_key(signing_key: bytes | None) -> bytes:
             raise ExecutionInterlockError(msg)
         return signing_key
     return secrets.token_bytes(32)
+
+
+def _book_feed_status(
+    passed: Mapping[str, bool], reasons: Mapping[str, tuple[str, ...]]
+) -> dict[str, Any]:
+    return {
+        book: {"ok": ok, "reasons": list(reasons.get(book, ()))}
+        for book, ok in passed.items()
+    }
+
+
+def _snapshot_tick(
+    snapshot: Mapping[str, Any] | None, symbol: str
+) -> Mapping[str, Any] | None:
+    if snapshot is None:
+        return None
+    ticks = snapshot.get("ticks", {})
+    tick = ticks.get(symbol) if isinstance(ticks, Mapping) else None
+    if not isinstance(tick, Mapping):
+        return None
+    try:
+        bid = float(tick["bid"])
+        ask = float(tick["ask"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not (math.isfinite(bid) and math.isfinite(ask) and bid > 0 and ask >= bid):
+        return None
+    return tick
+
+
+def _snapshot_equity_usd(snapshot: Mapping[str, Any]) -> float | None:
+    account = snapshot.get("account")
+    if not isinstance(account, Mapping):
+        return None
+    try:
+        equity = float(account["equity_usd"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return equity if math.isfinite(equity) and equity > 0 else None
+
+
+def _snapshot_entry_errors(
+    config: RuntimeConfig,
+    snapshot: Mapping[str, Any],
+    symbol: str,
+    now: datetime,
+) -> tuple[str, ...]:
+    """Fail closed for a symbol when its live RPyC tick or account read is bad."""
+    errors: list[str] = []
+    account = snapshot.get("account")
+    if not isinstance(account, Mapping) or _snapshot_equity_usd(snapshot) is None:
+        errors.append("DQ_ACCOUNT_UNAVAILABLE")
+    elif config.broker_mode == "demo" and (
+        account.get("trade_mode") != ACCOUNT_TRADE_MODE_DEMO
+        or account.get("login") not in config.demo_execution.allowed_logins
+    ):
+        errors.append("DQ_ACCOUNT_MISMATCH")
+    if snapshot.get("terminal_connected") is not True:
+        errors.append("DQ_TERMINAL_DISCONNECTED")
+    tick = _snapshot_tick(snapshot, symbol)
+    if tick is None:
+        errors.append("DQ_TICK_UNAVAILABLE")
+    else:
+        try:
+            tick_time = datetime.fromtimestamp(float(tick["time"]), tz=UTC)
+        except (KeyError, TypeError, ValueError, OverflowError, OSError):
+            return (*errors, "DQ_TICK_UNAVAILABLE")
+        age = (now - tick_time).total_seconds()
+        if age < -60:
+            errors.append("DQ_CLOCK_SKEW")
+        elif age > 1800 and not is_market_closed_for_staleness(symbol, now, tick_time):
+            errors.append("DQ_STALE_TICK")
+    return tuple(errors)
 
 
 class ApexPipeline:
@@ -722,6 +805,8 @@ class ApexPipeline:
                 )
             self._book_ledgers[book.book_id] = ledger
         self._check_persisted_risk_state()
+        self._restored_live_state = self._risk_state_store.path.exists()
+        self._live_snapshot_equity_applied = False
         self._equity_usd = self._recover_equity_usd(config.initial_equity_usd)
         self._peak_equity_usd = self._recover_peak_equity_usd(self._equity_usd)
         self._broker._equity_usd = self._equity_usd
@@ -863,6 +948,8 @@ class ApexPipeline:
         as_of: datetime | None = None,
         fx_rates: Mapping[str, float] | None = None,
         skip_staleness_check: bool = False,
+        bars_by_book: Mapping[str, Sequence[Bar]] | None = None,
+        market_snapshot: Mapping[str, Any] | None = None,
     ) -> CycleReport:
         """Execute one deterministic end-to-end pipeline cycle."""
         with correlation_context() as corr_id:
@@ -872,6 +959,8 @@ class ApexPipeline:
                 fx_rates=fx_rates,
                 skip_staleness_check=skip_staleness_check,
                 corr_id=corr_id,
+                bars_by_book=bars_by_book,
+                market_snapshot=market_snapshot,
             )
 
     def _step_with_corr(
@@ -882,10 +971,19 @@ class ApexPipeline:
         fx_rates: Mapping[str, float] | None,
         skip_staleness_check: bool,
         corr_id: str,
+        bars_by_book: Mapping[str, Sequence[Bar]] | None = None,
+        market_snapshot: Mapping[str, Any] | None = None,
     ) -> CycleReport:
         latest_ts = as_of
         total_bars = 0
-        for bars in bars_by_symbol.values():
+        counted: set[int] = set()
+        series_all = list(bars_by_symbol.values())
+        if bars_by_book is not None:
+            series_all.extend(bars_by_book.values())
+        for bars in series_all:
+            if id(bars) in counted:
+                continue
+            counted.add(id(bars))
             total_bars += len(bars)
             if bars:
                 bar_ts = bars[-1].timestamp.astimezone(UTC)
@@ -911,11 +1009,21 @@ class ApexPipeline:
         mark_prices: dict[str, float] = dict(self._last_mark_prices)
         ledger_events = 0
 
+        live_marked: set[str] = set()
+        dq_book_passed: dict[str, bool] = {}
+        dq_book_reasons: dict[str, tuple[str, ...]] = {}
         for book in self._config.books:
             sym = book.symbol.upper()
-            if sym in dq_passed:
+            per_book = bars_by_book is not None and book.book_id in bars_by_book
+            if sym in dq_passed and not per_book:
+                dq_book_passed[book.book_id] = dq_passed[sym]
+                dq_book_reasons[book.book_id] = dq_reasons[sym]
                 continue
-            bars = bars_by_symbol.get(sym, ())
+            bars = (
+                bars_by_book[book.book_id]
+                if per_book and bars_by_book is not None
+                else bars_by_symbol.get(sym, ())
+            )
             dq_now = (
                 bars[-1].timestamp.astimezone(UTC)
                 if (skip_staleness_check and bars)
@@ -924,19 +1032,54 @@ class ApexPipeline:
             report = self._dq_gate.evaluate(
                 bars, symbol=sym, timeframe=book.timeframe, now=dq_now
             )
-            dq_passed[sym] = report.is_healthy
-            dq_reasons[sym] = report.reasons
-            if report.is_healthy and bars:
-                mark_prices[sym] = bars[-1].close
-                self._broker.set_market_bars(sym, [bars[-1]])
-            elif not report.is_healthy:
+            book_reasons = tuple(report.reasons)
+            if per_book:
+                if any(
+                    b.timeframe != book.timeframe or b.symbol.upper() != sym
+                    for b in bars
+                ):
+                    book_reasons += ("DQ_TIMEFRAME_OR_SYMBOL_MISMATCH",)
+                if market_snapshot is not None:
+                    errors = _snapshot_entry_errors(
+                        self._config, market_snapshot, sym, now
+                    )
+                    book_reasons += errors
+            book_healthy = report.is_healthy and not book_reasons
+            dq_book_passed[book.book_id] = book_healthy
+            dq_book_reasons[book.book_id] = book_reasons
+            # Symbol-level status is healthy when at least one of its books is.
+            previous = dq_passed.get(sym, False)
+            dq_passed[sym] = previous or book_healthy
+            if dq_passed[sym]:
+                dq_reasons[sym] = ()
+            else:
+                dq_reasons[sym] = tuple(
+                    dict.fromkeys((*dq_reasons.get(sym, ()), *book_reasons))
+                )
+            if book_healthy and bars:
+                primary = bars_by_symbol.get(sym, ())
+                if not per_book:
+                    mark_prices[sym] = bars[-1].close
+                    self._broker.set_market_bars(sym, [bars[-1]])
+                else:
+                    if sym not in live_marked:
+                        mark_prices[sym] = bars[-1].close
+                        self._broker.set_market_bars(sym, [bars[-1]])
+                        live_marked.add(sym)
+                    if primary and primary[-1] == bars[-1]:
+                        mark_prices[sym] = bars[-1].close
+                        self._broker.set_market_bars(sym, [bars[-1]])
+                    tick = _snapshot_tick(market_snapshot, sym)
+                    if tick is not None:
+                        mark_prices[sym] = float(tick["bid"])
+            elif not book_healthy:
                 self._metrics.inc("runtime.dq_blocks")
                 self._portfolio_ledger.append_record(
                     "dq_block",
                     {
                         "symbol": sym,
                         "timestamp_utc": now.isoformat(),
-                        "reasons": list(report.reasons),
+                        "reasons": list(book_reasons),
                         "correlation_id": corr_id,
                     },
                 )
@@ -947,7 +1090,7 @@ class ApexPipeline:
                             code="DQ_GATE_BLOCKED",
                             severity=AlertSeverity.WARNING,
                             message=(
-                                f"DQ gate blocked {sym}: {'; '.join(report.reasons)}"
+                                f"DQ gate blocked {sym}: {'; '.join(book_reasons)}"
                             ),
                             source="apex.runtime.pipeline",
                             timestamp=now,
@@ -993,19 +1136,27 @@ class ApexPipeline:
         regimes_by_symbol: dict[str, RegimeState] = {}
         for book in self._config.books:
             sym = book.symbol.upper()
-            if not dq_passed.get(sym, False):
+            if not dq_book_passed.get(book.book_id, False):
                 continue
-            bars = bars_by_symbol.get(sym, ())
+            per_book = bars_by_book is not None and book.book_id in bars_by_book
+            bars = (
+                bars_by_book[book.book_id]
+                if per_book and bars_by_book is not None
+                else bars_by_symbol.get(sym, ())
+            )
             if not bars:
                 continue
             if sym not in regimes_by_symbol:
                 regimes_by_symbol[sym] = self._regime_classifier.classify(bars)
+            regime = regimes_by_symbol[sym]
+            if per_book and bars is not bars_by_symbol.get(sym):
+                regime = self._regime_classifier.classify(bars)
             strategy = self._registry.get(book.strategy_id)
             ctx = StrategyContext(
                 symbol=sym,
                 timeframe=book.timeframe,
                 bars=bars,
-                regime_label=regimes_by_symbol[sym].label.value,
+                regime_label=regime.label.value,
             )
             sig = strategy.generate_signal(ctx)
             if sig is not None:
@@ -1150,6 +1301,18 @@ class ApexPipeline:
                 )
                 self._kill_switch.halt_all(f"Demo broker snapshot failed: {exc}")
                 halted = True
+        if (
+            self._demo_adapter is None
+            and market_snapshot is not None
+            and not self._live_snapshot_equity_applied
+        ):
+            snapshot_equity = _snapshot_equity_usd(market_snapshot)
+            if snapshot_equity is not None:
+                if not self._oms.list_positions() and not self._restored_live_state:
+                    self._equity_usd = snapshot_equity
+                    self._peak_equity_usd = snapshot_equity
+                    self._broker._equity_usd = snapshot_equity
+                self._live_snapshot_equity_applied = True
         self._peak_equity_usd = max(self._peak_equity_usd, self._equity_usd)
         portfolio_state = PortfolioState(
             timestamp=now,
@@ -1331,6 +1494,13 @@ class ApexPipeline:
             default_spec = next(iter(specs_map.values()))
             open_syms = {p.symbol.upper() for p in broker_positions_now}
             feed_stale = any(not dq_passed.get(sym, True) for sym in open_syms)
+            if bars_by_book is not None:
+                for position in broker_positions_now:
+                    owner = self._books_by_strategy.get(position.strategy_id or "")
+                    if owner is not None and not dq_book_passed.get(
+                        owner.book_id, True
+                    ):
+                        feed_stale = True
             demo_verif = self._demo_coordinator.reconcile_and_verify_protection(
                 managed_positions=self._demo_managed_positions,
                 specs_by_symbol=specs_map,
@@ -1458,6 +1628,8 @@ class ApexPipeline:
                     sym: {"ok": ok, "reasons": list(dq_reasons.get(sym, ()))}
                     for sym, ok in dq_passed.items()
                 },
+                "feeds_by_book": _book_feed_status(dq_book_passed, dq_book_reasons),
+                "readonly_market_snapshot": dict(market_snapshot or {}),
             },
         )
 
@@ -1533,6 +1705,8 @@ class ApexPipeline:
                     "protection_statuses": demo_protection_statuses,
                     "emergency_actions": demo_emergency_records,
                     "calendar_status": calendar_status,
+                    "feeds_by_book": _book_feed_status(dq_book_passed, dq_book_reasons),
+                    "readonly_market_snapshot": dict(market_snapshot or {}),
                     "scalping_horizon_gate": {
                         "horizon": scalp_gate.horizon,
                         "allowed": scalp_gate.allowed,
@@ -1577,6 +1751,9 @@ class ApexPipeline:
             effective_risk_pct_by_book=MappingProxyType(dict(effective_risk_by_book)),
             shadow_suspended_books=tuple(shadow_suspended),
             calendar_status=calendar_status,
+            dq_passed_by_book=MappingProxyType(dq_book_passed),
+            dq_reasons_by_book=MappingProxyType(dq_book_reasons),
+            market_snapshot=MappingProxyType(dict(market_snapshot or {})),
         )
 
     def _flatten_requested(self) -> bool:

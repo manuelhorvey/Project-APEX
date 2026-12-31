@@ -84,7 +84,7 @@ The scalping layer has a separate in-memory per-strategy kill switch ([09](09-mu
 
 Once the owner approves demo trading per [demo-trading-enablement.md](../runbooks/demo-trading-enablement.md), `scripts/demo_runner_supervisor.sh` manages the full demo lifecycle without cron or systemd:
 
-- **Start:** backs up `common.ini` (SHA-256 verified via `scripts/mt5_algotrading_ctl.py`), enables `[Experts] AllowLiveTrading=1 / Enabled=1`, restarts MT5 briefly and verifies `127.0.0.1:18812`, launches the isolated `18813` write bridge via `scripts/start_mt5_demo_write_bridge.sh`, and supervises `apex run-demo`.
+- **Start:** checks the demo configuration and the `mt5` (RPyC) dependency, then backs up `common.ini` (SHA-256 verified via `scripts/mt5_algotrading_ctl.py`), enables `[Experts] AllowLiveTrading=1 / Enabled=1`, restarts MT5 briefly and verifies `127.0.0.1:18812`, launches the isolated `18813` write bridge via `scripts/start_mt5_demo_write_bridge.sh`, and supervises `apex run-demo`.
 - **Clean stop:** stops `apex run-demo`, stops the `18813` write bridge, and restores the exact original `common.ini` (AlgoTrading OFF) while leaving `18812` and `/workspace/apex-live-run` untouched.
 - **Kill switch:** `./scripts/demo_runner_supervisor.sh kill-switch --config <cfg.yaml>` engages the global halt and flattens open demo positions via signed `reduce_only=True` broker closes.
 

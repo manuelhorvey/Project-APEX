@@ -55,4 +55,12 @@ The owner approved demo orders on the Exness MT5 demo only after every checkpoin
 3. `APEX_DEMO_ORDERS_ENABLED=1` in the process environment.
 4. Pre-flight broker account verification confirming `trade_mode == DEMO` and `login` in `demo_execution.allowed_logins` on a non-18812 write-bridge port (default `18813`).
 
+With `data_source: mt5`, the demo runner reads each book's bars, live ticks and
+account information through the read-only RPyC bridge on `127.0.0.1:18812`
+([details](02-mt5-wine-bridge.md#runtime-rpyc-feed-data_source-mt5)). Run it with
+`uv run --frozen --extra mt5 apex run-demo --config <runtime-config.yaml>`.
+The same eight-book profile can be observed safely with `apex run-shadow`:
+keep `broker_mode: simulated` and `execution_safety.live_broker_enabled: false`,
+and use a separate `monitoring.state_dir`.
+
 In `demo` mode, approved entries route through `DemoExecutionCoordinator` -> `DefaultOrderManagementSystem` -> `Mt5DemoBrokerAdapter` with a durable hash-chained `OrderAuditLog`, live equity synced from broker snapshots, per-cycle reconciliation (broker truth wins) + `ProtectionVerifierAdapter` + `EmergencyProtectionController` (re-place SL first; if unconfirmed quickly, reduce-only flatten and halt entries), and reduce-only kill-switch flattening by broker ticket.

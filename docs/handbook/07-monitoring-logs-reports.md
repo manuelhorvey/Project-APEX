@@ -75,3 +75,11 @@ A standalone, strictly read-only forward paper-tracking daemon (`research/scalpi
   ```bash
   bash research/scalping/scalp_paper_tracker.sh status
   ```
+
+## Read-only MT5 feed telemetry
+
+When the runtime uses the default RPyC feed (`data_source: mt5`),
+`heartbeat.json` and, in demo mode, `status.json` include `feeds_by_book`
+(data quality for each book and timeframe) and `readonly_market_snapshot`
+(account login, trade mode, equity, terminal connection, latest ticks and read
+errors). See [02 MT5 bridge](02-mt5-wine-bridge.md#runtime-rpyc-feed-data_source-mt5).
