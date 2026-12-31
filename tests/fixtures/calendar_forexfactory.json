@@ -1,0 +1,50 @@
+[
+  {
+    "title": "TEST_Non-Farm Employment Change",
+    "country": "USD",
+    "date": "2026-06-12T08:30:00-04:00",
+    "impact": "High",
+    "forecast": "1K",
+    "previous": "2K"
+  },
+  {
+    "title": "TEST_GBP_MEDIUM",
+    "country": "GBP",
+    "date": "2026-06-10T07:00:00-04:00",
+    "impact": "Medium",
+    "forecast": "",
+    "previous": ""
+  },
+  {
+    "title": "TEST_JPY_LOW",
+    "country": "JPY",
+    "date": "2026-06-10T19:30:00+09:00",
+    "impact": "Low",
+    "forecast": "",
+    "previous": ""
+  },
+  {
+    "title": "TEST_EUR_HOLIDAY",
+    "country": "EUR",
+    "date": "2026-06-11T03:00:00-04:00",
+    "impact": "Holiday",
+    "forecast": "",
+    "previous": ""
+  },
+  {
+    "title": "TEST_UNKNOWN",
+    "country": "AUD",
+    "date": "2026-06-11T10:00:00Z",
+    "impact": "Unclassified",
+    "forecast": "",
+    "previous": ""
+  },
+  {
+    "title": "TEST_GLOBAL",
+    "country": "All",
+    "date": "2026-06-11T15:00:00Z",
+    "impact": "High",
+    "forecast": "",
+    "previous": ""
+  }
+]

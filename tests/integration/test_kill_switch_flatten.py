@@ -39,6 +39,7 @@ from apex.runtime import (
     RuntimeConfig,
     SimulationRuntimeConfig,
 )
+from apex.runtime.config import CalendarRuntimeConfig
 from apex.strategies import (
     InMemoryStrategyRegistry,
     StrategyContext,
@@ -135,6 +136,8 @@ def _bars(n: int = 25) -> list[Bar]:
 
 def _pipeline(tmp_path: Path) -> ApexPipeline:
     cfg = RuntimeConfig(
+        # These historical scenarios test other behaviour without a calendar.
+        calendar=CalendarRuntimeConfig(enabled=False),
         environment=Environment.SHADOW,
         initial_equity_usd=10_000.0,
         broker_profile="test-exness",
