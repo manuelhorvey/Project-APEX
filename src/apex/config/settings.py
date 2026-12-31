@@ -46,6 +46,10 @@ class RiskLimitsConfig(BaseModel):
 
     max_risk_per_trade_pct: float = Field(default=1.0, gt=0.0, le=1.0)
     max_aggregate_risk_pct: float = Field(default=2.0, gt=0.0, le=2.0)
+    min_lot_exception_max_risk_pct: float = Field(
+        default=3.5, ge=0.0, le=3.5, allow_inf_nan=False
+    )
+    min_lot_exception_max_concurrent: int = Field(default=1, ge=0, le=1)
     daily_drawdown_halt_pct: float = Field(default=2.5, gt=0.0, le=2.5)
     rolling_5d_drawdown_halt_pct: float = Field(default=4.0, gt=0.0, le=4.0)
     rolling_20d_drawdown_halt_pct: float = Field(default=6.0, gt=0.0, le=6.0)

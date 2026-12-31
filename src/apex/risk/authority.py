@@ -698,6 +698,14 @@ class IndependentRiskAuthority(RiskAuthority):
             )
 
             # 7. Fixed-fractional ATR sizing rounded DOWN to lot_step
+            # Owner ruling (ADR-0012): minimum-lot risk exception NEVER applies
+            # to scalping intents.
+            is_scalping = intent.correlation_id.startswith(
+                "horizon:SCALPING"
+            ) or intent.strategy_id.upper().startswith("SCALP_")
+            open_min_lot_exceptions = self._count_open_min_lot_exceptions(
+                portfolio_state, fx_rates, equity_usd
+            )
             sizing = size_fixed_fractional(
                 symbol=intent.symbol,
                 equity_usd=equity_usd,
@@ -715,6 +723,14 @@ class IndependentRiskAuthority(RiskAuthority):
                 include_costs_in_risk_budget=self._ext.include_costs_in_risk_budget,
                 bar_spread_price=bar_spread_price,
                 rt_cost_per_lot_override_usd=rt_cost_per_lot_override_usd,
+                allow_min_lot_exception=not is_scalping,
+                min_lot_exception_max_risk_frac=(
+                    self._limits.min_lot_exception_max_risk_pct / 100.0
+                ),
+                min_lot_exception_max_concurrent=(
+                    self._limits.min_lot_exception_max_concurrent
+                ),
+                open_min_lot_exceptions=open_min_lot_exceptions,
             )
             if not sizing.approved:
                 return self._build_decision(
@@ -737,7 +753,14 @@ class IndependentRiskAuthority(RiskAuthority):
                     equity_usd=equity_usd,
                     profile=self._profile,
                     fx_to_usd=fx_rates,
-                    max_currency_risk_pct=self._ext.max_currency_risk_pct,
+                    max_currency_risk_pct=(
+                        max(
+                            self._ext.max_currency_risk_pct,
+                            self._limits.min_lot_exception_max_risk_pct,
+                        )
+                        if sizing.used_min_lot_exception
+                        else self._ext.max_currency_risk_pct
+                    ),
                 )
                 if not ccy_check.passed and ccy_check.reason_code is not None:
                     return self._build_decision(
@@ -758,7 +781,14 @@ class IndependentRiskAuthority(RiskAuthority):
                     equity_usd=equity_usd,
                     profile=self._profile,
                     fx_to_usd=fx_rates,
-                    max_correlated_risk_pct=self._ext.max_correlated_risk_pct,
+                    max_correlated_risk_pct=(
+                        max(
+                            self._ext.max_correlated_risk_pct,
+                            self._limits.min_lot_exception_max_risk_pct,
+                        )
+                        if sizing.used_min_lot_exception
+                        else self._ext.max_correlated_risk_pct
+                    ),
                     correlation_groups=self._ext.correlation_groups,
                 )
                 if not corr_check.passed and corr_check.reason_code is not None:
@@ -1002,6 +1032,28 @@ class IndependentRiskAuthority(RiskAuthority):
             )
 
         return stop_distance, target_distance
+
+    def _count_open_min_lot_exceptions(
+        self,
+        portfolio_state: PortfolioState,
+        fx_rates: Mapping[str, float],
+        equity_usd: float,
+    ) -> int:
+        if equity_usd <= 0.0:
+            return 0
+        std_cap_usd = equity_usd * (self._limits.max_risk_per_trade_pct / 100.0)
+        count = 0
+        for pos in portfolio_state.open_positions:
+            spec = self._profile.symbols.get(pos.symbol)
+            if spec is None:
+                continue
+            try:
+                pos_risk = compute_position_risk_usd(pos, spec, fx_rates)
+            except RiskVetoError:
+                continue
+            if pos_risk > std_cap_usd + 1e-9:
+                count += 1
+        return count
 
     def _compute_open_risk(
         self,

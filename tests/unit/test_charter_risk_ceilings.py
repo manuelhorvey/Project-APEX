@@ -33,6 +33,8 @@ LOOSER: list[tuple[str, object]] = [
     ("rolling_20d_drawdown_halt_pct", 6.01),
     ("rolling_drawdown_action", "soft"),
     ("rolling_drawdown_action", "off"),
+    ("min_lot_exception_max_risk_pct", 3.51),
+    ("min_lot_exception_max_concurrent", 2),
 ]
 
 BOUNDARIES: dict[str, object] = {
@@ -44,6 +46,8 @@ BOUNDARIES: dict[str, object] = {
     "rolling_5d_drawdown_halt_pct": 4.0,
     "rolling_20d_drawdown_halt_pct": 6.0,
     "rolling_drawdown_action": "hard",
+    "min_lot_exception_max_risk_pct": 3.5,
+    "min_lot_exception_max_concurrent": 1,
 }
 
 TIGHTER: dict[str, object] = {
@@ -55,6 +59,8 @@ TIGHTER: dict[str, object] = {
     "rolling_5d_drawdown_halt_pct": 3.0,
     "rolling_20d_drawdown_halt_pct": 5.0,
     "rolling_drawdown_action": "hard",
+    "min_lot_exception_max_risk_pct": 2.5,
+    "min_lot_exception_max_concurrent": 0,
 }
 
 

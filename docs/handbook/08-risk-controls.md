@@ -7,7 +7,9 @@ Status: **implemented** and **tested** in `apex.risk.IndependentRiskAuthority`. 
 | Limit | Value | Configuration key | Can configuration loosen it? |
 | --- | --- | --- | --- |
 | Risk per trade | 1% of equity | `risk.max_risk_per_trade_pct` | No (maximum 1.0) |
-| Aggregate open risk | 2% of equity | `risk.max_aggregate_risk_pct` | No (maximum 2.0) |
+| Aggregate open risk | 2% of equity (4.5% to admit 1 min-lot exception) | `risk.max_aggregate_risk_pct` | No (maximum 2.0) |
+| Minimum-lot exception cap | 3.5% of equity at broker min lot | `risk.min_lot_exception_max_risk_pct` | No (maximum 3.5; 0 disables) |
+| Minimum-lot exception concurrency | 1 open account-wide | `risk.min_lot_exception_max_concurrent` | No (maximum 1; 0 disables) |
 | Concurrent positions | 4 | `risk.max_concurrent_positions` | No (maximum 4) |
 | Minimum reward-to-risk | 1 : 2.5 | `risk.min_reward_to_risk` | No (minimum 2.5) |
 | Daily drawdown halt | 2.5% | `risk.daily_drawdown_halt_pct` | No (maximum 2.5) |
@@ -16,6 +18,8 @@ Status: **implemented** and **tested** in `apex.risk.IndependentRiskAuthority`. 
 | Rolling drawdown action | `hard` only | `risk.rolling_drawdown_action` | No |
 
 Configuration may tighten these limits. On Dec 31, 2026 at 08:33 GMT the owner decided "Restore the hard 4% / 6% halts", reversing the soft scaling introduced by PR #39.
+
+On Dec 31, 2026 at 09:22 GMT the owner approved the **minimum-lot risk exception** ([ADR-0012](../decisions/0012-minimum-lot-risk-exception.md)): a single non-scalping trade may be admitted at broker `min_lot` when its risk is between 1% and 3.5% of equity (`APPROVED_MIN_LOT_EXCEPTION`). If `min_lot` risks more than 3.5%, it is rejected (`MIN_LOT_EXCEEDS_BUDGET`). Only one exception trade may be open account-wide; a second is rejected (`MIN_LOT_EXCEPTION_LIMIT_REACHED`). The exception trade counts fully toward aggregate open risk; admission allows `max(2%, exception_risk + other_open_risk <= 4.5%)`, while every other trade stays at 1% and the 2% standard aggregate cap. Hard 2.5% daily, 4% 5-day and 6% 20-day halts are unchanged. The exception never applies to scalping.
 
 Other exposure settings with defaults: `max_currency_risk_pct` 1.5, `max_correlated_risk_pct` 1.5, `max_margin_utilization_pct` 50, `max_effective_leverage` 20, `max_clock_skew_seconds` 300, `daily_reset_hour_utc` 22, `require_target_for_rr` `False` in general settings. The scalping layer uses `charter_risk_limits()`, which sets the same charter values and `require_target_for_rr=True`.
 
