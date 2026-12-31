@@ -69,9 +69,19 @@ class ReadOnlyRpycClient:
             self._port,
             config={"sync_request_timeout": self._timeout_s},
         )
-        rpyc_classic = importlib.import_module("rpyc.utils.classic")
+
+        def _materialize(obj: object) -> object:
+            if obj is None or isinstance(obj, (bool, int, float, str)):
+                return obj
+            items_fn = getattr(obj, "items", None)
+            if callable(items_fn):
+                return {str(k): _materialize(v) for k, v in items_fn()}
+            if isinstance(obj, (list, tuple)) or hasattr(obj, "__iter__"):
+                return [_materialize(x) for x in obj]  # type: ignore[union-attr]
+            return str(obj)
+
         try:
-            return rpyc_classic.obtain(conn.root.exposed_call(method, args))
+            return _materialize(conn.root.exposed_call(method, args))
         finally:
             conn.close()
 
