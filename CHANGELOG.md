@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Verification: recorded the 15-minute live read-only dry run of the RPyC feed.
+
 - Data / Runtime: `data_source: mt5` now reads live bars per book timeframe,
   ticks and account information from the read-only RPyC bridge on
   `127.0.0.1:18812` using a query-only whitelist. The demo supervisor runs with
