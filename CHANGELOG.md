@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Research: pre-registered the trade-management follow-up for the two rules left untested by the canonical evaluation, `event_risk` (with a historical calendar) and `time_stop` ([plan](research/trade_management/followup_event_time/PREREGISTRATION.md)). 63 new trials; cumulative APEX trials 43,450. Trade management stays off.
+
 - Verification: recorded the 15-minute live read-only dry run of the RPyC feed.
 
 - Data / Runtime: `data_source: mt5` now reads live bars per book timeframe,
