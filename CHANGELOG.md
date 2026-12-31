@@ -32,6 +32,8 @@ Wave 2 production work is merged on `develop` (PRs #13–#20, close `57c758f`). 
 
 ### Changed
 
+- Trade-management contract types moved to `apex.domain.trade_management` and re-exported unchanged from `apex.trade_management.types`; existing imports keep working. `ManagementContext` stays in `apex.trade_management.types` because it references `RegimeState`.
+
 - **Owner decision 2026-12-31 (09:22 GMT):** added a bounded **minimum-lot risk exception** (`risk.min_lot_exception_max_risk_pct = 3.5` hard ceiling, `risk.min_lot_exception_max_concurrent = 1` hard ceiling; tighter/0 allowed). At most one non-scalping trade may be sized at broker `min_lot` when its risk is between 1% and 3.5% of equity; `min_lot` risk above 3.5% is skipped (`MIN_LOT_EXCEEDS_BUDGET` / `MIN_LOT_EXCEEDS_RISK`), a second concurrent exception is rejected (`MIN_LOT_EXCEPTION_LIMIT_REACHED`), and aggregate open risk admission allows `max(2%, exception_risk + other_open_risk <= 4.5%)` while standard trades remain at 1% / 2%. Hard 2.5% daily, 4% 5-day and 6% 20-day drawdown halts are unchanged, and scalping is excluded. See [ADR-0012](docs/decisions/0012-minimum-lot-risk-exception.md).
 - **Owner decision 2026-12-31 (08:33 GMT):** restored hard rolling drawdown halts at 5-day 4% and 20-day 6%, reversing PR #39. Charter risk limits are now hard ceilings in src/apex configuration: looser per-trade, aggregate, concurrency, reward-to-risk and drawdown settings, and non-hard rolling actions, are rejected; tighter settings remain allowed. See [ADR-0008](docs/decisions/0008-restore-hard-rolling-drawdown-halts.md).
 
