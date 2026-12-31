@@ -23,6 +23,7 @@ from apex.domain import ConfigError, Timeframe
 __all__ = [
     "BookRuntimeConfig",
     "CalendarRuntimeConfig",
+    "DemoExecutionRuntimeConfig",
     "MonitoringRuntimeConfig",
     "PortfolioSizingRuntimeConfig",
     "PreTradeHygieneRuntimeConfig",
@@ -95,6 +96,40 @@ class RiskRuntimeConfig(BaseModel):
             "verifier. Decision expiry is always enforced; it cannot be disabled."
         ),
     )
+
+
+class DemoExecutionRuntimeConfig(BaseModel):
+    """MT5 DEMO write-bridge, audit, protection and alerting settings.
+
+    Only consulted when RuntimeConfig.broker_mode == "demo". Paper/shadow
+    (broker_mode == "simulated") remains the default.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    bridge_host: str = Field(default="127.0.0.1", min_length=1)
+    bridge_port: int = Field(default=18813, ge=1, le=65535)
+    allowed_logins: tuple[int, ...] = Field(default=())
+    magic_number: int = Field(default=20261231, ge=1)
+    deviation_points: int = Field(default=20, ge=0)
+    audit_log_filename: str = Field(default="order_audit.jsonl", min_length=1)
+    status_filename: str = Field(default="status.json", min_length=1)
+    alerts_filename: str = Field(default="alerts.jsonl", min_length=1)
+    max_replace_attempts: int = Field(default=2, ge=0, le=5)
+    verification_timeout_seconds: float = Field(
+        default=10.0, gt=0.0, le=120.0, allow_inf_nan=False
+    )
+    scalping_evidence_registry_path: str | None = Field(default=None)
+
+    @model_validator(mode="after")
+    def _refuse_readonly_bridge_port(self) -> DemoExecutionRuntimeConfig:
+        if self.bridge_port == 18812:
+            msg = (
+                "demo_execution.bridge_port cannot be 18812 "
+                "(reserved for the read-only shadow data bridge)"
+            )
+            raise ValueError(msg)
+        return self
 
 
 class SimulationRuntimeConfig(BaseModel):
@@ -274,6 +309,7 @@ class RuntimeConfig(BaseModel):
 
     schema_version: str = Field(default=SUPPORTED_SCHEMA_VERSION)
     environment: Environment = Field(default=Environment.SHADOW)
+    broker_mode: Literal["simulated", "demo"] = Field(default="simulated")
     initial_equity_usd: float = Field(default=500.0, gt=0.0)
     broker_profile: str = Field(default="exness-standard-cent")
     broker_profiles_dir: str | None = Field(default=None)
@@ -309,6 +345,9 @@ class RuntimeConfig(BaseModel):
         default_factory=PreTradeHygieneRuntimeConfig
     )
     simulation: SimulationRuntimeConfig = Field(default_factory=SimulationRuntimeConfig)
+    demo_execution: DemoExecutionRuntimeConfig = Field(
+        default_factory=DemoExecutionRuntimeConfig
+    )
     monitoring: MonitoringRuntimeConfig
     books: tuple[BookRuntimeConfig, ...] = Field(min_length=1)
 

@@ -27,7 +27,12 @@ from apex.runtime.pipeline import (
     build_fx_rates_from_bars,
     latest_causal_close,
 )
-from apex.runtime.replay import ReplaySummary, run_replay, run_shadow_loop
+from apex.runtime.replay import (
+    ReplaySummary,
+    run_demo_loop,
+    run_replay,
+    run_shadow_loop,
+)
 from apex.runtime.shadow_profiles import (
     EIGHT_BOOK_STATIC_INVOL_1PCT,
     TEN_BOOK_ERC_CENT_500,
@@ -60,6 +65,7 @@ __all__ = [
     "core_8_books",
     "latest_causal_close",
     "load_runtime_config",
+    "run_demo_loop",
     "run_replay",
     "run_shadow_loop",
     "ten_book_books",

@@ -12,6 +12,7 @@ from typing import Any
 
 from apex.data import HistoricalBarLoader, MarketDataFeed
 from apex.domain import Bar
+from apex.execution import Mt5WriteBridgeClient
 from apex.runtime.config import RuntimeConfig
 from apex.runtime.feeds import build_configured_feeds
 from apex.runtime.pipeline import ApexPipeline, CycleReport
@@ -20,6 +21,7 @@ _LOGGER = logging.getLogger("apex.runtime.replay")
 
 __all__ = [
     "ReplaySummary",
+    "run_demo_loop",
     "run_replay",
     "run_shadow_loop",
 ]
@@ -251,3 +253,46 @@ def run_shadow_loop(
         if (max_cycles is None or cycle < max_cycles) and poll_interval_s > 0.0:
             time.sleep(poll_interval_s)
     return reports
+
+
+def run_demo_loop(
+    config: RuntimeConfig,
+    *,
+    feeds: Mapping[str, MarketDataFeed] | None = None,
+    pipeline: ApexPipeline | None = None,
+    max_cycles: int | None = 1,
+    poll_interval_s: float = 0.0,
+    lookback_bars: int = 300,
+    mt5_client_factory: Callable[[], Any] | None = None,
+    binance_http_get: Callable[[str, float], object] | None = None,
+    mt5_server_utc_offset_hours: float = 0.0,
+    demo_bridge: Mt5WriteBridgeClient | None = None,
+    demo_env_getter: Callable[[str], str | None] | None = None,
+) -> list[CycleReport]:
+    """Run the guarded MT5 DEMO execution loop (requires broker_mode == 'demo')."""
+    if config.broker_mode != "demo":
+        msg = (
+            "run_demo_loop requires config.broker_mode == 'demo'; "
+            f"got {config.broker_mode!r}."
+        )
+        raise ValueError(msg)
+    pipe = (
+        pipeline
+        if pipeline is not None
+        else ApexPipeline(
+            config,
+            demo_bridge=demo_bridge,
+            demo_env_getter=demo_env_getter,
+        )
+    )
+    return run_shadow_loop(
+        config,
+        feeds=feeds,
+        pipeline=pipe,
+        max_cycles=max_cycles,
+        poll_interval_s=poll_interval_s,
+        lookback_bars=lookback_bars,
+        mt5_client_factory=mt5_client_factory,
+        binance_http_get=binance_http_get,
+        mt5_server_utc_offset_hours=mt5_server_utc_offset_hours,
+    )
