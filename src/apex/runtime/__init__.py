@@ -15,6 +15,12 @@ from apex.runtime.config import (
     SimulationRuntimeConfig,
     load_runtime_config,
 )
+from apex.runtime.demo_execution import (
+    DemoEmergencyActionRecord,
+    DemoExecutionCoordinator,
+    DemoVerificationCycleResult,
+    EmergencyAuthFactory,
+)
 from apex.runtime.pipeline import (
     ApexPipeline,
     CycleReport,
@@ -36,6 +42,10 @@ __all__ = [
     "BookRuntimeConfig",
     "CalendarRuntimeConfig",
     "CycleReport",
+    "DemoEmergencyActionRecord",
+    "DemoExecutionCoordinator",
+    "DemoVerificationCycleResult",
+    "EmergencyAuthFactory",
     "MonitoringRuntimeConfig",
     "PortfolioSizingRuntimeConfig",
     "PreTradeHygieneRuntimeConfig",

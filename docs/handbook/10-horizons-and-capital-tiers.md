@@ -1,6 +1,6 @@
 # 10 Horizons and Capital Tiers
 
-Status: horizons and allocators are **implemented** and **tested** ([ADR-0009](../decisions/0009-autonomous-scalping-layer.md)). Capital-aware sizing and equity tiers are **implemented** and **tested** as library functions ([ADR-0010](../decisions/0010-capital-aware-sizing-and-equity-tiers.md)). They are not yet called by the scalping pipeline's intent builder or by any CLI command.
+Status: horizons and allocators are **implemented** and **tested** ([ADR-0009](../decisions/0009-autonomous-scalping-layer.md)). Capital-aware sizing (`size_position_from_equity()`) is **wired** into both `PulseScanner.scan()` and `ScalpingExecutionPipeline._build_intent()` ([ADR-0010](../decisions/0010-capital-aware-sizing-and-equity-tiers.md)). Equity-tier policy (`EquityTierPolicy`) is implemented and tested as a library function; neither is invoked by a CLI command yet.
 
 ## Horizons
 
@@ -16,7 +16,7 @@ The live paper shadow books today are BTCUSD on D1, H4 and H1, NZDJPY and XAUUSD
 
 `PulseScanner.scan(..., equity_usd=..., sizing_specs=...)` uses this to exclude infeasible symbols before generating setups.
 
-Current gap: `ScalpingExecutionPipeline._build_intent` sets intent lots to `max(opp.expectancy.lots, 0.01)`, where expectancy lots default to the scanner probe size `default_probe_lots = 0.01`. It does not call `size_position_from_equity()`. The risk authority still evaluates the intent against the 1% limit.
+`ScalpingExecutionPipeline` passes live equity and per-symbol `SymbolSizingSpec` (derived from `MarketSnapshot` economics when not supplied explicitly) to `PulseScanner.scan()`, and sizes every `OrderIntent` via `size_position_from_equity()`. When a symbol's minimum lot exceeds the 1% risk budget, the pipeline skips the trade (`MIN_LOT_EXCEEDS_RISK`) and writes a `SCALPING_SIZING_SKIPPED` audit event instead of rounding up to `0.01` lots. The risk authority also independently enforces the 1% limit.
 
 ## Equity tiers
 
