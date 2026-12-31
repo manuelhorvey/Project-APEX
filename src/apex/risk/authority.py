@@ -119,6 +119,7 @@ def sign_decision(
             intent.side.value,
             intent.order_type.value,
             f"{intent.lots:.8f}",
+            f"reduce_only={int(bool(intent.reduce_only))}",
             verdict.value,
             decided_at.astimezone(UTC).isoformat(),
             f"{approved_lots:.8f}",
@@ -614,6 +615,20 @@ class IndependentRiskAuthority(RiskAuthority):
                     decided_at=decided_at,
                     start_perf=start_perf,
                 )
+            if intent.reduce_only:
+                return self._build_decision(
+                    intent=intent,
+                    verdict=RiskVerdict.REJECTED,
+                    decided_at=decided_at,
+                    reason_codes=(RiskReasonCode.INVALID_STOP,),
+                    approved_lots=0.0,
+                    detail=(
+                        "REDUCE_ONLY_NO_MATCHING_POSITION: reduce-only intent "
+                        f"{intent.intent_id} does not reduce an open opposite "
+                        f"{intent.symbol} position; refusing to open exposure"
+                    ),
+                    start_perf=start_perf,
+                )
 
             # 4. Concurrent position cap
             open_positions = portfolio_state.open_positions
@@ -864,6 +879,8 @@ class IndependentRiskAuthority(RiskAuthority):
         open_positions: tuple[Position, ...] | list[Position],
     ) -> Position | None:
         """Return the open position this intent would reduce or flatten, if any."""
+        if not intent.reduce_only:
+            return None
         for pos in open_positions:
             if pos.symbol != intent.symbol:
                 continue

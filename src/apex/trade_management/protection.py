@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import math
+import secrets
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -163,10 +164,15 @@ class ModificationRiskGate:
     def __init__(
         self,
         *,
-        signing_key: bytes = b"apex-risk-mod-authority-dev",
+        signing_key: bytes | None = None,
         max_proposal_age_seconds: float = 3600.0,
     ) -> None:
-        self._signing_key = signing_key
+        if signing_key is not None and not signing_key:
+            msg = "ModificationRiskGate signing_key must be non-empty"
+            raise ValueError(msg)
+        self._signing_key = (
+            signing_key if signing_key is not None else secrets.token_bytes(32)
+        )
         self._max_age = max_proposal_age_seconds
         self._cache: dict[str, ModificationDecision] = {}
 

@@ -99,12 +99,13 @@ from apex.risk import (
     RiskAuthority,
     RiskAuthorityClient,
     RiskReasonCode,
+    RiskStateCorruptionError,
     allocate_portfolio,
     causal_daily_returns,
     resolve_currency_to_usd,
     value_per_price_unit_per_lot_usd,
 )
-from apex.runtime.calendar import build_calendar_provider
+from apex.runtime.calendar import build_calendar_provider, calendar_source_configured
 from apex.runtime.config import BookRuntimeConfig, RuntimeConfig
 from apex.runtime.hygiene import (
     NFP_ENTRY_BLACKOUT,
@@ -182,6 +183,7 @@ class CycleReport:
         default_factory=lambda: MappingProxyType({})
     )
     shadow_suspended_books: tuple[str, ...] = ()
+    calendar_status: str = "CALENDAR_NOT_CONFIGURED"
 
 
 def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
@@ -289,6 +291,8 @@ def _stamp_signal_id(signal: Signal) -> Signal:
 def _is_reducing_intent(
     intent: OrderIntent, open_positions: Sequence[Position]
 ) -> bool:
+    if not intent.reduce_only:
+        return False
     for pos in open_positions:
         if pos.symbol != intent.symbol:
             continue
@@ -485,7 +489,7 @@ class ApexPipeline:
         self._oms_store = JsonOmsStateStore(self._state_dir / "oms_state.json")
         self._verifier = RiskDecisionVerifier(
             self._signing_key,
-            max_decision_age_seconds=None,
+            max_decision_age_seconds=config.risk.max_decision_age_seconds,
             authority_id=config.risk.authority_id,
         )
         self._oms = DefaultOrderManagementSystem(
@@ -541,6 +545,7 @@ class ApexPipeline:
                     }
                 )
             self._book_ledgers[book.book_id] = ledger
+        self._check_persisted_risk_state()
         self._equity_usd = self._recover_equity_usd(config.initial_equity_usd)
         self._peak_equity_usd = self._recover_peak_equity_usd(self._equity_usd)
         self._broker._equity_usd = self._equity_usd
@@ -598,25 +603,50 @@ class ApexPipeline:
             raise ExecutionInterlockError(msg)
         return spec
 
+    def _check_persisted_risk_state(self) -> None:
+        """Fail closed at startup when the persisted risk state is corrupt.
+
+        A missing file is a fresh start. An existing file that fails integrity
+        verification engages the global kill switch so the runtime reports a
+        halt instead of silently treating the account as freshly funded.
+        """
+        self._risk_state_corrupt_reason: str | None = None
+        if not self._risk_state_store.path.exists():
+            return
+        try:
+            self._risk_state_store.load_snapshot()
+        except (RiskStateCorruptionError, ValueError, OSError) as exc:
+            self._risk_state_corrupt_reason = str(exc)
+            self._kill_switch.halt_all(
+                f"RISK_STATE_CORRUPT_HALT: {exc}", actor="apex.runtime.pipeline"
+            )
+            self._portfolio_ledger.append_record(
+                "risk_state_corrupt_halt",
+                {
+                    "timestamp_utc": datetime.now(UTC).isoformat(),
+                    "path": str(self._risk_state_store.path),
+                    "reason": str(exc),
+                    "status": "RISK_STATE_CORRUPT_HALT",
+                },
+            )
+
     def _recover_equity_usd(self, default_equity: float) -> float:
+        if self._risk_state_corrupt_reason is not None:
+            return default_equity
         if self._risk_state_store.path.exists():
-            try:
-                return self._risk_state_store.load().equity_usd
-            except Exception:
-                return default_equity
+            return self._risk_state_store.load().equity_usd
         return default_equity
 
     def _recover_peak_equity_usd(self, fallback_equity: float) -> float:
+        if self._risk_state_corrupt_reason is not None:
+            return fallback_equity
         if self._risk_state_store.path.exists():
-            try:
-                st = self._risk_state_store.load()
-                return max(
-                    st.equity_usd,
-                    st.rolling_5d_peak_equity_usd,
-                    st.rolling_20d_peak_equity_usd,
-                )
-            except Exception:
-                return fallback_equity
+            st = self._risk_state_store.load()
+            return max(
+                st.equity_usd,
+                st.rolling_5d_peak_equity_usd,
+                st.rolling_20d_peak_equity_usd,
+            )
         return fallback_equity
 
     def _rehydrate_broker_from_oms(self) -> None:
@@ -933,6 +963,7 @@ class ApexPipeline:
         calendar_halt, blocked_symbols, cal_events = self._calendar_pre_entry_gate(
             now=now, corr_id=corr_id
         )
+        calendar_status = self._calendar_status(now)
         ledger_events += cal_events
         if calendar_halt:
             halted = True
@@ -1080,6 +1111,7 @@ class ApexPipeline:
                 "allocation_weights": allocation_weights_by_book,
                 "effective_risk_pct_by_book": effective_risk_by_book,
                 "shadow_suspended_books": list(shadow_suspended),
+                "calendar_status": calendar_status,
                 "correlation_id": corr_id,
             },
         )
@@ -1124,6 +1156,7 @@ class ApexPipeline:
             allocation_weights=MappingProxyType(dict(allocation_weights_by_book)),
             effective_risk_pct_by_book=MappingProxyType(dict(effective_risk_by_book)),
             shadow_suspended_books=tuple(shadow_suspended),
+            calendar_status=calendar_status,
         )
 
     def _flatten_requested(self) -> bool:
@@ -1610,6 +1643,27 @@ class ApexPipeline:
             self._portfolio_ledger.append_record("pretrade_entry_skip", detail)
             written += 2
         return tuple(kept), written
+
+    def _calendar_status(self, now: datetime) -> str:
+        """Return a clear calendar status for this cycle.
+
+        CALENDAR_NOT_CONFIGURED means no entry gate is configured.
+        CALENDAR_HEALTHY means the configured snapshot is fresh.
+        Any other CALENDAR_<STATUS> (MISSING, STALE, MALFORMED, CONFLICT,
+        UNAVAILABLE) means the configured gate cannot assess event risk, and
+        new entries are blocked (fail closed).
+        """
+        if not calendar_source_configured(self._config.calendar):
+            return "CALENDAR_NOT_CONFIGURED"
+        provider = self._calendar_provider
+        health_fn = getattr(provider, "health", None)
+        if not callable(health_fn):
+            return "CALENDAR_CONFIGURED"
+        refresh = getattr(provider, "refresh", None)
+        health = refresh(now) if callable(refresh) else health_fn(now)
+        status = getattr(health, "status", None)
+        value = getattr(status, "value", status)
+        return f"CALENDAR_{value}"
 
     def _calendar_pre_entry_gate(
         self,
