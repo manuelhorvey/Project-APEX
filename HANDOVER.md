@@ -2,7 +2,7 @@
 
 ## Status refresh: 2026-12-31
 
-Verified on 2026-12-31 against `origin/develop` at `60fae01` (PR #51). The sections below this refresh were written on 2025-12-25 against `8d302b2` and are kept as history. Where they disagree with this refresh, this refresh is current. The capability matrix is [`docs/status/CAPABILITIES.md`](docs/status/CAPABILITIES.md).
+Verified on 2026-12-31 against `origin/develop` at `7f2685c` (PR #48). The sections below this refresh were written on 2025-12-25 against `8d302b2` and are kept as history. Where they disagree with this refresh, this refresh is current. The capability matrix is [`docs/status/CAPABILITIES.md`](docs/status/CAPABILITIES.md).
 
 **Safety invariant (unchanged):** live and demo broker order execution remain hard-locked behind `apex.execution.ExecutionInterlock`. Live order sending stays disabled.
 
@@ -23,6 +23,7 @@ Verified on 2026-12-31 against `origin/develop` at `60fae01` (PR #51). The secti
 | #42 | Owner decision 2026-12-31 08:33 GMT: hard 4% / 6% rolling halts restored; charter limits are hard ceilings (ADR-0008) |
 | #43, #46 | Scalping decision layer (ADR-0009) and capital-aware sizing (ADR-0010) |
 | #44, #49, #50 | Research pre-registration and documentation protocol |
+| #48 | Public economic calendar as the default entry gate (ADR-0011) |
 | #45 | Decision expiry, corrupt risk-state halt, no default modification signing key, explicit `reduce_only`, calendar fail-closed status |
 | #47 | `data_source` selects historical, read-only MT5 bridge or Binance public feeds for `apex run-shadow` |
 | #51 | Coverage for hygiene, mean reversion, portfolio sizing and pipeline |
@@ -30,7 +31,7 @@ Verified on 2026-12-31 against `origin/develop` at `60fae01` (PR #51). The secti
 ### Corrections to the 2025-12-25 text
 
 - Risk: the charter limits are hard configuration ceilings. Looser values and non-hard rolling actions are rejected; tighter values are allowed.
-- Calendar: the adapter is wired into runtime and CLI (#26, #38). A configured snapshot that is stale or missing blocks new entries and is reported in `CycleReport.calendar_status`. No authorized live vendor snapshot is committed.
+- Calendar: the adapter is wired into runtime and CLI (#26, #38). PR #48 (ADR-0011) made a refreshed public ForexFactory snapshot the default entry gate; a missing, stale or uncovered snapshot blocks new entries, and `CycleReport.calendar_status` reports the calendar state (#45).
 - Feeds: `apex run-shadow` honours each book's `data_source`. Live sources are read-only.
 - Drift: `DriftMonitor` is not invoked by `ApexPipeline`.
 - ADR-0006 is written as a Proposed cut-over plan from `research/live` `apexlive` to `src/apex` runtime, gated on dual-run parity.
@@ -46,7 +47,6 @@ Verified on 2026-12-31 against `origin/develop` at `60fae01` (PR #51). The secti
 
 - Committed 2025-to-present dual-run parity results (gate for ADR-0006).
 - Committed 162-run trade-management results.
-- Authorized live calendar snapshot.
 - Owner decision on deleting `feat/apex-integration`.
 - `main` remains foundation-only pending owner approval.
 

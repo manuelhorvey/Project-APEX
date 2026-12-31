@@ -1,6 +1,6 @@
 # APEX capability matrix
 
-Verified on 2026-12-31 against `origin/develop` at `60fae01`. This matrix is deliberately conservative. "Implemented" means code exists. "Tested" means automated tests cover it. "Shadow-only" means it runs without broker order placement. "Not started" means no implementation is in Git.
+Verified on 2026-12-31 against `origin/develop` at `7f2685c`. This matrix is deliberately conservative. "Implemented" means code exists. "Tested" means automated tests cover it. "Shadow-only" means it runs without broker order placement. "Not started" means no implementation is in Git.
 
 Live and demo broker order execution remain hard-locked by `apex.execution.ExecutionInterlock`. Nothing here authorizes order placement.
 
@@ -18,7 +18,7 @@ Live and demo broker order execution remain hard-locked by `apex.execution.Execu
 | Reconciliation, including unprotected-position detection | Implemented, tested | PR #24. |
 | Kill switch and durable risk state | Implemented, tested | `src/apex/risk`. |
 | `apex.runtime` pipeline, `apex run-shadow`, `apex replay` | Implemented, tested, shadow-only | PRs #21, #36, #38. |
-| Economic calendar adapter and runtime entry gate | Implemented, tested | PRs #23, #26, #38. No authorized live vendor snapshot is committed. |
+| Economic calendar adapter and runtime entry gate | Implemented, tested | PRs #23, #26, #38. PR #48 (ADR-0011) adds `apex calendar refresh` from the public ForexFactory export and makes the snapshot the default entry gate; missing or stale snapshots block entries. |
 | Trade management | Implemented, tested, default OFF | ADR-0007, PR #24. |
 | Empirical 162-run trade-management evaluation results | Not started (in Git) | Harness exists (#27, #30); results are not committed. |
 | Drift monitor (`ForecastBandDriftMonitor`) | Implemented, tested as a library | Not invoked by `ApexPipeline` (docstring corrected in #47). |

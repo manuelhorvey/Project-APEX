@@ -4,7 +4,7 @@
   "repository": "https://github.com/manuelhorvey/Project-APEX",
   "verified_against": {
     "branch": "develop",
-    "sha": "60fae017d72c7e6e1badcff22d4c2319ceddf89d",
+    "sha": "7f2685cd9a501070ccdadc613970ca8a80aecfc0",
     "verified_utc": "2026-12-31",
     "main_sha": "375f662f54266e575b473cbed23c4a06c3fb3997",
     "wave2_close_sha": "57c758fcbef41225a489b328f141b3d87463da32",
@@ -390,7 +390,7 @@
   "blockers": [
     {"id": "B-162", "summary": "162 trade-management backtest manifest/checkpoints/results absent from Git (0/162)."},
     {"id": "B-PARQUET", "summary": "Historical parquet/raw datasets are gitignored and local-only."},
-    {"id": "B-CALENDAR", "summary": "Calendar adapter wired into runtime/CLI by PRs #26 and #38; stale or missing configured snapshots fail closed (PR #45). No authorized live vendor snapshot is committed."},
+    {"id": "B-CALENDAR", "summary": "Calendar adapter wired into runtime/CLI by PRs #26 and #38; stale or missing configured snapshots fail closed (PR #45). PR #48 (ADR-0011) made a refreshed public ForexFactory snapshot the default entry gate."},
     {"id": "B-RECON-SL0", "summary": "Closed on current develop by PR #24: DefaultReconciler flags missing or non-positive stops as UNPROTECTED_POSITION."},
     {"id": "B-TM-RUNTIME", "summary": "Closed on current develop by PR #24: trade management is wired default OFF."},
     {"id": "B-DUALRUN", "summary": "No committed apex.runtime 2025-to-present dual-run versus apexbt/apexlive."},
