@@ -24,6 +24,7 @@ Safety invariant: `ExecutionInterlock` stays hard-disabled for live execution.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import math
@@ -51,12 +52,14 @@ from apex.data import (
 )
 from apex.data.sessions import is_market_closed_for_staleness
 from apex.domain import (
+    ApexError,
     Bar,
     BrokerError,
     ExecutionInterlockError,
     Fill,
     Order,
     OrderIntent,
+    OrderStatus,
     OrderType,
     Position,
     RiskDecision,
@@ -663,6 +666,7 @@ class ApexPipeline:
             self._simulator,
             initial_equity_usd=config.initial_equity_usd,
             metrics=self._metrics,
+            defer_fills=True,
         )
         for book in config.books:
             spec = self._require_symbol_spec(book.symbol)
@@ -970,7 +974,7 @@ class ApexPipeline:
             # SimulatedBroker keys open positions by symbol, matching fills.
             self._broker._positions[pos.symbol] = pos
         for order in self._oms.list_open_orders():
-            self._broker._orders[order.order_id] = order
+            self._broker.rehydrate_pending_order(order)
 
     def step(
         self,
@@ -1130,6 +1134,16 @@ class ApexPipeline:
                     )
 
         self._last_mark_prices = dict(mark_prices)
+
+        fills_recorded: list[Fill] = []
+
+        # 1b. Fill pending simulated orders from prior bar at current bar open
+        if self._broker_mode != "demo":
+            fills_recorded.extend(
+                self._fill_pending_simulated_orders(
+                    bars_by_symbol, resolved_fx, bars_by_book=bars_by_book
+                )
+            )
 
         # 2. Mark-to-market open positions & check intrabar stop/target exits
         # In demo mode, broker-side stops/targets own exits; position state
@@ -1475,7 +1489,6 @@ class ApexPipeline:
         # 6. Independent Risk Authority + OMS + SimulatedBroker execution
         decisions: list[RiskDecision] = []
         orders_submitted: list[Order] = []
-        fills_recorded: list[Fill] = []
         if self._foreign_positions_excluded() and self._demo_adapter is not None:
             # Reconciliation runs after entries, so check foreign protection
             # here too: an unprotected manual position must block entries in
@@ -2055,6 +2068,9 @@ class ApexPipeline:
                 "ExecutionInterlock must remain disabled (SIMULATED only)."
             )
             raise ExecutionInterlockError(msg)
+        for open_order in list(self._oms.list_open_orders()):
+            with contextlib.suppress(ApexError, BrokerError):
+                self._oms.cancel_order(open_order.order_id, reason=reason)
         open_positions = list(self._oms.list_positions())
         flattened = 0
         for pos in open_positions:
@@ -2263,6 +2279,45 @@ class ApexPipeline:
             return intent, decision
 
         return _factory
+
+    def _fill_pending_simulated_orders(
+        self,
+        bars_by_symbol: Mapping[str, Sequence[Bar]],
+        fx_rates: Mapping[str, float],
+        *,
+        bars_by_book: Mapping[str, Sequence[Bar]] | None = None,
+    ) -> list[Fill]:
+        """Fill pending simulated orders from prior cycles on current bar open."""
+        if self._broker_mode == "demo":
+            return []
+        latest_by_symbol: dict[str, Bar] = {}
+        for sym, seq in bars_by_symbol.items():
+            if seq:
+                latest_by_symbol[sym.upper()] = seq[-1]
+        if bars_by_book is not None:
+            for book in self._config.books:
+                sym = book.symbol.upper()
+                book_seq = bars_by_book.get(book.book_id)
+                if book_seq and sym not in latest_by_symbol:
+                    latest_by_symbol[sym] = book_seq[-1]
+
+        recorded: list[Fill] = []
+        for sym, bar in latest_by_symbol.items():
+            positions_before = self._oms.list_positions()
+            processed = self._broker.process_pending_orders(sym, [bar])
+            for order, order_fills in processed:
+                if order_fills:
+                    for fill in order_fills:
+                        self._oms.record_fill(order.order_id, fill)
+                        self._book_fill_driven_accounting(
+                            fill, positions_before, fx_rates
+                        )
+                        positions_before = self._oms.list_positions()
+                        recorded.append(fill)
+                elif order.status in (OrderStatus.REJECTED, OrderStatus.CANCELLED):
+                    self._oms._orders[order.order_id] = order
+                    self._oms._persist()
+        return recorded
 
     def _update_open_positions(
         self,

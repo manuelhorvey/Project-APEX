@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - MT5 supervisor: leave a responsive read-only bridge running during broker disconnects, and log and retry other failed health probes before restarting it.
+- Runtime simulation / replay: defer simulated broker fills to the next bar's open (`LocalSimulatedBrokerAdapter(defer_fills=True)` + `ApexPipeline._fill_pending_simulated_orders`). Orders decided on closed bar `t` now remain `SUBMITTED` until bar `t+1` arrives and fill at `bar_{t+1}.open` before intrabar stop/target exit checks, eliminating same-bar look-ahead and matching `apexbt`/`apexlive` semantics. Demo mode (`DemoExecutionCoordinator` / `Mt5DemoBrokerAdapter`) is unaffected.
 
 - Demo runner: skip simulated bar-level stop/target exit checks (`_update_open_positions`) when `broker_mode == "demo"`. Previously, a closed bar touching a demo position's stop or target while MT5 still held the position popped the position from OMS and triggered a reconciliation halt. Broker-side stops and broker snapshots now exclusively own demo position state.
 

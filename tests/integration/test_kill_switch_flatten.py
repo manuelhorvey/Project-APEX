@@ -170,7 +170,9 @@ def test_cli_kill_switch_flatten_closes_recorded_positions(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     pipe = _pipeline(tmp_path)
-    report = pipe.step({"EURUSD": _bars()}, skip_staleness_check=True)
+    bars = _bars(26)
+    pipe.step({"EURUSD": bars[:25]}, skip_staleness_check=True)
+    report = pipe.step({"EURUSD": bars}, skip_staleness_check=True)
     assert report.fills
     assert len(pipe.oms.list_positions()) == 1
 
@@ -227,7 +229,9 @@ def test_cli_kill_switch_flatten_closes_recorded_positions(
 @pytest.mark.integration
 def test_pipeline_cycle_honours_flatten_flag(tmp_path: Path) -> None:
     pipe = _pipeline(tmp_path)
-    pipe.step({"EURUSD": _bars()}, skip_staleness_check=True)
+    bars = _bars(27)
+    pipe.step({"EURUSD": bars[:24]}, skip_staleness_check=True)
+    pipe.step({"EURUSD": bars[:25]}, skip_staleness_check=True)
     assert len(pipe.oms.list_positions()) == 1
     assert len(pipe.broker.fetch_open_positions()) == 1
 
@@ -283,7 +287,9 @@ def test_flatten_refuses_corrupt_oms_state(tmp_path: Path) -> None:
 @pytest.mark.failure
 def test_flatten_refuses_tampered_oms_audit_chain(tmp_path: Path) -> None:
     pipe = _pipeline(tmp_path)
-    pipe.step({"EURUSD": _bars()}, skip_staleness_check=True)
+    bars = _bars(26)
+    pipe.step({"EURUSD": bars[:25]}, skip_staleness_check=True)
+    pipe.step({"EURUSD": bars}, skip_staleness_check=True)
     oms_path = tmp_path / "state" / "oms_state.json"
     payload = json.loads(oms_path.read_text(encoding="utf-8"))
     payload["audit_events"][0]["event_hash"] = "f" * 64

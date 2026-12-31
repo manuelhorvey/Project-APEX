@@ -405,19 +405,25 @@ def test_rollover_blackout_blocks_fx_entries_but_allows_btc_and_keeps_opens(
     open_start = datetime(2026, 6, 15, 8, 0, tzinfo=UTC)
     fx_open = _bars(
         "EURUSD",
-        20,
+        21,
         start=open_start,
         step=timedelta(hours=4),
         base=1.10,
         spread=0.00008,
     )
     first = pipe.step(
-        {"EURUSD": fx_open},
+        {"EURUSD": fx_open[:20]},
         skip_staleness_check=True,
         as_of=datetime(2026, 6, 16, 14, 0, tzinfo=UTC),
         fx_rates={"USDCAD": 1.36},
     )
     assert first.orders_submitted
+    pipe.step(
+        {"EURUSD": fx_open},
+        skip_staleness_check=True,
+        as_of=datetime(2026, 6, 16, 18, 0, tzinfo=UTC),
+        fx_rates={"USDCAD": 1.36},
+    )
     eur_positions = [pos for pos in pipe.oms.list_positions() if pos.symbol == "EURUSD"]
     assert eur_positions
     eur_id = eur_positions[0].position_id

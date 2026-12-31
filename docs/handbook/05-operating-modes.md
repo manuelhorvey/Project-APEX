@@ -27,7 +27,7 @@ Replay historical bars through the production pipeline with a runtime config:
 uv run --no-sync apex replay --config <runtime-config.yaml> --from 2026-06-02 --to 2026-06-15
 ```
 
-The command prints a JSON summary (`cycles_run`, `total_signals`, `total_orders`, `total_fills`, `dq_blocks`, `risk_rejections`, `halted_cycles`, equity and `reconciliation_failures`). See [examples/runtime-replay.yaml](examples/runtime-replay.yaml).
+The command prints a JSON summary (`cycles_run`, `total_signals`, `total_orders`, `total_fills`, `dq_blocks`, `risk_rejections`, `halted_cycles`, equity and `reconciliation_failures`). See [examples/runtime-replay.yaml](examples/runtime-replay.yaml). In simulated/replay mode, market orders decided on closed bar `t` are queued as `SUBMITTED` and filled at the open of bar `t+1` (matching `apexbt`/`apexlive` next-bar-open semantics, with no same-bar look-ahead).
 
 ## Shadow / paper
 
