@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import sys
 import threading
@@ -386,7 +387,7 @@ def test_legacy_json_transport_requires_explicit_selection(
 
 def test_actual_rpyc_wire_materializes_without_pickle() -> None:
     rpyc = pytest.importorskip("rpyc")
-    from rpyc.utils.server import ThreadedServer
+    ThreadedServer = importlib.import_module("rpyc.utils.server").ThreadedServer
 
     class Service(rpyc.Service):  # type: ignore[name-defined,misc]
         def exposed_ping(self) -> str:
